@@ -223,3 +223,76 @@ export const IconShare = makeIcon(
 )
 /** Télécharger / exporter (Video.dc.html · onglet de téléchargement). */
 export const IconDownload = makeIcon('Download', <path d="M12 4v11M7 10l5 5 5-5M4 20h16" />)
+
+// ——— Sous-titres et montage (écrans 3, 4, 5) ———
+export const IconCaptions = makeIcon(
+  'Captions',
+  <>
+    <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+    <path d="M10 10.5a2.2 2.2 0 1 0 0 3M17 10.5a2.2 2.2 0 1 0 0 3" />
+  </>,
+)
+export const IconScissors = makeIcon(
+  'Scissors',
+  <>
+    <circle cx="6" cy="6" r="3" />
+    <circle cx="6" cy="18" r="3" />
+    <path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" />
+  </>,
+)
+export const IconTextCut = makeIcon(
+  'TextCut',
+  <>
+    <path d="M4 6h16M4 12h9M4 18h6" />
+    <path d="m15.5 15.5 4 4M19.5 15.5l-4 4" />
+  </>,
+)
+export const IconUndo = makeIcon(
+  'Undo',
+  <>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+  </>,
+)
+export const IconRedo = makeIcon(
+  'Redo',
+  <>
+    <path d="m15 14 5-5-5-5" />
+    <path d="M20 9H9a5 5 0 0 0 0 10h3" />
+  </>,
+)
+export const IconZoomIn = makeIcon(
+  'ZoomIn',
+  <>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5M8 11h6M11 8v6" />
+  </>,
+)
+export const IconZoomOut = makeIcon(
+  'ZoomOut',
+  <>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5M8 11h6" />
+  </>,
+)
+export const IconSplit = makeIcon('Split', <path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4" />)
+export const IconTimer = makeIcon(
+  'Timer',
+  <>
+    <circle cx="12" cy="13" r="8" />
+    <path d="M12 9v4l2 2M10 2h4" />
+  </>,
+)
+export const IconInfo = makeIcon(
+  'Info',
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8h.01M11 12h1v4h1" />
+  </>,
+)
+export const IconArrowRight = makeIcon('ArrowRight', <path d="M5 12h14M13 6l6 6-6 6" />)
+export const IconChevronRight = makeIcon('ChevronRight', <path d="m9 6 6 6-6 6" />)
+export const IconSparkle = makeIcon(
+  'Sparkle',
+  <path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z" />,
+)

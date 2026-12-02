@@ -2,7 +2,7 @@
 
 Chaque étape se termine par une démo et des tests qui passent. Ne passe pas à l'étape suivante sans validation.
 
-> **Révision du 2 déc. 2026** : application 100 % locale et open source, sans serveur ni comptes. L'étape 2 a été réalisée en local, l'étape 3 est devenue « partage local » (fichier, 720p, dossier synchronisé) ; les étapes 4 et 5 sont à redéfinir. Voir `docs/DECISIONS.md`.
+> **Révision du 2 déc. 2026** : application 100 % locale et open source, sans serveur ni comptes. L'étape 2 a été réalisée en local, l'étape 3 est devenue « partage local » (fichier, 720p, dossier synchronisé), l'étape 4 utilise un modèle Whisper local ; l'étape 5 est à redéfinir. Voir `docs/DECISIONS.md`.
 
 ## Étape 0 — Socle
 - Monorepo (pnpm workspaces) : `apps/desktop`, `apps/web-viewer`, `server`, `web/landing`, `packages/ui`.
@@ -26,6 +26,7 @@ Chaque étape se termine par une démo et des tests qui passent. Ne passe pas à
 - **Fini quand** : un client sans compte ouvre le lien, commente à 1:24, l'auteur reçoit la notification.
 
 ## Étape 4 — IA et édition
+> Révision du 2 déc. 2026 : transcription par Whisper sur l'ordinateur ; résumé, chapitres et assistant IA reportés.
 - Transcription, sous-titres (écran 4), résumé, chapitres, mots parasites, silences, montage (écran 5), assistant IA, recherche dans les transcriptions (écran 10).
 - **Fini quand** : une vidéo de 6 min a ses sous-titres corrigeables et exportables en `.srt`.
 

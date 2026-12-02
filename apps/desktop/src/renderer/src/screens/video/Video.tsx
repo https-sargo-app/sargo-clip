@@ -13,9 +13,10 @@ import {
   MenuItem,
   MenuSeparator,
 } from '@sargo/ui'
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { VideoDto } from '../../../../shared/library'
+import { identitySegments, outputLines, planSegments } from '../../../../shared/transcript'
 import { api, errorMessage } from '../../api'
 import { ShareDialog } from '../../components/ShareDialog'
 import { toast } from '../../components/toast'
@@ -23,7 +24,8 @@ import { useVideoActions } from '../../components/useVideoActions'
 import { timeAgo } from '../../format'
 import { refreshData, useAsync } from '../../hooks/useAsync'
 import { routes } from '../../routes'
-import { Player } from './Player'
+import { Player, type PlayerHandle } from './Player'
+import { VideoPanel } from './VideoPanel'
 import s from './Video.module.css'
 
 /** Écran 3 — page vidéo : lecture du fichier local, actions de base. */
@@ -37,6 +39,20 @@ export function VideoPage() {
   const video = useAsync(() => api('videos.get', id), [id])
   const v = video.data
   const folders = useAsync(() => api('folders.list'), [])
+  const captions = useAsync(() => api('captions.get', id), [id])
+  const c = captions.data
+  const lines = useMemo(
+    () =>
+      c
+        ? outputLines(
+            c.tracks,
+            c.plan ? planSegments(c.plan, c.tracks) : identitySegments(c.durationMs),
+          )
+        : [],
+    [c],
+  )
+  const player = useRef<PlayerHandle>(null)
+  const [timeMs, setTimeMs] = useState(startMs)
   const { actions, dialogs } = useVideoActions({
     folders: folders.data ?? [],
     update: () => navigate(routes.bibliotheque),
@@ -73,23 +89,37 @@ export function VideoPage() {
           />
         )}
       </header>
-      <main className={s.main}>
-        {video.error && (
-          <div role="alert" className={s.notice}>
-            {video.error}
-          </div>
-        )}
+      <div className={s.body}>
+        <main className={s.main}>
+          {video.error && (
+            <div role="alert" className={s.notice}>
+              {video.error}
+            </div>
+          )}
+          {v && (
+            <Player
+              ref={player}
+              key={`${v.id}:${v.updatedAt}`}
+              captions={c ? { lines, style: c.style } : null}
+              onTime={setTimeMs}
+              src={v.videoUrl}
+              poster={v.thumbnailUrl}
+              durationMs={v.durationMs}
+              startMs={startMs}
+              onProgress={(ms) => void api('videos.progress', v.id, ms).catch(() => undefined)}
+            />
+          )}
+        </main>
         {v && (
-          <Player
-            key={v.id}
-            src={v.videoUrl}
-            poster={v.thumbnailUrl}
-            durationMs={v.durationMs}
-            startMs={startMs}
-            onProgress={(ms) => void api('videos.progress', v.id, ms).catch(() => undefined)}
+          <VideoPanel
+            videoId={v.id}
+            captions={c}
+            lines={lines}
+            timeMs={timeMs}
+            onSeek={(ms) => player.current?.seek(ms)}
           />
         )}
-      </main>
+      </div>
       {dialogs}
       {sharing && v && <ShareDialog key={v.id} video={v} onClose={() => setSharing(false)} />}
     </div>

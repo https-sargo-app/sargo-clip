@@ -22,6 +22,10 @@ export interface VideoDto {
   /** Lecture via le protocole interne `sargo-media://` (requêtes partielles prises en charge). */
   videoUrl: string
   thumbnailUrl: string | null
+  /** Sous-titres disponibles (badge CC). */
+  hasCaptions: boolean
+  /** Vidéo montée (écran 5) : « Revenir à l'original » est possible. */
+  edited: boolean
 }
 
 export interface VideoListQuery {

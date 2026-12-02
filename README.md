@@ -44,17 +44,24 @@ pnpm check          # tokens, formatage, lint, types, tests unitaires
 pnpm e2e            # Playwright : catalogue (navigateur) + application Electron
 ```
 
+Transcription réelle (lente, à la demande) : le test `e2e/whisper-reel.spec.ts` transcrit une vidéo parlée de plus de 6 minutes avec le vrai modèle.
+
+```bash
+SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav pnpm exec playwright test --project whisper
+```
+
 - Application **100 % locale** : aucun serveur ni compte. Les vidéos sont enregistrées dans `Vidéos/Sargo Clip` (MP4 H.264/AAC) ; l'index de la bibliothèque, les miniatures et les réglages sont dans le profil de l'application.
-- Raccourci global : ⌥⇧R (macOS) / Ctrl+Maj+R (Windows).
+- Raccourci global : ⌥⇧R (macOS) / Ctrl+Maj+R (Windows). Recherche : ⌘K / Ctrl+K.
+- Transcription : modèle Whisper small (≈ 250 Mo) téléchargé une fois avec l'accord de l'utilisateur, puis exécuté sur l'ordinateur ; c'est le seul accès réseau de l'application.
 - Au premier lancement, Electron télécharge son binaire (le paquet `electron` n'a plus de script d'installation).
 - Sous Linux sans écran, préfixer `pnpm e2e` par `xvfb-run -a`.
 - `design/tokens.json` est la source des couleurs, rayons, hauteurs et ombres : `pnpm tokens` régénère `packages/ui/src/tokens.css`. Les valeurs présentes dans les maquettes mais absentes de `tokens.json` sont isolées dans `packages/ui/tokens.extra.json`.
 
-| Dossier        | Rôle                                                                                                                                                                                                                       | État                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue                                                                  | Étape 0 ✔                                   |
-| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15), partage local (copier, glisser, export, 720p, dossier synchronisé) | Étapes 1–3 — à valider sur Windows et macOS |
-| `web/landing`  | Landing page                                                                                                                                                                                                               | Socle — étape 5                             |
+| Dossier        | Rôle                                                                                                                                                                                                                                                                        | État                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue                                                                                                                   | Étape 0 ✔                                   |
+| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15), partage local (copier, glisser, export, 720p, dossier synchronisé), sous-titres (4), montage (5), recherche ⌘K (10) | Étapes 1–4 — à valider sur Windows et macOS |
+| `web/landing`  | Landing page                                                                                                                                                                                                                                                                | Socle — étape 5                             |
 
 ## Licence
 

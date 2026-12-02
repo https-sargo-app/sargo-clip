@@ -1,5 +1,15 @@
-import { IconForward, IconFullscreen, IconPause, IconPlay, IconRestart } from '@sargo/ui'
-import { useEffect, useRef, useState } from 'react'
+import {
+  IconCaptions,
+  IconForward,
+  IconFullscreen,
+  IconPause,
+  IconPlay,
+  IconRestart,
+} from '@sargo/ui'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import type { CaptionLine, CaptionStyle } from '../../../../shared/transcript'
+import { CaptionOverlay, lineAt } from '../../components/CaptionOverlay'
+import { useCaptionScale } from '../editeur/useVideoClock'
 import { formatDuration } from '../../../../shared/recorder'
 import s from './Video.module.css'
 
@@ -14,28 +24,53 @@ export interface PlayerProps {
   startMs?: number
   /** Position de lecture, signalée régulièrement (historique). */
   onProgress?: (positionMs: number) => void
+  /** Sous-titres (bouton CC affiché s'il y en a). */
+  captions?: { lines: CaptionLine[]; style: CaptionStyle } | null
+  /** Position courante, à chaque image (panneau Transcription). */
+  onTime?: (positionMs: number) => void
+}
+
+export interface PlayerHandle {
+  seek(ms: number): void
 }
 
 /** Lecteur de l'écran 3 : lecture, ±5 s, vitesse, plein écran, raccourcis clavier. */
-export function Player({ src, poster, durationMs, startMs = 0, onProgress }: PlayerProps) {
+export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
+  { src, poster, durationMs, startMs = 0, onProgress, captions, onTime },
+  handle,
+) {
   const video = useRef<HTMLVideoElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const [cc, setCc] = useState(true)
+  useCaptionScale(stage)
+  useImperativeHandle(handle, () => ({
+    seek(ms: number) {
+      const v = video.current
+      if (!v) return
+      v.currentTime = Math.max(0, ms / 1000)
+      setTime(v.currentTime)
+    },
+  }))
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(startMs / 1000)
   const [duration, setDuration] = useState(durationMs / 1000)
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1)
   const lastReport = useRef(0)
   const progressRef = useRef(onProgress)
+  const timeRef = useRef(onTime)
   useEffect(() => {
     progressRef.current = onProgress
+    timeRef.current = onTime
   })
 
   useEffect(() => {
     const v = video.current
     if (!v) return
     const report = () => progressRef.current?.(v.currentTime * 1000)
-    const onTime = () => {
+    const onTimeUpdate = () => {
       setTime(v.currentTime)
+      timeRef.current?.(v.currentTime * 1000)
       if (Date.now() - lastReport.current > 5000) {
         lastReport.current = Date.now()
         report()
@@ -50,13 +85,13 @@ export function Player({ src, poster, durationMs, startMs = 0, onProgress }: Pla
       setPlaying(false)
       report()
     }
-    v.addEventListener('timeupdate', onTime)
+    v.addEventListener('timeupdate', onTimeUpdate)
     v.addEventListener('loadedmetadata', onMeta)
     v.addEventListener('play', onPlay)
     v.addEventListener('pause', onPause)
     v.addEventListener('ended', onPause)
     return () => {
-      v.removeEventListener('timeupdate', onTime)
+      v.removeEventListener('timeupdate', onTimeUpdate)
       v.removeEventListener('loadedmetadata', onMeta)
       v.removeEventListener('play', onPlay)
       v.removeEventListener('pause', onPause)
@@ -100,7 +135,7 @@ export function Player({ src, poster, durationMs, startMs = 0, onProgress }: Pla
         else if (e.key === 'f') fullscreen()
       }}
     >
-      <div className={s.stage}>
+      <div ref={stage} className={s.stage}>
         <video
           ref={video}
           className={s.video}
@@ -111,6 +146,13 @@ export function Player({ src, poster, durationMs, startMs = 0, onProgress }: Pla
           onClick={toggle}
           aria-label="Vidéo"
         />
+        {cc && captions && (
+          <CaptionOverlay
+            line={lineAt(captions.lines, time * 1000)}
+            timeMs={time * 1000}
+            style={captions.style}
+          />
+        )}
         {!playing && (
           <button type="button" className={s.bigPlay} aria-label="Lire la vidéo" onClick={toggle}>
             <IconPlay size={26} style={{ marginLeft: 3 }} />
@@ -177,6 +219,17 @@ export function Player({ src, poster, durationMs, startMs = 0, onProgress }: Pla
           >
             {String(speed).replace('.', ',')}×
           </button>
+          {captions && captions.lines.length > 0 && (
+            <button
+              type="button"
+              className={s.pc}
+              aria-label="Sous-titres"
+              aria-pressed={cc}
+              onClick={() => setCc((on) => !on)}
+            >
+              <IconCaptions size={20} />
+            </button>
+          )}
           <button type="button" className={s.pc} aria-label="Plein écran" onClick={fullscreen}>
             <IconFullscreen size={18} />
           </button>
@@ -184,4 +237,4 @@ export function Player({ src, poster, durationMs, startMs = 0, onProgress }: Pla
       </div>
     </div>
   )
-}
+})

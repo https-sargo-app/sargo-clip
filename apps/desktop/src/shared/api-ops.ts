@@ -11,10 +11,11 @@ import type {
   VideoListQuery,
   WatchLaterEntryDto,
 } from './library'
+import type { CaptionStyle, ClipSource, EditPlan, Track, TranscriptionStatus } from './transcript'
 
 export type VideoAction = 'archive' | 'unarchive' | 'trash' | 'restore'
 
-export interface ApiOperations {
+export interface LibraryOperations {
   'videos.list': { args: [query: VideoListQuery]; result: VideoDto[] }
   /** Accueil : dernières vidéos (actives). */
   'videos.recent': { args: [limit: number]; result: VideoDto[] }
@@ -40,6 +41,67 @@ export interface ApiOperations {
   /** Importe des fichiers vidéo (chemins absolus) : copiés dans le dossier des vidéos. */
   'library.import': { args: [paths: string[]]; result: ImportResult }
 }
+
+/** Sous-titres d'une vidéo (écrans 3, 4 et 5). */
+export interface CaptionsDto {
+  videoId: string
+  title: string
+  language: string
+  autoLanguage: boolean
+  style: CaptionStyle
+  /** Pistes (`self` et clips ajoutés) ; vide tant que la vidéo n'est pas transcrite. */
+  tracks: Record<string, Track>
+  transcribed: boolean
+  /** Montage appliqué (null : vidéo d'origine). */
+  plan: EditPlan | null
+  sourceDurationMs: number
+  durationMs: number
+  /** Fichiers sources lisibles par piste (`self` et clips ajoutés), pour l'aperçu du montage. */
+  sourceUrls: Record<string, string>
+}
+
+/** Résultats de la recherche globale (écran 10). */
+export interface SearchResults {
+  videos: VideoHit[]
+  folders: FolderDto[]
+}
+
+export interface VideoHit {
+  video: VideoDto
+  /** Le titre correspond. */
+  inTitle: boolean
+  /** Passages de la transcription (au plus 3), avec le moment où ils sont prononcés. */
+  lines: { start: number; text: string; highlight: [number, number] }[]
+}
+
+export interface MediaOperations {
+  'captions.get': { args: [videoId: string]; result: CaptionsDto }
+  /** Sauvegarde automatique de l'écran 4 (texte des lignes et style). */
+  'captions.save': {
+    args: [videoId: string, body: { tracks: Record<string, Track>; style: CaptionStyle }]
+    result: void
+  }
+  'transcription.status': { args: []; result: TranscriptionStatus }
+  /** Démarre le téléchargement du modèle (≈ 250 Mo), suivi par « transcription:status ». */
+  'transcription.downloadModel': { args: []; result: void }
+  'transcription.cancelDownload': { args: []; result: void }
+  /** Transcrit la vidéo ; `language` null : langue détectée automatiquement. */
+  'transcription.start': { args: [videoId: string, language: string | null]; result: void }
+  'transcription.cancel': { args: [videoId: string]; result: void }
+  /** Volume crête de la vidéo en `buckets` tranches (piste audio des frises). */
+  'media.waveform': { args: [videoId: string, buckets: number]; result: number[] }
+  'montage.addClip': {
+    args: [videoId: string, otherId: string]
+    result: { track: string; source: ClipSource; data: Track; url: string }
+  }
+  /** Applique le montage (rendu ffmpeg, avec événements « montage:progress »). */
+  'montage.apply': { args: [videoId: string, plan: EditPlan]; result: VideoDto }
+  'montage.revert': { args: [videoId: string]; result: VideoDto }
+  /** Recherche dans les titres, les dossiers et les transcriptions. */
+  'search.query': { args: [query: string]; result: SearchResults }
+}
+
+export type ApiOperations = LibraryOperations & MediaOperations
 
 export type ApiOperation = keyof ApiOperations
 

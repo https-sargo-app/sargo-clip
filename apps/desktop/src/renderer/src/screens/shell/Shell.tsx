@@ -1,33 +1,23 @@
 import {
-  Field,
   IconBookmark,
   IconClock,
   IconHome,
   IconLibrary,
   IconSearch,
+  KbdCombo,
   Sidebar,
   SidebarBrand,
   SidebarItem,
   SidebarNav,
 } from '@sargo/ui'
-import { useState } from 'react'
-import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
+import { modKey, openSearch } from '../../components/SearchDialog'
 import { routes } from '../../routes'
 import s from './Shell.module.css'
 
 /** Coquille des écrans de la fenêtre principale (écran 1 : barre latérale + en-tête). */
 export function Shell() {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const urlQuery = params.get('q') ?? ''
-  const [query, setQuery] = useState(urlQuery)
-  // Le champ suit l'adresse (recherche lancée ailleurs, retour en arrière).
-  const [shownQuery, setShownQuery] = useState(urlQuery)
-  if (urlQuery !== shownQuery) {
-    setShownQuery(urlQuery)
-    setQuery(urlQuery)
-  }
   const at = (route: string) => pathname === route
 
   return (
@@ -77,28 +67,11 @@ export function Shell() {
 
       <div className={s.main}>
         <header className={s.header}>
-          <form
-            className={s.search}
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const q = query.trim()
-              navigate(
-                q ? `${routes.bibliotheque}?q=${encodeURIComponent(q)}` : routes.bibliotheque,
-              )
-            }}
-          >
-            <Field
-              label="Rechercher"
-              hideLabel
-              variant="muted"
-              shape="pill"
-              icon={<IconSearch />}
-              placeholder="Rechercher des vidéos"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </form>
+          <button type="button" className={s.search} onClick={openSearch}>
+            <IconSearch size={16} />
+            <span className={s.searchText}>Rechercher des vidéos, dossiers et transcriptions</span>
+            <KbdCombo keys={[modKey(), 'K']} className={s.searchKeys} />
+          </button>
         </header>
         <Outlet />
       </div>

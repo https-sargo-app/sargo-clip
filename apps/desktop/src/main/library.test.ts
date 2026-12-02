@@ -33,6 +33,7 @@ function makeLibrary() {
     dataPath: join(dir, 'bibliotheque.json'),
     videosDir,
     thumbsDir: join(dir, 'miniatures'),
+    originalsDir: join(dir, 'originaux'),
     probe: async () => ({ durationMs: 4200, dimensions: { width: 1920, height: 1080 } }),
     thumbnail: async (_f, out) => writeFile(out, 'jpeg'),
     reveal,

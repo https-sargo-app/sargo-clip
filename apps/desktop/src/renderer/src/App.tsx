@@ -8,6 +8,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom'
+import { GlobalSearch } from './components/SearchDialog'
 import { Toaster } from './components/toast'
 import { routes } from './routes'
 import { Accueil } from './screens/accueil/Accueil'
@@ -16,6 +17,8 @@ import { Bibliotheque } from './screens/bibliotheque/Bibliotheque'
 import { Historique } from './screens/historique/Historique'
 import { Shell } from './screens/shell/Shell'
 import { VideoPage } from './screens/video/Video'
+import { Montage } from './screens/editeur/Montage'
+import { SousTitres } from './screens/editeur/SousTitres'
 import { Bubble } from './screens/enregistreur/Bubble'
 import { Capture } from './screens/enregistreur/Capture'
 import { Controls } from './screens/enregistreur/Controls'
@@ -41,9 +44,15 @@ function Root() {
   }, [pathname])
   // Le processus principal peut ouvrir une route (« Ouvrir la vidéo », barre des menus).
   useEffect(() => window.sargo?.onNavigate((route) => navigate(route)), [navigate])
+  // Recherche ⌘K : fenêtre principale seulement (pas le lanceur ni les fenêtres d'enregistrement).
+  const mainWindow =
+    !TRANSPARENT_ROUTES.has(pathname) &&
+    !pathname.startsWith('/enregistreur') &&
+    pathname !== routes.catalogue
   return (
     <>
       <Outlet />
+      {mainWindow && <GlobalSearch />}
       <Toaster />
     </>
   )
@@ -68,6 +77,8 @@ const router = createHashRouter([
         ],
       },
       { path: '/video/:id', element: <VideoPage /> },
+      { path: '/video/:id/sous-titres', element: <SousTitres /> },
+      { path: '/video/:id/montage', element: <Montage /> },
       { path: routes.lanceur, element: <Lanceur /> },
       { path: routes.enregistreurCompteARebours, element: <Countdown /> },
       { path: routes.enregistreurControles, element: <Controls /> },

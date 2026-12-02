@@ -79,6 +79,11 @@ const api: SargoApi = {
     chooseFolder: () => invoke('share:chooseFolder'),
     startDrag: (id, q) => send('share:drag', id, q),
   },
+  media: {
+    onTranscription: (listener) => on('transcription:status', listener),
+    onMontageProgress: (listener) => on('montage:progress', listener),
+    exportSrt: (id) => invoke('captions:exportSrt', id),
+  },
   onNavigate: (listener) => on('app:navigate', listener),
   window: {
     openRoute: (route) => invoke('window:openRoute', route),
