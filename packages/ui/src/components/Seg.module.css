@@ -1,0 +1,48 @@
+/* .seg, .seg-item (Main.dc.html) */
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--sc-radius-field);
+  background: var(--sc-color-surface-chip);
+}
+
+.item {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--sc-height-btn-sm);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sc-color-text-muted);
+  font: 500 13px/18px var(--sc-font-family);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.item:hover {
+  color: var(--sc-color-ink);
+}
+.item[aria-checked='true'] {
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+  box-shadow:
+    0 1px 2px rgba(10, 10, 10, 0.08),
+    0 0 0 1px rgba(10, 10, 10, 0.04);
+}
+.item:disabled {
+  cursor: not-allowed;
+  color: var(--sc-color-text-disabled);
+}
+
+.pill,
+.pill .item {
+  border-radius: var(--sc-radius-pill);
+}

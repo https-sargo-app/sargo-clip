@@ -1,0 +1,160 @@
+import type { ReactNode, SVGProps } from 'react'
+
+/**
+ * Icônes au trait relevées dans les maquettes (viewBox 24, trait 1,75).
+ * Elles sont décoratives par défaut (aria-hidden) : le libellé accessible
+ * doit être porté par le bouton ou le lien qui les contient.
+ */
+export type IconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & { size?: number }
+
+function makeIcon(name: string, body: ReactNode, defaults: SVGProps<SVGSVGElement> = {}) {
+  const Icon = ({ size = 16, strokeWidth = 1.75, ...rest }: IconProps) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      style={{ flex: 'none', display: 'block' }}
+      {...defaults}
+      {...rest}
+    >
+      {body}
+    </svg>
+  )
+  Icon.displayName = `Icon${name}`
+  return Icon
+}
+
+export const IconChevronDown = makeIcon('ChevronDown', <path d="m6 9 6 6 6-6" />)
+export const IconSearch = makeIcon(
+  'Search',
+  <>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </>,
+)
+export const IconPlus = makeIcon('Plus', <path d="M12 5v14M5 12h14" />)
+export const IconClose = makeIcon('Close', <path d="M18 6 6 18M6 6l12 12" />)
+export const IconHome = makeIcon(
+  'Home',
+  <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+)
+export const IconLibrary = makeIcon(
+  'Library',
+  <>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="m10 9.5 4.5 2.5-4.5 2.5z" />
+  </>,
+)
+export const IconBell = makeIcon(
+  'Bell',
+  <>
+    <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  </>,
+)
+export const IconBookmark = makeIcon(
+  'Bookmark',
+  <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />,
+)
+export const IconClock = makeIcon(
+  'Clock',
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </>,
+)
+export const IconSettings = makeIcon(
+  'Settings',
+  <>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+  </>,
+)
+export const IconUserPlus = makeIcon(
+  'UserPlus',
+  <>
+    <path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20" />
+    <circle cx="10" cy="8" r="3.5" />
+    <path d="M19 8v6M22 11h-6" />
+  </>,
+)
+export const IconPencil = makeIcon(
+  'Pencil',
+  <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />,
+)
+export const IconFolder = makeIcon(
+  'Folder',
+  <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />,
+)
+export const IconFolderMove = makeIcon(
+  'FolderMove',
+  <>
+    <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
+    <path d="M10 13.5h5M13 11l2.5 2.5L13 16" />
+  </>,
+)
+export const IconCopy = makeIcon(
+  'Copy',
+  <>
+    <rect x="8" y="8" width="13" height="13" rx="2.5" />
+    <path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" />
+  </>,
+)
+export const IconLink = makeIcon(
+  'Link',
+  <>
+    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+    <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+  </>,
+)
+export const IconEye = makeIcon(
+  'Eye',
+  <>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </>,
+)
+export const IconArchive = makeIcon(
+  'Archive',
+  <>
+    <rect x="3" y="4" width="18" height="5" rx="1.5" />
+    <path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4" />
+  </>,
+)
+export const IconTrash = makeIcon(
+  'Trash',
+  <path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7" />,
+)
+export const IconMore = makeIcon(
+  'More',
+  <>
+    <circle cx="5" cy="12" r="1.75" />
+    <circle cx="12" cy="12" r="1.75" />
+    <circle cx="19" cy="12" r="1.75" />
+  </>,
+  { fill: 'currentColor', stroke: 'none' },
+)
+export const IconHelp = makeIcon(
+  'Help',
+  <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17.5h.01" />,
+)
+export const IconGrid = makeIcon(
+  'Grid',
+  <>
+    <rect x="4" y="4" width="7" height="7" rx="1.5" />
+    <rect x="13" y="4" width="7" height="7" rx="1.5" />
+    <rect x="4" y="13" width="7" height="7" rx="1.5" />
+    <rect x="13" y="13" width="7" height="7" rx="1.5" />
+  </>,
+)
+export const IconList = makeIcon(
+  'List',
+  <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+)

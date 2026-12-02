@@ -1,0 +1,48 @@
+/* Base commune à toutes les maquettes (bloc <style> de design/app/*.dc.html). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+  font: 400 14px/20px var(--sc-font-family);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+a,
+a:hover {
+  color: var(--sc-color-ink);
+}
+
+::placeholder {
+  color: var(--sc-color-text-subtle);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sc-color-ink);
+  outline-offset: 2px;
+}
+
+/* Texte réservé aux lecteurs d'écran. */
+.sc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Chiffres tabulaires (durées, compteurs). */
+.sc-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}

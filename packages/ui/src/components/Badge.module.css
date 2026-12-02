@@ -1,0 +1,36 @@
+/* .badge (Main.dc.html) : pastille sombre posée sur une miniature (durée, CC). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--sc-radius-pill);
+  background: rgba(10, 10, 10, 0.82);
+  color: var(--sc-color-surface);
+  font: 500 11px/1 var(--sc-font-family);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Forme d'origine de la classe .badge : 20 px, rayon 5 px. */
+.square {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: rgba(10, 10, 10, 0.78);
+}
+
+.solid {
+  background: var(--sc-color-ink);
+}
+
+/* Compteur de notifications de la barre latérale. */
+.count {
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--sc-color-ink);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}

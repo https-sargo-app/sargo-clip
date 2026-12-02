@@ -1,0 +1,33 @@
+/* .popover (Main.dc.html) — popovers ancrés : rayon 12 px dans les usages. */
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 40;
+  background: var(--sc-color-surface);
+  border-radius: var(--sc-radius-card);
+  box-shadow: var(--sc-shadow-popover);
+}
+
+.start {
+  left: 0;
+}
+.end {
+  right: 0;
+}
+
+.panel {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  font: 500 13px/18px var(--sc-font-family);
+  color: var(--sc-color-ink);
+}

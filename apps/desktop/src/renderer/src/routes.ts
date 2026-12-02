@@ -1,0 +1,21 @@
+/** Routes du renderer, nommées comme dans docs/CAHIER_DES_CHARGES.md (§2). */
+export const routes = {
+  catalogue: '/catalogue',
+  bibliotheque: '/bibliotheque',
+  enregistreur: '/enregistreur',
+  video: (id: string) => `/video/${encodeURIComponent(id)}`,
+  sousTitres: (id: string) => `/video/${encodeURIComponent(id)}/sous-titres`,
+  montage: (id: string) => `/video/${encodeURIComponent(id)}/montage`,
+  accueil: '/accueil',
+  notifications: '/notifications',
+  reglages: '/reglages',
+  espace: (id: string) => `/espaces/${encodeURIComponent(id)}`,
+  espaces: '/espaces',
+  historique: '/historique',
+  plusTard: '/plus-tard',
+  capture: (id: string) => `/capture/${encodeURIComponent(id)}`,
+  connexion: '/connexion',
+  archives: '/archives',
+  corbeille: '/corbeille',
+  membre: (id: string) => `/membres/${encodeURIComponent(id)}`,
+} as const

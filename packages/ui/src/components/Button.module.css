@@ -1,0 +1,132 @@
+/* design/app/*.dc.html — .btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-rec, .btn-danger-ghost, .btn-sm, .btn-lg, .btn-icon, .btn-pill, .btn-block */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--sc-height-btn);
+  padding: 0 14px;
+  border-radius: var(--sc-radius-field);
+  border: 1px solid transparent;
+  font: 500 14px/20px var(--sc-font-family);
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    color 0.12s ease;
+  user-select: none;
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.primary {
+  background: var(--sc-color-ink);
+  border-color: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  box-shadow: var(--sc-shadow-btn-primary);
+}
+.primary:hover:not(:disabled) {
+  background: var(--sc-color-ink-hover);
+  border-color: var(--sc-color-ink-hover);
+  color: var(--sc-color-surface);
+}
+
+.secondary {
+  background: var(--sc-color-surface);
+  border-color: var(--sc-color-border);
+  color: var(--sc-color-ink);
+  box-shadow: var(--sc-shadow-xs);
+}
+.secondary:hover:not(:disabled) {
+  background: var(--sc-color-surface-subtle);
+  border-color: var(--sc-color-border-strong);
+  color: var(--sc-color-ink);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--sc-color-text-muted);
+}
+.ghost:hover:not(:disabled) {
+  background: var(--sc-color-surface-muted);
+  color: var(--sc-color-ink);
+}
+
+.record {
+  background: var(--sc-color-record);
+  border-color: var(--sc-color-record);
+  color: var(--sc-color-surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(220, 38, 38, 0.32);
+}
+.record:hover:not(:disabled) {
+  background: var(--sc-color-record-hover);
+  border-color: var(--sc-color-record-hover);
+  color: var(--sc-color-surface);
+}
+
+/* Bouton de confirmation des dialogues de suppression (Main.dc.html, dlgDelete). */
+.danger {
+  background: var(--sc-color-danger);
+  border-color: var(--sc-color-danger);
+  color: var(--sc-color-surface);
+}
+.danger:hover:not(:disabled) {
+  background: var(--sc-color-danger-strong);
+  border-color: var(--sc-color-danger-strong);
+  color: var(--sc-color-surface);
+}
+
+.dangerGhost {
+  background: transparent;
+  color: var(--sc-color-danger);
+}
+.dangerGhost:hover:not(:disabled) {
+  background: var(--sc-color-danger-bg);
+  color: var(--sc-color-danger-strong);
+}
+
+.sm {
+  height: var(--sc-height-btn-sm);
+  padding: 0 10px;
+  border-radius: var(--sc-radius-md);
+  font-size: 13px;
+  line-height: 18px;
+  gap: 6px;
+}
+
+.lg {
+  height: var(--sc-height-btn-lg);
+  padding: 0 18px;
+  border-radius: var(--sc-radius-card);
+  font-size: 15px;
+}
+
+.icon {
+  width: var(--sc-height-btn);
+  padding: 0;
+}
+.sm.icon {
+  width: var(--sc-height-btn-sm);
+}
+.lg.icon {
+  width: var(--sc-height-btn-lg);
+}
+
+/* Les écrans 10 à 18 utilisent des boutons arrondis en pilule pour toutes les tailles. */
+.pill {
+  border-radius: var(--sc-radius-pill);
+}
+
+.block {
+  width: 100%;
+}

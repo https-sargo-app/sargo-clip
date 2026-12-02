@@ -1,0 +1,37 @@
+/* .avatar (Main.dc.html) */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-surface-chip);
+  color: var(--sc-color-text-strong);
+  font-family: var(--sc-font-family);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  text-decoration: none;
+  user-select: none;
+}
+
+/* Avatars d'espace : carrés arrondis à 6 px. */
+.square {
+  border-radius: var(--sc-radius-sm);
+}
+
+.ink {
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+}
+
+.muted {
+  background: var(--sc-color-border);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

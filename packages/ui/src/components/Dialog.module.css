@@ -1,0 +1,65 @@
+/* .scrim, .dialog (Main.dc.html — dialogues Renommer, Déplacer, Supprimer) */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 120px 24px;
+  overflow-y: auto;
+  background: rgba(10, 10, 10, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.dialog {
+  max-width: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--sc-color-surface);
+  border-radius: var(--sc-radius-dialog);
+  box-shadow: var(--sc-shadow-dialog);
+  outline: none;
+}
+
+.icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sc-radius-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sc-color-surface-muted);
+  color: var(--sc-color-text-strong);
+}
+.iconDanger {
+  background: var(--sc-color-danger-bg);
+  color: var(--sc-color-danger);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font: 500 17px/24px var(--sc-font-family);
+  letter-spacing: -0.015em;
+  color: var(--sc-color-ink);
+}
+
+.description {
+  margin: 0;
+  font: 400 13px/20px var(--sc-font-family);
+  color: var(--sc-color-text-muted);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -1,0 +1,57 @@
+/* .tabs, .tab, .tab .count (Main.dc.html) */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--sc-color-border-soft);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--sc-height-tab);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sc-color-text-subtle);
+  font: 500 14px/20px var(--sc-font-family);
+  letter-spacing: -0.006em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.12s ease;
+}
+.tab:hover,
+.tab[aria-selected='true'] {
+  color: var(--sc-color-ink);
+}
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--sc-color-ink);
+}
+
+.count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-surface-chip);
+  color: var(--sc-color-text-muted);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.trailing {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--sc-color-text-subtle);
+}

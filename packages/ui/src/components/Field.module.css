@@ -1,0 +1,91 @@
+/* .field, .field-muted (Main.dc.html) ; libellé visible et erreur (Connexion.dc.html) */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.label {
+  font: 500 13px/18px var(--sc-font-family);
+  color: var(--sc-color-ink);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--sc-height-field);
+  padding: 0 12px;
+  border: 1px solid var(--sc-color-border);
+  border-radius: var(--sc-radius-field);
+  background: var(--sc-color-surface);
+  color: var(--sc-color-text-subtle);
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.field:hover {
+  border-color: var(--sc-color-border-strong);
+}
+.field:focus-within {
+  border-color: var(--sc-color-ink);
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 400 14px/20px var(--sc-font-family);
+  color: var(--sc-color-ink);
+  padding: 0;
+}
+
+.muted {
+  background: var(--sc-color-surface-muted);
+  border-color: transparent;
+  box-shadow: none;
+}
+.muted:hover {
+  border-color: var(--sc-color-border);
+}
+.muted:focus-within {
+  background: var(--sc-color-surface);
+}
+
+.lg {
+  height: var(--sc-height-btn-lg);
+}
+
+.pill {
+  border-radius: var(--sc-radius-pill);
+  padding: 0 16px;
+}
+.pill.hasEnd {
+  padding-right: 6px;
+}
+
+.invalid,
+.invalid:hover {
+  border-color: var(--sc-color-danger);
+}
+
+.hint {
+  font: 400 12px/16px var(--sc-font-family);
+  color: var(--sc-color-text-subtle);
+}
+
+.error {
+  font: 400 12px/16px var(--sc-font-family);
+  color: var(--sc-color-danger);
+}
