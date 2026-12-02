@@ -1,20 +1,128 @@
 /**
- * Contrat IPC typé entre `main` et `renderer` (exposé par `preload` via contextBridge).
+ * Contrat IPC typé entre `main` et les fenêtres (exposé par `preload` via contextBridge).
  * Chaque canal est déclaré ici une seule fois.
  */
+import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
+import type {
+  BubbleSize,
+  CaptureSource,
+  LocalRecording,
+  RecorderState,
+  RecordingSetup,
+} from './recorder'
+import type { Shortcut } from './shortcuts'
+
 export interface AppInfo {
   name: string
   version: string
   platform: 'win32' | 'darwin' | 'linux' | string
 }
 
-export interface IpcContract {
+/** Commandes de l'utilisateur pendant un enregistrement. */
+export type RecorderCommand =
+  | 'skipCountdown'
+  | 'toggleCountdownPause'
+  | 'pause'
+  | 'resume'
+  | 'stop'
+  /** Écran 2 : « Recommencer » — supprime la prise et rouvre le lanceur. */
+  | 'restart'
+  /** Écran 2 : « Annuler et supprimer ». */
+  | 'cancel'
+  /** Ferme la fenêtre « Vidéo prête » ou le message d'erreur. */
+  | 'dismiss'
+
+/** Ordres envoyés à la fenêtre de capture (cachée), qui détient les flux et le MediaRecorder. */
+export type CaptureCommand =
+  | { type: 'prepare'; setup: RecordingSetup; sourceId: string | null }
+  | { type: 'start' }
+  | { type: 'pause' }
+  | { type: 'resume' }
+  | { type: 'stop' }
+  | { type: 'discard' }
+
+/** Canaux requête/réponse (`ipcRenderer.invoke` → `ipcMain.handle`). */
+export interface IpcInvokeContract {
   'app:info': { args: []; result: AppInfo }
+  'recorder:getState': { args: []; result: RecorderState }
+  'recorder:start': { args: [setup: RecordingSetup]; result: void }
+  'recorder:command': { args: [command: RecorderCommand]; result: void }
+  'recorder:setBubbleSize': { args: [size: BubbleSize]; result: void }
+  'sources:list': { args: []; result: CaptureSource[] }
+  'permissions:get': { args: []; result: PermissionMap }
+  'permissions:request': { args: [kind: PermissionKind]; result: PermissionStatus }
+  'permissions:openSettings': { args: [kind: PermissionKind]; result: void }
+  'setup:get': { args: []; result: RecordingSetup }
+  'recordings:list': { args: []; result: LocalRecording[] }
+  'recordings:open': { args: [id: string]; result: void }
+  'recordings:reveal': { args: [id: string]; result: void }
+  'window:openLibrary': { args: []; result: void }
+  /** Ajuste la taille de la fenêtre appelante à son contenu. */
+  'window:fit': { args: [size: ContentSize]; result: void }
+  /** Déplace la fenêtre appelante (glisser la bulle caméra). */
+  'window:moveBy': { args: [dx: number, dy: number]; result: void }
 }
 
-export type IpcChannel = keyof IpcContract
+/** Messages sans réponse des fenêtres vers `main` (`ipcRenderer.send`). */
+export interface IpcSendContract {
+  'capture:ready': []
+  'capture:chunk': [data: ArrayBuffer]
+  'capture:stopped': []
+  'capture:failed': [message: string]
+}
 
-/** API exposée au renderer sous `window.sargo`. */
+/** Événements de `main` vers les fenêtres (`webContents.send`). */
+export interface IpcEventContract {
+  'recorder:state': [state: RecorderState]
+  'capture:command': [command: CaptureCommand]
+}
+
+export type IpcChannel = keyof IpcInvokeContract
+export type IpcSendChannel = keyof IpcSendContract
+export type IpcEventChannel = keyof IpcEventContract
+
+export interface ContentSize {
+  width?: number
+  height: number
+}
+
+type Unsubscribe = () => void
+
+/** API exposée aux fenêtres sous `window.sargo`. */
 export interface SargoApi {
+  platform: string
+  shortcuts: { record: Shortcut }
   getAppInfo(): Promise<AppInfo>
+  recorder: {
+    getState(): Promise<RecorderState>
+    onState(listener: (state: RecorderState) => void): Unsubscribe
+    start(setup: RecordingSetup): Promise<void>
+    command(command: RecorderCommand): Promise<void>
+    setBubbleSize(size: BubbleSize): Promise<void>
+  }
+  sources: { list(): Promise<CaptureSource[]> }
+  permissions: {
+    get(): Promise<PermissionMap>
+    request(kind: PermissionKind): Promise<PermissionStatus>
+    openSettings(kind: PermissionKind): Promise<void>
+  }
+  setup: { get(): Promise<RecordingSetup> }
+  recordings: {
+    list(): Promise<LocalRecording[]>
+    open(id: string): Promise<void>
+    reveal(id: string): Promise<void>
+  }
+  window: {
+    openLibrary(): Promise<void>
+    fit(size: ContentSize): Promise<void>
+    moveBy(dx: number, dy: number): Promise<void>
+  }
+  /** Réservé à la fenêtre de capture (le processus principal vérifie l'expéditeur). */
+  capture: {
+    onCommand(listener: (command: CaptureCommand) => void): Unsubscribe
+    ready(): void
+    chunk(data: ArrayBuffer): void
+    stopped(): void
+    failed(message: string): void
+  }
 }

@@ -20,11 +20,12 @@ export default defineConfig({
     {
       // Application Electron construite (apps/desktop/out). Sous Linux sans écran : xvfb-run.
       name: 'desktop',
-      testMatch: /desktop\.spec\.ts/,
+      testMatch: /(desktop|recording)\.spec\.ts/,
     },
   ],
   webServer: {
-    command: 'pnpm --filter @sargo/ui preview --port 5181 --strictPort --host 127.0.0.1',
+    command:
+      'pnpm --filter @sargo/ui preview --port 5181 --strictPort --host 127.0.0.1 --bypass-lock',
     url: CATALOGUE_URL,
     reuseExistingServer: !process.env['CI'],
   },

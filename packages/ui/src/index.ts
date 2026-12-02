@@ -1,4 +1,5 @@
 export { cx } from './cx'
+export { nextIndexFromKey } from './components/roving'
 export * from './icons'
 export { Avatar, initialsOf, type AvatarProps, type AvatarSize } from './components/Avatar'
 export { Badge, type BadgeProps } from './components/Badge'
@@ -33,6 +34,7 @@ export {
   type PopoverTriggerProps,
 } from './components/Popover'
 export { Seg, type SegOption, type SegProps } from './components/Seg'
+export { Select, type SelectOption, type SelectProps } from './components/Select'
 export {
   Sidebar,
   SidebarBrand,

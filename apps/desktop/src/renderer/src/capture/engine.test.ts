@@ -1,0 +1,197 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_SETUP } from '../../../shared/recorder'
+import { CaptureEngine, pickMimeType, videoBitrate, type CaptureBridge } from './engine'
+
+class FakeTrack {
+  stopped = false
+  listeners: Record<string, () => void> = {}
+  constructor(readonly kind: 'video' | 'audio') {}
+  stop() {
+    this.stopped = true
+  }
+  getSettings() {
+    return { width: 1920, height: 1080 }
+  }
+  addEventListener(type: string, fn: () => void) {
+    this.listeners[type] = fn
+  }
+}
+
+class FakeStream {
+  constructor(readonly tracks: FakeTrack[]) {}
+  getTracks() {
+    return this.tracks
+  }
+  getVideoTracks() {
+    return this.tracks.filter((t) => t.kind === 'video')
+  }
+  getAudioTracks() {
+    return this.tracks.filter((t) => t.kind === 'audio')
+  }
+}
+
+class FakeRecorder {
+  static last: FakeRecorder
+  static isTypeSupported = (t: string) => t.includes('vp9')
+  state: 'inactive' | 'recording' | 'paused' = 'inactive'
+  ondataavailable: ((e: { data: Blob }) => void) | null = null
+  onstop: (() => void) | null = null
+  onerror: (() => void) | null = null
+  constructor(
+    readonly stream: FakeStream,
+    readonly options: MediaRecorderOptions,
+  ) {
+    FakeRecorder.last = this
+  }
+  start() {
+    this.state = 'recording'
+  }
+  pause() {
+    this.state = 'paused'
+  }
+  resume() {
+    this.state = 'recording'
+  }
+  emit(bytes: number[]) {
+    this.ondataavailable?.({ data: new Blob([new Uint8Array(bytes)]) })
+  }
+  stop() {
+    this.state = 'inactive'
+    this.emit([99])
+    this.onstop?.()
+  }
+}
+
+function bridge() {
+  const events: string[] = []
+  const b: CaptureBridge = {
+    ready: () => events.push('ready'),
+    chunk: (d) => events.push(`chunk:${new Uint8Array(d).join(',')}`),
+    stopped: () => events.push('stopped'),
+    failed: (m) => events.push(`failed:${m}`),
+    sourceEnded: () => events.push('ended'),
+  }
+  return { b, events }
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 10))
+
+beforeEach(() => {
+  vi.stubGlobal('MediaStream', FakeStream)
+  vi.stubGlobal('MediaRecorder', FakeRecorder)
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('CaptureEngine', () => {
+  it('écran + micro : morceaux transmis dans l’ordre, « stopped » après le dernier', async () => {
+    const { b, events } = bridge()
+    const calls: MediaStreamConstraints[] = []
+    const media = {
+      getUserMedia: vi.fn(async (c: MediaStreamConstraints) => {
+        calls.push(c)
+        return new FakeStream([
+          new FakeTrack(c.video ? 'video' : 'audio'),
+        ]) as unknown as MediaStream
+      }),
+    }
+    const engine = new CaptureEngine(b, media)
+    await engine.handle({ type: 'prepare', setup: DEFAULT_SETUP, sourceId: 'screen:1:0' })
+    expect(events).toEqual(['ready'])
+    expect(JSON.stringify(calls[0]!.video)).toContain('"chromeMediaSourceId":"screen:1:0"')
+    expect(calls[1]!.audio).toMatchObject({ noiseSuppression: true, echoCancellation: true })
+
+    await engine.handle({ type: 'start' })
+    const rec = FakeRecorder.last
+    expect(rec.options.mimeType).toBe('video/webm;codecs=vp9,opus')
+    expect(rec.stream.getTracks().map((t) => t.kind)).toEqual(['video', 'audio'])
+    rec.emit([1])
+    rec.emit([2])
+    await engine.handle({ type: 'pause' })
+    expect(rec.state).toBe('paused')
+    await engine.handle({ type: 'resume' })
+    await engine.handle({ type: 'stop' })
+    await flush()
+    expect(events).toEqual(['ready', 'chunk:1', 'chunk:2', 'chunk:99', 'stopped'])
+    expect(rec.stream.getTracks().every((t) => t.stopped)).toBe(true)
+  })
+
+  it('caméra seule sans micro', async () => {
+    const { b } = bridge()
+    const calls: MediaStreamConstraints[] = []
+    const media = {
+      getUserMedia: vi.fn(async (c: MediaStreamConstraints) => {
+        calls.push(c)
+        return new FakeStream([new FakeTrack('video')]) as unknown as MediaStream
+      }),
+    }
+    const engine = new CaptureEngine(b, media)
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, mode: 'cam', cameraId: 'cam-1', micId: 'none' },
+      sourceId: null,
+    })
+    expect(calls).toHaveLength(1)
+    expect(calls[0]!.video).toMatchObject({ deviceId: { exact: 'cam-1' } })
+  })
+
+  it('« discard » ne transmet rien', async () => {
+    const { b, events } = bridge()
+    const media = {
+      getUserMedia: async () => new FakeStream([new FakeTrack('video')]) as unknown as MediaStream,
+    }
+    const engine = new CaptureEngine(b, media)
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, micId: 'none' },
+      sourceId: 's',
+    })
+    await engine.handle({ type: 'start' })
+    await engine.handle({ type: 'discard' })
+    await flush()
+    expect(events).toEqual(['ready'])
+  })
+
+  it('erreur d’accès : message compréhensible', async () => {
+    const { b, events } = bridge()
+    const media = {
+      getUserMedia: async () => {
+        throw new DOMException('busy', 'NotReadableError')
+      },
+    }
+    await new CaptureEngine(b, media).handle({
+      type: 'prepare',
+      setup: DEFAULT_SETUP,
+      sourceId: 's',
+    })
+    expect(events).toEqual([
+      'failed:La caméra ou le micro est déjà utilisé par une autre application.',
+    ])
+  })
+
+  it('source disparue pendant l’enregistrement : arrêt propre', async () => {
+    const { b, events } = bridge()
+    const track = new FakeTrack('video')
+    const media = { getUserMedia: async () => new FakeStream([track]) as unknown as MediaStream }
+    const engine = new CaptureEngine(b, media)
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, micId: 'none' },
+      sourceId: 's',
+    })
+    await engine.handle({ type: 'start' })
+    track.listeners['ended']!()
+    expect(events).toContain('ended')
+  })
+})
+
+describe('format et débit', () => {
+  it('choisit le premier format pris en charge', () => {
+    expect(pickMimeType((t) => t === 'video/webm')).toBe('video/webm')
+    expect(pickMimeType(() => false)).toBeUndefined()
+  })
+  it('≈ 8 Mb/s en 1080p, borné', () => {
+    expect(videoBitrate(1920, 1080)).toBe(8_087_040)
+    expect(videoBitrate(320, 240)).toBe(2_500_000)
+    expect(videoBitrate(5120, 2880)).toBe(16_000_000)
+  })
+})

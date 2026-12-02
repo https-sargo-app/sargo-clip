@@ -20,6 +20,8 @@ mac:
   target: dmg
   category: public.app-category.productivity
   hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
   # Notarisation activée à l'étape 5, quand le compte développeur Apple sera fourni.
   notarize: false
   extendInfo:

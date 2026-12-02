@@ -3,6 +3,14 @@ export const routes = {
   catalogue: '/catalogue',
   bibliotheque: '/bibliotheque',
   enregistreur: '/enregistreur',
+  /** Écran 2, découpé en fenêtres flottantes. */
+  enregistreurCompteARebours: '/enregistreur/compte-a-rebours',
+  enregistreurControles: '/enregistreur/controles',
+  enregistreurBulle: '/enregistreur/bulle',
+  enregistreurCapture: '/enregistreur/capture',
+  enregistreurPret: '/enregistreur/pret',
+  /** Écran 18. */
+  lanceur: '/lanceur',
   video: (id: string) => `/video/${encodeURIComponent(id)}`,
   sousTitres: (id: string) => `/video/${encodeURIComponent(id)}/sous-titres`,
   montage: (id: string) => `/video/${encodeURIComponent(id)}/montage`,

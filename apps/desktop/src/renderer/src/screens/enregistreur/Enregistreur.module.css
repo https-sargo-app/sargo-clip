@@ -1,0 +1,372 @@
+/* design/app/Enregistreur.dc.html */
+
+/* ——— Compte à rebours ——— */
+.scrim {
+  outline: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.42);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.scrimButton {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.cdStack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.cdCircle {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 24px 48px -12px rgba(10, 10, 10, 0.5);
+}
+.cdRing {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.cdRing circle:last-child {
+  transition: stroke-dashoffset 0.9s linear;
+}
+.cdCount {
+  position: relative;
+  font-size: 72px;
+  line-height: 72px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.cdSub {
+  position: relative;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sc-color-text-disabled);
+}
+.cdTip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  font-size: 13px;
+}
+.cdHint {
+  position: absolute;
+  bottom: 96px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--sc-color-surface);
+  pointer-events: none;
+}
+
+/* ——— Barre de contrôle ——— */
+.controlsFrame {
+  display: inline-flex;
+  padding: 24px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 6px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 12px 28px -8px rgba(10, 10, 10, 0.45);
+}
+.pc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sc-radius-md);
+  background: transparent;
+  color: var(--sc-color-surface);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.pc:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.pc:focus-visible,
+.size:focus-visible,
+.cdCircle:focus-visible,
+.closeOnMedia:focus-visible {
+  outline-color: var(--sc-color-surface);
+}
+.stop {
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-record);
+}
+.stop:hover {
+  background: var(--sc-color-record-hover);
+}
+.stopSquare {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--sc-color-surface);
+}
+.time {
+  min-width: 48px;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0 6px;
+}
+
+/* ——— Bulle caméra ——— */
+.bubbleFrame {
+  position: fixed;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.bubble {
+  position: relative;
+  touch-action: none;
+}
+.bubbleFace {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--sc-color-text);
+  box-shadow:
+    0 0 0 4px var(--sc-color-surface),
+    0 16px 32px -8px rgba(10, 10, 10, 0.35);
+  overflow: hidden;
+  cursor: grab;
+}
+.bubbleFace:active {
+  cursor: grabbing;
+}
+.bubbleVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sizes {
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-ink);
+  box-shadow: 0 4px 12px rgba(10, 10, 10, 0.24);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.bubble:hover .sizes,
+.bubble:focus-within .sizes {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.size {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--sc-radius-pill);
+  background: transparent;
+  color: var(--sc-color-border-strong);
+  font: 500 11px/1 var(--sc-font-family);
+  cursor: pointer;
+}
+.size:hover {
+  color: var(--sc-color-surface);
+}
+.size[aria-pressed='true'] {
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+}
+
+/* ——— Vidéo prête ——— */
+.readyFrame {
+  padding: 24px;
+}
+.dialog {
+  outline: none;
+  width: 448px;
+  overflow: hidden;
+  background: var(--sc-color-surface);
+  border-radius: var(--sc-radius-dialog);
+  box-shadow: var(--sc-shadow-dialog);
+}
+.preview {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  background: var(--sc-color-thumb);
+  border-bottom: 1px solid var(--sc-color-border-soft);
+  overflow: hidden;
+}
+.previewPage {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 16%;
+  bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--sc-color-surface);
+  box-shadow:
+    0 0 0 1px rgba(10, 10, 10, 0.06),
+    0 6px 16px -6px rgba(10, 10, 10, 0.12);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.previewPage span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sc-color-divider);
+}
+.previewPage span:first-child {
+  height: 6px;
+  width: 36%;
+  background: var(--sc-color-border-strong);
+}
+.previewPage span:last-child {
+  width: 80%;
+}
+.previewBadge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+.closeOnMedia {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(10, 10, 10, 0.6);
+  color: var(--sc-color-surface);
+}
+.closeOnMedia:hover:not(:disabled) {
+  background: rgba(10, 10, 10, 0.75);
+  color: var(--sc-color-surface);
+}
+.readyBody {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.readyHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.readyTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 17px/24px var(--sc-font-family);
+  letter-spacing: -0.015em;
+}
+.check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.readySub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sc-color-text-subtle);
+}
+.fileField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--sc-color-border);
+  border-radius: var(--sc-radius-field);
+  background: var(--sc-color-surface-subtle);
+  color: var(--sc-color-text-subtle);
+}
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sc-color-ink);
+}
+.progressRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.progress {
+  height: 4px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-border);
+  overflow: hidden;
+}
+.progressFill {
+  height: 100%;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-ink);
+  transition: width 0.4s ease;
+}
+.progressText {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sc-color-text-subtle);
+}
+.again {
+  align-self: center;
+}

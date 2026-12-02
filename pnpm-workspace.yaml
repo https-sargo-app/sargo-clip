@@ -5,4 +5,5 @@ packages:
   - packages/*
 
 onlyBuiltDependencies:
+  - ffmpeg-static
   - esbuild

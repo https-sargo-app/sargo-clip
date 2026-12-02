@@ -20,6 +20,8 @@ import {
   IconGrid,
   IconHome,
   IconLibrary,
+  IconMic,
+  IconMonitor,
   IconLink,
   IconList,
   IconMore,
@@ -36,6 +38,7 @@ import {
   Pill,
   Popover,
   Seg,
+  Select,
   Sidebar,
   SidebarBrand,
   SidebarDivider,
@@ -59,6 +62,7 @@ const SECTIONS = [
   ['field', 'Field'],
   ['tabs', 'Tabs'],
   ['seg', 'Seg'],
+  ['select', 'Select'],
   ['chip', 'Chip'],
   ['switch', 'Switch'],
   ['card', 'Card'],
@@ -133,6 +137,8 @@ export function Catalogue() {
   const [tab, setTab] = useState<'videos' | 'captures' | 'archives'>('videos')
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [quality, setQuality] = useState<'720' | '1080' | '4k'>('1080')
+  const [mic, setMic] = useState<string | null>('usb')
+  const [zone, setZone] = useState<string | null>('screen-1')
   const [chip, setChip] = useState<'all' | 'mine' | 'shared'>('all')
   const [switches, setSwitches] = useState({ captions: true, silences: false })
   const [dialog, setDialog] = useState<null | 'rename' | 'delete'>(null)
@@ -303,6 +309,37 @@ export function Catalogue() {
                 ]}
               />
             </Row>
+          </Section>
+
+          <Section
+            id="select"
+            title="Select"
+            source="Lanceur.dc.html · .row-link · Enregistreur.dc.html · .opt"
+          >
+            <div className={s.grid2} style={{ maxWidth: 680 }}>
+              <Select
+                label="Zone"
+                icon={<IconMonitor />}
+                value={zone}
+                onChange={setZone}
+                options={[
+                  { value: 'screen-1', label: 'Plein écran · Écran intégré' },
+                  { value: 'screen-2', label: 'Plein écran · Écran 2' },
+                  { value: 'window-1', label: 'Fenêtre · Navigateur' },
+                ]}
+              />
+              <Select
+                label="Micro"
+                icon={<IconMic />}
+                value={mic}
+                onChange={setMic}
+                options={[
+                  { value: 'builtin', label: 'Micro intégré' },
+                  { value: 'usb', label: 'Micro USB' },
+                  { value: 'none', label: 'Pas de micro' },
+                ]}
+              />
+            </div>
           </Section>
 
           <Section id="chip" title="Chip" source="Main.dc.html · .chip">

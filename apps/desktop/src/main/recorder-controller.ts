@@ -1,0 +1,275 @@
+import type { CaptureCommand, RecorderCommand } from '../shared/ipc'
+import {
+  initialRecorderState,
+  isBusyPhase,
+  isRecordingPhase,
+  needsCamera,
+  recorderReducer,
+  type BubbleSize,
+  type LocalRecording,
+  type RecorderAction,
+  type RecorderState,
+  type RecordingSetup,
+} from '../shared/recorder'
+
+/** Écriture des morceaux WebM (voir ChunkWriter). */
+export interface ChunkSink {
+  readonly path: string
+  write(data: ArrayBuffer): Promise<void>
+  close(): Promise<void>
+  discard(): Promise<void>
+}
+
+/** Effets de bord, injectés pour pouvoir tester l'orchestration sans Electron. */
+export interface RecorderEffects {
+  now(): number
+  broadcast(state: RecorderState): void
+  saveSetup(setup: RecordingSetup): Promise<void>
+  /** Source réellement capturée (écran principal si aucune) et écran où placer les contrôles. */
+  resolveTarget(
+    setup: RecordingSetup,
+  ): Promise<{ sourceId: string | null; displayId: number | null }>
+  capture(command: CaptureCommand): void
+  ui: {
+    showLauncher(): void
+    hideLauncher(): void
+    showCountdown(displayId: number | null): void
+    hideCountdown(): void
+    showBubble(displayId: number | null, size: BubbleSize): void
+    resizeBubble(size: BubbleSize): void
+    showControls(): void
+    hideRecordingUi(): void
+    showReady(): void
+    hideReady(): void
+    setTrayRecording(recording: boolean): void
+  }
+  /** Fichier temporaire WebM d'une prise, et nom de base du MP4 final. */
+  newSession(createdAt: Date): { id: string; sink: ChunkSink; mp4Path: string; fileName: string }
+  transcode(
+    input: string,
+    output: string,
+    durationMs: number,
+    onProgress: (r: number) => void,
+  ): Promise<void>
+  removeFile(path: string): Promise<void>
+  saveRecording(recording: LocalRecording): Promise<void>
+}
+
+/** Délai maximal entre « Arrêter » et la remise du dernier morceau par la fenêtre de capture. */
+export const STOP_TIMEOUT_MS = 15_000
+
+interface Session {
+  id: string
+  sink: ChunkSink
+  mp4Path: string
+  fileName: string
+  createdAt: Date
+  writes: Promise<void>
+}
+
+/**
+ * Orchestration d'un enregistrement : compte à rebours, capture, pause, arrêt,
+ * conversion MP4. Le processus principal est la seule source de vérité de l'état.
+ */
+export class RecorderController {
+  private state: RecorderState = initialRecorderState
+  private ticker: ReturnType<typeof setInterval> | null = null
+  private stopTimer: ReturnType<typeof setTimeout> | null = null
+  private session: Session | null = null
+  private displayId: number | null = null
+
+  constructor(private readonly fx: RecorderEffects) {}
+
+  getState(): RecorderState {
+    return this.state
+  }
+
+  async start(setup: RecordingSetup): Promise<void> {
+    if (isBusyPhase(this.state.phase)) return
+    this.fx.ui.hideReady()
+    await this.fx.saveSetup(setup)
+    const target = await this.fx.resolveTarget(setup)
+    if (isBusyPhase(this.state.phase)) return
+    this.displayId = target.displayId
+    const effective = { ...setup, sourceId: target.sourceId }
+    this.dispatch({ type: 'start', setup: effective })
+    this.fx.ui.hideLauncher()
+    this.fx.ui.showCountdown(target.displayId)
+    if (needsCamera(setup.mode)) this.fx.ui.showBubble(target.displayId, this.state.bubbleSize)
+    this.fx.capture({ type: 'prepare', setup: effective, sourceId: target.sourceId })
+    this.ticker = setInterval(() => this.dispatch({ type: 'tick', now: this.fx.now() }), 1000)
+  }
+
+  /** Raccourci global : démarrer, passer le compte à rebours ou arrêter. */
+  async toggle(savedSetup: () => Promise<RecordingSetup>): Promise<void> {
+    const { phase } = this.state
+    if (phase === 'countdown') return this.command('skipCountdown')
+    if (isRecordingPhase(phase)) return this.command('stop')
+    if (phase === 'idle' || phase === 'done' || phase === 'error')
+      return this.start(await savedSetup())
+  }
+
+  async command(command: RecorderCommand): Promise<void> {
+    const now = this.fx.now()
+    switch (command) {
+      case 'skipCountdown':
+        return this.dispatch({ type: 'skipCountdown', now })
+      case 'toggleCountdownPause':
+        return this.dispatch({ type: 'toggleCountdownPause' })
+      case 'pause':
+        return this.dispatch({ type: 'pause', now })
+      case 'resume':
+        return this.dispatch({ type: 'resume', now })
+      case 'stop':
+        return this.dispatch({ type: 'stop', now })
+      case 'restart':
+      case 'cancel': {
+        const { phase } = this.state
+        if (phase === 'finishing' || phase === 'processing') return
+        await this.abandon()
+        this.fx.ui.showLauncher()
+        return
+      }
+      case 'dismiss':
+        if (this.state.phase === 'done' || this.state.phase === 'error') {
+          this.dispatch({ type: 'reset' })
+          this.fx.ui.hideReady()
+        }
+        return
+    }
+  }
+
+  setBubbleSize(size: BubbleSize) {
+    this.dispatch({ type: 'setBubbleSize', size })
+    this.fx.ui.resizeBubble(size)
+  }
+
+  onCaptureReady() {
+    this.dispatch({ type: 'captureReady', now: this.fx.now() })
+  }
+
+  onChunk(data: ArrayBuffer) {
+    const s = this.session
+    if (!s || !(isRecordingPhase(this.state.phase) || this.state.phase === 'finishing')) return
+    s.writes = s.writes.then(() => s.sink.write(data))
+  }
+
+  async onCaptureStopped(): Promise<void> {
+    const s = this.session
+    if (this.state.phase !== 'finishing' || !s) return
+    this.clearStopTimer()
+    this.dispatch({ type: 'captureStopped' })
+    const durationMs = this.state.timing.accumulatedMs
+    try {
+      await s.writes
+      await s.sink.close()
+      await this.fx.transcode(s.sink.path, s.mp4Path, durationMs, (value) =>
+        this.dispatch({ type: 'progress', value }),
+      )
+      await this.fx.removeFile(s.sink.path)
+      const recording: LocalRecording = {
+        id: s.id,
+        filePath: s.mp4Path,
+        fileName: s.fileName,
+        createdAt: s.createdAt.toISOString(),
+        durationMs,
+      }
+      await this.fx.saveRecording(recording)
+      this.session = null
+      this.dispatch({ type: 'done', result: { ...recording } })
+    } catch (err) {
+      // Le WebM est conservé : la prise n'est pas perdue si la conversion échoue.
+      this.session = null
+      this.fail(
+        `La conversion de la vidéo a échoué. ${err instanceof Error ? err.message : ''}`.trim(),
+      )
+    }
+  }
+
+  onCaptureFailed(message: string) {
+    if (!isBusyPhase(this.state.phase)) return
+    void this.abandon().then(() => {
+      this.dispatch({ type: 'fail', error: message })
+      this.fx.ui.showLauncher()
+    })
+  }
+
+  private fail(error: string) {
+    this.dispatch({ type: 'fail', error })
+    this.fx.ui.hideReady()
+    this.fx.ui.showLauncher()
+  }
+
+  /** Abandonne la prise en cours : capture arrêtée, fichier supprimé, fenêtres fermées. */
+  private async abandon() {
+    this.clearTicker()
+    this.clearStopTimer()
+    this.fx.capture({ type: 'discard' })
+    this.fx.ui.hideRecordingUi()
+    this.fx.ui.hideReady()
+    this.fx.ui.setTrayRecording(false)
+    const s = this.session
+    this.session = null
+    this.dispatch({ type: 'reset' })
+    if (s) await s.writes.catch(() => undefined).then(() => s.sink.discard())
+  }
+
+  private dispatch(action: RecorderAction) {
+    const prev = this.state
+    const next = recorderReducer(prev, action)
+    if (next === prev) return
+    this.state = next
+    this.fx.broadcast(next)
+    this.react(prev, next)
+  }
+
+  /** Effets liés aux changements de phase. */
+  private react(prev: RecorderState, next: RecorderState) {
+    if (prev.phase === 'countdown' && next.phase === 'recording') {
+      this.clearTicker()
+      this.fx.ui.hideCountdown()
+      const createdAt = new Date(this.fx.now())
+      const { id, sink, mp4Path, fileName } = this.fx.newSession(createdAt)
+      this.session = { id, sink, mp4Path, fileName, createdAt, writes: Promise.resolve() }
+      this.fx.capture({ type: 'start' })
+      this.fx.ui.showControls()
+      this.fx.ui.setTrayRecording(true)
+    } else if (prev.phase === 'recording' && next.phase === 'paused') {
+      this.fx.capture({ type: 'pause' })
+    } else if (prev.phase === 'paused' && next.phase === 'recording') {
+      this.fx.capture({ type: 'resume' })
+    } else if (next.phase === 'finishing' && prev.phase !== 'finishing') {
+      this.fx.capture({ type: 'stop' })
+      this.fx.ui.hideRecordingUi()
+      this.fx.ui.setTrayRecording(false)
+      this.fx.ui.showReady()
+      this.stopTimer = setTimeout(() => {
+        // Le WebM déjà écrit est fermé et conservé sur le disque.
+        const s = this.session
+        this.session = null
+        this.fx.capture({ type: 'discard' })
+        void s?.writes.catch(() => undefined).then(() => s.sink.close())
+        this.fail('L’enregistrement ne s’est pas terminé correctement.')
+      }, STOP_TIMEOUT_MS)
+    }
+    if (next.phase === 'error' || next.phase === 'idle') {
+      this.clearTicker()
+      this.clearStopTimer()
+    }
+  }
+
+  private clearTicker() {
+    if (this.ticker) clearInterval(this.ticker)
+    this.ticker = null
+  }
+
+  private clearStopTimer() {
+    if (this.stopTimer) clearTimeout(this.stopTimer)
+    this.stopTimer = null
+  }
+
+  /** Écran choisi pour les fenêtres de l'enregistrement en cours. */
+  get targetDisplayId(): number | null {
+    return this.displayId
+  }
+}

@@ -1,0 +1,94 @@
+/* Ligne du lanceur (Lanceur.dc.html · .row-link) et liste d'options (Enregistreur.dc.html · .opt) */
+.anchor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--sc-color-border-soft);
+  border-radius: var(--sc-radius-field);
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  background: var(--sc-color-surface-muted);
+}
+.trigger:disabled {
+  cursor: not-allowed;
+  color: var(--sc-color-text-disabled);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 16px;
+}
+.label {
+  font-size: 11px;
+  color: var(--sc-color-text-subtle);
+}
+.value {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: var(--sc-radius-card);
+  background: var(--sc-color-surface);
+  box-shadow: var(--sc-shadow-popover);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--sc-radius-md);
+  background: transparent;
+  font: 400 13px/18px var(--sc-font-family);
+  color: var(--sc-color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.option:hover,
+.option:focus-visible {
+  background: var(--sc-color-surface-muted);
+}
+.option:focus-visible {
+  outline-offset: -2px;
+}
+.optionLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
