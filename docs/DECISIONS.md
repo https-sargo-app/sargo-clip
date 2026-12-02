@@ -22,3 +22,20 @@
 - Étape 3 (partage, page client, commentaires, réactions, vues, notifications, profil) : ces fonctions supposent un serveur. Sans serveur, le partage se limite au fichier vidéo (copier, exporter, envoyer). À redéfinir avec Sargo Digital.
 - Étape 4 (IA) : dépend de Q1.
 - Étape 5 : captures annotées, réglages (sans rôles ni membres), installateurs signés, mises à jour automatiques, landing page.
+
+## 2 décembre 2026 — Étape 3 : partage local
+
+**Décidé par Sargo Digital :** le partage se fait sans serveur, en transmettant le fichier ; la version allégée est en **720p**.
+
+**Réalisé :**
+- Dialogue « Partager la vidéo » (page vidéo, menu « … » des cartes, « Vidéo prête ») :
+  - qualité **Originale** ou **Optimisée · 720p** (H.264 CRF 28, son AAC 96 kb/s, jamais agrandie), préparée une fois puis gardée en cache ;
+  - alerte au-delà de 25 Mo (limite courante des pièces jointes) ;
+  - **Copier la vidéo** (presse-papiers au format du système) ;
+  - **glisser la miniature** vers un e-mail ou une conversation ;
+  - **Partager…** : feuille de partage de macOS (AirDrop, Mail, Messages) ; ailleurs, affichage du fichier dans l'explorateur ;
+  - **Exporter…** vers l'emplacement choisi ;
+  - **Dossier de partage** : un dossier synchronisé (OneDrive, Google Drive, Dropbox, iCloud) choisi une fois ; l'utilisateur récupère ensuite le lien depuis son service.
+- Les fichiers partagés portent le titre de la vidéo (« Démonstration du produit (720p).mp4 »).
+
+**Non retenu pour l'instant :** intégration directe avec Google Drive ou OneDrive (lien automatique) ; page de partage HTML autonome (à envisager avec l'étape 4, sous-titres et chapitres).

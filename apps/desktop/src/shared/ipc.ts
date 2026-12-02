@@ -4,6 +4,7 @@
  */
 import type { ApiOperation, ApiOperations, ApiResult } from './api-ops'
 import type { ImportResult } from './library'
+import type { ShareFile, ShareInfo, ShareQuality, ShareResult } from './share'
 import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
 import type {
   BubbleSize,
@@ -65,6 +66,16 @@ export interface IpcInvokeContract {
   'api:call': { args: [op: ApiOperation, args: unknown[]]; result: ApiResult<unknown> }
   /** « Importer une vidéo » : sélecteur de fichiers du système. */
   'library:pick': { args: []; result: ImportResult }
+  /** Partage local (étape 3). */
+  'share:info': { args: [videoId: string]; result: ShareInfo }
+  /** Prépare le fichier (720p : conversion, avec événements « share:progress »). */
+  'share:prepare': { args: [videoId: string, quality: ShareQuality]; result: ShareFile }
+  'share:copy': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
+  /** Feuille de partage de macOS (AirDrop, Mail…) ; ailleurs, affiche le fichier dans l'explorateur. */
+  'share:system': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
+  'share:export': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
+  'share:toFolder': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
+  'share:chooseFolder': { args: []; result: string | null }
   /** Ouvre la fenêtre principale sur une route (`/video/…`, `/bibliotheque`…). */
   'window:openRoute': { args: [route: string]; result: void }
   /** Ouvre le lanceur (bouton « Enregistrer une vidéo »). */
@@ -75,6 +86,8 @@ export interface IpcInvokeContract {
 
 /** Messages sans réponse des fenêtres vers `main` (`ipcRenderer.send`). */
 export interface IpcSendContract {
+  /** Début d'un glisser-déposer de la vidéo hors de l'application. */
+  'share:drag': [videoId: string, quality: ShareQuality]
   'capture:ready': []
   'capture:chunk': [data: ArrayBuffer]
   'capture:stopped': []
@@ -87,6 +100,7 @@ export interface IpcEventContract {
   'capture:command': [command: CaptureCommand]
   /** La bibliothèque a changé (ajout, renommage, corbeille…) : les listes se rechargent. */
   'library:changed': []
+  'share:progress': [videoId: string, quality: ShareQuality, ratio: number]
   'app:navigate': [route: string]
 }
 
@@ -135,6 +149,19 @@ export interface SargoApi {
     /** Fichiers déposés sur la page (glisser-déposer). */
     importFiles(files: File[]): Promise<ImportResult>
     pick(): Promise<ImportResult>
+  }
+  share: {
+    info(videoId: string): Promise<ShareInfo>
+    prepare(videoId: string, quality: ShareQuality): Promise<ShareFile>
+    onProgress(
+      listener: (videoId: string, quality: ShareQuality, ratio: number) => void,
+    ): Unsubscribe
+    copy(videoId: string, quality: ShareQuality): Promise<ShareResult>
+    system(videoId: string, quality: ShareQuality): Promise<ShareResult>
+    exportFile(videoId: string, quality: ShareQuality): Promise<ShareResult>
+    toFolder(videoId: string, quality: ShareQuality): Promise<ShareResult>
+    chooseFolder(): Promise<string | null>
+    startDrag(videoId: string, quality: ShareQuality): void
   }
   onNavigate(listener: (route: string) => void): Unsubscribe
   window: {

@@ -50,11 +50,11 @@ pnpm e2e            # Playwright : catalogue (navigateur) + application Electron
 - Sous Linux sans écran, préfixer `pnpm e2e` par `xvfb-run -a`.
 - `design/tokens.json` est la source des couleurs, rayons, hauteurs et ombres : `pnpm tokens` régénère `packages/ui/src/tokens.css`. Les valeurs présentes dans les maquettes mais absentes de `tokens.json` sont isolées dans `packages/ui/tokens.extra.json`.
 
-| Dossier        | Rôle                                                                                                                                                      | État                                        |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue | Étape 0 ✔                                   |
-| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15)    | Étapes 1–2 — à valider sur Windows et macOS |
-| `web/landing`  | Landing page                                                                                                                                              | Socle — étape 5                             |
+| Dossier        | Rôle                                                                                                                                                                                                                       | État                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue                                                                  | Étape 0 ✔                                   |
+| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15), partage local (copier, glisser, export, 720p, dossier synchronisé) | Étapes 1–3 — à valider sur Windows et macOS |
+| `web/landing`  | Landing page                                                                                                                                                                                                               | Socle — étape 5                             |
 
 ## Licence
 

@@ -28,6 +28,30 @@ const isLocalRecording = (v: unknown): v is LocalRecording =>
 const isRecordingList = (v: unknown): v is LocalRecording[] =>
   Array.isArray(v) && v.every(isLocalRecording)
 
+export interface AppSettings {
+  /** Dossier synchronisé où « Envoyer vers mon dossier de partage » copie les vidéos. */
+  shareFolder: string | null
+}
+
+const isSettings = (v: unknown): v is AppSettings =>
+  isObject(v) && (v['shareFolder'] === null || typeof v['shareFolder'] === 'string')
+
+/** Réglages de l'application (écran 9 à l'étape 5). */
+export class SettingsStore {
+  private readonly path: string
+  constructor(userData: string) {
+    this.path = join(userData, 'reglages.json')
+  }
+  get(): Promise<AppSettings> {
+    return readJson(this.path, { shareFolder: null }, isSettings)
+  }
+  async update(patch: Partial<AppSettings>): Promise<AppSettings> {
+    const next = { ...(await this.get()), ...patch }
+    await writeJson(this.path, next)
+    return next
+  }
+}
+
 /** Derniers réglages du lanceur (mode, sources, réduction du bruit). */
 export class SetupStore {
   private readonly path: string

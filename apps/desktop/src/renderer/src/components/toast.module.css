@@ -3,7 +3,7 @@
   left: 50%;
   top: 24px;
   transform: translateX(-50%);
-  z-index: 60;
+  z-index: 80; /* au-dessus des dialogues (70) */
   display: flex;
   align-items: center;
   gap: 12px;

@@ -216,3 +216,10 @@ export const IconFullscreen = makeIcon(
   'Fullscreen',
   <path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4" />,
 )
+/** Partager (envoi vers une autre application). */
+export const IconShare = makeIcon(
+  'Share',
+  <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
+)
+/** Télécharger / exporter (Video.dc.html · onglet de téléchargement). */
+export const IconDownload = makeIcon('Download', <path d="M12 4v11M7 10l5 5 5-5M4 20h16" />)

@@ -9,6 +9,7 @@ import {
   IconMore,
   IconPencil,
   IconPlay,
+  IconShare,
   IconTrash,
   Menu,
   MenuItem,
@@ -22,6 +23,7 @@ import { routes } from '../routes'
 import s from './VideoCard.module.css'
 
 export interface VideoCardActions {
+  share?: (v: VideoDto) => void
   rename?: (v: VideoDto) => void
   move?: (v: VideoDto) => void
   duplicate?: (v: VideoDto) => void
@@ -95,6 +97,11 @@ export function VideoCard({ video: v, actions = {}, selected, onToggleSelect }: 
               </Button>
             )}
           >
+            {actions.share && (
+              <MenuItem icon={<IconShare />} onSelect={() => actions.share!(v)}>
+                Partager…
+              </MenuItem>
+            )}
             {actions.rename && (
               <MenuItem icon={<IconPencil />} onSelect={() => actions.rename!(v)}>
                 Renommer

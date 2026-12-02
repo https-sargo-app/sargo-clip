@@ -25,6 +25,8 @@ let app: ElectronApplication
 let dataDir: string
 let videosDir: string
 let inbox: string
+let exportDir: string
+let shareDir: string
 const logs: string[] = []
 
 test.describe.configure({ mode: 'serial' })
@@ -33,6 +35,8 @@ test.beforeAll(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'sargo-data-'))
   videosDir = mkdtempSync(join(tmpdir(), 'sargo-videos-'))
   inbox = mkdtempSync(join(tmpdir(), 'sargo-import-'))
+  exportDir = mkdtempSync(join(tmpdir(), 'sargo-export-'))
+  shareDir = mkdtempSync(join(tmpdir(), 'OneDrive-'))
   const args = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', appDir]
   if (process.platform === 'linux' && process.getuid?.() === 0) args.unshift('--no-sandbox')
   app = await electron.launch({
@@ -42,6 +46,9 @@ test.beforeAll(async () => {
       SARGO_E2E: '1',
       SARGO_USER_DATA: dataDir,
       SARGO_RECORDINGS_DIR: videosDir,
+      // Dialogues natifs remplacés par ces dossiers (mode test).
+      SARGO_E2E_SAVE_DIR: exportDir,
+      SARGO_E2E_SHARE_FOLDER: shareDir,
     },
   })
   app.on('window', (page) => {
@@ -51,7 +58,8 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await app?.close()
-  for (const d of [dataDir, videosDir, inbox]) rmSync(d, { recursive: true, force: true })
+  for (const d of [dataDir, videosDir, inbox, exportDir, shareDir])
+    rmSync(d, { recursive: true, force: true })
 })
 
 async function windowFor(route: string | RegExp, timeout = 15_000): Promise<Page> {
@@ -115,8 +123,13 @@ test('enregistrer → la vidéo apparaît dans la bibliothèque et se lit locale
     )
     .toBe(640)
 
-  await ready.getByRole('button', { name: 'Ouvrir la vidéo' }).click()
-  await expect.poll(() => main.url()).toMatch(/#\/video\/[0-9a-f-]{36}$/)
+  // « Partager » ouvre la page vidéo avec le dialogue de partage (étape 3).
+  await ready.getByRole('button', { name: 'Partager' }).click()
+  await expect.poll(() => main.url()).toMatch(/#\/video\/[0-9a-f-]{36}\?partager=1$/)
+  const dialog = main.getByRole('dialog', { name: 'Partager la vidéo' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Fermer' }).click()
+  await expect(dialog).toBeHidden()
   const video = main.locator('video')
   expect(await video.getAttribute('src')).toMatch(/^sargo-media:\/\/video\//)
   await expect
@@ -174,6 +187,58 @@ test('renommer, dossier, archiver, supprimer avec annulation', async () => {
   await expect(main.getByText('Aucune vidéo pour l’instant')).toBeVisible()
   await main.getByRole('status').getByRole('button', { name: 'Annuler' }).click()
   await expect(main.getByRole('link', { name: 'Démonstration du produit' }).first()).toBeVisible()
+})
+
+test('partage local (étape 3) : 720p, export, copier, dossier de partage', async () => {
+  const main = await mainWindow()
+  await main.getByRole('button', { name: 'Actions pour « Démonstration du produit »' }).click()
+  await main.getByRole('menuitem', { name: 'Partager…' }).click()
+  const dialog = main.getByRole('dialog', { name: 'Partager la vidéo' })
+  await expect(dialog.getByRole('radio', { name: /^Originale · [\d,]+ Mo$/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+
+  // Version 720p : vraie conversion, poids affiché une fois prête.
+  await dialog.getByRole('radio', { name: /^Optimisée · 720p/ }).click()
+  await expect(dialog.getByRole('radio', { name: /^Optimisée · 720p · [\d,]+ Mo$/ })).toBeVisible({
+    timeout: 60_000,
+  })
+
+  await dialog.getByRole('button', { name: /^Exporter…/ }).click()
+  await expect(main.getByRole('status').filter({ hasText: 'Vidéo exportée dans' })).toBeVisible()
+  const exported = join(exportDir, 'Démonstration du produit (720p).mp4')
+  expect(existsSync(exported)).toBe(true)
+  const info = spawnSync(ffmpeg, ['-hide_banner', '-i', exported], { encoding: 'utf8' }).stderr
+  expect(info).toMatch(/Video: h264.*\d+x720/)
+
+  // Copier : la vidéo est placée dans le presse-papiers au format du système (Linux : liste d'URI).
+  await dialog.getByRole('button', { name: /^Copier la vidéo/ }).click()
+  await expect(main.getByRole('status').filter({ hasText: 'Vidéo copiée' })).toBeVisible()
+  const copied = await app.evaluate(async ({ clipboard }) => {
+    const [item] = await clipboard.read()
+    if (!item?.types.includes('text/uri-list')) return null
+    return (await item.getType('text/uri-list')).text()
+  })
+  expect(decodeURIComponent(copied ?? '')).toMatch(
+    /^file:\/\/.*\/Démonstration du produit \(720p\)\.mp4\r?\n?$/,
+  )
+
+  // Dossier de partage (synchronisé) : choisi une fois, puis la vidéo y est copiée.
+  await dialog.getByRole('button', { name: /^Choisir un dossier de partage…/ }).click()
+  await expect(
+    main.getByRole('status').filter({ hasText: 'copiez le lien depuis votre service' }),
+  ).toBeVisible()
+  expect(existsSync(join(shareDir, 'Démonstration du produit (720p).mp4'))).toBe(true)
+  await expect(
+    dialog.getByRole('button', { name: /^Envoyer vers mon dossier de partage/ }),
+  ).toBeVisible()
+
+  // Qualité originale : export sous le nom de la vidéo.
+  await dialog.getByRole('radio', { name: /^Originale/ }).click()
+  await dialog.getByRole('button', { name: /^Exporter…/ }).click()
+  await expect.poll(() => existsSync(join(exportDir, 'Démonstration du produit.mp4'))).toBe(true)
+  await dialog.getByRole('button', { name: 'Fermer' }).click()
 })
 
 test('accueil, historique et « À regarder plus tard »', async () => {

@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import type { FolderDto, VideoDto } from '../../../shared/library'
 import { api, errorMessage } from '../api'
 import { refreshData } from '../hooks/useAsync'
+import { ShareDialog } from './ShareDialog'
 import { toast } from './toast'
 import type { VideoCardActions } from './VideoCard'
 
@@ -26,6 +27,7 @@ export interface VideoActionsOptions {
 export function useVideoActions({ folders, update }: VideoActionsOptions) {
   const [dlg, setDlg] = useState<Dlg>(null)
   const [error, setError] = useState<string | null>(null)
+  const [sharing, setSharing] = useState<VideoDto | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const run = async (
@@ -77,6 +79,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
     void run(() => api('videos.update', v.id, { title }), 'Vidéo renommée')
 
   const actions: VideoCardActions = {
+    share: (v) => setSharing(v),
     rename: (v) => setDlg({ kind: 'rename', videos: [v], draft: v.title }),
     move: (v) => setDlg({ kind: 'move', videos: [v], folderId: v.folderId }),
     duplicate: (v) => void run(() => api('videos.duplicate', v.id), 'Vidéo dupliquée'),
@@ -102,6 +105,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
 
   const dialogs: ReactNode = (
     <>
+      {sharing && <ShareDialog key={sharing.id} video={sharing} onClose={() => setSharing(null)} />}
       <Dialog
         open={dlg?.kind === 'rename'}
         onClose={close}
@@ -275,5 +279,5 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
     </>
   )
 
-  return { actions, bulk, dialogs }
+  return { actions, bulk, dialogs, share: setSharing }
 }

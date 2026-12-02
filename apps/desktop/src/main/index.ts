@@ -5,23 +5,27 @@ import {
   dialog,
   globalShortcut,
   ipcMain,
+  clipboard,
+  ClipboardItem,
   Menu,
   nativeImage,
   protocol,
   screen,
   session,
   shell,
+  ShareMenu,
   Tray,
   type Display,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
-import { rm } from 'node:fs/promises'
+import { copyFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { IpcChannel, IpcInvokeContract, IpcSendChannel, IpcSendContract } from '../shared/ipc'
 import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
 import { recordShortcut } from '../shared/shortcuts'
 import type { ApiOperation } from '../shared/api-ops'
+import type { ShareQuality, ShareResult } from '../shared/share'
 import { buildAppInfo } from './app-info'
 import { ChunkWriter } from './chunk-writer'
 import { transcode } from './ffmpeg'
@@ -33,7 +37,8 @@ import { makeThumbnail, probeMedia } from './media-tools'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import { RecorderController } from './recorder-controller'
 import { toCaptureSources } from './sources'
-import { RecordingsStore, SetupStore } from './stores'
+import { clipboardFileFormat, osClipboardType, ShareService, uniqueTarget } from './share'
+import { RecordingsStore, SettingsStore, SetupStore } from './stores'
 import { renderLogoBitmap } from './tray-icon'
 import { showWhenReady, WindowManager } from './windows'
 
@@ -77,7 +82,10 @@ function main() {
     thumbnail: makeThumbnail,
     reveal: (path) => shell.showItemInFolder(path),
     onChange: () => windows.broadcast('library:changed'),
+    onErased: (id) => void shares.remove(id),
   })
+  const shares = new ShareService(join(userData, 'partage'))
+  const settings = new SettingsStore(userData)
   protocol.handle(MEDIA_SCHEME, async (req) => {
     const url = new URL(req.url)
     const path = await library.resolveMedia(url.hostname, url.pathname.slice(1))
@@ -91,6 +99,7 @@ function main() {
     .list()
     .then((legacy) => library.migrate(legacy))
     .then(() => library.purgeTrash())
+    .then(async () => shares.prune(await library.ids()))
     .catch((err: unknown) => console.error(err))
   setInterval(() => void library.purgeTrash().catch(() => undefined), 3_600_000).unref()
 
@@ -343,7 +352,7 @@ function main() {
     showLibrary('/bibliotheque')
   })
   handle('window:openRoute', (_e, route) => {
-    if (!/^\/[\w\-/]*$/.test(route)) return
+    if (!/^\/[\w\-/]*(\?[\w=&-]*)?$/.test(route)) return
     windows.get('launcher')?.hide()
     showLibrary(route)
   })
@@ -387,6 +396,144 @@ function main() {
       : await dialog.showOpenDialog(options)
     return res.canceled ? { imported: 0, rejected: [] } : library.importFiles(res.filePaths)
   })
+  // ——— Partage local (étape 3) ———
+  /** Dialogues natifs remplacés par des chemins fixes pendant les tests de bout en bout. */
+  const e2eSaveDir = process.env['SARGO_E2E'] ? process.env['SARGO_E2E_SAVE_DIR'] : undefined
+  const e2eShareFolder = process.env['SARGO_E2E']
+    ? process.env['SARGO_E2E_SHARE_FOLDER']
+    : undefined
+
+  async function shareFile(
+    event: IpcMainInvokeEvent | IpcMainEvent,
+    id: string,
+    quality: ShareQuality,
+  ) {
+    const src = await library.shareSource(id)
+    return shares.prepare(src, quality, (ratio) => {
+      if (!event.sender.isDestroyed()) event.sender.send('share:progress', id, quality, ratio)
+    })
+  }
+  const fail = (err: unknown): ShareResult => ({
+    ok: false,
+    reason: 'failed',
+    message: err instanceof Error ? err.message : String(err),
+  })
+
+  handle('share:info', async (_e, id) => {
+    const src = await library.shareSource(id)
+    const [original, optimized, prefs] = await Promise.all([
+      shares.prepare(src, 'original'),
+      shares.peek(src, 'optimized'),
+      settings.get(),
+    ])
+    return {
+      original,
+      optimized,
+      shareFolder: prefs.shareFolder,
+      systemShare: process.platform === 'darwin',
+    }
+  })
+  handle('share:prepare', (event, id, quality) => shareFile(event, id, quality))
+  handle('share:copy', async (event, id, quality) => {
+    try {
+      const file = await shareFile(event, id, quality)
+      const { format, data } = clipboardFileFormat(process.platform, file.filePath)
+      // Format natif du système (URL de fichier, liste d'URI…), comme un copier du Finder.
+      await clipboard.write([
+        new ClipboardItem({ [osClipboardType(format)]: new Blob([new Uint8Array(data)]) }),
+      ])
+      return { ok: true, path: file.filePath }
+    } catch (err) {
+      return fail(err)
+    }
+  })
+  handle('share:system', async (event, id, quality) => {
+    try {
+      const file = await shareFile(event, id, quality)
+      const win = BrowserWindow.fromWebContents(event.sender)
+      if (process.platform === 'darwin' && win) {
+        new ShareMenu({ filePaths: [file.filePath] }).popup({ window: win })
+      } else {
+        shell.showItemInFolder(file.filePath)
+      }
+      return { ok: true, path: file.filePath }
+    } catch (err) {
+      return fail(err)
+    }
+  })
+  handle('share:export', async (event, id, quality) => {
+    try {
+      const file = await shareFile(event, id, quality)
+      let target: string | undefined
+      if (e2eSaveDir) target = await uniqueTarget(e2eSaveDir, file.fileName)
+      else {
+        const owner = BrowserWindow.fromWebContents(event.sender)
+        const options: Electron.SaveDialogOptions = {
+          title: 'Exporter la vidéo',
+          defaultPath: join(app.getPath('downloads'), file.fileName),
+          filters: [{ name: 'Vidéo', extensions: [file.fileName.split('.').pop() ?? 'mp4'] }],
+        }
+        const res = owner
+          ? await dialog.showSaveDialog(owner, options)
+          : await dialog.showSaveDialog(options)
+        target = res.canceled ? undefined : res.filePath
+      }
+      if (!target) return { ok: false, reason: 'cancelled' }
+      await copyFile(file.filePath, target)
+      return { ok: true, path: target }
+    } catch (err) {
+      return fail(err)
+    }
+  })
+  async function chooseShareFolder(event: IpcMainInvokeEvent) {
+    let folder: string | null = e2eShareFolder ?? null
+    if (!e2eShareFolder) {
+      const owner = BrowserWindow.fromWebContents(event.sender)
+      const options: Electron.OpenDialogOptions = {
+        title: 'Choisir un dossier de partage',
+        message: 'Choisissez un dossier synchronisé (OneDrive, Google Drive, Dropbox, iCloud…).',
+        properties: ['openDirectory', 'createDirectory'],
+      }
+      const res = owner
+        ? await dialog.showOpenDialog(owner, options)
+        : await dialog.showOpenDialog(options)
+      folder = res.canceled ? null : (res.filePaths[0] ?? null)
+    }
+    if (folder) await settings.update({ shareFolder: folder })
+    return folder
+  }
+  handle('share:chooseFolder', (event) => chooseShareFolder(event))
+  handle('share:toFolder', async (event, id, quality) => {
+    try {
+      const { shareFolder } = await settings.get()
+      if (!shareFolder) return { ok: false, reason: 'no-folder' }
+      const file = await shareFile(event, id, quality)
+      const target = await uniqueTarget(shareFolder, file.fileName)
+      await copyFile(file.filePath, target)
+      return { ok: true, path: target }
+    } catch (err) {
+      return fail(err)
+    }
+  })
+  ipcMain.on('share:drag', (event: IpcMainEvent, id: unknown, quality: unknown) => {
+    if (!windows.isOwn(event.sender) || typeof id !== 'string') return
+    const q: ShareQuality = quality === 'optimized' ? 'optimized' : 'original'
+    void (async () => {
+      const src = await library.shareSource(id)
+      // Le glisser-déposer doit démarrer tout de suite : uniquement un fichier déjà prêt.
+      const file = (await shares.peek(src, q)) ?? (await shares.prepare(src, 'original'))
+      const thumb = src.thumbPath ? nativeImage.createFromPath(src.thumbPath) : null
+      const icon =
+        thumb && !thumb.isEmpty()
+          ? thumb.resize({ width: 128 })
+          : nativeImage.createFromBitmap(renderLogoBitmap({ size: 64, template: false }), {
+              width: 64,
+              height: 64,
+            })
+      event.sender.startDrag({ file: file.filePath, icon })
+    })().catch((err: unknown) => console.error(err))
+  })
+
   handle('window:fit', (event, size) => {
     const kind = windows.kindOf(event.sender)
     const win = kind && windows.get(kind)
