@@ -8,3 +8,8 @@ onlyBuiltDependencies:
   - '@node-rs/argon2'
   - ffmpeg-static
   - esbuild
+
+# Une seule version des types Node : sinon Vitest est installé en double
+# et les assertions de @testing-library/jest-dom ne sont plus typées.
+overrides:
+  '@types/node': ^22.19.0
