@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sargo Clip — Sous-titres</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+a{color:#0A0A0A}a:hover{color:#0A0A0A}
+::placeholder{color:#737373;opacity:1}
+:focus-visible{outline:2px solid #0A0A0A;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{flex:none;display:block}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease,color .12s ease;user-select:none}
+.btn-primary{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,10,10,.24)}
+.btn-primary:hover{background:#262626;border-color:#262626;color:#FFFFFF}
+.btn-secondary{background:#FFFFFF;border-color:#E5E5E5;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.05)}
+.btn-secondary:hover{background:#FAFAFA;border-color:#D4D4D4;color:#0A0A0A}
+.btn-ghost{background:transparent;color:#525252}
+.btn-ghost:hover{background:#F5F5F5;color:#0A0A0A}
+.btn-rec{background:#DC2626;border-color:#DC2626;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(220,38,38,.32)}
+.btn-rec:hover{background:#C81E1E;border-color:#C81E1E;color:#FFFFFF}
+.btn-danger-ghost{background:transparent;color:#B91C1C}
+.btn-danger-ghost:hover{background:#FEF2F2;color:#991B1B}
+.btn-sm{height:32px;padding:0 10px;border-radius:8px;font-size:13px;line-height:18px;gap:6px}
+.btn-lg{height:44px;padding:0 18px;border-radius:12px;font-size:15px}
+.btn-icon{width:40px;padding:0}
+.btn-sm.btn-icon{width:32px;padding:0}
+.btn-block{width:100%}
+.field{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;color:#737373;box-shadow:0 1px 2px rgba(10,10,10,.04);transition:border-color .12s ease,box-shadow .12s ease}
+.field:hover{border-color:#D4D4D4}
+.field:focus-within{border-color:#0A0A0A;box-shadow:0 0 0 3px rgba(10,10,10,.08)}
+.field input,.field textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;padding:0}
+.field-muted{background:#F5F5F5;border-color:transparent;box-shadow:none}
+.field-muted:hover{border-color:#E5E5E5}
+.field-muted:focus-within{background:#FFFFFF}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #EAEAEA}
+.tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;color:#737373;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;cursor:pointer;white-space:nowrap;transition:color .12s ease}
+.tab:hover{color:#0A0A0A}
+.tab[aria-selected="true"]{color:#0A0A0A}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:#0A0A0A}
+.tab .count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F0F0F0;color:#525252;font-size:12px;line-height:20px;text-align:center}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#F0F0F0}
+.seg-item{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#525252;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,color .12s ease,box-shadow .12s ease}
+.seg-item:hover{color:#0A0A0A}
+.seg-item[aria-checked="true"],.seg-item[aria-pressed="true"],.seg-item[aria-selected="true"]{background:#FFFFFF;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.08),0 0 0 1px rgba(10,10,10,.04)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#404040;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.chip:hover{border-color:#D4D4D4;background:#FAFAFA}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF}
+.switch{position:relative;flex:none;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:#D4D4D4;cursor:pointer;transition:background-color .15s ease}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(10,10,10,.24);transition:transform .15s ease}
+.switch[aria-checked="true"]{background:#0A0A0A}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.card{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:12px}
+.card-link{display:flex;text-decoration:none;color:#0A0A0A;transition:border-color .15s ease,box-shadow .15s ease}
+.card-link:hover{border-color:#D4D4D4;box-shadow:0 8px 20px -8px rgba(10,10,10,.14),0 2px 4px -2px rgba(10,10,10,.06)}
+.row-link{transition:background-color .12s ease}
+.row-link:hover{background:#FAFAFA}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:#525252;text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;transition:background-color .12s ease,color .12s ease}
+.nav:hover{background:#F5F5F5;color:#0A0A0A}
+.nav[aria-current="page"]{background:#F0F0F0;color:#0A0A0A}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #E5E5E5;border-bottom-width:2px;border-radius:5px;background:#FFFFFF;color:#525252;font:500 11px/1 Inter,system-ui,sans-serif}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;background:rgba(10,10,10,.78);color:#FFFFFF;font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#F5F5F5;color:#525252;font:500 12px/1 Inter,system-ui,sans-serif}
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:999px;background:#F0F0F0;color:#262626;font-weight:500;letter-spacing:0}
+.eyebrow{font:500 12px/16px Inter,system-ui,sans-serif;color:#737373;letter-spacing:0}
+.label{font:500 12px/16px Inter,system-ui,sans-serif;color:#525252;text-transform:uppercase;letter-spacing:.04em}
+.divider{height:1px;background:#EAEAEA;border:0;margin:0}
+.dialog{background:#FFFFFF;border-radius:16px;box-shadow:0 24px 48px -12px rgba(10,10,10,.28),0 0 0 1px rgba(10,10,10,.06)}
+.popover{background:#FFFFFF;border-radius:16px;box-shadow:0 16px 40px -12px rgba(10,10,10,.24),0 0 0 1px rgba(10,10,10,.06)}
+.scrim{position:absolute;inset:0;background:rgba(10,10,10,.42);backdrop-filter:blur(2px)}
+.menu-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:10px;background:transparent;text-align:left;text-decoration:none;color:#0A0A0A;font:400 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s ease}
+.menu-row:hover{background:#F5F5F5}
+.icon-tile{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:10px;background:#F5F5F5;color:#262626}
+.check{width:16px;height:16px;margin:0;accent-color:#0A0A0A;cursor:pointer}
+.range{width:100%;accent-color:#0A0A0A;cursor:pointer}
+.pc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#FFFFFF;cursor:pointer;transition:background-color .12s ease}
+.pc:hover{background:rgba(255,255,255,.12)}
+.pc[aria-pressed="true"]{background:rgba(255,255,255,.18)}
+.btn-pill{border-radius:999px}
+.side-card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;box-shadow:0 1px 2px rgba(10,10,10,.04);overflow:hidden}
+.side-row{display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;border:0;background:transparent;font:500 13px/18px Inter,system-ui,sans-serif;color:#262626;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s ease}
+.side-row:hover{background:#FAFAFA}
+.fab{position:fixed;left:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font:500 14px/20px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -6px rgba(10,10,10,.45);transition:background-color .12s ease,transform .12s ease}
+.fab:hover{background:#262626;color:#FFFFFF;transform:translateY(-1px)}
+.help{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#262626;box-shadow:0 4px 12px -4px rgba(10,10,10,.2);cursor:pointer}
+.help:hover{background:#FAFAFA}
+
+body{background:#FFFFFF}
+.cap{display:flex;gap:12px;padding:12px;border:1px solid #EAEAEA;border-radius:12px;background:#FFFFFF;transition:border-color .12s ease,box-shadow .12s ease}
+.cap:hover{border-color:#D4D4D4}
+.cap[data-active="true"]{border-color:#0A0A0A;box-shadow:0 0 0 1px #0A0A0A}
+.cap textarea{width:100%;border:0;outline:0;resize:none;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;padding:0}
+.tc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:none;width:44px;padding:0;border:0;background:transparent;font:500 12px/16px Inter,system-ui,sans-serif;color:#737373;font-variant-numeric:tabular-nums;cursor:pointer}
+.tc:hover{color:#0A0A0A}
+.preset{display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid #EAEAEA;border-radius:12px;background:#FFFFFF;font:500 12px/16px Inter,system-ui,sans-serif;color:#404040;cursor:pointer;text-align:left;transition:border-color .12s ease,box-shadow .12s ease}
+.preset:hover{border-color:#D4D4D4}
+.preset[aria-pressed="true"]{border-color:#0A0A0A;box-shadow:0 0 0 1px #0A0A0A;color:#0A0A0A}
+.blk{position:absolute;top:4px;bottom:4px;padding:0 8px;border:0;border-radius:6px;background:#E5E5E5;color:#262626;font:500 11px/1 Inter,system-ui,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background-color .12s ease}
+.blk:hover{background:#D4D4D4}
+.blk[aria-current="true"]{background:#0A0A0A;color:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; font-size: 14px; line-height: 20px; letter-spacing: -0.006em; background: #FFFFFF">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px; padding: 10px 16px; border-bottom: 1px solid #F0F0F0">
+    <a href="Video.dc.html" aria-label="Retour à la vidéo" style="width: 28px; height: 28px; flex: none; border-radius: 8px; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span></a>
+    <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; padding-left: 4px">
+      <h1 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Relance des factures impayées — process complet</h1>
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: #737373"><span style="{{saveDot}}"></span>Sous-titres · {{saveState}}</span>
+    </div>
+    <a href="Video.dc.html" class="btn btn-ghost btn-sm" style="height: 36px">Annuler</a>
+    <button class="btn btn-secondary btn-sm btn-pill" style="height: 36px"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Exporter .srt</button>
+    <a href="Video.dc.html" class="btn btn-primary btn-sm btn-pill" style="height: 36px; padding: 0 16px">Enregistrer et quitter</a>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+    <aside style="flex: 1 1 420px; max-width: 100%; border-right: 1px solid #EAEAEA; display: flex; flex-direction: column">
+      <div style="padding: 16px 20px; border-bottom: 1px solid #EAEAEA">
+        <div class="seg" role="tablist" aria-label="Sous-titres">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+            <button class="seg-item" role="tab" id="{{t.tid}}" aria-controls="{{t.pid}}" tabindex="{{t.ti}}" aria-selected="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{tEdit}}" hint-placeholder-val="{{ true }}">
+        <div role="tabpanel" id="sp-edit" aria-labelledby="st-edit" style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; gap: 8px">
+            <button class="btn btn-secondary" style="flex: none; padding: 0 12px">Français<span class="pill" style="height: 20px; padding: 0 6px; font-size: 11px">auto</span><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <label class="field" style="flex: 1; min-width: 0">
+              <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <span class="sr">Rechercher et remplacer</span>
+              <input placeholder="Rechercher et remplacer">
+            </label>
+          </div>
+          <div style="font-size: 12px; line-height: 16px; color: #737373"><span class="num">{{count}}</span> lignes · cliquez sur un texte pour le corriger, la vidéo se place au bon moment.</div>
+          <div style="display: flex; flex-direction: column; gap: 8px; max-height: 640px; overflow-y: auto; margin: 0 -4px; padding: 2px 4px">
+            <sc-for list="{{lines}}" as="l" hint-placeholder-count="6">
+              <div class="cap" data-active="{{l.active}}">
+                <button class="tc" onClick="{{l.seek}}" aria-label="Aller à {{l.start}}"><span style="color: #0A0A0A">{{l.start}}</span><span>{{l.end}}</span></button>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                  <label class="sr" for="{{l.id}}">Ligne {{l.n}}</label>
+                  <textarea id="{{l.id}}" rows="2" value="{{l.text}}" onInput="{{l.edit}}" onFocus="{{l.seek}}"></textarea>
+                  <div style="display: flex; align-items: center; gap: 4px">
+                    <span class="num" style="{{l.lenStyle}}">{{l.len}} / {{l.max}}</span>
+                    <span style="flex: 1"></span>
+                    <button class="btn btn-ghost btn-sm" onClick="{{l.split}}" style="height: 28px; font-size: 12px">Scinder</button>
+                    <button class="btn btn-danger-ghost btn-sm" onClick="{{l.remove}}" style="height: 28px; font-size: 12px">Supprimer</button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <button class="btn btn-secondary btn-block" onClick="{{addLine}}" style="border-style: dashed; box-shadow: none"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une ligne à <span class="num">{{now}}</span></button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{tStyle}}" hint-placeholder-val="{{ false }}">
+        <div role="tabpanel" id="sp-style" aria-labelledby="st-style" style="padding: 20px; display: flex; flex-direction: column; gap: 24px">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div class="label">Préréglages</div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{presets}}" as="p" hint-placeholder-count="6">
+                <button class="preset" aria-pressed="{{p.on}}" onClick="{{p.pick}}">
+                  <span style="display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 8px; border-radius: 8px; background: #404040; overflow: hidden"><span style="{{p.sample}}">Bonjour à tous</span></span>
+                  <span style="padding: 0 2px">{{p.label}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div class="label">Position</div>
+            <div class="seg">
+              <sc-for list="{{positions}}" as="o" hint-placeholder-count="3">
+                <button class="seg-item" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 10px">
+            <span style="display: flex; justify-content: space-between; align-items: baseline"><span class="label">Taille du texte</span><span class="num" style="font-size: 13px; color: #525252">{{size}} px</span></span>
+            <input class="range" type="range" min="14" max="40" value="{{size}}" onInput="{{onSize}}">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 10px">
+            <span style="display: flex; justify-content: space-between; align-items: baseline"><span class="label">Caractères par ligne</span><span class="num" style="font-size: 13px; color: #525252">{{maxChars}}</span></span>
+            <input class="range" type="range" min="24" max="60" value="{{maxChars}}" onInput="{{onMax}}">
+          </label>
+          <div style="display: flex; align-items: center; gap: 16px; padding-top: 16px; border-top: 1px solid #F0F0F0">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Incruster dans la vidéo</span><span style="font-size: 12px; line-height: 16px; color: #737373">Visibles partout : réseaux sociaux, téléchargement</span></div>
+            <button class="switch" role="switch" aria-checked="{{burn}}" aria-label="Incruster dans la vidéo" onClick="{{toggleBurn}}"></button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{tLang}}" hint-placeholder-val="{{ false }}">
+        <div role="tabpanel" id="sp-lang" aria-labelledby="st-lang" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="font-size: 13px; line-height: 20px; color: #525252">Traduction automatique depuis la transcription française. Vos corrections sont reprises dans chaque langue.</div>
+          <div class="card" style="display: flex; flex-direction: column; overflow: hidden">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #FAFAFA; border-bottom: 1px solid #F0F0F0">
+              <span class="avatar" style="width: 32px; height: 24px; border-radius: 6px; font-size: 11px; background: #0A0A0A; color: #FFFFFF">FR</span>
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">Français</span><span style="font-size: 12px; line-height: 16px; color: #737373">Langue d’origine</span></span>
+            </div>
+            <sc-for list="{{langs}}" as="g" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #F0F0F0">
+                <span class="avatar" style="width: 32px; height: 24px; border-radius: 6px; font-size: 11px">{{g.code}}</span>
+                <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">{{g.name}}</span><span style="font-size: 12px; line-height: 16px; color: #737373">{{g.status}}</span></span>
+                <button class="{{g.cls}}" onClick="{{g.act}}">{{g.cta}}</button>
+              </div>
+            </sc-for>
+          </div>
+          <label style="display: flex; gap: 10px; align-items: center; cursor: pointer; margin-top: 4px"><input class="check" type="checkbox" checked>Afficher la langue du spectateur automatiquement</label>
+        </div>
+      </sc-if>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; background: #FAFAFA; padding: 24px 32px; display: flex; flex-direction: column; gap: 16px">
+      <div style="position: relative; aspect-ratio: 16 / 9; max-height: 560px; border-radius: 14px; overflow: hidden; background: #171717; box-shadow: 0 0 0 1px rgba(10,10,10,0.08), 0 12px 32px -16px rgba(10,10,10,0.3)">
+        <div aria-hidden="true" style="position: absolute; inset: 5% 7% 12% 7%; border-radius: 8px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
+          <div style="height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 10px; background: #F5F5F5; border-bottom: 1px solid #EAEAEA"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span></div>
+          <div style="flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+            <span style="height: 10px; width: 34%; border-radius: 3px; background: #D4D4D4"></span>
+            <span style="height: 7px; border-radius: 3px; background: #F0F0F0"></span><span style="height: 7px; border-radius: 3px; background: #F0F0F0"></span><span style="height: 7px; width: 80%; border-radius: 3px; background: #F0F0F0"></span>
+          </div>
+        </div>
+        <div aria-hidden="true" style="position: absolute; right: 3%; top: 5%; width: 13%; aspect-ratio: 1; border-radius: 50%; background: #404040; box-shadow: 0 0 0 3px #FFFFFF, 0 8px 20px rgba(10,10,10,0.35); overflow: hidden; display: flex; align-items: flex-end; justify-content: center"><svg width="78%" viewBox="0 0 120 100" style="display: block"><circle cx="60" cy="38" r="22" fill="#8A8A8A"/><path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#8A8A8A"/></svg></div>
+        <div style="{{capWrap}}">
+          <div style="{{capBox}}"><sc-for list="{{words}}" as="w" hint-placeholder-count="8"><span style="{{w.style}}">{{w.text}}</span> </sc-for></div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px">
+        <button class="btn btn-primary btn-icon" aria-label="{{playLabel}}" onClick="{{togglePlay}}" style="border-radius: 999px">
+          <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+          <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left: 2px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></sc-if>
+        </button>
+        <span class="num" style="font-size: 13px; font-weight: 500">{{now}} <span style="color: #737373; font-weight: 400">/ 4:12</span></span>
+        <span style="flex: 1"></span>
+        <span class="pill">{{presetName}}</span><span class="pill">{{posName}}</span><span class="pill num">{{size}} px</span>
+        <span aria-hidden="true" style="width: 1px; height: 20px; background: #E5E5E5; margin: 0 4px"></span>
+        <div style="display: flex; align-items: center; gap: 2px">
+          <button class="btn btn-ghost btn-sm btn-icon" aria-label="Dézoomer la frise" onClick="{{zoomOut}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg></button>
+          <span class="num" style="min-width: 36px; text-align: center; font-size: 12px; font-weight: 500; color: #525252">{{zoomLabel}}</span>
+          <button class="btn btn-ghost btn-sm btn-icon" aria-label="Zoomer la frise" onClick="{{zoomIn}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg></button>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 12px 16px 16px; overflow-x: auto">
+        <div style="position: relative; min-width: 640px; width: {{zoomPct}}%; display: flex; flex-direction: column; gap: 8px">
+          <div class="num" style="position: relative; height: 20px; border-bottom: 1px solid #F0F0F0; font-size: 11px; line-height: 14px; color: #737373">
+            <sc-for list="{{ticks}}" as="k" hint-placeholder-count="5"><span style="{{k.style}}">{{k.label}}</span></sc-for>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="eyebrow" style="flex: none; width: 72px">Sous-titres</span>
+            <div style="position: relative; flex: 1; height: 36px; border-radius: 8px; background: #F5F5F5">
+              <sc-for list="{{blocks}}" as="b" hint-placeholder-count="8">
+                <button class="blk" aria-current="{{b.cur}}" onClick="{{b.seek}}" aria-label="Ligne {{b.n}}" style="{{b.pos}}">{{b.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="eyebrow" style="flex: none; width: 72px">Audio</span>
+            <div aria-hidden="true" style="flex: 1; height: 40px; border-radius: 8px; background: #F5F5F5; display: flex; align-items: center; gap: 2px; padding: 0 6px; overflow: hidden">
+              <sc-for list="{{wave}}" as="h" hint-placeholder-count="40"><span style="flex: 1; height: {{h.v}}%; min-height: 2px; background: #A3A3A3; border-radius: 1px"></span></sc-for>
+            </div>
+          </div>
+          <span aria-hidden="true" style="position: absolute; top: 0; bottom: -4px; left: calc(82px + (100% - 82px) * {{frac}}); width: 2px; margin-left: -1px; background: #DC2626; border-radius: 1px"><span style="position: absolute; top: 0; left: -4px; width: 10px; height: 10px; border-radius: 2px 2px 5px 5px; background: #DC2626"></span></span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { zoom: 1, tab: 'edit', t: 84, playing: false, preset: 'box', pos: 'bottom', size: 22, maxChars: 42, burn: false, saved: true, langs: { en: 'done', es: 'none', de: 'none', it: 'none' },
+      lines: [
+        [0, 8, 'Bonjour à tous, aujourd’hui on voit comment relancer une facture impayée.'],
+        [9, 20, 'On part du tableau des factures dans Sargo Dashboard.'],
+        [21, 46, 'Ici, le filtre « En retard » affiche les sept factures concernées.'],
+        [47, 67, 'On ouvre la facture d’ANFISSA, échéance au 12 novembre.'],
+        [68, 83, 'Le bouton « Relancer » confie l’envoi à l’agent SargoBot.'],
+        [84, 111, 'L’agent choisit le bon modèle selon le nombre de jours de retard.'],
+        [112, 139, 'Vous voyez l’historique de chaque échange juste en dessous.'],
+        [140, 170, 'Si le client répond, la réponse arrive directement ici.'],
+        [171, 204, 'Après trois relances sans réponse, on passe à l’appel.'],
+        [205, 235, 'Dernier point : marquer la facture comme payée à réception.'],
+        [236, 252, 'Voilà, n’hésitez pas à commenter si quelque chose n’est pas clair.']
+      ].map((l, i) => ({ id: 'l' + i, start: l[0], end: l[1], text: l[2] })) };
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  fmt(x) { return Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); }
+  setLines(lines) { this.setState({ lines, saved: false }); }
+  play() {
+    clearInterval(this.iv);
+    if (this.state.playing) return this.setState({ playing: false });
+    this.setState({ playing: true });
+    this.iv = setInterval(() => { const n = this.state.t + 1; if (n >= 252) { clearInterval(this.iv); this.setState({ t: 252, playing: false }); } else this.setState({ t: n }); }, 1000);
+  }
+  renderVals() {
+    const s = this.state, D = 252;
+    const P = {
+      box: { label: 'Classique', box: 'background: rgba(10,10,10,0.82); color: #FFFFFF; padding: 6px 12px; border-radius: 6px; font-weight: 500', hi: '' },
+      outline: { label: 'Contour', box: 'color: #FFFFFF; font-weight: 800; letter-spacing: -0.01em; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 2px 6px rgba(0,0,0,0.6)', hi: '' },
+      karaoke: { label: 'Mot à mot', box: 'background: rgba(10,10,10,0.82); color: #8A8A8A; padding: 6px 12px; border-radius: 6px; font-weight: 500', hi: 'color: #FFFFFF' },
+      social: { label: 'Réseaux', box: 'color: #FFFFFF; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; text-shadow: 0 3px 0 #000, 0 0 8px rgba(0,0,0,0.6)', hi: 'background: #FFFFFF; color: #0A0A0A; border-radius: 4px; padding: 0 4px; text-shadow: none' },
+      minimal: { label: 'Minimal', box: 'color: #FFFFFF; font-weight: 400; text-shadow: 0 1px 3px rgba(0,0,0,0.9)', hi: '' },
+      band: { label: 'Bandeau', box: 'background: #FFFFFF; color: #0A0A0A; padding: 8px 16px; font-weight: 500; width: 100%', hi: '' }
+    };
+    const pr = P[s.preset];
+    let ci = -1; s.lines.forEach((l, i) => { if (s.t >= l.start && s.t <= l.end) ci = i; });
+    const cur = ci >= 0 ? s.lines[ci] : null;
+    const ws = cur ? cur.text.split(/\s+/).filter(Boolean) : [];
+    const frac = cur ? (s.t - cur.start) / Math.max(1, cur.end - cur.start) : 0;
+    const hiIdx = Math.min(ws.length - 1, Math.floor(frac * ws.length));
+    const words = ws.map((w, i) => ({ text: w, style: (i === hiIdx && pr.hi) ? pr.hi : '' }));
+    const posMap = { top: 'flex-start', middle: 'center', bottom: 'flex-end' };
+    const langNames = { en: ['EN', 'Anglais'], es: ['ES', 'Espagnol'], de: ['DE', 'Allemand'], it: ['IT', 'Italien'] };
+    return {
+      saveState: s.saved ? 'Enregistré' : 'Modifications non enregistrées',
+      saveDot: 'width: 6px; height: 6px; border-radius: 50%; background: ' + (s.saved ? '#16A34A' : '#D97706'),
+      tabs: [['edit', 'Texte'], ['style', 'Style'], ['lang', 'Langues']].map(t => ({ label: t[1], tid: 'st-' + t[0], pid: 'sp-' + t[0], ti: s.tab === t[0] ? '0' : '-1', on: s.tab === t[0], pick: () => this.setState({ tab: t[0] }) })),
+      tEdit: s.tab === 'edit', tStyle: s.tab === 'style', tLang: s.tab === 'lang',
+      count: s.lines.length, now: this.fmt(s.t),
+      lines: s.lines.map((l, i) => {
+        const len = l.text.length, max = s.maxChars * 2, over = len > max;
+        return { id: l.id, n: i + 1, text: l.text, start: this.fmt(l.start), end: this.fmt(l.end), len, max, active: i === ci ? 'true' : 'false',
+          lenStyle: 'font-size: 11px; line-height: 16px; ' + (over ? 'color: #B91C1C; font-weight: 500' : 'color: #A3A3A3'),
+          seek: () => this.setState({ t: l.start }),
+          edit: (e) => { const a = this.state.lines.slice(); a[i] = { ...a[i], text: e.target.value }; this.setLines(a); },
+          split: () => { const a = this.state.lines.slice(); const w = l.text.split(' '); const h = Math.ceil(w.length / 2); const mid = Math.round((l.start + l.end) / 2); a.splice(i, 1, { id: l.id + 'a', start: l.start, end: mid, text: w.slice(0, h).join(' ') }, { id: l.id + 'b', start: mid + 1, end: l.end, text: w.slice(h).join(' ') }); this.setLines(a); },
+          remove: () => { const a = this.state.lines.slice(); a.splice(i, 1); this.setLines(a); } };
+      }),
+      addLine: () => { const a = this.state.lines.concat([{ id: 'n' + Date.now(), start: s.t, end: Math.min(D, s.t + 4), text: 'Nouvelle ligne' }]).sort((x, y) => x.start - y.start); this.setLines(a); },
+      presets: Object.keys(P).map(k => ({ label: P[k].label, on: s.preset === k, pick: () => this.setState({ preset: k, saved: false }),
+        sample: 'font-size: 13px; line-height: 18px; white-space: nowrap; ' + P[k].box.replace('width: 100%', 'width: 100%; text-align: center').replace('padding: 8px 16px', 'padding: 4px 8px').replace('padding: 6px 12px', 'padding: 3px 8px') })),
+      positions: [['top', 'Haut'], ['middle', 'Milieu'], ['bottom', 'Bas']].map(o => ({ label: o[1], on: s.pos === o[0], pick: () => this.setState({ pos: o[0], saved: false }) })),
+      size: s.size, onSize: (e) => this.setState({ size: Number(e.target.value), saved: false }),
+      maxChars: s.maxChars, onMax: (e) => this.setState({ maxChars: Number(e.target.value) }),
+      burn: s.burn, toggleBurn: () => this.setState({ burn: !s.burn, saved: false }),
+      langs: Object.keys(s.langs).map(k => { const st = s.langs[k];
+        return { code: langNames[k][0], name: langNames[k][1], status: st === 'done' ? 'Généré · 11 lignes' : (st === 'busy' ? 'Traduction en cours…' : 'Non ajouté'),
+          cta: st === 'done' ? 'Modifier' : (st === 'busy' ? 'Patientez…' : 'Ajouter'),
+          cls: 'btn btn-sm ' + (st === 'none' ? 'btn-primary' : 'btn-secondary'),
+          act: () => { if (st !== 'none') return; this.setState({ langs: { ...this.state.langs, [k]: 'busy' } }); setTimeout(() => this.setState({ langs: { ...this.state.langs, [k]: 'done' } }), 1400); } }; }),
+      capWrap: 'position: absolute; left: 6%; right: 6%; top: 6%; bottom: 7%; display: flex; justify-content: center; text-align: center; align-items: ' + posMap[s.pos],
+      capBox: 'max-width: 100%; line-height: 1.3; font-size: ' + s.size + 'px; ' + pr.box,
+      words,
+      presetName: pr.label, posName: { top: 'Haut', middle: 'Milieu', bottom: 'Bas' }[s.pos],
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? 'Pause' : 'Lire', togglePlay: () => this.play(),
+      frac: (s.t / D).toFixed(4),
+      zoomPct: s.zoom * 100, zoomLabel: s.zoom + '×',
+      zoomIn: () => this.setState({ zoom: Math.min(4, s.zoom * 2) }), zoomOut: () => this.setState({ zoom: Math.max(1, s.zoom / 2) }),
+      ticks: (s.zoom >= 2 ? [0, 30, 60, 90, 120, 150, 180, 210, 240] : [0, 60, 120, 180, 240]).map((x, i) => ({ label: this.fmt(x), style: 'position: absolute; top: 0; left: calc(82px + (100% - 82px) * ' + (x / D).toFixed(4) + '); padding-left: 4px; border-left: 1px solid #D4D4D4; height: 14px' })),
+      blocks: s.lines.map((l, i) => ({ n: i + 1, label: l.text, cur: i === ci ? 'true' : 'false', seek: () => this.setState({ t: l.start }),
+        pos: 'left: ' + (l.start / D * 100).toFixed(2) + '%; width: calc(' + ((l.end - l.start) / D * 100).toFixed(2) + '% - 2px)' })),
+      wave: Array.from({ length: 96 }, (_, i) => ({ v: Math.min(100, 18 + Math.round(Math.abs(Math.sin(i * 0.7) * 50 + Math.sin(i * 0.23) * 25))) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

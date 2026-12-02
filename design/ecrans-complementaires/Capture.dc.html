@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sargo Clip — Capture d’écran</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased} *{box-sizing:border-box} a{color:#0A0A0A}a:hover{color:#0A0A0A} ::placeholder{color:#737373;opacity:1} :focus-visible{outline:2px solid #0A0A0A;outline-offset:2px} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} .num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .12s ease,border-color .12s ease}
+.btn-primary{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,10,10,.24)}.btn-primary:hover{background:#262626;color:#FFFFFF}
+.btn-secondary{background:#FFFFFF;border-color:#E5E5E5;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.05)}.btn-secondary:hover{background:#FAFAFA;border-color:#D4D4D4}
+.btn-ghost{background:transparent;color:#525252}.btn-ghost:hover{background:#F5F5F5;color:#0A0A0A} .btn-sm{height:32px;padding:0 10px;font-size:13px;gap:6px} .btn-icon{width:40px;padding:0} .btn-sm.btn-icon{width:32px}
+.field{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;color:#737373;box-shadow:0 1px 2px rgba(10,10,10,.04)} .field:focus-within{border-color:#0A0A0A;box-shadow:0 0 0 3px rgba(10,10,10,.08)} .field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;padding:0} .field-muted{background:#F5F5F5;border-color:transparent;box-shadow:none}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #EAEAEA} .tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;color:#737373;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap} .tab:hover,.tab[aria-selected="true"]{color:#0A0A0A} .tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:#0A0A0A} .tab .count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F0F0F0;color:#525252;font-size:12px;line-height:20px;text-align:center}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:#525252;text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif} .nav:hover{background:#F5F5F5;color:#0A0A0A} .nav[aria-current="page"]{background:#F0F0F0;color:#0A0A0A}
+.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px} .avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:999px;background:#F0F0F0;color:#262626;font-weight:500} .pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#F5F5F5;color:#525252;font:500 12px/1 Inter,system-ui,sans-serif} .badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:rgba(10,10,10,.82);color:#FFFFFF;font:500 11px/1 Inter,system-ui,sans-serif} .eyebrow{font:500 12px/16px Inter,system-ui,sans-serif;color:#737373} .kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #E5E5E5;border-bottom-width:2px;border-radius:5px;background:#FFFFFF;color:#525252;font:500 11px/1 Inter,system-ui,sans-serif} .divider{height:1px;background:#EAEAEA;border:0;margin:0}
+.row-link{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;text-align:left;text-decoration:none;color:#0A0A0A;font:inherit;cursor:pointer} .row-link:hover,.row-link[aria-selected="true"]{background:#F5F5F5}
+.fab{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font:500 14px/20px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -6px rgba(10,10,10,.45)} .fab:hover{color:#FFFFFF;background:#262626}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:56px;height:56px;border:0;border-radius:12px;background:transparent;color:#404040;font:500 11px/14px Inter,system-ui,sans-serif;cursor:pointer}.tool:hover{background:#F5F5F5}.tool[aria-pressed="true"]{background:#0A0A0A;color:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; font-size: 14px; line-height: 20px; letter-spacing: -0.006em; background: #FFFFFF">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px; padding: 10px 16px; border-bottom: 1px solid #F0F0F0">
+    <a href="Main.dc.html" aria-label="Retour à la bibliothèque" style="width: 28px; height: 28px; flex: none; border-radius: 8px; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span></a>
+    <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; padding-left: 4px">
+      <h1 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.015em">Capture — Factures en retard</h1>
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: #737373"><span style="width: 6px; height: 6px; border-radius: 50%; background: #16A34A"></span>Enregistrée · 1440 × 900 · {{ count }} annotations</span>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Annuler"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button type="button" class="btn btn-secondary btn-sm" style="height: 36px">Copier l’image</button>
+    <button type="button" class="btn btn-secondary btn-sm" style="height: 36px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Télécharger .png</button>
+    <button type="button" class="btn btn-primary btn-sm" style="height: 36px; padding: 0 16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Copier le lien</button>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+    <div role="toolbar" aria-label="Outils d’annotation" aria-orientation="vertical" style="flex: none; width: 80px; padding: 12px; border-right: 1px solid #EAEAEA; display: flex; flex-direction: column; align-items: center; gap: 4px">
+      <sc-for list="{{ tools }}" as="t" hint-placeholder-count="7">
+        <button type="button" class="tool" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"/></svg>{{ t.label }}</button>
+      </sc-for>
+      <hr class="divider" style="width: 40px; margin: 8px 0">
+      <sc-for list="{{ colors }}" as="c" hint-placeholder-count="4">
+        <button type="button" aria-label="Couleur {{ c.name }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="width: 28px; height: 28px; border-radius: 50%; border: 0; background: {{ c.hex }}; box-shadow: {{ c.ring }}; cursor: pointer"></button>
+      </sc-for>
+    </div>
+
+    <div style="flex: 999 1 560px; min-width: 0; padding: 32px; background: #F2F2F2; display: flex; align-items: flex-start; justify-content: center">
+      <div style="position: relative; width: 100%; max-width: 880px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(10,10,10,.08), 0 12px 32px -12px rgba(10,10,10,.18); overflow: hidden">
+        <div style="height: 32px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: #F5F5F5; border-bottom: 1px solid #E5E5E5"><span style="width: 8px; height: 8px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 8px; height: 8px; border-radius: 50%; background: #D4D4D4"></span><span style="margin: 0 auto; font-size: 11px; color: #737373">dashboard.sargo.app/factures</span></div>
+        <div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #737373">Facturation</span><span style="font-size: 18px; line-height: 24px; font-weight: 500">Factures — novembre</span></span>
+          <div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <span style="border: 1px solid #EAEAEA; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-size: 11px; color: #737373">À encaisser</span><span style="font-size: 16px; font-weight: 500">12 480 €</span></span>
+            <span style="border: 1px solid #EAEAEA; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-size: 11px; color: #737373">En retard</span><span style="font-size: 16px; font-weight: 500">7 factures</span></span>
+            <span style="border: 1px solid #EAEAEA; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column"><span style="font-size: 11px; color: #737373">Relances envoyées</span><span style="font-size: 16px; font-weight: 500">12</span></span>
+            <span aria-hidden="true" style="position: absolute; left: -4px; top: -4px; width: calc(33.3% + 2px); height: calc(100% + 8px); border-radius: 12px; background: rgba(229,229,229,.7); backdrop-filter: blur(8px); box-shadow: 0 0 0 2px #0A0A0A; display: flex; align-items: flex-start; justify-content: flex-end; padding: 6px"><span class="badge" style="background: #0A0A0A">Flou</span></span>
+          </div>
+          <div style="position: relative; border: 1px solid #EAEAEA; border-radius: 10px; overflow: visible; font-size: 12px">
+            <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; align-items: center; height: 34px; padding: 0 12px; background: #FAFAFA; color: #737373; font-weight: 500; border-radius: 10px 10px 0 0"><span>N°</span><span>Client</span><span>Échéance</span><span>Statut</span></div>
+            <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; align-items: center; height: 40px; padding: 0 12px; border-top: 1px solid #F0F0F0"><span>F-2026-118</span><span>ANFISSA Formations</span><span>12/11</span><span><span class="pill" style="background: #FEF2F2; color: #B91C1C">En retard</span></span></div>
+            <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; align-items: center; height: 40px; padding: 0 12px; border-top: 1px solid #F0F0F0"><span>F-2026-121</span><span>AS Formation &amp; Consulting</span><span>18/11</span><span><span class="pill">Relancée</span></span></div>
+            <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; align-items: center; height: 40px; padding: 0 12px; border-top: 1px solid #F0F0F0"><span>F-2026-124</span><span>Atelier Morel</span><span>25/11</span><span><span class="pill" style="background: #F0FDF4; color: #15803D">Payée</span></span></div>
+            <span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 32px; height: 44px; border-radius: 10px; box-shadow: 0 0 0 3px {{ accent }}"></span>
+            <span aria-hidden="true" style="position: absolute; left: -14px; top: 40px; width: 26px; height: 26px; border-radius: 50%; background: {{ accent }}; color: #FFFFFF; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF">1</span>
+          </div>
+          <div style="position: relative; height: 96px">
+            <svg width="300" height="96" viewBox="0 0 300 96" fill="none" aria-hidden="true" style="position: absolute; left: 440px; top: -40px"><path d="M20 80 C 80 70, 180 60, 250 14" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round"/><path d="M232 10 l20 2 -6 19" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span style="position: absolute; left: 280px; top: 48px; padding: 8px 12px; border-radius: 8px; background: {{ accent }}; color: #FFFFFF; font-size: 13px; line-height: 18px; font-weight: 500; box-shadow: 0 6px 16px -6px rgba(10,10,10,.4)">2 · Relancer en priorité celle-ci</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside style="flex: 1 1 300px; max-width: 100%; border-left: 1px solid #EAEAEA; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font-weight: 500">Annotations</span>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div class="card" style="display: flex; gap: 10px; padding: 12px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: {{ accent }}; color: #FFFFFF; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center">1</span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">Facture en retard</span><span style="font-size: 12px; line-height: 16px; color: #737373">Rectangle · ligne F-2026-118</span></span></div>
+        <div class="card" style="display: flex; gap: 10px; padding: 12px"><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; background: {{ accent }}; color: #FFFFFF; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center">2</span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">Relancer en priorité celle-ci</span><span style="font-size: 12px; line-height: 16px; color: #737373">Flèche et texte</span></span></div>
+        <div class="card" style="display: flex; gap: 10px; padding: 12px"><span style="flex: none; width: 22px; height: 22px; border-radius: 6px; background: #E5E5E5; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg></span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">Montant masqué</span><span style="font-size: 12px; line-height: 16px; color: #737373">Flou · invisible pour les destinataires</span></span></div>
+      </div>
+      <hr class="divider">
+      <span style="font-weight: 500">Transformer en vidéo</span>
+      <p style="margin: 0; color: #525252; font-size: 13px; line-height: 18px">Expliquez cette capture à voix haute : Sargo Clip démarre l’enregistrement avec l’image en fond.</p>
+      <a href="#" class="btn btn-secondary" style="align-self: flex-start"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DC2626"></span>Commenter en vidéo</a>
+      <span style="margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #737373">Nouvelle capture <span class="kbd">⌥</span><span class="kbd">⇧</span><span class="kbd">S</span></span>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tool: 'arrow', color: '#DC2626' }; }
+  renderVals() {
+    const T = [
+      ['select', 'Sélection', 'M5 3l14 8-6 2-2 6z'],
+      ['arrow', 'Flèche', 'M5 19 19 5M10 5h9v9'],
+      ['rect', 'Cadre', 'M4 6h16v12H4z'],
+      ['text', 'Texte', 'M5 6V4h14v2M12 4v16M9 20h6'],
+      ['num', 'Numéro', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM11 9l2-1v8'],
+      ['blur', 'Flou', 'M4 12h2M9 12h2M14 12h2M19 12h1M6 7h2M11 7h2M16 7h2M6 17h2M11 17h2M16 17h2'],
+      ['mark', 'Surligner', 'M4 20h16M7 16l9-9 3 3-9 9H7z']
+    ];
+    const C = [['rouge', '#DC2626'], ['bleu', '#2563EB'], ['jaune', '#CA8A04'], ['noir', '#0A0A0A']];
+    const t = this.state.tool, c = this.state.color;
+    return {
+      accent: c, count: 3,
+      tools: T.map(([id, label, d]) => ({ label, d, on: t === id ? 'true' : 'false', pick: () => this.setState({ tool: id }) })),
+      colors: C.map(([name, hex]) => ({ name, hex, on: c === hex ? 'true' : 'false', ring: c === hex ? '0 0 0 2px #FFFFFF, 0 0 0 4px ' + hex : 'inset 0 0 0 1px rgba(10,10,10,.1)', pick: () => this.setState({ color: hex }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

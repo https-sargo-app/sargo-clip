@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sargo Clip — Montage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+a{color:#0A0A0A}a:hover{color:#0A0A0A}
+::placeholder{color:#737373;opacity:1}
+:focus-visible{outline:2px solid #0A0A0A;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{flex:none;display:block}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease,color .12s ease;user-select:none}
+.btn-primary{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,10,10,.24)}
+.btn-primary:hover{background:#262626;border-color:#262626;color:#FFFFFF}
+.btn-secondary{background:#FFFFFF;border-color:#E5E5E5;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.05)}
+.btn-secondary:hover{background:#FAFAFA;border-color:#D4D4D4;color:#0A0A0A}
+.btn-ghost{background:transparent;color:#525252}
+.btn-ghost:hover{background:#F5F5F5;color:#0A0A0A}
+.btn-rec{background:#DC2626;border-color:#DC2626;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(220,38,38,.32)}
+.btn-rec:hover{background:#C81E1E;border-color:#C81E1E;color:#FFFFFF}
+.btn-danger-ghost{background:transparent;color:#B91C1C}
+.btn-danger-ghost:hover{background:#FEF2F2;color:#991B1B}
+.btn-sm{height:32px;padding:0 10px;border-radius:8px;font-size:13px;line-height:18px;gap:6px}
+.btn-lg{height:44px;padding:0 18px;border-radius:12px;font-size:15px}
+.btn-icon{width:40px;padding:0}
+.btn-sm.btn-icon{width:32px;padding:0}
+.btn-block{width:100%}
+.field{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;color:#737373;box-shadow:0 1px 2px rgba(10,10,10,.04);transition:border-color .12s ease,box-shadow .12s ease}
+.field:hover{border-color:#D4D4D4}
+.field:focus-within{border-color:#0A0A0A;box-shadow:0 0 0 3px rgba(10,10,10,.08)}
+.field input,.field textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;padding:0}
+.field-muted{background:#F5F5F5;border-color:transparent;box-shadow:none}
+.field-muted:hover{border-color:#E5E5E5}
+.field-muted:focus-within{background:#FFFFFF}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #EAEAEA}
+.tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;color:#737373;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;cursor:pointer;white-space:nowrap;transition:color .12s ease}
+.tab:hover{color:#0A0A0A}
+.tab[aria-selected="true"]{color:#0A0A0A}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:#0A0A0A}
+.tab .count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F0F0F0;color:#525252;font-size:12px;line-height:20px;text-align:center}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#F0F0F0}
+.seg-item{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#525252;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,color .12s ease,box-shadow .12s ease}
+.seg-item:hover{color:#0A0A0A}
+.seg-item[aria-checked="true"],.seg-item[aria-pressed="true"],.seg-item[aria-selected="true"]{background:#FFFFFF;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.08),0 0 0 1px rgba(10,10,10,.04)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#404040;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.chip:hover{border-color:#D4D4D4;background:#FAFAFA}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF}
+.switch{position:relative;flex:none;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:#D4D4D4;cursor:pointer;transition:background-color .15s ease}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(10,10,10,.24);transition:transform .15s ease}
+.switch[aria-checked="true"]{background:#0A0A0A}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.card{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:12px}
+.card-link{display:flex;text-decoration:none;color:#0A0A0A;transition:border-color .15s ease,box-shadow .15s ease}
+.card-link:hover{border-color:#D4D4D4;box-shadow:0 8px 20px -8px rgba(10,10,10,.14),0 2px 4px -2px rgba(10,10,10,.06)}
+.row-link{transition:background-color .12s ease}
+.row-link:hover{background:#FAFAFA}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:#525252;text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;transition:background-color .12s ease,color .12s ease}
+.nav:hover{background:#F5F5F5;color:#0A0A0A}
+.nav[aria-current="page"]{background:#F0F0F0;color:#0A0A0A}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #E5E5E5;border-bottom-width:2px;border-radius:5px;background:#FFFFFF;color:#525252;font:500 11px/1 Inter,system-ui,sans-serif}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;background:rgba(10,10,10,.78);color:#FFFFFF;font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#F5F5F5;color:#525252;font:500 12px/1 Inter,system-ui,sans-serif}
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:999px;background:#F0F0F0;color:#262626;font-weight:500;letter-spacing:0}
+.eyebrow{font:500 12px/16px Inter,system-ui,sans-serif;color:#737373;letter-spacing:0}
+.label{font:500 12px/16px Inter,system-ui,sans-serif;color:#525252;text-transform:uppercase;letter-spacing:.04em}
+.divider{height:1px;background:#EAEAEA;border:0;margin:0}
+.dialog{background:#FFFFFF;border-radius:16px;box-shadow:0 24px 48px -12px rgba(10,10,10,.28),0 0 0 1px rgba(10,10,10,.06)}
+.popover{background:#FFFFFF;border-radius:16px;box-shadow:0 16px 40px -12px rgba(10,10,10,.24),0 0 0 1px rgba(10,10,10,.06)}
+.scrim{position:absolute;inset:0;background:rgba(10,10,10,.42);backdrop-filter:blur(2px)}
+.menu-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:10px;background:transparent;text-align:left;text-decoration:none;color:#0A0A0A;font:400 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s ease}
+.menu-row:hover{background:#F5F5F5}
+.icon-tile{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:10px;background:#F5F5F5;color:#262626}
+.check{width:16px;height:16px;margin:0;accent-color:#0A0A0A;cursor:pointer}
+.range{width:100%;accent-color:#0A0A0A;cursor:pointer}
+.pc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#FFFFFF;cursor:pointer;transition:background-color .12s ease}
+.pc:hover{background:rgba(255,255,255,.12)}
+.pc[aria-pressed="true"]{background:rgba(255,255,255,.18)}
+.btn-pill{border-radius:999px}
+.side-card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;box-shadow:0 1px 2px rgba(10,10,10,.04);overflow:hidden}
+.side-row{display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;border:0;background:transparent;font:500 13px/18px Inter,system-ui,sans-serif;color:#262626;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s ease}
+.side-row:hover{background:#FAFAFA}
+.fab{position:fixed;left:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font:500 14px/20px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -6px rgba(10,10,10,.45);transition:background-color .12s ease,transform .12s ease}
+.fab:hover{background:#262626;color:#FFFFFF;transform:translateY(-1px)}
+.help{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#262626;box-shadow:0 4px 12px -4px rgba(10,10,10,.2);cursor:pointer}
+.help:hover{background:#FAFAFA}
+
+body{background:#FFFFFF}
+.clip{position:relative;min-width:48px;height:72px;padding:0;border:0;border-radius:10px;background:#F0F0F0;box-shadow:inset 0 0 0 1px #E0E0E0;cursor:pointer;overflow:hidden;text-align:left;font:inherit;transition:box-shadow .12s ease}
+.clip:hover{box-shadow:inset 0 0 0 1px #A3A3A3}
+.clip[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #0A0A0A}
+.grip{position:absolute;top:0;bottom:0;width:12px;background:#0A0A0A;display:flex;align-items:center;justify-content:center}
+.grip::after{content:"";width:2px;height:20px;border-radius:1px;background:rgba(255,255,255,.8)}
+.tok{display:inline;padding:2px 2px;margin:0 -1px;border:0;border-radius:4px;background:transparent;color:#0A0A0A;font:400 15px/28px Inter,system-ui,sans-serif;letter-spacing:-0.006em;cursor:pointer;transition:background-color .1s ease}
+.tok:hover{background:#F0F0F0}
+.tok[aria-pressed="true"]{color:#A3A3A3;text-decoration:line-through;text-decoration-color:#A3A3A3}
+.tok-fill{color:#B45309}
+.tok-sil{display:inline-flex;align-items:center;height:20px;padding:0 6px;margin:0 2px;border:0;border-radius:5px;background:#F0F0F0;color:#525252;font:500 11px/1 Inter,system-ui,sans-serif;vertical-align:2px;cursor:pointer}
+.tok-sil:hover{background:#E5E5E5}
+.tok-sil[aria-pressed="true"]{background:#FAFAFA;color:#A3A3A3;text-decoration:line-through;box-shadow:inset 0 0 0 1px #EAEAEA}
+.lib{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:10px;background:transparent;font:inherit;text-align:left;color:#0A0A0A;cursor:pointer;transition:background-color .12s ease}
+.lib:hover{background:#F5F5F5}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; font-size: 14px; line-height: 20px; letter-spacing: -0.006em; background: #FFFFFF">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px; padding: 10px 16px; border-bottom: 1px solid #F0F0F0">
+    <a href="Video.dc.html" aria-label="Retour à la vidéo" style="width: 28px; height: 28px; flex: none; border-radius: 8px; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span></a>
+    <h1 style="flex: 1 1 240px; min-width: 0; margin: 0 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Relance des factures impayées — process complet</h1>
+    <sc-if value="{{isTranscript}}" hint-placeholder-val="{{ false }}">
+      <button class="btn btn-ghost btn-icon" aria-label="Rechercher dans la transcription"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    </sc-if>
+    <div style="display: flex; border: 1px solid #E5E5E5; border-radius: 999px; overflow: hidden">
+      <button class="btn btn-ghost btn-sm btn-icon" aria-label="Annuler la dernière action" onClick="{{undo}}" style="border-radius: 0; height: 34px; width: 38px"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button class="btn btn-ghost btn-sm btn-icon" aria-label="Rétablir" disabled style="border-radius: 0; height: 34px; width: 38px; border-left: 1px solid #E5E5E5; opacity: 0.4; cursor: default"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    </div>
+    <a href="Video.dc.html" class="btn btn-ghost btn-sm" style="height: 36px">Annuler</a>
+    <button class="btn btn-secondary btn-sm btn-pill" onClick="{{revert}}" style="height: 36px">Revenir à l’original</button>
+    <button class="btn btn-secondary btn-sm btn-pill" onClick="{{switchMode}}" style="height: 36px">{{switchLabel}}</button>
+    <a href="Video.dc.html" class="btn btn-primary btn-sm btn-pill" style="height: 36px; padding: 0 16px">{{doneLabel}}</a>
+  </header>
+
+  <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+    <main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 16px; background: #FAFAFA">
+      <div style="position: relative; aspect-ratio: 16 / 9; max-height: 520px; border-radius: 14px; overflow: hidden; background: #171717; box-shadow: 0 0 0 1px rgba(10,10,10,0.08), 0 12px 32px -16px rgba(10,10,10,0.3)">
+        <div aria-hidden="true" style="position: absolute; inset: 5% 7% 12% 7%; border-radius: 8px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
+          <div style="height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 10px; background: #F5F5F5; border-bottom: 1px solid #EAEAEA"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span></div>
+          <div style="flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+            <span style="height: 10px; width: 34%; border-radius: 3px; background: #D4D4D4"></span>
+            <span style="height: 7px; border-radius: 3px; background: #F0F0F0"></span><span style="height: 7px; border-radius: 3px; background: #F0F0F0"></span><span style="height: 7px; width: 72%; border-radius: 3px; background: #F0F0F0"></span>
+          </div>
+        </div>
+        <div aria-hidden="true" style="position: absolute; left: 3%; bottom: 5%; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #404040; box-shadow: 0 0 0 3px #FFFFFF, 0 8px 20px rgba(10,10,10,0.35); overflow: hidden; display: flex; align-items: flex-end; justify-content: center"><svg width="78%" viewBox="0 0 120 100" style="display: block"><circle cx="60" cy="38" r="22" fill="#8A8A8A"/><path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#8A8A8A"/></svg></div>
+        <span class="badge num" style="position: absolute; top: 12px; left: 12px; height: 24px; padding: 0 8px; font-size: 12px">{{clipNow}}</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <button class="btn btn-primary btn-icon" aria-label="{{playLabel}}" onClick="{{togglePlay}}" style="border-radius: 999px">
+            <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+            <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left: 2px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></sc-if>
+          </button>
+          <button class="btn btn-ghost btn-sm btn-icon" aria-label="Reculer de 5 secondes" onClick="{{back}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+          <button class="btn btn-ghost btn-sm btn-icon" aria-label="Avancer de 5 secondes" onClick="{{fwd}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+          <span class="num" style="font-size: 13px; font-weight: 500; padding: 0 4px">{{now}} <span style="color: #737373; font-weight: 400">/ {{total}}</span></span>
+          <label style="flex: 1; display: flex; align-items: center; min-width: 120px"><span class="sr">Position de lecture</span><input class="range" type="range" min="0" max="{{totalSecs}}" value="{{t}}" onInput="{{onSeek}}"></label>
+          <sc-if value="{{isTimeline}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: center; gap: 2px">
+              <button class="btn btn-ghost btn-sm btn-icon" aria-label="Dézoomer la frise" onClick="{{zoomOut}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg></button>
+              <span class="num" style="min-width: 32px; text-align: center; font-size: 12px; font-weight: 500; color: #525252">{{zoomLabel}}</span>
+              <button class="btn btn-ghost btn-sm btn-icon" aria-label="Zoomer la frise" onClick="{{zoomIn}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg></button>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{isTranscript}}" hint-placeholder-val="{{ false }}">
+          <div aria-hidden="true" style="position: relative; display: flex; gap: 3px; height: 8px">
+            <sc-for list="{{clips}}" as="c" hint-placeholder-count="2"><span style="{{c.mini}}"></span></sc-for>
+            <span style="position: absolute; top: -3px; bottom: -3px; left: {{pct}}%; width: 2px; margin-left: -1px; border-radius: 1px; background: #DC2626"></span>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{isTimeline}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <button class="btn btn-secondary btn-sm btn-pill" onClick="{{split}}"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>Scinder à <span class="num">{{now}}</span></button>
+              <button class="btn btn-secondary btn-sm btn-pill" onClick="{{remove}}"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7"/></svg>Supprimer le clip</button>
+              <span aria-hidden="true" style="width: 1px; height: 20px; background: #E5E5E5; margin: 6px 4px"></span>
+              <button class="btn btn-secondary btn-sm btn-pill" onClick="{{openAdd}}"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter un clip</button>
+            </div>
+            <span class="num" style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>4:12 → {{total}}</span>
+            <span></span>
+          </div>
+          <div class="card" style="padding: 12px 16px 16px; overflow-x: auto">
+            <div style="position: relative; min-width: 640px; width: {{zoomPct}}%; display: flex; flex-direction: column; gap: 8px">
+              <div class="num" style="position: relative; height: 20px; border-bottom: 1px solid #F0F0F0; font-size: 11px; line-height: 14px; color: #737373">
+                <sc-for list="{{ticks}}" as="k" hint-placeholder-count="5"><span style="{{k.style}}">{{k.label}}</span></sc-for>
+              </div>
+              <div style="display: flex; gap: 4px">
+                <sc-for list="{{clips}}" as="c" hint-placeholder-count="2">
+                  <button class="clip" onClick="{{c.pick}}" aria-pressed="{{c.on}}" aria-label="{{c.aria}}" style="{{c.flex}}">
+                    <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 36px; display: flex; gap: 1px; background: #E5E5E5">
+                      <span style="flex: 1; background: #FFFFFF"></span><span style="flex: 1; background: #FAFAFA"></span><span style="flex: 1; background: #FFFFFF"></span><span style="flex: 1; background: #FAFAFA"></span><span style="flex: 1; background: #FFFFFF"></span><span style="flex: 1; background: #FAFAFA"></span>
+                    </span>
+                    <span aria-hidden="true" style="position: absolute; left: 14px; right: 14px; bottom: 6px; height: 24px; display: flex; align-items: center; gap: 2px">
+                      <span style="flex: 1; height: 40%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 70%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 30%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 90%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 55%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 65%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 25%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 60%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 80%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 35%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 50%; border-radius: 1px; background: #A3A3A3"></span><span style="flex: 1; height: 75%; border-radius: 1px; background: #A3A3A3"></span>
+                    </span>
+                    <span class="badge num" style="position: absolute; left: 16px; top: 8px; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.label}} · {{c.len}}</span>
+                    <sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}">
+                      <span class="grip" aria-hidden="true" style="left: 0; border-radius: 10px 0 0 10px"></span>
+                      <span class="grip" aria-hidden="true" style="right: 0; border-radius: 0 10px 10px 0"></span>
+                    </sc-if>
+                  </button>
+                </sc-for>
+              </div>
+              <span aria-hidden="true" style="position: absolute; top: 0; bottom: -4px; left: {{pct}}%; width: 2px; margin-left: -1px; background: #DC2626; border-radius: 1px"><span style="position: absolute; top: 0; left: -4px; width: 10px; height: 10px; border-radius: 2px 2px 5px 5px; background: #DC2626"></span></span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; color: #525252; text-align: center">
+            <span>Rognez la vidéo en faisant glisser les poignées, puis utilisez « Scinder ».</span>
+            <a href="#" style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #0A0A0A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>En savoir plus sur le découpage</a>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+
+    <sc-if value="{{isTranscript}}" hint-placeholder-val="{{ false }}">
+      <aside style="flex: 1 1 520px; max-width: 100%; border-left: 1px solid #EAEAEA; display: flex; flex-direction: column">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 24px; border-bottom: 1px solid #EAEAEA">
+          <div class="pill" style="height: 40px; padding: 0 6px 0 14px; gap: 10px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E5E5E5; color: #0A0A0A; font-size: 13px">Couper les silences <span class="num" style="color: #737373">({{silCount}})</span><button class="switch" role="switch" aria-checked="{{noSil}}" aria-label="Couper les silences" onClick="{{toggleSil}}"></button></div>
+          <div class="pill" style="height: 40px; padding: 0 6px 0 14px; gap: 10px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E5E5E5; color: #0A0A0A; font-size: 13px"><span class="num">{{fillCount}}</span> mots parasites retirés<button class="switch" role="switch" aria-checked="{{noFill}}" aria-label="Retirer les mots parasites" onClick="{{toggleFill}}"></button></div>
+          <span style="flex: 1"></span>
+          <span class="pill num" style="height: 28px; padding: 0 10px; font-size: 13px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEA"><span style="color: #737373; text-decoration: line-through">4:12</span><svg class="ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span style="color: #0A0A0A">{{trTotal}}</span></span>
+        </div>
+        <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 24px">
+          <div style="font-size: 12px; line-height: 16px; color: #737373">Cliquez sur un mot pour le couper de la vidéo, cliquez à nouveau pour le restaurer.</div>
+          <sc-for list="{{paras}}" as="p" hint-placeholder-count="3">
+            <div style="display: flex; gap: 16px">
+              <span class="num" style="flex: none; width: 36px; padding-top: 4px; font-size: 12px; line-height: 20px; color: #737373">{{p.t}}</span>
+              <p style="margin: 0; flex: 1"><sc-for list="{{p.tokens}}" as="w" hint-placeholder-count="12"><button class="{{w.cls}}" onClick="{{w.flip}}" aria-pressed="{{w.cut}}">{{w.text}}</button> </sc-for></p>
+            </div>
+          </sc-for>
+        </div>
+      </aside>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{addOpen}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" style="display: flex; align-items: flex-start; justify-content: center; padding: 96px 24px">
+      <div role="dialog" aria-label="Ajouter un clip" class="dialog" style="width: 520px; max-width: 100%; overflow: hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 12px 24px">
+          <div style="font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: -0.015em">Ajouter un clip</div>
+          <button class="btn btn-ghost btn-sm btn-icon" aria-label="Fermer" onClick="{{closeAdd}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div style="padding: 0 24px 12px"><label class="field"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Rechercher</span><input placeholder="Coller un lien Sargo Clip ou rechercher"></label></div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 4px 16px 16px">
+          <sc-for list="{{library}}" as="v" hint-placeholder-count="3">
+            <button class="lib" onClick="{{v.add}}">
+              <span style="position: relative; flex: none; width: 96px; height: 54px; border-radius: 8px; background: #F2F2F2; box-shadow: inset 0 0 0 1px rgba(10,10,10,0.06)"><span class="badge num" style="position: absolute; right: 4px; bottom: 4px; height: 18px; font-size: 10px; padding: 0 5px">{{v.dur}}</span></span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{v.title}}</span><span style="font-size: 12px; line-height: 16px; color: #737373">{{v.meta}}</span></span>
+              <span class="btn btn-secondary btn-sm" aria-hidden="true">Ajouter</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="padding: 12px 24px; background: #FAFAFA; border-top: 1px solid #F0F0F0; font-size: 12px; line-height: 16px; color: #737373">Le clip est ajouté à la fin de la vidéo.</div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.orig = [{ id: 'a', label: 'Relance des factures', len: 252 }];
+    this.state = { zoom: 1, playing: false, mode: 'timeline', t: 84, sel: 'a', add: false, hist: [], noSil: true, noFill: true, cut: {},
+      clips: [{ id: 'a', label: 'Relance des factures', len: 160 }, { id: 'b', label: 'Relance des factures', len: 92 }] };
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  play() {
+    clearInterval(this.iv);
+    if (this.state.playing) return this.setState({ playing: false });
+    this.setState({ playing: true });
+    this.iv = setInterval(() => { const tot = this.state.clips.reduce((a, c) => a + c.len, 0); const n = this.state.t + 1; if (n >= tot) { clearInterval(this.iv); this.setState({ t: tot, playing: false }); } else this.setState({ t: n }); }, 1000);
+  }
+  fmt(x) { return Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); }
+  push(clips, extra) { this.setState({ hist: this.state.hist.concat([this.state.clips]), clips, ...(extra || {}) }); }
+  renderVals() {
+    const s = this.state;
+    const total = s.clips.reduce((a, c) => a + c.len, 0) || 1;
+    let acc = 0, curId = null, offset = 0;
+    s.clips.forEach(c => { if (s.t >= acc && s.t < acc + c.len) { curId = c.id; offset = s.t - acc; } acc += c.len; });
+    const raw = [
+      { t: 0, txt: 'Bonjour à tous [2s] euh aujourd’hui on voit comment relancer une facture impayée. [1s] On part du tableau des factures dans Sargo Dashboard.' },
+      { t: 21, txt: 'Ici le filtre « En retard » affiche euh les sept factures concernées. [3s] On ouvre la facture d’ANFISSA, échéance au 12 novembre.' },
+      { t: 68, txt: 'Le bouton « Relancer » confie l’envoi à l’agent SargoBot. [2s] Euh l’agent choisit le bon modèle selon le nombre de jours de retard. [1s] Voilà.' }
+    ];
+    let silCount = 0, fillCount = 0, removed = 0;
+    const paras = raw.map((p, pi) => ({ t: this.fmt(p.t), tokens: p.txt.split(' ').map((w, wi) => {
+      const key = pi + '-' + wi, isSil = /^\[\d+s\]$/.test(w), isFill = /^euh$/i.test(w);
+      if (isSil) silCount++; if (isFill) fillCount++;
+      const cut = isSil ? s.noSil : (isFill ? s.noFill : !!s.cut[key]);
+      if (cut) removed += isSil ? Number(w.slice(1, -2)) : 0.4;
+      return { text: isSil ? w.slice(1, -2) + ' s' : w, cut, cls: isSil ? 'tok-sil num' : (isFill ? 'tok tok-fill' : 'tok'),
+        flip: () => { if (isSil) return this.setState({ noSil: !this.state.noSil }); if (isFill) return this.setState({ noFill: !this.state.noFill }); this.setState({ cut: { ...this.state.cut, [key]: !this.state.cut[key] } }); } };
+    }) }));
+    const step = s.zoom >= 2 ? 30 : (total > 300 ? 120 : 60);
+    const ticks = []; for (let x = 0; x < total; x += step) ticks.push(x);
+    return {
+      modes: [['timeline', 'Couper et assembler'], ['transcript', 'Par la transcription']].map(m => ({ label: m[1], on: s.mode === m[0], pick: () => this.setState({ mode: m[0] }) })),
+      isTimeline: s.mode === 'timeline', isTranscript: s.mode === 'transcript',
+      switchMode: () => this.setState({ mode: s.mode === 'timeline' ? 'transcript' : 'timeline' }),
+      switchLabel: s.mode === 'timeline' ? 'Modifier par la transcription' : 'Couper et assembler',
+      doneLabel: s.mode === 'timeline' ? 'Enregistrer et quitter' : 'Terminé',
+      now: this.fmt(s.t), t: s.t, totalSecs: total, total: this.fmt(total),
+      pct: (s.t / total * 100).toFixed(2),
+      ticks: ticks.map(x => ({ label: this.fmt(x), style: 'position: absolute; top: 0; left: ' + (x / total * 100).toFixed(2) + '%; padding-left: 4px; border-left: 1px solid #D4D4D4; height: 14px' })),
+      onSeek: (e) => this.setState({ t: Number(e.target.value) }),
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? 'Pause' : 'Lire', togglePlay: () => this.play(),
+      back: () => this.setState({ t: Math.max(0, s.t - 5) }), fwd: () => this.setState({ t: Math.min(total, s.t + 5) }),
+      zoomPct: s.zoom * 100, zoomLabel: s.zoom + '×',
+      zoomIn: () => this.setState({ zoom: Math.min(4, s.zoom * 2) }), zoomOut: () => this.setState({ zoom: Math.max(1, s.zoom / 2) }),
+      clipNow: curId ? 'Clip ' + (s.clips.findIndex(c => c.id === curId) + 1) + ' · ' + this.fmt(offset) : 'Fin',
+      clips: s.clips.map((c, i) => ({ label: 'Clip ' + (i + 1), len: this.fmt(c.len), on: s.sel === c.id, aria: 'Clip ' + (i + 1) + ', ' + c.label + ', ' + this.fmt(c.len),
+        flex: 'flex: ' + c.len + ' 1 0',
+        mini: 'flex: ' + c.len + ' 1 0; border-radius: 3px; background: ' + (s.sel === c.id ? '#0A0A0A' : '#D4D4D4'),
+        pick: () => { let start = 0; for (const x of s.clips) { if (x.id === c.id) break; start += x.len; } this.setState({ sel: c.id, t: start }); } })),
+      split: () => {
+        if (!curId || offset < 2) return;
+        const i = s.clips.findIndex(c => c.id === curId), c = s.clips[i];
+        if (c.len - offset < 2) return;
+        const a = s.clips.slice(); a.splice(i, 1, { ...c, id: c.id + '1', len: Math.round(offset) }, { ...c, id: c.id + '2', len: c.len - Math.round(offset) });
+        this.push(a, { sel: c.id + '2' });
+      },
+      remove: () => { if (s.clips.length <= 1) return; const a = s.clips.filter(c => c.id !== s.sel); this.push(a, { sel: a[0].id, t: 0 }); },
+      undo: () => { if (!s.hist.length) return; const h = s.hist.slice(); const prev = h.pop(); this.setState({ clips: prev, hist: h, sel: prev[0].id }); },
+      revert: () => this.push(this.orig.slice(), { sel: 'a', t: 0, cut: {}, noSil: false, noFill: false }),
+      addOpen: s.add, openAdd: () => this.setState({ add: true }), closeAdd: () => this.setState({ add: false }),
+      library: [
+        { title: 'Message vidéo — bienvenue chez Sargo', meta: 'Hugo Patti · il y a 4 j', dur: '1:20', len: 80 },
+        { title: 'Saisie des notes de frais dans Pennylane', meta: 'Léa Martin · il y a 3 j', dur: '2:35', len: 155 },
+        { title: 'Bug export CSV des achats', meta: 'Karim Benali · il y a 6 j', dur: '0:58', len: 58 }
+      ].map(v => ({ ...v, add: () => { const id = 'x' + Date.now(); this.push(s.clips.concat([{ id, label: v.title, len: v.len }]), { add: false, sel: id }); } })),
+      noSil: s.noSil, noFill: s.noFill,
+      toggleSil: () => this.setState({ noSil: !s.noSil }), toggleFill: () => this.setState({ noFill: !s.noFill }),
+      silCount, fillCount, paras,
+      trTotal: this.fmt(252 - Math.round(removed))
+    };
+  }
+}
+</script>
+</body>
+</html>

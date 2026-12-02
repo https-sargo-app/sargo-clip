@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sargo Clip — Télécharger gratuitement</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F1EA;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+a{color:#111110}a:hover{color:#E5352B}
+:focus-visible{outline:2px solid #E5352B;outline-offset:2px}
+::placeholder{color:#9A9488;opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;border:1px solid transparent;font:600 15px/20px Inter,system-ui,sans-serif;letter-spacing:-0.01em;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.btn-red{background:#E5352B;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(17,17,16,.2)}.btn-red:hover{background:#CC2A21;color:#FFFFFF}
+.btn-ink{background:#111110;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.btn-ink:hover{background:#2A2A28;color:#FFFFFF}
+.btn-line{background:transparent;border-color:#CFC9BB;color:#111110}.btn-line:hover{background:#EAE5D9;color:#111110}
+.lbl{display:flex;flex-direction:column;gap:8px;font:500 11px/16px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#4A463E}
+.field{width:100%;height:44px;padding:0 12px;border:1px solid #D9D4C7;border-radius:10px;background:#FFFFFF;font:400 15px/20px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#111110;box-shadow:0 1px 2px rgba(17,17,16,.04);transition:border-color .15s ease,box-shadow .15s ease}
+.field:hover{border-color:#BDB6A6}.field:focus{outline:none;border-color:#111110;box-shadow:0 0 0 3px rgba(17,17,16,.08)}
+.os{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:100%;padding:24px;border-radius:20px;border:1px solid #2E2D2A;background:#1A1A19;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 40px -24px rgba(0,0,0,.8);color:#FFFFFF;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.os:hover{border-color:#4A4844}.os[aria-pressed="true"]{border-color:#E5352B;background:#211514;box-shadow:0 0 0 3px rgba(229,53,43,.18)}
+.faq{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:64px;padding:0 24px;border:0;background:transparent;font:600 16px/24px Inter,system-ui,sans-serif;color:#111110;text-align:left;cursor:pointer}
+.flink{color:#BDB8AC;text-decoration:none;font-size:14px;line-height:20px}.flink:hover{color:#FFFFFF}
+.float{position:absolute;z-index:3}
+.tilt{transform:rotateX(7deg) scale(.985);transform-origin:50% 0}
+@media (max-width:900px){.float{display:none}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111110; font-size: 16px; line-height: 24px; letter-spacing: -0.006em; background: #F4F1EA">
+
+  <!-- Navigation · 64 px -->
+  <header style="border-bottom: 1px solid #E2DCCD">
+    <div style="max-width: 1280px; min-height: 64px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <a href="#haut" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #111110">
+        <span style="width: 28px; height: 28px; border-radius: 8px; background: #111110; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.14)"><span style="width: 10px; height: 10px; border-radius: 50%; background: #E5352B"></span></span>
+        <span style="font: 700 18px/24px 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Sargo Clip</span>
+      </a>
+      <nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <a href="#interface" style="height: 40px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none">L'interface</a>
+        <a href="#comment" style="height: 40px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none">Comment ça marche</a>
+        <a href="#faq" style="height: 40px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none">FAQ</a>
+        <a href="#telecharger" class="btn btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px; margin-left: 8px">Télécharger gratuitement
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero · viseur -->
+  <section id="haut" style="max-width: 1280px; margin: 0 auto; padding: 56px 32px 72px">
+   <div style="position: relative">
+    <!-- profondeur : feuilles empilées derrière le viseur -->
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; transform: translate(10px, 14px) rotate(-2.2deg); border-radius: 6px; background: #E9E2D3; box-shadow: 0 30px 60px -30px rgba(17,17,16,.35)"></div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; transform: translate(-8px, 8px) rotate(1.4deg); border-radius: 6px; background: #EFE9DD; box-shadow: 0 20px 40px -24px rgba(17,17,16,.28)"></div>
+
+    <!-- éléments flottants à différentes profondeurs -->
+    <div aria-hidden="true" class="float" style="left: -28px; top: 120px;">
+      <span style="display: block; width: 112px; height: 112px; border-radius: 50%; background: #C9BFA8; box-shadow: 0 0 0 5px #FFFFFF, 0 28px 48px -16px rgba(17,17,16,.45), 0 8px 16px -8px rgba(17,17,16,.25); overflow: hidden; position: relative"><svg width="100%" viewBox="0 0 120 120" style="position: absolute; bottom: -4px"><circle cx="60" cy="48" r="22" fill="#A79C85"/><path d="M14 124c4-28 24-44 46-44s42 16 46 44z" fill="#A79C85"/></svg></span>
+      <span style="position: absolute; right: -6px; bottom: 6px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #E5352B; color: #FFFFFF; font: 500 11px/1 'JetBrains Mono', monospace; box-shadow: 0 8px 16px -6px rgba(229,53,43,.6)"><span style="width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF"></span>REC</span>
+    </div>
+    <div aria-hidden="true" class="float" style="right: -40px; top: 96px;">
+      <div style="width: 264px; padding: 14px; border-radius: 16px; background: #FFFFFF; text-align: left; box-shadow: 0 0 0 1px rgba(17,17,16,.06), 0 32px 56px -20px rgba(17,17,16,.4), 0 10px 20px -10px rgba(17,17,16,.2); display: flex; gap: 12px; align-items: flex-start">
+        <span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #E8E2D4; display: flex; align-items: center; justify-content: center; font: 600 12px/1 Inter, sans-serif">LM</span>
+        <span style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 18px"><span><strong style="font-weight: 600">Léa</strong> a regardé votre vidéo</span><span style="color: #6B665B">Jusqu’à 2:14 · il y a 1 min</span></span>
+      </div>
+    </div>
+    <div aria-hidden="true" class="float" style="left: -48px; bottom: 112px;">
+      <div style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px 0 8px; border-radius: 999px; background: #111110; color: #FFFFFF; box-shadow: 0 28px 48px -18px rgba(17,17,16,.55)"><span style="height: 32px; padding: 0 10px; border-radius: 999px; background: #FFFFFF; color: #111110; display: inline-flex; align-items: center; font: 600 12px/1 Inter, sans-serif">CC</span><span style="font-size: 13px; font-weight: 500">Sous-titres générés</span></div>
+    </div>
+    <div aria-hidden="true" class="float" style="right: -24px; bottom: 88px;">
+      <div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(17,17,16,.06), 0 24px 44px -18px rgba(17,17,16,.4); font: 500 12px/1 'JetBrains Mono', monospace; color: #111110"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E5352B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Lien copié</div>
+    </div>
+
+    <div style="position: relative; z-index: 1; padding: 80px 48px 72px; border: 1px dashed #B9B2A1; border-radius: 2px; background: #FBF9F4; box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 40px 80px -48px rgba(17,17,16,.4); display: flex; flex-direction: column; align-items: center; text-align: center">
+      <span style="position: absolute; left: -6px; top: -6px; width: 11px; height: 11px; background: #FFFFFF; border: 1px solid #111110"></span>
+      <span style="position: absolute; right: -6px; top: -6px; width: 11px; height: 11px; background: #FFFFFF; border: 1px solid #111110"></span>
+      <span style="position: absolute; left: -6px; bottom: -6px; width: 11px; height: 11px; background: #FFFFFF; border: 1px solid #111110"></span>
+      <span style="position: absolute; right: -6px; bottom: -6px; width: 11px; height: 11px; background: #FFFFFF; border: 1px solid #111110"></span>
+      <div style="position: absolute; left: 24px; top: 24px; display: flex; align-items: center; gap: 8px; font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .04em; color: #E5352B"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E5352B; opacity: {{ blink }}"></span>REC {{ timecode }}</div>
+      <div style="position: absolute; right: 24px; top: 24px; font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .04em; color: #6B665B">1080P · 30 I/S</div>
+
+      <a href="#telecharger" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 4px; border-radius: 999px; border: 1px solid #D9D4C7; background: #FFFFFF; text-decoration: none; font-size: 13px; line-height: 16px; font-weight: 500; color: #111110; box-shadow: 0 1px 2px rgba(17,17,16,.05)">
+        <span style="height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 999px; background: #111110; color: #FFFFFF; font: 500 11px/1 'JetBrains Mono', monospace; letter-spacing: .06em">GRATUIT</span>
+        Développé par Sargo Digital
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B665B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+      <h1 style="margin: 32px 0 0; font: 700 96px/88px 'Space Grotesk', sans-serif; letter-spacing: -0.045em">Filmez.<br>Partagez.<br><span style="color: #E5352B">Sous-titrez.</span></h1>
+      <p style="margin: 24px 0 0; max-width: 560px; font-size: 18px; line-height: 28px; color: #4A463E">L'enregistreur vidéo qui capture votre écran et votre caméra, écrit la transcription et vous donne un lien à envoyer. Gratuit sur Windows et Mac.</p>
+      <a href="#telecharger" class="btn btn-red" style="margin-top: 40px; height: 56px; padding: 0 28px; font-size: 16px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+        Cliquez ici pour télécharger le logiciel pour vous
+      </a>
+      <span style="margin-top: 16px; font: 500 12px/16px 'JetBrains Mono', monospace; color: #6B665B; letter-spacing: .04em">WINDOWS 10 / 11 · MACOS · 0 € · SANS CARTE BANCAIRE</span>
+    </div>
+   </div>
+  </section>
+
+  <!-- L'interface de l'outil -->
+  <section id="interface" style="max-width: 1280px; margin: 0 auto; padding: 0 32px 112px; display: flex; flex-direction: column; align-items: center; gap: 32px">
+    <div role="tablist" aria-label="Écrans de Sargo Clip" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 999px; background: #E8E2D4">
+      <sc-for list="{{ screens }}" as="sc" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{ sc.on }}" onClick="{{ sc.pick }}" style="height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: {{ sc.bg }}; color: {{ sc.fg }}; box-shadow: {{ sc.shadow }}; font: 600 14px/20px Inter, sans-serif; cursor: pointer">{{ sc.label }}</button>
+      </sc-for>
+    </div>
+
+    <div class="stage" style="position: relative; width: 100%; perspective: 2200px; padding-bottom: 32px">
+      <div aria-hidden="true" style="position: absolute; left: 6%; right: 6%; top: 40px; bottom: 0; border-radius: 16px; background: #E2DBCB; box-shadow: 0 30px 60px -30px rgba(17,17,16,.3)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 3%; right: 3%; top: 20px; bottom: 16px; border-radius: 16px; background: #ECE6D9; box-shadow: 0 30px 60px -30px rgba(17,17,16,.3)"></div>
+      <div aria-hidden="true" class="float" style="left: -36px; bottom: 96px; z-index: 4">
+        <div style="width: 248px; padding: 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(17,17,16,.06), 0 32px 56px -20px rgba(17,17,16,.45); display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 18px">
+          <span style="display: flex; align-items: center; gap: 8px"><span style="width: 24px; height: 24px; border-radius: 50%; background: #111110; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 600 10px/1 Inter, sans-serif">HP</span><strong style="font-weight: 600">Hugo</strong><span style="font: 500 11px/1 'JetBrains Mono', monospace; padding: 4px 6px; border-radius: 6px; background: #F4F1EA">1:24</span></span>
+          <span style="color: #4A463E">On relance cette facture en priorité</span>
+        </div>
+      </div>
+      <div aria-hidden="true" class="float" style="right: -28px; top: 96px; z-index: 4">
+        <div style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 999px; background: #E5352B; color: #FFFFFF; box-shadow: 0 24px 44px -16px rgba(229,53,43,.65); font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Transcription prête</div>
+      </div>
+    <div class="tilt" style="position: relative; z-index: 2; width: 100%; border-radius: 16px; background: #FFFFFF; overflow: hidden; box-shadow: 0 0 0 1px rgba(17,17,16,.08), 0 2px 4px rgba(17,17,16,.04), 0 24px 48px -24px rgba(17,17,16,.3), 0 80px 120px -60px rgba(17,17,16,.45); font-size: 14px; line-height: 20px; color: #0A0A0A">
+      <div style="height: 40px; padding: 0 16px; display: flex; align-items: center; gap: 8px; background: #F5F5F5; border-bottom: 1px solid #E5E5E5">
+        <span style="width: 12px; height: 12px; border-radius: 50%; background: #FF5F57"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #FEBC2E"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #28C840"></span>
+        <span style="flex: 1; text-align: center; font-size: 12px; line-height: 16px; font-weight: 500; color: #737373">Sargo Clip — {{ screenTitle }}</span><span style="width: 52px"></span>
+      </div>
+
+      <!-- Écran 1 : Bibliothèque -->
+      <sc-if value="{{ isLib }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; height: 640px; overflow: hidden">
+          <aside style="flex: none; width: 248px; background: #F7F7F7; border-right: 1px solid #EDEDED; padding: 14px 10px; display: flex; flex-direction: column; gap: 14px">
+            <span style="display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px"><span style="width: 28px; height: 28px; border-radius: 8px; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span></span><span style="font-weight: 500; font-size: 16px; letter-spacing: -0.02em">Sargo Clip</span></span>
+            <div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 12px; box-shadow: 0 1px 2px rgba(10,10,10,.04)">
+              <div style="height: 52px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between"><span style="display: flex; flex-direction: column; line-height: 16px"><span style="font-size: 13px; font-weight: 500">Sargo Digital</span><span style="font-size: 12px; color: #737373">6 membres</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+              <div style="height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-top: 1px solid #F0F0F0; font-size: 12px; font-weight: 500; color: #262626"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M19 8v6M22 11h-6"/></svg>Inviter des collègues</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 500; color: #525252">
+              <span style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</span>
+              <span style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px; border-radius: 8px; background: #F0F0F0; color: #0A0A0A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 4.5 2.5-4.5 2.5z"/></svg>Ma bibliothèque</span>
+              <span style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span style="flex: 1">Notifications</span><span style="min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 11px; line-height: 20px; text-align: center">3</span></span>
+              <span style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>À regarder plus tard</span>
+              <span style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</span>
+            </div>
+            <hr style="height: 1px; margin: 0; border: 0; background: #E5E5E5">
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 500; color: #525252">
+              <span style="height: 28px; padding: 0 10px; display: flex; align-items: center; font-size: 12px">Espaces</span>
+              <span style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #0A0A0A; color: #FFFFFF; font-size: 10px; display: flex; align-items: center; justify-content: center">S</span>Tout Sargo Digital</span>
+              <span style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #E5E5E5; font-size: 10px; display: flex; align-items: center; justify-content: center">C</span>Équipe compta</span>
+              <span style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #E5E5E5; font-size: 10px; display: flex; align-items: center; justify-content: center">R</span>Relances clients</span>
+            </div>
+            <span style="margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px 0 12px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-weight: 500; box-shadow: 0 8px 24px -6px rgba(10,10,10,.45)"><span style="width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DC2626"></span></span>Enregistrer une vidéo</span>
+          </aside>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+            <div style="height: 64px; padding: 0 32px; display: flex; align-items: center; gap: 12px">
+              <span style="flex: 1; max-width: 560px; margin: 0 auto; height: 40px; padding: 0 16px; border-radius: 999px; background: #F5F5F5; display: flex; align-items: center; gap: 8px; color: #737373"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Rechercher des personnes, dossiers, espaces et vidéos</span>
+              <span style="width: 32px; height: 32px; border-radius: 50%; background: #0A0A0A; color: #FFFFFF; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center">HP</span>
+            </div>
+            <div style="padding: 16px 40px; display: flex; flex-direction: column; gap: 20px">
+              <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+                <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #525252; font-weight: 500">Ma bibliothèque</span><span style="font-size: 32px; line-height: 38px; font-weight: 500; letter-spacing: -0.03em">Vidéos</span></div>
+                <div style="display: flex; gap: 8px"><span style="height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid #E5E5E5; font-weight: 500">Nouveau dossier</span><span style="height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-weight: 500">Nouvelle vidéo</span></div>
+              </div>
+              <div style="display: flex; gap: 24px; border-bottom: 1px solid #EAEAEA; font-weight: 500; color: #737373">
+                <span style="position: relative; height: 44px; display: flex; align-items: center; color: #0A0A0A; box-shadow: inset 0 -2px 0 #0A0A0A">Vidéos</span><span style="height: 44px; display: flex; align-items: center">Captures d'écran</span><span style="height: 44px; display: flex; align-items: center">Archives</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+                <sc-for list="{{ libVideos }}" as="v" hint-placeholder-count="3">
+                  <div style="border: 1px solid #E5E5E5; border-radius: 12px; overflow: hidden">
+                    <div style="position: relative; aspect-ratio: 16 / 10; background: {{ v.bg }}; overflow: hidden">
+                      <div style="position: absolute; inset: 8% 6% 0 6%; border-radius: 6px 6px 0 0; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(10,10,10,.06); padding: 10px; display: flex; flex-direction: column; gap: 6px; opacity: {{ v.docOpacity }}"><span style="height: 6px; width: 40%; border-radius: 2px; background: #D4D4D4"></span><span style="height: 4px; border-radius: 2px; background: #F0F0F0"></span><span style="height: 4px; border-radius: 2px; background: #F0F0F0"></span><span style="height: 4px; width: 70%; border-radius: 2px; background: #F0F0F0"></span></div>
+                      <span style="position: absolute; left: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; background: #404040; box-shadow: 0 0 0 2px #FFFFFF"></span>
+                      <span style="position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px"><span style="height: 22px; padding: 0 7px; border-radius: 999px; background: rgba(10,10,10,.82); color: #FFFFFF; font-size: 11px; font-weight: 500; line-height: 22px">CC</span><span style="height: 22px; padding: 0 8px; border-radius: 999px; background: rgba(10,10,10,.82); color: #FFFFFF; font-size: 11px; font-weight: 500; line-height: 22px">{{ v.dur }}</span></span>
+                    </div>
+                    <div style="padding: 10px 12px 0; display: flex; gap: 8px; font-size: 12px; line-height: 16px"><span style="width: 24px; height: 24px; border-radius: 50%; background: #F0F0F0; font-size: 10px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{ v.initials }}</span><span style="display: flex; flex-direction: column"><span><span style="font-weight: 500">{{ v.author }}</span><span style="color: #737373"> · {{ v.ago }}</span></span><span style="color: #737373">{{ v.share }}</span></span></div>
+                    <div style="margin: 8px 12px 0; font-weight: 500; min-height: 40px">{{ v.title }}</div>
+                    <div style="padding: 8px 12px 12px; display: flex; gap: 12px; font-size: 12px; line-height: 16px; color: #525252"><span>{{ v.views }} vues</span><span>{{ v.comments }} commentaires</span></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- Écran 2 : Enregistreur -->
+      <sc-if value="{{ isRec }}" hint-placeholder-val="{{ false }}">
+        <div style="position: relative; height: 640px; overflow: hidden; background: #E7E7E7; padding: 24px">
+          <div style="border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(10,10,10,.08), 0 12px 32px -12px rgba(10,10,10,.18); overflow: hidden">
+            <div style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 12px; background: #F5F5F5; border-bottom: 1px solid #E5E5E5">
+              <span style="display: flex; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #D4D4D4"></span></span>
+              <span style="flex: 0 1 520px; margin: 0 auto; height: 26px; padding: 0 10px; border-radius: 7px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E5E5E5; display: flex; align-items: center; font-size: 12px; color: #525252">dashboard.sargo.app/factures</span><span style="width: 58px"></span>
+            </div>
+            <div style="display: flex; height: 552px">
+              <div style="flex: none; width: 208px; padding: 16px 12px; border-right: 1px solid #F0F0F0; display: flex; flex-direction: column; gap: 2px; color: #525252; font-size: 13px">
+                <span style="height: 32px; padding: 0 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; color: #0A0A0A; font-weight: 500"><span style="width: 20px; height: 20px; border-radius: 6px; background: #0A0A0A"></span>Sargo Dashboard</span>
+                <span style="height: 32px; padding: 0 8px; display: flex; align-items: center">Clients</span><span style="height: 32px; padding: 0 8px; display: flex; align-items: center">Devis</span>
+                <span style="height: 32px; padding: 0 8px; display: flex; align-items: center; border-radius: 8px; background: #F5F5F5; color: #0A0A0A; font-weight: 500">Factures</span>
+                <span style="height: 32px; padding: 0 8px; display: flex; align-items: center">Relances</span><span style="height: 32px; padding: 0 8px; display: flex; align-items: center">Paiements</span>
+              </div>
+              <div style="flex: 1; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 20px">
+                <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #737373">Facturation</span><span style="font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em">Factures — novembre</span></span>
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+                  <span style="border: 1px solid #EAEAEA; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="color: #737373; font-size: 12px">À encaisser</span><span style="font-size: 20px; line-height: 28px; font-weight: 500">12 480 €</span></span>
+                  <span style="border: 1px solid #EAEAEA; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="color: #737373; font-size: 12px">En retard</span><span style="font-size: 20px; line-height: 28px; font-weight: 500">7 factures</span></span>
+                  <span style="border: 1px solid #EAEAEA; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="color: #737373; font-size: 12px">Relances envoyées</span><span style="font-size: 20px; line-height: 28px; font-weight: 500">12</span></span>
+                </div>
+                <div style="border: 1px solid #EAEAEA; border-radius: 12px; overflow: hidden; font-size: 13px">
+                  <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; align-items: center; height: 40px; padding: 0 16px; background: #FAFAFA; color: #737373; font-size: 12px; font-weight: 500"><span>N°</span><span>Client</span><span>Échéance</span><span>Statut</span></div>
+                  <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; align-items: center; height: 48px; padding: 0 16px; border-top: 1px solid #F0F0F0"><span>F-2026-118</span><span>ANFISSA Formations</span><span>12/11</span><span><span style="height: 22px; padding: 0 8px; border-radius: 999px; background: #FEF2F2; color: #B91C1C; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">En retard</span></span></div>
+                  <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; align-items: center; height: 48px; padding: 0 16px; border-top: 1px solid #F0F0F0"><span>F-2026-121</span><span>AS Formation &amp; Consulting</span><span>18/11</span><span><span style="height: 22px; padding: 0 8px; border-radius: 999px; background: #F5F5F5; color: #525252; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">Relancée</span></span></div>
+                  <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; align-items: center; height: 48px; padding: 0 16px; border-top: 1px solid #F0F0F0"><span>F-2026-124</span><span>Atelier Morel</span><span>25/11</span><span><span style="height: 22px; padding: 0 8px; border-radius: 999px; background: #F0FDF4; color: #15803D; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">Payée</span></span></div>
+                </div>
+                <svg width="280" height="96" viewBox="0 0 280 96" fill="none" aria-hidden="true" style="margin: -150px 0 0 360px"><path d="M12 72 C 70 14, 170 10, 246 48" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/><path d="M228 30 l20 18 -25 7" stroke="#DC2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+          </div>
+          <div style="position: absolute; left: 48px; bottom: 40px; display: flex; align-items: flex-end; gap: 12px">
+            <span style="width: 152px; height: 152px; border-radius: 50%; background: #404040; box-shadow: 0 0 0 4px #FFFFFF, 0 16px 32px -8px rgba(10,10,10,.35); overflow: hidden; display: flex; align-items: flex-end; justify-content: center"><svg width="78%" viewBox="0 0 120 100" aria-hidden="true" style="display: block"><circle cx="60" cy="38" r="22" fill="#8A8A8A"/><path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#8A8A8A"/></svg></span>
+            <span style="display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 14px 0 6px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; box-shadow: 0 12px 28px -8px rgba(10,10,10,.45)">
+              <span style="width: 36px; height: 36px; border-radius: 999px; background: #DC2626; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 3px; background: #FFFFFF"></span></span>
+              <span style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span>
+              <span style="font: 500 13px/1 'JetBrains Mono', monospace; padding-left: 4px">{{ timecode }}</span>
+            </span>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- Écran 3 : Sous-titres -->
+      <sc-if value="{{ isSub }}" hint-placeholder-val="{{ false }}">
+        <div style="height: 640px; overflow: hidden; display: flex; flex-direction: column">
+          <div style="min-height: 64px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F0F0">
+            <span style="width: 28px; height: 28px; flex: none; border-radius: 8px; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding-left: 4px"><span style="font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Relance des factures impayées — process complet</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: #737373"><span style="width: 6px; height: 6px; border-radius: 50%; background: #16A34A"></span>Sous-titres · Enregistré</span></span>
+            <span style="height: 36px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; color: #525252">Annuler</span>
+            <span style="height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid #E5E5E5; border-radius: 999px; font-size: 13px; font-weight: 500">Exporter .srt</span>
+            <span style="height: 36px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 13px; font-weight: 500">Enregistrer et quitter</span>
+          </div>
+          <div style="flex: 1; min-height: 0; display: flex">
+            <div style="flex: none; width: 420px; border-right: 1px solid #EAEAEA; display: flex; flex-direction: column">
+              <div style="padding: 16px 20px; border-bottom: 1px solid #EAEAEA"><div style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #F0F0F0; font-size: 13px; font-weight: 500; color: #525252"><span style="flex: 1; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #FFFFFF; color: #0A0A0A; box-shadow: 0 1px 2px rgba(10,10,10,.08)">Modifier</span><span style="flex: 1; height: 32px; display: flex; align-items: center; justify-content: center">Style</span><span style="flex: 1; height: 32px; display: flex; align-items: center; justify-content: center">Langues</span></div></div>
+              <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+                <span style="font-size: 12px; line-height: 16px; color: #737373">Cliquez sur un texte pour le corriger, la vidéo se place au bon moment.</span>
+                <sc-for list="{{ subLines }}" as="l" hint-placeholder-count="5">
+                  <div style="display: flex; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid {{ l.border }}; box-shadow: {{ l.ring }}; background: #FFFFFF">
+                    <span style="flex: none; width: 44px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: #737373"><span style="color: #0A0A0A">{{ l.start }}</span><span>{{ l.end }}</span></span>
+                    <span style="flex: 1; min-width: 0">{{ l.text }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="flex: 1; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: #FAFAFA">
+              <div style="position: relative; flex: 1; border-radius: 12px; background: #262626; overflow: hidden; display: flex; align-items: flex-end; justify-content: center">
+                <svg width="40%" viewBox="0 0 120 100" aria-hidden="true" style="display: block; max-width: 320px"><circle cx="60" cy="38" r="22" fill="#525252"/><path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#525252"/></svg>
+                <span style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 6px 12px; border-radius: 6px; background: rgba(10,10,10,.8); color: #FFFFFF; font-size: 20px; line-height: 28px; font-weight: 500; white-space: nowrap">et on envoie la relance automatique.</span>
+              </div>
+              <div style="position: relative; height: 40px; border-radius: 8px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #EAEAEA">
+                <span style="position: absolute; top: 4px; bottom: 4px; left: 1%; width: 20%; border-radius: 6px; background: #E5E5E5"></span>
+                <span style="position: absolute; top: 4px; bottom: 4px; left: 22%; width: 24%; border-radius: 6px; background: #E5E5E5"></span>
+                <span style="position: absolute; top: 4px; bottom: 4px; left: 47%; width: 22%; border-radius: 6px; background: #0A0A0A"></span>
+                <span style="position: absolute; top: 4px; bottom: 4px; left: 70%; width: 28%; border-radius: 6px; background: #E5E5E5"></span>
+                <span style="position: absolute; top: -4px; bottom: -4px; left: 55%; width: 2px; border-radius: 1px; background: #DC2626"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    </div>
+    <span style="font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .04em; color: #6B665B">L'INTERFACE DE SARGO CLIP · DÉVELOPPÉ PAR SARGO DIGITAL</span>
+  </section>
+
+  <!-- Bandeau -->
+  <div style="background: #E5352B; color: #FFFFFF">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 16px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; font: 700 24px/32px 'Space Grotesk', sans-serif; letter-spacing: -0.02em">
+      <span>● Enregistrer</span><span>● Couper</span><span>● Transcrire</span><span>● Sous-titrer</span><span>● Partager</span>
+    </div>
+  </div>
+
+  <!-- Texte dynamique -->
+  <section id="arretez" style="max-width: 1280px; margin: 0 auto; padding: 112px 32px 0; display: flex; flex-direction: column; gap: 40px">
+    <h2 aria-label="Arrêtez de payer Loom pour filmer, Descript pour couper, Rev pour sous-titrer et Vimeo pour partager." style="margin: 0; font: 700 80px/80px 'Space Grotesk', sans-serif; letter-spacing: -0.045em">
+      <span aria-hidden="true" style="display: block">Arrêtez de payer</span>
+      <span aria-hidden="true" style="display: block; min-height: 80px; color: #E5352B">{{ typed }}<span style="display: inline-block; width: 6px; height: 68px; margin-left: 6px; vertical-align: -6px; background: #E5352B; opacity: {{ caret }}"></span></span>
+    </h2>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <sc-for list="{{ tools }}" as="tl" hint-placeholder-count="4">
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid {{ tl.border }}; background: {{ tl.bg }}; color: {{ tl.fg }}; font: 500 14px/20px Inter, sans-serif; text-decoration: {{ tl.deco }}; text-decoration-color: #E5352B; text-decoration-thickness: 2px; transition: all .25s ease">{{ tl.label }}<span style="font: 500 12px/16px 'JetBrains Mono', monospace; color: #9A9488">{{ tl.price }}</span></span>
+      </sc-for>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111110" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 0 4px"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      <span style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 8px; border-radius: 999px; background: #111110; color: #FFFFFF; font: 600 14px/20px Inter, sans-serif"><span style="width: 24px; height: 24px; border-radius: 7px; background: #E5352B; display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF"></span></span>Sargo Clip fait les quatre<span style="font: 500 12px/16px 'JetBrains Mono', monospace; color: #F0796F">0 €</span></span>
+    </div>
+  </section>
+
+  <!-- Quatre temps -->
+  <section id="comment" style="max-width: 1280px; margin: 0 auto; padding: 112px 32px; display: flex; flex-direction: column; gap: 56px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <span style="font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #E5352B">COMMENT ÇA MARCHE</span>
+        <h2 style="margin: 0; max-width: 680px; font: 700 56px/56px 'Space Grotesk', sans-serif; letter-spacing: -0.04em">Une vidéo à la place d'une réunion, en quatre temps.</h2>
+      </div>
+      <a href="#telecharger" class="btn btn-line" style="height: 40px; padding: 0 16px; font-size: 14px">Essayer gratuitement</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px">
+
+      <div style="display: flex; flex-direction: column">
+        <div style="height: 264px; border-radius: 20px; box-shadow: 0 1px 2px rgba(17,17,16,.06), 0 24px 40px -24px rgba(17,17,16,.35); background: #111110; padding: 24px; position: relative; overflow: hidden">
+          <div style="height: 144px; border-radius: 12px; background: #2A2A28; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <span style="width: 56%; height: 8px; border-radius: 4px; background: #4A4844"></span><span style="width: 84%; height: 8px; border-radius: 4px; background: #3A3936"></span><span style="width: 40%; height: 8px; border-radius: 4px; background: #3A3936"></span>
+          </div>
+          <span style="position: absolute; left: 32px; bottom: 24px; width: 72px; height: 72px; border-radius: 50%; background: #C9BFA8; box-shadow: 0 0 0 3px #111110"></span>
+          <span style="position: absolute; right: 24px; bottom: 32px; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; background: #E5352B; color: #FFFFFF; font: 500 12px/1 'JetBrains Mono', monospace"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF"></span>00:42</span>
+        </div>
+        <span style="margin-top: 24px; font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #E5352B">01 — ENREGISTRER</span>
+        <h3 style="margin: 8px 0 0; font: 700 22px/28px 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Écran, fenêtre ou caméra</h3>
+        <p style="margin: 8px 0 0; color: #4A463E; font-size: 15px; line-height: 24px">Un clic, et votre écran et votre visage sont capturés avec le son du micro.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column">
+        <div style="height: 264px; border-radius: 20px; box-shadow: 0 1px 2px rgba(17,17,16,.06), 0 24px 40px -24px rgba(17,17,16,.35); background: #E8E2D4; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 8px">
+          <div style="display: flex; gap: 4px; height: 48px"><span style="flex: 3; border-radius: 6px; background: #111110"></span><span style="flex: 1; border-radius: 6px; background: repeating-linear-gradient(135deg,#E5352B 0 6px,#F0796F 6px 12px)"></span><span style="flex: 2; border-radius: 6px; background: #111110"></span></div>
+          <div style="display: flex; gap: 4px; height: 48px"><span style="flex: 2; border-radius: 6px; background: #6B665B"></span><span style="flex: 3; border-radius: 6px; background: #6B665B"></span></div>
+          <div style="display: flex; justify-content: space-between; margin-top: 8px; font: 500 11px/16px 'JetBrains Mono', monospace; color: #6B665B"><span>00:00</span><span>01:30</span><span>03:00</span></div>
+        </div>
+        <span style="margin-top: 24px; font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #E5352B">02 — COUPER</span>
+        <h3 style="margin: 8px 0 0; font: 700 22px/28px 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Montage sans logiciel pro</h3>
+        <p style="margin: 8px 0 0; color: #4A463E; font-size: 15px; line-height: 24px">Retirez les hésitations, assemblez plusieurs clips, gardez l'essentiel.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column">
+        <div style="height: 264px; border-radius: 20px; box-shadow: 0 1px 2px rgba(17,17,16,.06), 0 24px 40px -24px rgba(17,17,16,.35); background: #FFFFFF; border: 1px solid #E2DCCD; padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px">
+          <span style="font: 500 11px/16px 'JetBrains Mono', monospace; color: #9A9488">00:12</span>
+          <span style="font-size: 14px; line-height: 20px; color: #9A9488">Bonjour, je vous montre la nouvelle version</span>
+          <span style="margin-top: 8px; font: 500 11px/16px 'JetBrains Mono', monospace; color: #6B665B">00:16</span>
+          <span style="align-self: flex-start; padding: 8px 12px; border-radius: 8px; background: #111110; color: #FFFFFF; font-size: 15px; line-height: 20px; font-weight: 500">du tableau de bord client.</span>
+        </div>
+        <span style="margin-top: 24px; font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #E5352B">03 — SOUS-TITRER</span>
+        <h3 style="margin: 8px 0 0; font: 700 22px/28px 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Transcription automatique</h3>
+        <p style="margin: 8px 0 0; color: #4A463E; font-size: 15px; line-height: 24px">Le texte et les sous-titres sont générés pour vous, et modifiables mot à mot.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column">
+        <div style="height: 264px; border-radius: 20px; box-shadow: 0 1px 2px rgba(17,17,16,.06), 0 24px 40px -24px rgba(17,17,16,.35); background: #E5352B; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; color: #FFFFFF">
+          <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,.16); font: 500 12px/16px 'JetBrains Mono', monospace">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>clip.sargo.digital/demo-v2</div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font: 700 56px/56px 'Space Grotesk', sans-serif; letter-spacing: -0.04em">Vu ✓</span>
+            <span style="font-size: 14px; line-height: 20px; color: rgba(255,255,255,.88)">Notification dès que votre client regarde</span>
+          </div>
+        </div>
+        <span style="margin-top: 24px; font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #E5352B">04 — PARTAGER</span>
+        <h3 style="margin: 8px 0 0; font: 700 22px/28px 'Space Grotesk', sans-serif; letter-spacing: -0.02em">Un lien, et c'est envoyé</h3>
+        <p style="margin: 8px 0 0; color: #4A463E; font-size: 15px; line-height: 24px">Chaque vidéo a sa page client. Suivez les vues et l'activité.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Téléchargement -->
+  <section id="telecharger" style="padding: 0 16px">
+    <div style="max-width: 1376px; margin: 0 auto; border-radius: 32px; background: #111110; color: #FFFFFF">
+      <div style="max-width: 1280px; margin: 0 auto; padding: 96px 32px; display: flex; flex-direction: column; gap: 56px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <span style="font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #F0796F">TÉLÉCHARGEMENT GRATUIT</span>
+            <h2 style="margin: 0; font: 700 64px/64px 'Space Grotesk', sans-serif; letter-spacing: -0.045em">Gratuit.<br><span style="color: #8F8A7E">Contre vos coordonnées.</span></h2>
+          </div>
+          <p style="margin: 0; max-width: 360px; font-size: 16px; line-height: 24px; color: #BDB8AC">Choisissez votre ordinateur, laissez-nous vos coordonnées, et le téléchargement démarre. Pas de carte bancaire.</p>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+          <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+            <span style="font: 500 11px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #8F8A7E">ÉTAPE 1 — VOTRE ORDINATEUR</span>
+            <sc-for list="{{ systems }}" as="s" hint-placeholder-count="2">
+              <button type="button" class="os" aria-pressed="{{ s.pressed }}" onClick="{{ s.pick }}">
+                <span style="display: flex; width: 100%; align-items: center; justify-content: space-between">
+                  <span style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 12px; background: #2A2A28; display: flex; align-items: center; justify-content: center">
+                    <sc-if value="{{ s.isWin }}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></sc-if>
+                    <sc-if value="{{ s.isMac }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 18.5h19"/></svg></sc-if>
+                  </span><span style="font: 700 32px/32px 'Space Grotesk', sans-serif; letter-spacing: -0.03em">{{ s.label }}</span></span>
+                  <span style="width: 24px; height: 24px; border-radius: 50%; border: 2px solid {{ s.ring }}; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{ s.dot }}"></span></span>
+                </span>
+                <span style="font: 500 11px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #8F8A7E">{{ s.detail }}</span>
+              </button>
+            </sc-for>
+            <span style="margin-top: auto; padding-top: 16px; font-size: 13px; line-height: 20px; color: #8F8A7E">Développé par Sargo Digital</span>
+          </div>
+
+          <div style="flex: 2 1 520px; background: #F4F1EA; color: #111110; border-radius: 24px; padding: 40px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 0 rgba(0,0,0,.4), 0 40px 80px -24px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06); transform: translateY(-8px)">
+            <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+              <form onSubmit="{{ submit }}" style="display: flex; flex-direction: column; gap: 24px">
+                <span style="font: 500 11px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #6B665B">ÉTAPE 2 — VOS COORDONNÉES</span>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+                  <label class="lbl">Prénom<input class="field" name="prenom" required autocomplete="given-name" placeholder="Camille"></label>
+                  <label class="lbl">Nom<input class="field" name="nom" required autocomplete="family-name" placeholder="Martin"></label>
+                  <label class="lbl" style="grid-column: span 2">E-mail professionnel<input class="field" type="email" name="email" required autocomplete="email" placeholder="camille@entreprise.fr"></label>
+                  <label class="lbl">Entreprise<input class="field" name="entreprise" required autocomplete="organization" placeholder="Nom de l'entreprise"></label>
+                  <label class="lbl">Téléphone · facultatif<input class="field" type="tel" name="telephone" autocomplete="tel" placeholder="06 00 00 00 00"></label>
+                </div>
+                <label style="display: flex; gap: 12px; align-items: flex-start; font-size: 13px; line-height: 20px; color: #4A463E">
+                  <input type="checkbox" name="consentement" required style="width: 16px; height: 16px; margin: 2px 0 0; accent-color: #E5352B; flex: none">
+                  J'accepte que Sargo Digital utilise mes coordonnées pour m'envoyer le logiciel et me recontacter. Je peux me désinscrire à tout moment.
+                </label>
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <button type="submit" class="btn btn-red" style="height: 56px; width: 100%; justify-content: space-between; padding: 0 24px; font-size: 16px">
+                    <span>Télécharger pour {{ osLabel }}</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                  </button>
+                  <p style="margin: 0; font-size: 12px; line-height: 16px; color: #6B665B">Tous les champs sont obligatoires sauf le téléphone. Vos données ne sont jamais revendues. <a href="#faq" style="color: #4A463E">[POLITIQUE DE CONFIDENTIALITÉ]</a></p>
+                </div>
+              </form>
+            </sc-if>
+            <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+              <div style="min-height: 448px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start">
+                <span style="display: inline-flex; align-items: center; gap: 8px; font: 500 11px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #E5352B"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E5352B"></span>TÉLÉCHARGEMENT PRÊT</span>
+                <h3 style="margin: 16px 0 0; font: 700 40px/44px 'Space Grotesk', sans-serif; letter-spacing: -0.035em">Merci {{ prenom }}, à vous de filmer.</h3>
+                <p style="margin: 12px 0 0; color: #4A463E">Le lien a aussi été envoyé à {{ email }}.</p>
+                <a href="#telecharger" class="btn btn-red" style="margin-top: 32px; height: 56px; padding: 0 24px; font-size: 16px">Télécharger Sargo Clip pour {{ osLabel }}</a>
+                <button type="button" onClick="{{ reset }}" style="margin-top: 16px; padding: 0; border: 0; background: none; font: 500 14px/20px Inter, sans-serif; color: #4A463E; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Modifier mes informations</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ · accordéon -->
+  <section id="faq" style="max-width: 1280px; margin: 0 auto; padding: 112px 32px; display: flex; flex-wrap: wrap; gap: 48px">
+    <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+      <span style="font: 500 12px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #E5352B">FAQ</span>
+      <h2 style="margin: 0; font: 700 48px/48px 'Space Grotesk', sans-serif; letter-spacing: -0.04em">Questions fréquentes</h2>
+      <p style="margin: 0; color: #4A463E">Une autre question ? <a href="#faq" style="font-weight: 500">[E-MAIL DE CONTACT]</a></p>
+    </div>
+    <div style="flex: 2 1 560px; display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ faq }}" as="q" hint-placeholder-count="4">
+        <div style="border-radius: 16px; background: {{ q.bg }}; border: 1px solid {{ q.border }}">
+          <button type="button" class="faq" aria-expanded="{{ q.expanded }}" onClick="{{ q.toggle }}">
+            <span>{{ q.q }}</span>
+            <span style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: {{ q.iconBg }}; color: {{ q.iconFg }}; display: flex; align-items: center; justify-content: center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="{{ q.vpath }}"/></svg>
+            </span>
+          </button>
+          <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; padding: 0 72px 24px 24px; color: #4A463E; font-size: 15px; line-height: 24px">{{ q.a }}</p>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Pied de page -->
+  <footer style="padding: 0 16px 16px">
+    <div style="max-width: 1376px; margin: 0 auto; border-radius: 32px; background: #111110; color: #FFFFFF; padding: 72px 48px 32px; display: flex; flex-direction: column; gap: 64px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px">
+        <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 32px">
+          <span style="font: 700 48px/48px 'Space Grotesk', sans-serif; letter-spacing: -0.04em">Filmez.<br>Partagez.<br><span style="color: #E5352B">Sous-titrez.</span></span>
+          <a href="#telecharger" class="btn btn-red" style="align-self: flex-start; height: 48px">Télécharger gratuitement</a>
+        </div>
+        <div style="flex: 1 1 420px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+          <div style="display: flex; flex-direction: column; gap: 12px"><span style="font: 500 11px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #8F8A7E">PRODUIT</span><a class="flink" href="#comment">Fonctionnalités</a><a class="flink" href="#telecharger">Windows</a><a class="flink" href="#telecharger">Mac</a></div>
+          <div style="display: flex; flex-direction: column; gap: 12px"><span style="font: 500 11px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #8F8A7E">AIDE</span><a class="flink" href="#faq">FAQ</a><a class="flink" href="#faq">Contact</a></div>
+          <div style="display: flex; flex-direction: column; gap: 12px"><span style="font: 500 11px/16px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #8F8A7E">LÉGAL</span><a class="flink" href="#faq">Mentions légales</a><a class="flink" href="#faq">Confidentialité</a></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid #2E2D2A; font-size: 13px; line-height: 20px; color: #8F8A7E">
+        <span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 7px; height: 7px; border-radius: 50%; background: #E5352B"></span></span><span style="color: #FFFFFF; font-weight: 500">Sargo Clip</span> · Développé par Sargo Digital</span>
+        <span>© 2026 Sargo Digital</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5000}}'>
+class Component extends DCLogic {
+  static PHRASES = ['Loom pour filmer.', 'Descript pour couper.', 'Rev pour sous-titrer.', 'Vimeo pour partager.'];
+  constructor(props) {
+    super(props);
+    this.state = { os: 'windows', sent: false, prenom: '', email: '', t: 42, open: 0 };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => this.setState({ t: this.state.t + 1 }), 1000);
+    this.typer = setInterval(() => this.typeTick(), 60);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+    clearInterval(this.typer);
+  }
+  typeTick() {
+    const P = Component.PHRASES;
+    const st = this.state;
+    const i = st.ti || 0, c = st.tc || 0, hold = st.th || 0, del = !!st.td;
+    const full = P[i].length;
+    if (!del) {
+      if (c < full) this.setState({ tc: c + 1 });
+      else if (hold < 24) this.setState({ th: hold + 1 });
+      else this.setState({ td: true });
+    } else if (c > 0) {
+      this.setState({ tc: Math.max(0, c - 2) });
+    } else {
+      this.setState({ ti: (i + 1) % P.length, td: false, th: 0, tc: 0 });
+    }
+  }
+  renderVals() {
+    const os = this.state.os;
+    const t = this.state.t;
+    const pad = (n) => String(n).padStart(2, '0');
+    const info = {
+      windows: { label: 'Windows', detail: 'WINDOWS 10 ET 11 · INSTALLATEUR .EXE' },
+      mac: { label: 'Mac', detail: 'MACOS · INSTALLATEUR .DMG' }
+    };
+    const faq = [
+      { q: 'Sargo Clip est-il vraiment gratuit ?', a: 'Oui. Nous vous demandons seulement vos coordonnées pour vous envoyer le logiciel.' },
+      { q: 'Sur quels ordinateurs fonctionne-t-il ?', a: 'Sur Windows 10 et 11, et sur Mac. [VERSION MACOS MINIMALE]' },
+      { q: 'Que faites-vous de mes coordonnées ?', a: 'Sargo Digital les utilise pour vous envoyer le logiciel et vous recontacter. Vous pouvez vous désinscrire à tout moment.' },
+      { q: 'Qui développe Sargo Clip ?', a: 'Sargo Clip est développé par Sargo Digital.' }
+    ];
+    const scr = this.state.screen || 'lib';
+    const scrList = [['lib', 'Bibliothèque'], ['rec', 'Enregistreur'], ['sub', 'Sous-titres']];
+    const P = Component.PHRASES;
+    const ti = this.state.ti || 0, tc = this.state.tc || 0;
+    const toolDefs = [['Loom', 'enregistrement'], ['Descript', 'montage'], ['Rev', 'sous-titres'], ['Vimeo', 'hébergement']];
+    return {
+      typed: P[ti].slice(0, tc),
+      caret: (this.state.th || 0) % 8 < 4 ? '1' : '0',
+      tools: toolDefs.map(([label, price], k) => {
+        const off = k < ti || (k === ti && tc === P[ti].length);
+        return { label, price, deco: off ? 'line-through' : 'none', bg: off ? 'transparent' : '#FFFFFF', border: off ? '#D9D4C7' : '#E2DCCD', fg: off ? '#9A9488' : '#111110' };
+      }),
+      screens: scrList.map(([id, label]) => ({
+        label, on: scr === id ? 'true' : 'false',
+        bg: scr === id ? '#111110' : 'transparent', fg: scr === id ? '#FFFFFF' : '#4A463E',
+        shadow: scr === id ? '0 1px 2px rgba(17,17,16,.2)' : 'none',
+        pick: () => this.setState({ screen: id })
+      })),
+      screenTitle: scrList.find((x) => x[0] === scr)[1],
+      isLib: scr === 'lib', isRec: scr === 'rec', isSub: scr === 'sub',
+      libVideos: [
+        { title: 'Relance des factures impayées — process complet', author: 'Hugo Patti', initials: 'HP', ago: 'il y a 2 h', share: 'Tout Sargo Digital', dur: '6:42', views: 24, comments: 3, bg: '#F2F2F2', docOpacity: '1' },
+        { title: 'Démo du tableau de bord client', author: 'Léa Martin', initials: 'LM', ago: 'hier', share: 'Relances clients', dur: '3:18', views: 11, comments: 1, bg: '#EDEDED', docOpacity: '1' },
+        { title: 'Point hebdo — équipe compta', author: 'Hugo Patti', initials: 'HP', ago: 'lundi', share: 'Équipe compta', dur: '8:05', views: 6, comments: 0, bg: '#262626', docOpacity: '0' }
+      ],
+      subLines: [
+        { start: '00:12', end: '00:15', text: 'Bonjour à tous, je vous montre comment relancer une facture.', border: '#EAEAEA', ring: 'none' },
+        { start: '00:15', end: '00:19', text: 'On ouvre la liste des factures en retard,', border: '#EAEAEA', ring: 'none' },
+        { start: '00:19', end: '00:23', text: 'et on envoie la relance automatique.', border: '#0A0A0A', ring: '0 0 0 1px #0A0A0A' },
+        { start: '00:23', end: '00:27', text: 'Le client reçoit un e-mail avec la vidéo.', border: '#EAEAEA', ring: 'none' },
+        { start: '00:27', end: '00:31', text: 'Vous êtes notifié dès qu’il l’a regardée.', border: '#EAEAEA', ring: 'none' }
+      ],
+      timecode: '00:' + pad(Math.floor(t / 60) % 60) + ':' + pad(t % 60),
+      blink: t % 2 ? '0.25' : '1',
+      notSent: !this.state.sent,
+      sent: this.state.sent,
+      prenom: this.state.prenom,
+      email: this.state.email,
+      osLabel: info[os].label,
+      systems: ['windows', 'mac'].map((id) => ({
+        label: info[id].label,
+        detail: info[id].detail,
+        isWin: id === 'windows',
+        isMac: id === 'mac',
+        pressed: os === id ? 'true' : 'false',
+        ring: os === id ? '#E5352B' : '#4A4844',
+        dot: os === id ? '#E5352B' : 'transparent',
+        pick: () => this.setState({ os: id })
+      })),
+      submit: (e) => {
+        e.preventDefault();
+        const d = new FormData(e.target);
+        this.setState({ sent: true, prenom: String(d.get('prenom') || ''), email: String(d.get('email') || '') });
+      },
+      reset: () => this.setState({ sent: false }),
+      faq: faq.map((f, i) => {
+        const open = this.state.open === i;
+        return {
+          ...f,
+          open,
+          expanded: open ? 'true' : 'false',
+          bg: open ? '#FFFFFF' : '#EDE8DC',
+          border: open ? '#E2DCCD' : 'transparent',
+          iconBg: open ? '#111110' : '#FFFFFF',
+          iconFg: open ? '#FFFFFF' : '#111110',
+          vpath: open ? 'M12 12v0' : 'M12 5v14',
+          toggle: () => this.setState({ open: open ? -1 : i })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

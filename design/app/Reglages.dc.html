@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sargo Clip — Réglages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+a{color:#0A0A0A}a:hover{color:#0A0A0A}
+::placeholder{color:#737373;opacity:1}
+:focus-visible{outline:2px solid #0A0A0A;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{flex:none;display:block}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease,color .12s ease;user-select:none}
+.btn-primary{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,10,10,.24)}
+.btn-primary:hover{background:#262626;border-color:#262626;color:#FFFFFF}
+.btn-secondary{background:#FFFFFF;border-color:#E5E5E5;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.05)}
+.btn-secondary:hover{background:#FAFAFA;border-color:#D4D4D4;color:#0A0A0A}
+.btn-ghost{background:transparent;color:#525252}
+.btn-ghost:hover{background:#F5F5F5;color:#0A0A0A}
+.btn-rec{background:#DC2626;border-color:#DC2626;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(220,38,38,.32)}
+.btn-rec:hover{background:#C81E1E;border-color:#C81E1E;color:#FFFFFF}
+.btn-danger-ghost{background:transparent;color:#B91C1C}
+.btn-danger-ghost:hover{background:#FEF2F2;color:#991B1B}
+.btn-sm{height:32px;padding:0 10px;border-radius:8px;font-size:13px;line-height:18px;gap:6px}
+.btn-lg{height:44px;padding:0 18px;border-radius:12px;font-size:15px}
+.btn-icon{width:40px;padding:0}
+.btn-sm.btn-icon{width:32px;padding:0}
+.btn-block{width:100%}
+.field{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;color:#737373;box-shadow:0 1px 2px rgba(10,10,10,.04);transition:border-color .12s ease,box-shadow .12s ease}
+.field:hover{border-color:#D4D4D4}
+.field:focus-within{border-color:#0A0A0A;box-shadow:0 0 0 3px rgba(10,10,10,.08)}
+.field input,.field textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;padding:0}
+.field-muted{background:#F5F5F5;border-color:transparent;box-shadow:none}
+.field-muted:hover{border-color:#E5E5E5}
+.field-muted:focus-within{background:#FFFFFF}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #EAEAEA}
+.tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;color:#737373;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;cursor:pointer;white-space:nowrap;transition:color .12s ease}
+.tab:hover{color:#0A0A0A}
+.tab[aria-selected="true"]{color:#0A0A0A}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:#0A0A0A}
+.tab .count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F0F0F0;color:#525252;font-size:12px;line-height:20px;text-align:center}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#F0F0F0}
+.seg-item{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#525252;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,color .12s ease,box-shadow .12s ease}
+.seg-item:hover{color:#0A0A0A}
+.seg-item[aria-checked="true"],.seg-item[aria-pressed="true"],.seg-item[aria-selected="true"]{background:#FFFFFF;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.08),0 0 0 1px rgba(10,10,10,.04)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#404040;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.chip:hover{border-color:#D4D4D4;background:#FAFAFA}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF}
+.switch{position:relative;flex:none;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:#D4D4D4;cursor:pointer;transition:background-color .15s ease}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(10,10,10,.24);transition:transform .15s ease}
+.switch[aria-checked="true"]{background:#0A0A0A}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.card{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:12px}
+.card-link{display:flex;text-decoration:none;color:#0A0A0A;transition:border-color .15s ease,box-shadow .15s ease}
+.card-link:hover{border-color:#D4D4D4;box-shadow:0 8px 20px -8px rgba(10,10,10,.14),0 2px 4px -2px rgba(10,10,10,.06)}
+.row-link{transition:background-color .12s ease}
+.row-link:hover{background:#FAFAFA}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:#525252;text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;transition:background-color .12s ease,color .12s ease}
+.nav:hover{background:#F5F5F5;color:#0A0A0A}
+.nav[aria-current="page"]{background:#F0F0F0;color:#0A0A0A}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #E5E5E5;border-bottom-width:2px;border-radius:5px;background:#FFFFFF;color:#525252;font:500 11px/1 Inter,system-ui,sans-serif}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;background:rgba(10,10,10,.78);color:#FFFFFF;font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#F5F5F5;color:#525252;font:500 12px/1 Inter,system-ui,sans-serif}
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:999px;background:#F0F0F0;color:#262626;font-weight:500;letter-spacing:0}
+.eyebrow{font:500 12px/16px Inter,system-ui,sans-serif;color:#737373;letter-spacing:0}
+.label{font:500 12px/16px Inter,system-ui,sans-serif;color:#525252;text-transform:uppercase;letter-spacing:.04em}
+.divider{height:1px;background:#EAEAEA;border:0;margin:0}
+.dialog{background:#FFFFFF;border-radius:16px;box-shadow:0 24px 48px -12px rgba(10,10,10,.28),0 0 0 1px rgba(10,10,10,.06)}
+.popover{background:#FFFFFF;border-radius:16px;box-shadow:0 16px 40px -12px rgba(10,10,10,.24),0 0 0 1px rgba(10,10,10,.06)}
+.scrim{position:absolute;inset:0;background:rgba(10,10,10,.42);backdrop-filter:blur(2px)}
+.menu-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:10px;background:transparent;text-align:left;text-decoration:none;color:#0A0A0A;font:400 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s ease}
+.menu-row:hover{background:#F5F5F5}
+.icon-tile{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:10px;background:#F5F5F5;color:#262626}
+.check{width:16px;height:16px;margin:0;accent-color:#0A0A0A;cursor:pointer}
+.range{width:100%;accent-color:#0A0A0A;cursor:pointer}
+.pc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#FFFFFF;cursor:pointer;transition:background-color .12s ease}
+.pc:hover{background:rgba(255,255,255,.12)}
+.pc[aria-pressed="true"]{background:rgba(255,255,255,.18)}
+.btn-pill{border-radius:999px}
+.side-card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;box-shadow:0 1px 2px rgba(10,10,10,.04);overflow:hidden}
+.side-row{display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;border:0;background:transparent;font:500 13px/18px Inter,system-ui,sans-serif;color:#262626;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s ease}
+.side-row:hover{background:#FAFAFA}
+.fab{position:fixed;left:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font:500 14px/20px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -6px rgba(10,10,10,.45);transition:background-color .12s ease,transform .12s ease}
+.fab:hover{background:#262626;color:#FFFFFF;transform:translateY(-1px)}
+.help{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#262626;box-shadow:0 4px 12px -4px rgba(10,10,10,.2);cursor:pointer}
+.help:hover{background:#FAFAFA}
+
+.snav{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#525252;font:500 14px/20px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color .12s ease,color .12s ease}
+.snav:hover{background:#F0F0F0;color:#0A0A0A}
+.snav[aria-current="true"]{background:#FFFFFF;color:#0A0A0A;box-shadow:0 0 0 1px #EAEAEA,0 1px 2px rgba(10,10,10,.04)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #F0F0F0}
+.row:last-child{border-bottom:0}
+.row-l{flex:1 1 240px;display:flex;flex-direction:column;gap:2px}
+.row-l small{font-size:12px;line-height:16px;color:#737373}
+.row-c{flex:1 1 260px;display:flex;justify-content:flex-end}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; font-size: 14px; line-height: 20px; letter-spacing: -0.006em; background: #FFFFFF">
+
+  <aside style="flex: 1 1 248px; max-width: 100%; background: #F7F7F7; border-right: 1px solid #EDEDED; padding: 14px 10px 88px; display: flex; flex-direction: column; gap: 14px">
+    <a href="Accueil.dc.html" style="display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px; text-decoration: none">
+      <span style="width: 28px; height: 28px; border-radius: 8px; background: #0A0A0A; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14)"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span></span>
+      <span style="font-weight: 500; font-size: 16px; letter-spacing: -0.02em">Sargo Clip</span>
+    </a>
+    <div class="side-card">
+      <button class="side-row" style="height: 52px; justify-content: space-between">
+        <span style="display: flex; flex-direction: column; line-height: 16px"><span style="font-size: 13px; font-weight: 500; color: #0A0A0A">Sargo Digital</span><span style="font-size: 12px; font-weight: 400; color: #737373">6 membres</span></span>
+        <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <a href="Reglages.dc.html" class="side-row" style="height: 40px; border-top: 1px solid #F0F0F0; font-size: 12px"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M19 8v6M22 11h-6"/></svg>Inviter des collègues</a>
+    </div>
+    <nav aria-label="Navigation principale" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="Accueil.dc.html" class="nav"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+      <a href="Main.dc.html" class="nav"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 4.5 2.5-4.5 2.5z"/></svg>Ma bibliothèque</a>
+      <a href="Notifications.dc.html" class="nav"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span style="flex: 1">Notifications</span><span class="num" style="min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 11px; line-height: 20px; text-align: center">3</span></a>
+      <a href="#" class="nav"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>À regarder plus tard</a>
+      <a href="#" class="nav"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</a>
+      <a href="Reglages.dc.html" class="nav" aria-current="page"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</a>
+    </nav>
+    <hr class="divider" style="background: #E5E5E5">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 2px 0 10px">
+        <span class="eyebrow" style="color: #525252">Espaces</span>
+        <button class="btn btn-ghost btn-sm btn-icon" aria-label="Nouvel espace" style="width: 28px; height: 28px"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <a href="#" class="nav" style="font-size: 13px"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Parcourir les espaces</a>
+      <a href="#" class="nav" style="font-size: 13px"><span class="avatar" style="width: 20px; height: 20px; border-radius: 6px; font-size: 10px; background: #0A0A0A; color: #FFFFFF">S</span>Tout Sargo Digital</a>
+      <a href="#" class="nav" style="font-size: 13px"><span class="avatar" style="width: 20px; height: 20px; border-radius: 6px; font-size: 10px; background: #E5E5E5">C</span>Équipe compta</a>
+      <a href="#" class="nav" style="font-size: 13px"><span class="avatar" style="width: 20px; height: 20px; border-radius: 6px; font-size: 10px; background: #E5E5E5">R</span>Relances clients</a>
+    </div>
+    <hr class="divider" style="background: #E5E5E5">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="display: flex; align-items: center; height: 28px; padding: 0 10px"><span class="eyebrow" style="color: #525252">Abonnements</span></div>
+      <a href="#" class="nav" style="font-size: 13px"><span class="avatar" style="width: 20px; height: 20px; font-size: 9px; background: #E5E5E5">LM</span>Léa Martin</a>
+    </div>
+  </aside>
+  <a href="Enregistreur.dc.html" class="fab"><span style="width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DC2626"></span></span>Enregistrer une vidéo</a>
+  <button class="help" aria-label="Aide"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17.5h.01"/></svg></button>
+
+
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 32px; background: #FFFFFF">
+      <label class="field field-muted" style="flex: 1 1 auto; max-width: 640px; margin: 0 auto; border-radius: 999px; height: 40px; padding: 0 16px">
+        <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr">Rechercher</span>
+        <input placeholder="Rechercher des personnes, dossiers, espaces et vidéos">
+      </label>
+      <a href="Reglages.dc.html" class="avatar" aria-label="Mon compte — Hugo Patti" style="width: 32px; height: 32px; background: #0A0A0A; color: #FFFFFF; font: 500 12px/1 Inter, system-ui, sans-serif; text-decoration: none">HP</a>
+    </header>
+
+
+    <div style="width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 40px 120px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 13px; line-height: 18px; color: #525252; font-weight: 500">Sargo Digital</div>
+        <h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 500; letter-spacing: -0.03em">Réglages de l’espace</h1>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Réglages" style="overflow-x: auto">
+        <sc-for list="{{sections}}" as="x" hint-placeholder-count="6">
+          <button class="tab" role="tab" id="{{x.tid}}" aria-controls="rp" aria-selected="{{x.on}}" tabindex="{{x.ti}}" onClick="{{x.pick}}">{{x.label}}</button>
+        </sc-for>
+      </div>
+      <div id="rp" role="tabpanel" aria-labelledby="{{activeTab}}" style="display: flex; flex-direction: column; max-width: 720px">
+        <sc-if value="{{sGeneral}}" hint-placeholder-val="{{ true }}">
+          <section aria-labelledby="h-ws" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 0">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-ws" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Nom de l’espace</h2></div>
+            <label for="f-ws" style="display: flex; flex-direction: column; gap: 8px; max-width: 360px"><span style="font-size: 13px; font-weight: 500">Nom de l’espace</span><span class="field" style="border-radius: 999px; padding: 0 16px"><input id="f-ws" value="Sargo Digital" onInput="{{touch_ws}}"></span></label>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_ws}}" onClick="{{save_ws}}" disabled="{{dis_ws}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_ws}}">Annuler</button></div>
+          </section>
+          <section aria-labelledby="h-logo" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 1px solid #EAEAEA">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-logo" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Logo de l’espace</h2></div>
+            <div style="display: flex; align-items: center; gap: 12px"><span class="avatar" style="width: 40px; height: 40px; border-radius: 10px; font-size: 14px; background: #0A0A0A; color: #FFFFFF">SD</span><button class="btn btn-secondary btn-sm btn-pill" onClick="{{touch_logo}}">Importer un logo</button></div>
+            <p style="margin: 0; font-size: 12px; line-height: 16px; color: #737373">Taille maximale : 1152 × 720 px, PNG ou SVG</p>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_logo}}" onClick="{{save_logo}}" disabled="{{dis_logo}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_logo}}">Annuler</button></div>
+          </section>
+          <section aria-labelledby="h-inv" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 1px solid #EAEAEA">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-inv" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Invitations</h2><p style="margin: 0; color: #525252">Choisissez qui peut inviter de nouveaux membres dans Sargo Digital.</p></div>
+            <label style="display: flex; flex-direction: column; gap: 8px; max-width: 360px"><span style="font-size: 13px; font-weight: 500">Peuvent inviter</span><span class="seg" style="border-radius: 999px"><sc-for list="{{invOpts}}" as="o" hint-placeholder-count="2"><button class="seg-item" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="border-radius: 999px">{{o.label}}</button></sc-for></span></label>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_inv}}" onClick="{{save_inv}}" disabled="{{dis_inv}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_inv}}">Annuler</button></div>
+          </section>
+        </sc-if>
+        <sc-if value="{{sMembers}}" hint-placeholder-val="{{ false }}">
+          <section aria-labelledby="h-mem" style="display: flex; flex-direction: column; gap: 16px; padding: 28px 0">
+            <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-mem" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Membres</h2><span class="num" style="color: #525252">{{memberCount}} membres</span></div>
+              <div style="display: flex; gap: 8px"><label class="field" style="width: 280px; border-radius: 999px; padding: 0 16px"><span class="sr">E-mail à inviter</span><input value="{{invite}}" onInput="{{onInvite}}" placeholder="prenom@entreprise.fr"></label><button class="btn btn-primary btn-pill" onClick="{{addMember}}">Inviter</button></div></div>
+            <div style="border: 1px solid #EAEAEA; border-radius: 12px; overflow-x: auto"><div style="min-width: 560px">
+              <div class="eyebrow" style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 100px 40px; gap: 16px; align-items: center; height: 40px; padding: 0 20px; background: #FAFAFA; border-bottom: 1px solid #EAEAEA"><span>Membre</span><span>Rôle</span><span>Vidéos</span><span></span></div>
+              <sc-for list="{{members}}" as="m" hint-placeholder-count="4">
+                <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 100px 40px; gap: 16px; align-items: center; min-height: 56px; padding: 8px 20px; border-bottom: 1px solid #F0F0F0">
+                  <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span class="avatar" style="width: 32px; height: 32px; font-size: 12px">{{m.initials}}</span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">{{m.name}}</span><span style="font-size: 12px; line-height: 16px; color: #737373">{{m.sub}}</span></span></span>
+                  <span><span class="pill">{{m.role}}</span></span><span class="num" style="color: #525252">{{m.videos}}</span>
+                  <button class="btn btn-ghost btn-sm btn-icon" aria-label="Options pour {{m.name}}"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button>
+                </div>
+              </sc-for>
+            </div></div>
+          </section>
+        </sc-if>
+        <sc-if value="{{sAppearance}}" hint-placeholder-val="{{ false }}">
+          <section aria-labelledby="h-player" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 0">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-player" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Couleur du lecteur</h2><p style="margin: 0; color: #525252">Couleur du bouton « Lecture » et de la barre de progression, pour coller à votre marque.</p></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+              <div role="radiogroup" aria-label="Couleur" style="display: grid; grid-template-columns: repeat(6, 28px); gap: 8px"><sc-for list="{{swatches}}" as="w" hint-placeholder-count="6"><button role="radio" aria-checked="{{w.on}}" aria-label="{{w.name}}" onClick="{{w.pick}}" style="{{w.style}}"></button></sc-for></div>
+              <div aria-hidden="true" style="position: relative; width: 320px; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #262626; overflow: hidden">
+                <span style="position: absolute; left: 50%; top: 45%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{onAccent}}" style="margin-left: 3px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></span>
+                <span style="position: absolute; left: 12px; right: 12px; bottom: 14px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.24)"><span style="display: block; width: 42%; height: 100%; border-radius: 2px; background: {{accent}}"></span></span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_player}}" onClick="{{save_player}}" disabled="{{dis_player}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_player}}">Annuler</button></div>
+          </section>
+          <section aria-labelledby="h-cta" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 1px solid #EAEAEA">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-cta" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Bouton d’action</h2><p style="margin: 0; color: #525252">Affiché sous le lecteur sur chaque page client.</p></div>
+            <label for="f-cta" style="display: flex; flex-direction: column; gap: 8px; max-width: 360px"><span style="font-size: 13px; font-weight: 500">Libellé</span><span class="field" style="border-radius: 999px; padding: 0 16px"><input id="f-cta" value="Prendre rendez-vous" onInput="{{touch_cta}}"></span></label>
+            <label for="f-url" style="display: flex; flex-direction: column; gap: 8px; max-width: 360px"><span style="font-size: 13px; font-weight: 500">Lien</span><span class="field" style="border-radius: 999px; padding: 0 16px"><input id="f-url" placeholder="https://cal.com/votre-lien" onInput="{{touch_cta}}"></span></label>
+            <a href="ClientView.dc.html" class="btn btn-ghost btn-sm" style="align-self: flex-start; margin-left: -10px">Voir l’aperçu de la page client</a>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_cta}}" onClick="{{save_cta}}" disabled="{{dis_cta}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_cta}}">Annuler</button></div>
+          </section>
+          <section aria-labelledby="h-brand" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 1px solid #EAEAEA">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-brand" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Mention Sargo Clip</h2></div>
+            <div style="display: flex; align-items: center; gap: 16px; max-width: 520px"><span style="flex: 1; color: #525252">Afficher « Envoyé avec Sargo Clip » en bas des pages client</span><button class="switch" role="switch" aria-checked="{{badge}}" aria-label="Afficher la mention Sargo Clip" onClick="{{toggleBadge}}"></button></div>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_brand}}" onClick="{{save_brand}}" disabled="{{dis_brand}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_brand}}">Annuler</button></div>
+          </section>
+        </sc-if>
+        <sc-if value="{{sRecord}}" hint-placeholder-val="{{ false }}">
+          <section aria-labelledby="h-rec" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 0">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-rec" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Enregistrement</h2><p style="margin: 0; color: #525252">Réglages par défaut de l’extension et de l’application.</p></div>
+            <label style="display: flex; flex-direction: column; gap: 8px; max-width: 360px"><span style="font-size: 13px; font-weight: 500">Qualité vidéo</span><span class="seg" style="border-radius: 999px"><sc-for list="{{qualities}}" as="q" hint-placeholder-count="4"><button class="seg-item" aria-pressed="{{q.on}}" onClick="{{q.pick}}" style="border-radius: 999px">{{q.label}}</button></sc-for></span></label>
+            <div style="display: flex; flex-direction: column; max-width: 520px"><sc-for list="{{recToggles}}" as="t" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid #F0F0F0"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">{{t.label}}</span><span style="font-size: 12px; line-height: 16px; color: #737373">{{t.help}}</span></span><button class="switch" role="switch" aria-checked="{{t.on}}" aria-label="{{t.label}}" onClick="{{t.flip}}"></button></div></sc-for></div>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_rec}}" onClick="{{save_rec}}" disabled="{{dis_rec}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_rec}}">Annuler</button></div>
+          </section>
+          <section aria-labelledby="h-keys" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 1px solid #EAEAEA">
+            <h2 id="h-keys" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Raccourcis clavier</h2>
+            <div style="display: flex; flex-direction: column; gap: 10px; max-width: 360px">
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #525252">Démarrer / arrêter</span><span style="display: flex; gap: 4px"><span class="kbd">⌥</span><span class="kbd">⇧</span><span class="kbd">L</span></span></div>
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #525252">Pause / reprise</span><span style="display: flex; gap: 4px"><span class="kbd">⌥</span><span class="kbd">⇧</span><span class="kbd">P</span></span></div>
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #525252">Capture d’écran</span><span style="display: flex; gap: 4px"><span class="kbd">⌥</span><span class="kbd">⇧</span><span class="kbd">S</span></span></div>
+            </div>
+          </section>
+        </sc-if>
+        <sc-if value="{{sCaptions}}" hint-placeholder-val="{{ false }}">
+          <section aria-labelledby="h-cap" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 0">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-cap" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Sous-titres</h2><p style="margin: 0; color: #525252">Transcription et traductions automatiques.</p></div>
+            <div style="display: flex; flex-direction: column; max-width: 520px"><sc-for list="{{capToggles}}" as="t" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid #F0F0F0"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">{{t.label}}</span><span style="font-size: 12px; line-height: 16px; color: #737373">{{t.help}}</span></span><button class="switch" role="switch" aria-checked="{{t.on}}" aria-label="{{t.label}}" onClick="{{t.flip}}"></button></div></sc-for></div>
+            <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 500">Traductions proposées</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{langs}}" as="l" hint-placeholder-count="4"><button class="chip" aria-pressed="{{l.on}}" onClick="{{l.pick}}">{{l.label}}</button></sc-for></div></div>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_cap}}" onClick="{{save_cap}}" disabled="{{dis_cap}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_cap}}">Annuler</button></div>
+          </section>
+        </sc-if>
+        <sc-if value="{{sData}}" hint-placeholder-val="{{ false }}">
+          <section aria-labelledby="h-region" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 0">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-region" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Hébergement</h2><p style="margin: 0; color: #525252">Vos vidéos ne quittent pas l’Union européenne.</p></div>
+            <label style="display: flex; flex-direction: column; gap: 8px; max-width: 360px"><span style="font-size: 13px; font-weight: 500">Région</span><span class="seg" style="border-radius: 999px" role="radiogroup" aria-label="Région"><sc-for list="{{regions}}" as="r" hint-placeholder-count="3"><button class="seg-item" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="border-radius: 999px">{{r.label}}</button></sc-for></span></label>
+            <div style="display: flex; flex-direction: column; gap: 8px; max-width: 360px"><span class="num" style="font-size: 13px; color: #525252">38 Go utilisés sur 100 Go · 47 vidéos</span><div role="progressbar" aria-label="Stockage utilisé" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100" style="height: 6px; border-radius: 999px; background: #EAEAEA; overflow: hidden"><div style="width: 38%; height: 100%; border-radius: 999px; background: #0A0A0A"></div></div></div>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_region}}" onClick="{{save_region}}" disabled="{{dis_region}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_region}}">Annuler</button></div>
+          </section>
+          <section aria-labelledby="h-ret" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 1px solid #EAEAEA">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-ret" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Conservation</h2><p style="margin: 0; color: #525252">Suppression automatique des vidéos archivées passé ce délai.</p></div>
+            <span class="seg" style="border-radius: 999px; max-width: 360px"><sc-for list="{{retention}}" as="r" hint-placeholder-count="4"><button class="seg-item" aria-pressed="{{r.on}}" onClick="{{r.pick}}" style="border-radius: 999px">{{r.label}}</button></sc-for></span>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-sm btn-pill {{sv_ret}}" onClick="{{save_ret}}" disabled="{{dis_ret}}">Enregistrer</button><button class="btn btn-ghost btn-sm btn-pill" onClick="{{cancel_ret}}">Annuler</button></div>
+          </section>
+          <section aria-labelledby="h-exp" style="display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 1px solid #EAEAEA">
+            <h2 id="h-exp" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Exporter ou supprimer</h2>
+            <p style="margin: 0; color: #525252">Téléchargez vos vidéos, transcriptions et commentaires dans une archive ZIP.</p>
+            <div style="display: flex; gap: 8px"><button class="btn btn-secondary btn-sm btn-pill">Demander l’export</button><button class="btn btn-danger-ghost btn-sm btn-pill">Supprimer l’espace…</button></div>
+          </section>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 13px; box-shadow: 0 16px 40px -12px rgba(10,10,10,0.5)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{{toastText}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tab: 'general', dirty: {}, toast: null, invite: '', extra: [], inv: 'admins', color: '#0A0A0A', badge: true, quality: 'auto', region: 'paris', retention: '12',
+      langs: { en: true, es: false, de: false, it: false },
+      t: { countdown: true, controls: true, flip: false, silences: false, autoCaptions: true, fillers: true, burn: false } };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  touch(k) { this.setState({ dirty: { ...this.state.dirty, [k]: true } }); }
+  renderVals() {
+    const s = this.state;
+    const keys = ['ws', 'logo', 'inv', 'player', 'cta', 'brand', 'rec', 'cap', 'region', 'ret'];
+    const out = {};
+    keys.forEach(k => {
+      const d = !!s.dirty[k];
+      out['sv_' + k] = d ? 'btn-primary' : 'btn-secondary';
+      out['dis_' + k] = !d;
+      out['touch_' + k] = () => this.touch(k);
+      out['save_' + k] = () => { if (!this.state.dirty[k]) return; clearTimeout(this.tt); this.setState({ dirty: { ...this.state.dirty, [k]: false }, toast: 'Modifications enregistrées' }); this.tt = setTimeout(() => this.setState({ toast: null }), 2200); };
+      out['cancel_' + k] = () => this.setState({ dirty: { ...this.state.dirty, [k]: false } });
+    });
+    const set = (k, patch) => this.setState({ ...patch, dirty: { ...this.state.dirty, [k]: true } });
+    const mk = (k, defs) => defs.map(d => ({ label: d[1], help: d[2], on: s.t[d[0]], flip: () => set(k, { t: { ...this.state.t, [d[0]]: !this.state.t[d[0]] } }) }));
+    const members = [
+      { initials: 'HP', name: 'Hugo Patti', sub: 'Vous', role: 'Propriétaire', videos: 31 },
+      { initials: 'LM', name: 'Léa Martin', sub: 'Comptabilité', role: 'Admin', videos: 9 },
+      { initials: 'KB', name: 'Karim Benali', sub: 'Achats', role: 'Membre', videos: 4 },
+      { initials: 'SR', name: 'Sofia Ruiz', sub: 'RH', role: 'Membre', videos: 2 },
+      { initials: 'TM', name: 'Thomas Mercier', sub: 'Relances clients', role: 'Membre', videos: 1 },
+      { initials: 'AN', name: 'Amandine Noël', sub: 'Invitation envoyée', role: 'Lecture', videos: 0 }
+    ].concat(s.extra);
+    const sw = [['#0A0A0A', 'Noir'], ['#404040', 'Graphite'], ['#2563EB', 'Bleu'], ['#0F766E', 'Vert sapin'], ['#B45309', 'Ambre'], ['#BE123C', 'Framboise']];
+    const tabs = [['general', 'Général'], ['members', 'Membres'], ['appearance', 'Apparence'], ['record', 'Enregistrement'], ['captions', 'Sous-titres'], ['data', 'Données']];
+    return Object.assign(out, {
+      sections: tabs.map(x => ({ label: x[1], tid: 'rt-' + x[0], ti: s.tab === x[0] ? '0' : '-1', on: s.tab === x[0], pick: () => this.setState({ tab: x[0] }) })),
+      activeTab: 'rt-' + s.tab,
+      sGeneral: s.tab === 'general', sMembers: s.tab === 'members', sAppearance: s.tab === 'appearance', sRecord: s.tab === 'record', sCaptions: s.tab === 'captions', sData: s.tab === 'data',
+      invOpts: [['admins', 'Admins seulement'], ['all', 'Tous les membres']].map(o => ({ label: o[1], on: s.inv === o[0], pick: () => set('inv', { inv: o[0] }) })),
+      memberCount: members.length, members,
+      invite: s.invite, onInvite: (e) => this.setState({ invite: e.target.value }),
+      addMember: () => { const v = s.invite.trim(); if (!v) return; this.setState({ invite: '', extra: s.extra.concat([{ initials: v.slice(0, 2).toUpperCase(), name: v, sub: 'Invitation envoyée', role: 'Membre', videos: 0 }]) }); },
+      swatches: sw.map(w => ({ name: w[1], on: s.color === w[0], pick: () => set('player', { color: w[0] }), style: 'width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer; background: ' + w[0] + '; box-shadow: ' + (s.color === w[0] ? '0 0 0 2px #FFFFFF, 0 0 0 4px #0A0A0A' : 'inset 0 0 0 1px rgba(10,10,10,0.1)') })),
+      accent: s.color === '#0A0A0A' ? '#FFFFFF' : s.color, onAccent: s.color === '#0A0A0A' ? '#0A0A0A' : '#FFFFFF',
+      badge: s.badge, toggleBadge: () => set('brand', { badge: !s.badge }),
+      qualities: [['auto', 'Auto'], ['720', '720p'], ['1080', '1080p'], ['4k', '4K']].map(q => ({ label: q[1], on: s.quality === q[0], pick: () => set('rec', { quality: q[0] }) })),
+      recToggles: mk('rec', [['countdown', 'Compte à rebours', 'Trois secondes avant le début'], ['controls', 'Barre de contrôle', 'Visible pendant l’enregistrement'], ['flip', 'Inverser la caméra', 'Effet miroir sur la bulle'], ['silences', 'Couper les silences', 'Automatiquement après chaque enregistrement']]),
+      capToggles: mk('cap', [['autoCaptions', 'Générer automatiquement', 'Dès la fin de l’enregistrement, en français'], ['fillers', 'Retirer les mots parasites', '« euh », « bah », répétitions'], ['burn', 'Incruster par défaut', 'Utile pour les réseaux sociaux']]),
+      langs: [['en', 'Anglais'], ['es', 'Espagnol'], ['de', 'Allemand'], ['it', 'Italien']].map(l => ({ label: l[1], on: s.langs[l[0]], pick: () => set('cap', { langs: { ...this.state.langs, [l[0]]: !this.state.langs[l[0]] } }) })),
+      regions: [['paris', 'Paris'], ['ams', 'Amsterdam'], ['it', 'Italie']].map(r => ({ label: r[1], on: s.region === r[0], pick: () => set('region', { region: r[0] }) })),
+      retention: [['6', '6 mois'], ['12', '1 an'], ['24', '2 ans'], ['never', 'Jamais']].map(r => ({ label: r[1], on: s.retention === r[0], pick: () => set('ret', { retention: r[0] }) })),
+      toast: !!s.toast, toastText: s.toast || ''
+    });
+  }
+}
+</script>
+</body>
+</html>

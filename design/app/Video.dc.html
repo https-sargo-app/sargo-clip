@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sargo Clip — Page vidéo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+a{color:#0A0A0A}a:hover{color:#0A0A0A}
+::placeholder{color:#737373;opacity:1}
+:focus-visible{outline:2px solid #0A0A0A;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{flex:none;display:block}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease,color .12s ease;user-select:none}
+.btn-primary{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,10,10,.24)}
+.btn-primary:hover{background:#262626;border-color:#262626;color:#FFFFFF}
+.btn-secondary{background:#FFFFFF;border-color:#E5E5E5;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.05)}
+.btn-secondary:hover{background:#FAFAFA;border-color:#D4D4D4;color:#0A0A0A}
+.btn-ghost{background:transparent;color:#525252}
+.btn-ghost:hover{background:#F5F5F5;color:#0A0A0A}
+.btn-rec{background:#DC2626;border-color:#DC2626;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(220,38,38,.32)}
+.btn-rec:hover{background:#C81E1E;border-color:#C81E1E;color:#FFFFFF}
+.btn-danger-ghost{background:transparent;color:#B91C1C}
+.btn-danger-ghost:hover{background:#FEF2F2;color:#991B1B}
+.btn-sm{height:32px;padding:0 10px;border-radius:8px;font-size:13px;line-height:18px;gap:6px}
+.btn-lg{height:44px;padding:0 18px;border-radius:12px;font-size:15px}
+.btn-icon{width:40px;padding:0}
+.btn-sm.btn-icon{width:32px;padding:0}
+.btn-block{width:100%}
+.field{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;color:#737373;box-shadow:0 1px 2px rgba(10,10,10,.04);transition:border-color .12s ease,box-shadow .12s ease}
+.field:hover{border-color:#D4D4D4}
+.field:focus-within{border-color:#0A0A0A;box-shadow:0 0 0 3px rgba(10,10,10,.08)}
+.field input,.field textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;padding:0}
+.field-muted{background:#F5F5F5;border-color:transparent;box-shadow:none}
+.field-muted:hover{border-color:#E5E5E5}
+.field-muted:focus-within{background:#FFFFFF}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #EAEAEA}
+.tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;color:#737373;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;cursor:pointer;white-space:nowrap;transition:color .12s ease}
+.tab:hover{color:#0A0A0A}
+.tab[aria-selected="true"]{color:#0A0A0A}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:#0A0A0A}
+.tab .count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F0F0F0;color:#525252;font-size:12px;line-height:20px;text-align:center}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#F0F0F0}
+.seg-item{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#525252;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,color .12s ease,box-shadow .12s ease}
+.seg-item:hover{color:#0A0A0A}
+.seg-item[aria-checked="true"],.seg-item[aria-pressed="true"],.seg-item[aria-selected="true"]{background:#FFFFFF;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.08),0 0 0 1px rgba(10,10,10,.04)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#404040;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.chip:hover{border-color:#D4D4D4;background:#FAFAFA}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF}
+.switch{position:relative;flex:none;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:#D4D4D4;cursor:pointer;transition:background-color .15s ease}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(10,10,10,.24);transition:transform .15s ease}
+.switch[aria-checked="true"]{background:#0A0A0A}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.card{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:12px}
+.card-link{display:flex;text-decoration:none;color:#0A0A0A;transition:border-color .15s ease,box-shadow .15s ease}
+.card-link:hover{border-color:#D4D4D4;box-shadow:0 8px 20px -8px rgba(10,10,10,.14),0 2px 4px -2px rgba(10,10,10,.06)}
+.row-link{transition:background-color .12s ease}
+.row-link:hover{background:#FAFAFA}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:#525252;text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;transition:background-color .12s ease,color .12s ease}
+.nav:hover{background:#F5F5F5;color:#0A0A0A}
+.nav[aria-current="page"]{background:#F0F0F0;color:#0A0A0A}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #E5E5E5;border-bottom-width:2px;border-radius:5px;background:#FFFFFF;color:#525252;font:500 11px/1 Inter,system-ui,sans-serif}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;background:rgba(10,10,10,.78);color:#FFFFFF;font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#F5F5F5;color:#525252;font:500 12px/1 Inter,system-ui,sans-serif}
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:999px;background:#F0F0F0;color:#262626;font-weight:500;letter-spacing:0}
+.eyebrow{font:500 12px/16px Inter,system-ui,sans-serif;color:#737373;letter-spacing:0}
+.label{font:500 12px/16px Inter,system-ui,sans-serif;color:#525252;text-transform:uppercase;letter-spacing:.04em}
+.divider{height:1px;background:#EAEAEA;border:0;margin:0}
+.dialog{background:#FFFFFF;border-radius:16px;box-shadow:0 24px 48px -12px rgba(10,10,10,.28),0 0 0 1px rgba(10,10,10,.06)}
+.popover{background:#FFFFFF;border-radius:16px;box-shadow:0 16px 40px -12px rgba(10,10,10,.24),0 0 0 1px rgba(10,10,10,.06)}
+.scrim{position:absolute;inset:0;background:rgba(10,10,10,.42);backdrop-filter:blur(2px)}
+.menu-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:10px;background:transparent;text-align:left;text-decoration:none;color:#0A0A0A;font:400 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s ease}
+.menu-row:hover{background:#F5F5F5}
+.icon-tile{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:10px;background:#F5F5F5;color:#262626}
+.check{width:16px;height:16px;margin:0;accent-color:#0A0A0A;cursor:pointer}
+.range{width:100%;accent-color:#0A0A0A;cursor:pointer}
+.pc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#FFFFFF;cursor:pointer;transition:background-color .12s ease}
+.pc:hover{background:rgba(255,255,255,.12)}
+.pc[aria-pressed="true"]{background:rgba(255,255,255,.18)}
+.btn-pill{border-radius:999px}
+.side-card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;box-shadow:0 1px 2px rgba(10,10,10,.04);overflow:hidden}
+.side-row{display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;border:0;background:transparent;font:500 13px/18px Inter,system-ui,sans-serif;color:#262626;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s ease}
+.side-row:hover{background:#FAFAFA}
+.fab{position:fixed;left:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font:500 14px/20px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -6px rgba(10,10,10,.45);transition:background-color .12s ease,transform .12s ease}
+.fab:hover{background:#262626;color:#FFFFFF;transform:translateY(-1px)}
+.help{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#262626;box-shadow:0 4px 12px -4px rgba(10,10,10,.2);cursor:pointer}
+.help:hover{background:#FAFAFA}
+
+.react{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#404040;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s ease}
+.react:hover{background:#F5F5F5}
+.chap{display:flex;align-items:baseline;gap:12px;width:100%;padding:8px 10px;margin:0 -10px;border:0;border-radius:8px;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;text-align:left;cursor:pointer;transition:background-color .12s ease}
+.chap:hover{background:#F5F5F5}
+.chap[aria-current="true"]{background:#F0F0F0;font-weight:500}
+.ts{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:0;border-radius:5px;background:#F0F0F0;color:#0A0A0A;font:500 12px/1 Inter,system-ui,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.ts:hover{background:#E5E5E5}
+.radio-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid #EAEAEA;border-radius:12px;background:#FFFFFF;color:#0A0A0A;font:inherit;text-align:left;cursor:pointer;transition:border-color .12s ease,box-shadow .12s ease}
+.radio-card:hover{border-color:#D4D4D4}
+.radio-card[aria-checked="true"]{border-color:#0A0A0A;box-shadow:0 0 0 1px #0A0A0A}
+.radio-dot{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #D4D4D4;transition:box-shadow .12s ease}
+.radio-card[aria-checked="true"] .radio-dot{box-shadow:inset 0 0 0 5px #0A0A0A}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; font-size: 14px; line-height: 20px; letter-spacing: -0.006em; background: #FFFFFF">
+
+  <header style="display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px 0 12px; background: #FFFFFF">
+    <a href="Main.dc.html" class="btn btn-ghost btn-icon" aria-label="Ouvrir la bibliothèque"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>
+    <a href="Accueil.dc.html" aria-label="Sargo Clip — accueil" style="width: 28px; height: 28px; flex: none; border-radius: 8px; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span></a>
+    <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding-left: 4px">
+      <h1 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Relance des factures impayées — process complet</h1>
+      <div style="font-size: 12px; line-height: 16px; color: #737373">Hugo Patti · il y a 2 h</div>
+    </div>
+    <span style="display: flex; align-items: center; gap: 6px; margin-right: 8px; font-size: 13px; color: #404040"><span class="avatar" style="width: 24px; height: 24px; font-size: 10px">LM</span><span class="num">14 vues</span></span>
+    <div style="display: flex">
+      <button class="btn btn-primary" onClick="{{openShare}}" style="height: 36px; border-radius: 999px 0 0 999px; padding: 0 14px 0 12px"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M19 8v6M22 11h-6"/></svg>Partager</button>
+      <button class="btn btn-primary btn-icon" aria-label="Copier le lien" onClick="{{copy}}" style="width: 40px; height: 36px; border-radius: 0 999px 999px 0; border-left-color: #333333"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
+    </div>
+    <button class="btn btn-ghost btn-icon" aria-label="Rechercher"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <a href="Notifications.dc.html" class="btn btn-ghost btn-icon" aria-label="Notifications" style="position: relative"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span style="position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #DC2626; box-shadow: 0 0 0 2px #FFFFFF"></span></a>
+    <button class="btn btn-ghost btn-icon" aria-label="Plus d’actions"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+    <a href="Reglages.dc.html" class="avatar" aria-label="Mon compte" style="width: 32px; height: 32px; background: #0A0A0A; color: #FFFFFF; font: 500 12px/1 Inter, system-ui, sans-serif; text-decoration: none">HP</a>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: stretch">
+    <main style="flex: 999 1 560px; min-width: 0; padding: 8px 32px 48px; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF">
+      <!-- Lecteur -->
+      <div style="border-radius: 14px; overflow: hidden; background: #0A0A0A; box-shadow: 0 0 0 1px rgba(10,10,10,0.08), 0 12px 32px -16px rgba(10,10,10,0.3)">
+        <div style="position: relative; aspect-ratio: 16 / 9; background: #171717">
+          <div aria-hidden="true" style="position: absolute; inset: 5% 7% 12% 7%; border-radius: 8px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
+            <div style="height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 10px; background: #F5F5F5; border-bottom: 1px solid #EAEAEA"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span></div>
+            <div style="flex: 1; display: flex">
+              <div style="width: 18%; border-right: 1px solid #F0F0F0; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px"><span style="height: 6px; border-radius: 3px; background: #E5E5E5"></span><span style="height: 6px; border-radius: 3px; background: #E5E5E5; width: 70%"></span><span style="height: 6px; border-radius: 3px; background: #0A0A0A; width: 80%"></span><span style="height: 6px; border-radius: 3px; background: #E5E5E5; width: 60%"></span></div>
+              <div style="flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+                <span style="height: 10px; width: 34%; border-radius: 3px; background: #D4D4D4"></span>
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><span style="height: 40px; border-radius: 6px; border: 1px solid #F0F0F0"></span><span style="height: 40px; border-radius: 6px; border: 1px solid #F0F0F0"></span><span style="height: 40px; border-radius: 6px; border: 1px solid #F0F0F0"></span></div>
+                <span style="height: 7px; border-radius: 3px; background: #F0F0F0"></span><span style="height: 7px; border-radius: 3px; background: #F0F0F0"></span><span style="height: 7px; width: 82%; border-radius: 3px; background: #F0F0F0"></span><span style="height: 7px; width: 64%; border-radius: 3px; background: #F0F0F0"></span>
+              </div>
+            </div>
+          </div>
+          <div aria-hidden="true" style="position: absolute; left: 3%; bottom: 5%; width: 15%; aspect-ratio: 1; border-radius: 50%; background: #404040; box-shadow: 0 0 0 3px #FFFFFF, 0 8px 20px rgba(10,10,10,0.35); overflow: hidden; display: flex; align-items: flex-end; justify-content: center"><svg width="78%" viewBox="0 0 120 100" style="display: block"><circle cx="60" cy="38" r="22" fill="#8A8A8A"/><path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#8A8A8A"/></svg></div>
+          <sc-if value="{{showCaption}}" hint-placeholder-val="{{ true }}">
+            <div style="position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); max-width: 64%; padding: 6px 12px; border-radius: 6px; background: rgba(10,10,10,0.82); color: #FFFFFF; font-size: 18px; line-height: 26px; font-weight: 500; text-align: center; letter-spacing: -0.01em">{{caption}}</div>
+          </sc-if>
+          <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+            <button aria-label="Lire la vidéo" onClick="{{togglePlay}}" style="position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%; border: 0; background: #FFFFFF; color: #0A0A0A; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(10,10,10,0.35)"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left: 3px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
+          </sc-if>
+        </div>
+        <div style="padding: 10px 12px 10px; display: flex; flex-direction: column; gap: 6px; color: #FFFFFF">
+          <div style="position: relative; height: 30px; display: flex; align-items: flex-end; gap: 3px; padding-bottom: 6px">
+            <sc-for list="{{segs}}" as="g" hint-placeholder-count="4">
+              <span style="{{g.outer}}"><span style="{{g.inner}}"></span></span>
+            </sc-for>
+            <sc-for list="{{commentMarks}}" as="m" hint-placeholder-count="3">
+              <span aria-hidden="true" style="position: absolute; left: {{m.pct}}%; top: 0; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #F0F0F0; color: #0A0A0A; font-size: 7px; font-weight: 500; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #0A0A0A">{{m.initials}}</span>
+            </sc-for>
+            <span aria-hidden="true" style="position: absolute; left: {{pct}}%; bottom: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,0.5)"></span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px">
+            <button class="pc" aria-label="{{playLabel}}" onClick="{{togglePlay}}">
+              <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+              <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></sc-if>
+            </button>
+            <button class="pc" aria-label="Reculer de 5 secondes" onClick="{{back}}"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+            <button class="pc" aria-label="Avancer de 5 secondes" onClick="{{fwd}}"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+            <span class="num" style="padding: 0 8px; font-size: 13px; line-height: 18px; color: #FFFFFF">{{now}} <span style="color: #A3A3A3">/ 4:12</span></span>
+            <span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: #D4D4D4; overflow: hidden; white-space: nowrap"><span aria-hidden="true" style="color: #737373">•</span><span style="overflow: hidden; text-overflow: ellipsis">{{chapterNow}}</span></span>
+            <button class="pc" aria-label="Sous-titres" aria-pressed="{{ccOn}}" onClick="{{toggleCC}}"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M10 10.5a2.2 2.2 0 1 0 0 3M17 10.5a2.2 2.2 0 1 0 0 3"/></svg></button>
+            <button class="pc num" aria-label="Vitesse de lecture" onClick="{{cycleSpeed}}" style="width: auto; padding: 0 8px; font: 500 13px/18px Inter, system-ui, sans-serif">{{speed}}×</button>
+            <button class="pc" aria-label="Plein écran"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px">
+        <div role="group" aria-label="Réactions" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 0 0 1px #EAEAEA, 0 1px 2px rgba(10,10,10,0.04)">
+          <sc-for list="{{reactions}}" as="r" hint-placeholder-count="4">
+            <button class="react" aria-label="{{r.aria}}" onClick="{{r.pick}}">{{r.label}}<span class="num" style="color: #737373">{{r.n}}</span></button>
+          </sc-for>
+        </div>
+        <button class="btn btn-secondary" onClick="{{goComment}}" style="border-radius: 999px"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Commenter à <span class="num">{{now}}</span></button>
+      </div>
+
+      <section aria-labelledby="h-resume" style="display: flex; flex-direction: column; gap: 24px; padding: 8px 0 0">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 id="h-resume" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Résumé</h2>
+          <div style="font-size: 12px; line-height: 16px; color: #737373">Généré automatiquement</div>
+          <p style="margin: 4px 0 0; color: #262626; max-width: 72ch; line-height: 22px">Hugo explique comment repérer les factures en retard dans Sargo Dashboard, déclencher une relance automatique par l’agent SargoBot, puis vérifier l’historique des échanges avant l’appel téléphonique de dernier recours.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Chapitres<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg></h2>
+          <div style="font-size: 12px; line-height: 16px; color: #737373">Générés automatiquement</div>
+          <div style="display: flex; flex-direction: column; margin-top: 4px">
+            <sc-for list="{{chapters}}" as="c" hint-placeholder-count="4">
+              <div style="display: flex; align-items: baseline; gap: 8px; padding: 3px 0"><button class="ts" onClick="{{c.seek}}" style="background: transparent; padding: 0; height: auto; font-size: 14px; text-decoration: underline; text-underline-offset: 3px">{{c.t}}</button><span style="{{c.labelStyle}}">{{c.label}}</span></div>
+            </sc-for>
+          </div>
+        </div>
+        <button class="chip" style="align-self: flex-start; height: 28px; font-size: 12px; color: #525252"># ajouter un tag</button>
+      </section>
+    </main>
+
+    <aside style="flex: 1 1 384px; max-width: 100%; border-left: 1px solid #EAEAEA; background: #FFFFFF; display: flex; flex-direction: column; min-height: 880px">
+      <div class="tabs" role="tablist" aria-label="Panneau" style="gap: 18px; padding: 0 12px 0 20px; overflow-x: auto; align-items: center">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+          <button class="tab" role="tab" id="{{t.tid}}" aria-controls="{{t.pid}}" tabindex="{{t.ti}}" aria-selected="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button>
+        </sc-for>
+        <a href="ClientView.dc.html" class="btn btn-ghost btn-sm btn-icon" aria-label="Réduire le panneau — voir comme le client" style="margin-left: auto; align-self: center"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5M13 17l5-5-5-5"/></svg></a>
+      </div>
+
+      <sc-if value="{{tabEdit}}" hint-placeholder-val="{{ false }}">
+        <div role="tabpanel" id="vp-edit" aria-labelledby="vt-edit" style="padding: 20px; display: flex; flex-direction: column; gap: 16px">
+          <div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 8px; font-weight: 500"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/></svg>Assistant IA</div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+              <button class="tool-ai btn btn-secondary" style="height: 76px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 10px; font-size: 12px; line-height: 16px; white-space: normal; text-align: left"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Rédiger une procédure</button>
+              <button class="btn btn-secondary" style="height: 76px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 10px; font-size: 12px; line-height: 16px; white-space: normal; text-align: left"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>Écrire un e-mail</button>
+              <button class="btn btn-secondary" style="height: 76px; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 10px; font-size: 12px; line-height: 16px; white-space: normal; text-align: left"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Créer une tâche</button>
+            </div>
+            <hr class="divider">
+            <div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1">Titre, résumé et chapitres</span><span class="pill" style="background: #F0FDF4; color: #15803D">Ajoutés</span></div>
+            <div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1">Retirer les mots parasites <span style="color: #737373">· 12</span></span><button class="switch" role="switch" aria-checked="{{fillers}}" aria-label="Retirer les mots parasites" onClick="{{toggleFillers}}"></button></div>
+            <div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1">Couper les silences <span style="color: #737373">· −18 s</span></span><button class="switch" role="switch" aria-checked="{{silences}}" aria-label="Couper les silences" onClick="{{toggleSilences}}"></button></div>
+          </div>
+          <div class="card" style="padding: 6px; display: flex; flex-direction: column">
+            <div class="label" style="padding: 10px 10px 6px">Modifier et améliorer</div>
+            <a href="SousTitres.dc.html" class="menu-row"><span class="icon-tile"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M10 10.5a2.2 2.2 0 1 0 0 3M17 10.5a2.2 2.2 0 1 0 0 3"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Sous-titres</span><span style="font-size: 12px; line-height: 16px; color: #737373">Corriger, styliser, traduire, exporter</span></span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="Montage.dc.html" class="menu-row"><span class="icon-tile"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Couper et assembler</span><span style="font-size: 12px; line-height: 16px; color: #737373">Rogner, scinder, ajouter un clip</span></span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="Montage.dc.html" class="menu-row"><span class="icon-tile"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h6"/><path d="m15.5 15.5 4 4M19.5 15.5l-4 4"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Modifier par la transcription</span><span style="font-size: 12px; line-height: 16px; color: #737373">Supprimez un mot, la vidéo suit</span></span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+            <button class="menu-row"><span class="icon-tile"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Bouton d’action</span><span style="font-size: 12px; line-height: 16px; color: #737373">Lien vers un document ou un rendez-vous</span></span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{tabActivity}}" hint-placeholder-val="{{ true }}">
+        <div role="tabpanel" id="vp-activity" aria-labelledby="vt-activity" style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 18px">
+          <div class="field" style="height: 48px; border-radius: 999px; padding: 0 6px 0 8px; gap: 10px">
+            <span class="avatar" style="width: 28px; height: 28px; font-size: 11px; background: #0A0A0A; color: #FFFFFF">HP</span>
+            <label class="sr" for="cmt">Laisser un commentaire</label>
+            <input id="cmt" value="{{draft}}" onInput="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="Laisser un commentaire à {{now}}…">
+            <button class="btn btn-ghost btn-sm btn-icon" aria-label="Répondre en vidéo" style="border-radius: 999px"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m21.5 8-6 4 6 4z"/></svg></button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid #EAEAEA">
+            <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-weight: 500"><span class="num">{{taskCount}}</span> tâche(s)</span><button class="btn btn-ghost btn-sm" onClick="{{addTask}}" style="margin-right: -10px"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Ajouter une tâche</button></div>
+            <sc-for list="{{tasks}}" as="k" hint-placeholder-count="2">
+              <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer">
+                <input class="check" type="checkbox" checked="{{k.done}}" onChange="{{k.flip}}" style="margin-top: 2px">
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; line-height: 16px; color: #737373"><span class="num" style="color: #0A0A0A; font-weight: 500">{{k.t}}</span> · {{k.meta}}</span><span style="{{k.style}}">{{k.text}}</span></span>
+              </label>
+            </sc-for>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-weight: 500"><span class="num">{{commentCount}}</span> commentaires</span><button class="btn btn-ghost btn-sm" style="margin-right: -10px"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Actualiser</button></div>
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <sc-for list="{{comments}}" as="c" hint-placeholder-count="3">
+              <div style="display: flex; gap: 10px">
+                <span class="avatar" style="width: 28px; height: 28px; font-size: 11px">{{c.initials}}</span>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                  <div style="font-size: 13px; line-height: 18px"><span style="font-weight: 500">{{c.name}}</span> <span style="color: #737373">à <button class="ts" onClick="{{c.seek}}" style="background: transparent; padding: 0; height: auto; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">{{c.t}}</button> · {{c.ago}}</span></div>
+                  <div style="color: #262626">{{c.text}}</div>
+                  <div style="display: flex; gap: 4px; margin-left: -8px"><button class="btn btn-ghost btn-sm" style="height: 28px; font-size: 12px">Répondre</button><button class="btn btn-ghost btn-sm" style="height: 28px; font-size: 12px">Réagir</button></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="text-align: center; font-size: 12px; color: #737373">Appuyez sur <span class="kbd">C</span> pour commenter</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{tabTranscript}}" hint-placeholder-val="{{ false }}">
+        <div role="tabpanel" id="vp-transcript" aria-labelledby="vt-transcript" style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #F5F5F5">
+            <span style="flex: 1; font-size: 13px; line-height: 18px; font-weight: 500">Vous pouvez maintenant modifier la vidéo depuis la transcription.</span>
+            <a href="Montage.dc.html" class="btn btn-secondary btn-sm btn-pill" style="flex: none">Essayer</a>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <button class="btn btn-secondary btn-sm btn-pill"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Rechercher</button>
+            <button class="btn btn-secondary btn-sm btn-pill" onClick="{{copy}}"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></svg>Copier</button>
+            <a href="SousTitres.dc.html" class="btn btn-secondary btn-sm btn-pill"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Corriger</a>
+            <button class="btn btn-secondary btn-sm btn-pill" onClick="{{openShare}}"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Télécharger</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <sc-for list="{{lines}}" as="l" hint-placeholder-count="6">
+              <button class="chap" aria-current="{{l.cur}}" onClick="{{l.seek}}" style="margin: 0; align-items: flex-start; font-weight: 400; line-height: 22px"><span class="num" style="flex: none; width: 40px; font-size: 13px; color: #0A0A0A; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">{{l.t}}</span><span>{{l.text}}</span></button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{tabViews}}" hint-placeholder-val="{{ false }}">
+        <div role="tabpanel" id="vp-views" aria-labelledby="vt-views" style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #404040"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="num">14 vues ce mois-ci</span></span><button class="btn btn-secondary btn-sm btn-pill">Plus de statistiques</button></div>
+          <div style="border-radius: 12px; padding: 14px 16px; background: #F5F5F5; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">Vues totales</span><span class="num" style="font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.02em">14</span></div>
+          <div style="border-radius: 12px; padding: 14px 16px; background: #F5F5F5; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">Taux de complétion moyen</span><span class="num" style="font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.02em">68 %</span></div>
+          <div style="font-weight: 500; margin-top: 8px"><span class="num">3</span> spectateurs</div>
+          <sc-for list="{{viewers}}" as="w" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 44px">
+              <span class="avatar" style="width: 32px; height: 32px; font-size: 12px">{{w.initials}}</span>
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">{{w.name}}</span><span class="num" style="display: flex; gap: 10px; font-size: 12px; line-height: 16px; color: #737373"><span>{{w.pct}} vu</span><span>{{w.c}} comm.</span><span>{{w.r}} réact.</span></span></span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{tabSettings}}" hint-placeholder-val="{{ false }}">
+        <div role="tabpanel" id="vp-settings" aria-labelledby="vt-settings" style="padding: 8px 20px 20px; display: flex; flex-direction: column">
+          <sc-for list="{{vset}}" as="t" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #F0F0F0">
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{t.label}}</span><span style="font-size: 12px; line-height: 16px; color: #737373">{{t.help}}</span></span>
+              <button class="switch" role="switch" aria-checked="{{t.on}}" aria-label="{{t.label}}" onClick="{{t.flip}}"></button>
+            </div>
+          </sc-for>
+          <a href="Montage.dc.html" class="menu-row" style="margin-top: 8px; padding: 12px 0"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">Miniature</span><span style="font-size: 12px; line-height: 16px; color: #737373">Choisir l’image affichée dans les e-mails et la bibliothèque</span></span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+        </div>
+      </sc-if>
+    </aside>
+  </div>
+
+  <sc-if value="{{copied}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 50%; top: 76px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 10px; background: #0A0A0A; color: #FFFFFF; font-size: 13px; box-shadow: 0 12px 28px -8px rgba(10,10,10,0.45)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Lien copié dans le presse-papiers</div>
+  </sc-if>
+
+  <!-- Partage -->
+  <sc-if value="{{shareOpen}}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" style="display: flex; align-items: flex-start; justify-content: center; padding: 88px 24px">
+      <div role="dialog" aria-label="Partager la vidéo" class="dialog" style="width: 520px; max-width: 100%; overflow: hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 24px">
+          <div style="font-size: 17px; line-height: 24px; font-weight: 500; letter-spacing: -0.015em">Partager la vidéo</div>
+          <button class="btn btn-ghost btn-sm btn-icon" aria-label="Fermer" onClick="{{closeShare}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Mode de partage" style="gap: 20px; padding: 0 24px; margin-top: 4px">
+          <sc-for list="{{shareTabs}}" as="t" hint-placeholder-count="3">
+            <button class="tab" role="tab" id="{{t.tid}}" aria-controls="{{t.pid}}" tabindex="{{t.ti}}" aria-selected="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{shLink}}" hint-placeholder-val="{{ true }}">
+          <div role="tabpanel" id="sp-link" aria-labelledby="st-link" style="padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; gap: 8px">
+              <label class="field" style="flex: 1"><span class="sr">Inviter par e-mail</span><input placeholder="Ajouter des e-mails ou un groupe"></label>
+              <button class="btn btn-primary">Inviter</button>
+            </div>
+            <div role="radiogroup" aria-label="Qui peut voir la vidéo" style="display: flex; flex-direction: column; gap: 8px">
+              <div class="label">Accès</div>
+              <sc-for list="{{access}}" as="a" hint-placeholder-count="3">
+                <button class="radio-card" role="radio" aria-checked="{{a.on}}" onClick="{{a.pick}}">
+                  <span class="radio-dot"></span>
+                  <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">{{a.label}}</span><span style="font-size: 12px; line-height: 16px; color: #737373">{{a.help}}</span></span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-direction: column">
+              <div style="display: flex; align-items: center; gap: 12px; height: 48px; border-top: 1px solid #F0F0F0"><span style="flex: 1">Protéger par mot de passe</span><button class="switch" role="switch" aria-checked="{{pwd}}" aria-label="Protéger par mot de passe" onClick="{{togglePwd}}"></button></div>
+              <div style="display: flex; align-items: center; gap: 12px; height: 48px; border-top: 1px solid #F0F0F0; border-bottom: 1px solid #F0F0F0"><span style="flex: 1">Expiration du lien</span><button class="btn btn-ghost btn-sm" style="margin-right: -10px">Jamais<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+            </div>
+            <button class="btn btn-secondary btn-lg btn-block" onClick="{{copy}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Copier le lien</button>
+            <a href="ClientView.dc.html" class="btn btn-ghost btn-sm" style="align-self: center; margin-top: -8px"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir la page comme le client</a>
+          </div>
+        </sc-if>
+        <sc-if value="{{shEmbed}}" hint-placeholder-val="{{ false }}">
+          <div role="tabpanel" id="sp-embed" aria-labelledby="st-embed" style="padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+            <div style="font-size: 13px; line-height: 18px; color: #525252">Collez ce code dans votre site ou votre outil interne.</div>
+            <pre style="margin: 0; padding: 14px 16px; border-radius: 10px; background: #FAFAFA; box-shadow: inset 0 0 0 1px #EAEAEA; font: 400 12px/18px ui-monospace, SFMono-Regular, Menlo, monospace; color: #262626; white-space: pre-wrap; word-break: break-all">&lt;div style="position:relative;padding-bottom:56.25%"&gt;&lt;iframe src="https://clip.sargo.app/embed/relance-factures" allowfullscreen&gt;&lt;/iframe&gt;&lt;/div&gt;</pre>
+            <label style="display: flex; gap: 10px; align-items: center; cursor: pointer"><input class="check" type="checkbox" checked>Afficher les sous-titres par défaut</label>
+            <button class="btn btn-primary btn-lg btn-block">Copier le code</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{shDownload}}" hint-placeholder-val="{{ false }}">
+          <div role="tabpanel" id="sp-download" aria-labelledby="st-download" style="padding: 12px 12px 16px; display: flex; flex-direction: column">
+            <button class="menu-row"><span class="icon-tile"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">Vidéo MP4</span><span style="font-size: 12px; line-height: 16px; color: #737373">1080p · 48 Mo</span></span></button>
+            <button class="menu-row"><span class="icon-tile"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">MP4 avec sous-titres incrustés</span><span style="font-size: 12px; line-height: 16px; color: #737373">Pour les réseaux sociaux</span></span></button>
+            <button class="menu-row"><span class="icon-tile"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">Sous-titres .srt / .vtt</span><span style="font-size: 12px; line-height: 16px; color: #737373">Français, anglais</span></span></button>
+            <button class="menu-row"><span class="icon-tile"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">Transcription .txt</span><span style="font-size: 12px; line-height: 16px; color: #737373">Avec horodatage</span></span></button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { t: 84, playing: false, cc: true, speed: 1, tab: 'activity', share: false, shTab: 'link', access: 'team', pwd: false, copied: false, fillers: true, silences: false, draft: '', reacts: [5, 3, 2, 1], tasks: [{ t: 85, text: 'Activer la relance J+7 pour les nouveaux clients', meta: 'Hugo Patti · à l’instant', done: false }, { t: 171, text: 'Vérifier le modèle d’e-mail de deuxième relance', meta: 'Léa Martin · il y a 1 h', done: true }], vs: { comments: true, reactions: true, download: false, transcript: true, summary: true, notify: true },
+      comments: [
+        { name: 'Léa Martin', initials: 'LM', ago: 'il y a 1 h', t: 52, text: 'On peut aussi filtrer par client ici ?' },
+        { name: 'Karim Benali', initials: 'KB', ago: 'il y a 40 min', t: 131, text: 'Top, je mets la relance J+7 en place demain.' },
+        { name: 'Hugo Patti', initials: 'HP', ago: 'il y a 20 min', t: 198, text: 'Attention : l’appel reste manuel pour les grands comptes.' }
+      ] };
+  }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.to); }
+  fmt(x) { return Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); }
+  seek(x) { this.setState({ t: Math.max(0, Math.min(252, x)) }); }
+  play() {
+    clearInterval(this.iv);
+    if (this.state.playing) { this.setState({ playing: false }); return; }
+    this.setState({ playing: true });
+    this.iv = setInterval(() => { const n = this.state.t + this.state.speed; if (n >= 252) { clearInterval(this.iv); this.setState({ t: 252, playing: false }); } else this.setState({ t: n }); }, 1000);
+  }
+  renderVals() {
+    const s = this.state, D = 252;
+    const caps = [
+      [0, 'Bonjour à tous, aujourd’hui on voit comment relancer une facture impayée.'],
+      [9, 'On part du tableau des factures dans Sargo Dashboard.'],
+      [21, 'Ici, le filtre « En retard » affiche les sept factures concernées.'],
+      [47, 'On ouvre la facture d’ANFISSA, échéance au 12 novembre.'],
+      [68, 'Le bouton « Relancer » confie l’envoi à l’agent SargoBot.'],
+      [84, 'L’agent choisit le bon modèle selon le nombre de jours de retard.'],
+      [112, 'Vous voyez l’historique de chaque échange juste en dessous.'],
+      [140, 'Si le client répond, la réponse arrive directement ici.'],
+      [171, 'Après trois relances sans réponse, on passe à l’appel.'],
+      [205, 'Dernier point : marquer la facture comme payée à réception.'],
+      [236, 'Voilà, n’hésitez pas à commenter si quelque chose n’est pas clair.']
+    ];
+    let ci = 0; caps.forEach((c, i) => { if (s.t >= c[0]) ci = i; });
+    const chaps = [[0, 'Introduction'], [21, 'Trouver les factures en retard'], [68, 'Lancer la relance automatique'], [171, 'Escalade et clôture']];
+    let chi = 0; chaps.forEach((c, i) => { if (s.t >= c[0]) chi = i; });
+    const segs = chaps.map((c, i) => {
+      const a = c[0], b = i < chaps.length - 1 ? chaps[i + 1][0] : D;
+      const fill = Math.max(0, Math.min(1, (s.t - a) / (b - a)));
+      return { outer: 'position: relative; flex: ' + (b - a) + ' 1 0; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.24); overflow: hidden',
+        inner: 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + (fill * 100).toFixed(2) + '%; background: #FFFFFF' };
+    });
+    const accessOpts = [
+      { id: 'team', label: 'Équipe Sargo Digital', help: 'Les membres de l’espace peuvent voir et commenter' },
+      { id: 'link', label: 'Toute personne disposant du lien', help: 'Idéal pour un client ou un prospect' },
+      { id: 'private', label: 'Privée', help: 'Vous seul et les personnes invitées' }
+    ];
+    const initialsOf = { 'Léa Martin': 'LM', 'Karim Benali': 'KB', 'Hugo Patti': 'HP' };
+    return {
+      caption: caps[ci][1], showCaption: s.cc,
+      pct: (s.t / D * 100).toFixed(2), now: this.fmt(s.t), segs,
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? 'Pause' : 'Lire',
+      togglePlay: () => this.play(),
+      back: () => this.seek(s.t - 5), fwd: () => this.seek(s.t + 5),
+      chapterNow: chaps[chi][1],
+      chapters: chaps.map((c, i) => ({ t: this.fmt(c[0]), label: c[1], cur: i === chi ? 'true' : 'false', labelStyle: i === chi ? 'font-weight: 500' : 'color: #262626', seek: () => this.seek(c[0]) })),
+      commentMarks: s.comments.map(c => ({ pct: (c.t / D * 100).toFixed(2), initials: initialsOf[c.name] || 'HP' })),
+      ccOn: s.cc, toggleCC: () => this.setState({ cc: !s.cc }),
+      speed: s.speed, cycleSpeed: () => { const l = [1, 1.2, 1.5, 2]; this.setState({ speed: l[(l.indexOf(s.speed) + 1) % l.length] }); },
+      reactions: [['Utile', 'Réagir : utile'], ['Merci', 'Réagir : merci'], ['Validé', 'Réagir : validé'], ['Question', 'Réagir : question']].map((r, i) => ({ label: r[0], aria: r[1], n: s.reacts[i], pick: () => { const a = s.reacts.slice(); a[i]++; this.setState({ reacts: a }); } })),
+      goComment: () => this.setState({ tab: 'activity' }),
+      tabs: [['edit', 'Modifier'], ['activity', 'Activité'], ['transcript', 'Transcription'], ['views', 'Vues'], ['settings', 'Réglages']].map(t => ({ label: t[1], tid: 'vt-' + t[0], pid: 'vp-' + t[0], ti: s.tab === t[0] ? '0' : '-1', on: s.tab === t[0], pick: () => this.setState({ tab: t[0] }) })),
+      tabEdit: s.tab === 'edit', tabActivity: s.tab === 'activity', tabTranscript: s.tab === 'transcript', tabViews: s.tab === 'views', tabSettings: s.tab === 'settings',
+      fillers: s.fillers, silences: s.silences,
+      toggleFillers: () => this.setState({ fillers: !s.fillers }), toggleSilences: () => this.setState({ silences: !s.silences }),
+      draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }),
+      post: () => { if (!s.draft.trim()) return; this.setState({ draft: '', comments: s.comments.concat([{ name: 'Hugo Patti', initials: 'HP', ago: 'à l’instant', t: s.t, text: s.draft.trim() }]) }); },
+      commentCount: s.comments.length,
+      onKey: (e) => { if (e.key === 'Enter') { const d = (this.state.draft || '').trim(); if (d) this.setState({ draft: '', comments: this.state.comments.concat([{ name: 'Hugo Patti', initials: 'HP', ago: 'à l’instant', t: this.state.t, text: d }]) }); } },
+      taskCount: s.tasks.length,
+      tasks: s.tasks.map((k, i) => ({ ...k, t: this.fmt(k.t), style: k.done ? 'color: #737373; text-decoration: line-through' : 'color: #0A0A0A', flip: () => { const a = this.state.tasks.slice(); a[i] = { ...a[i], done: !a[i].done }; this.setState({ tasks: a }); } })),
+      addTask: () => this.setState({ tasks: s.tasks.concat([{ t: s.t, text: 'Nouvelle tâche', meta: 'Hugo Patti · à l’instant', done: false }]) }),
+      viewers: [{ initials: 'LM', name: 'Léa Martin', pct: '100 %', c: 1, r: 2 }, { initials: 'KB', name: 'Karim Benali', pct: '72 %', c: 1, r: 0 }, { initials: 'MD', name: 'M. Durand (ANFISSA)', pct: '100 %', c: 0, r: 1 }],
+      vset: [['comments', 'Commentaires', 'Autoriser les spectateurs à commenter'], ['reactions', 'Réactions', 'Autoriser les réactions'], ['download', 'Téléchargement', 'Autoriser le téléchargement de la vidéo'], ['transcript', 'Transcription', 'Afficher la transcription aux spectateurs'], ['summary', 'Résumé et chapitres', 'Visibles sur la page client'], ['notify', 'Notifications', 'Être prévenu à chaque vue et commentaire']].map(d => ({ label: d[1], help: d[2], on: s.vs[d[0]], flip: () => this.setState({ vs: { ...this.state.vs, [d[0]]: !this.state.vs[d[0]] } }) })),
+      comments: s.comments.slice().sort((a, b) => a.t - b.t).map(c => ({ ...c, t: this.fmt(c.t), seek: () => this.seek(c.t) })),
+      lines: caps.map((c, i) => ({ t: this.fmt(c[0]), text: c[1], cur: i === ci ? 'true' : 'false', seek: () => this.seek(c[0]) })),
+      openShare: () => this.setState({ share: true }), closeShare: () => this.setState({ share: false }), shareOpen: s.share,
+      shareTabs: [['link', 'Lien'], ['embed', 'Intégrer'], ['download', 'Télécharger']].map(t => ({ label: t[1], tid: 'st-' + t[0], pid: 'sp-' + t[0], ti: s.shTab === t[0] ? '0' : '-1', on: s.shTab === t[0], pick: () => this.setState({ shTab: t[0] }) })),
+      shLink: s.shTab === 'link', shEmbed: s.shTab === 'embed', shDownload: s.shTab === 'download',
+      access: accessOpts.map(a => ({ ...a, on: s.access === a.id, pick: () => this.setState({ access: a.id }) })),
+      pwd: s.pwd, togglePwd: () => this.setState({ pwd: !s.pwd }),
+      copied: s.copied,
+      copy: () => { clearTimeout(this.to); this.setState({ copied: true }); this.to = setTimeout(() => this.setState({ copied: false }), 1800); }
+    };
+  }
+}
+</script>
+</body>
+</html>

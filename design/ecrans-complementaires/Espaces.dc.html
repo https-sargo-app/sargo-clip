@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sargo Clip — Espaces</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased} *{box-sizing:border-box} a{color:#0A0A0A}a:hover{color:#0A0A0A} ::placeholder{color:#737373;opacity:1} :focus-visible{outline:2px solid #0A0A0A;outline-offset:2px} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} .num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .12s ease,border-color .12s ease}
+.btn-primary{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,10,10,.24)}.btn-primary:hover{background:#262626;color:#FFFFFF}
+.btn-secondary{background:#FFFFFF;border-color:#E5E5E5;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.05)}.btn-secondary:hover{background:#FAFAFA;border-color:#D4D4D4}
+.btn-ghost{background:transparent;color:#525252}.btn-ghost:hover{background:#F5F5F5;color:#0A0A0A} .btn-sm{height:32px;padding:0 10px;font-size:13px;gap:6px} .btn-icon{width:40px;padding:0} .btn-sm.btn-icon{width:32px}
+.field{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;color:#737373;box-shadow:0 1px 2px rgba(10,10,10,.04)} .field:focus-within{border-color:#0A0A0A;box-shadow:0 0 0 3px rgba(10,10,10,.08)} .field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;padding:0} .field-muted{background:#F5F5F5;border-color:transparent;box-shadow:none}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #EAEAEA} .tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;color:#737373;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap} .tab:hover,.tab[aria-selected="true"]{color:#0A0A0A} .tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:#0A0A0A} .tab .count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F0F0F0;color:#525252;font-size:12px;line-height:20px;text-align:center}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:#525252;text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif} .nav:hover{background:#F5F5F5;color:#0A0A0A} .nav[aria-current="page"]{background:#F0F0F0;color:#0A0A0A}
+.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px} .avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:999px;background:#F0F0F0;color:#262626;font-weight:500} .pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#F5F5F5;color:#525252;font:500 12px/1 Inter,system-ui,sans-serif} .badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:rgba(10,10,10,.82);color:#FFFFFF;font:500 11px/1 Inter,system-ui,sans-serif} .eyebrow{font:500 12px/16px Inter,system-ui,sans-serif;color:#737373} .kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #E5E5E5;border-bottom-width:2px;border-radius:5px;background:#FFFFFF;color:#525252;font:500 11px/1 Inter,system-ui,sans-serif} .divider{height:1px;background:#EAEAEA;border:0;margin:0}
+.row-link{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;text-align:left;text-decoration:none;color:#0A0A0A;font:inherit;cursor:pointer} .row-link:hover,.row-link[aria-selected="true"]{background:#F5F5F5}
+.fab{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font:500 14px/20px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -6px rgba(10,10,10,.45)} .fab:hover{color:#FFFFFF;background:#262626}
+
+</style>
+</helmet>
+<div style="position: relative; min-height: 900px; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; font-size: 14px; line-height: 20px; letter-spacing: -0.006em; background: #FFFFFF">
+  <aside style="flex: 1 1 248px; max-width: 100%; background: #F7F7F7; border-right: 1px solid #EDEDED; padding: 14px 10px 24px; display: flex; flex-direction: column; gap: 14px">
+    <a href="#" style="display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px; text-decoration: none"><span style="width: 28px; height: 28px; border-radius: 8px; background: #0A0A0A; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.14)"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span></span><span style="font-weight: 500; font-size: 16px; letter-spacing: -0.02em">Sargo Clip</span></a>
+    <div style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 12px; box-shadow: 0 1px 2px rgba(10,10,10,.04)"><div style="height: 52px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between"><span style="display: flex; flex-direction: column; line-height: 16px"><span style="font-size: 13px; font-weight: 500">Sargo Digital</span><span style="font-size: 12px; color: #737373">6 membres</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m6 9 6 6 6-6"/></svg></div></div>
+    <nav aria-label="Navigation principale" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="#" class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span style="flex:1">Accueil</span></a>
+      <a href="Main.dc.html" class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 4.5 2.5-4.5 2.5z"/></svg><span style="flex:1">Ma bibliothèque</span></a>
+      <a href="#" class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span style="flex:1">Notifications</span><span class="num" style="min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 11px; line-height: 20px; text-align: center">3</span></a>
+      <a href="Historique.dc.html" class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span style="flex:1">À regarder plus tard</span></a>
+      <a href="Historique.dc.html" class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span style="flex:1">Historique</span></a>
+      <a href="#" class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span style="flex:1">Réglages</span></a>
+    </nav>
+    <hr class="divider" style="background: #E5E5E5">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="eyebrow" style="height: 28px; padding: 0 10px; display: flex; align-items: center; color: #525252">Espaces</span>
+      <a href="Dossier.dc.html" class="nav" style="font-size: 13px"><span class="avatar" style="width: 20px; height: 20px; border-radius: 6px; font-size: 10px; background: #0A0A0A; color: #FFFFFF">S</span>Tout Sargo Digital</a>
+      <a href="Dossier.dc.html" class="nav" style="font-size: 13px"><span class="avatar" style="width: 20px; height: 20px; border-radius: 6px; font-size: 10px; background: #E5E5E5; color: #262626">C</span>Équipe compta</a>
+      <a href="Dossier.dc.html" class="nav" style="font-size: 13px"><span class="avatar" style="width: 20px; height: 20px; border-radius: 6px; font-size: 10px; background: #E5E5E5; color: #262626">R</span>Relances clients</a>
+    </div>
+    <a href="#" class="fab" style="margin-top: auto; align-self: flex-start"><span style="width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DC2626"></span></span>Enregistrer une vidéo</a>
+  </aside>
+  <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 32px">
+      <a href="Main.dc.html" class="field field-muted" style="flex: 1 1 auto; max-width: 640px; margin: 0 auto; border-radius: 999px; padding: 0 16px; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span style="font-size: 14px">Rechercher des personnes, dossiers, espaces et vidéos</span><span style="margin-left: auto; display: flex; gap: 4px"><span class="kbd">⌘</span><span class="kbd">K</span></span></a>
+      <span class="avatar" style="width: 32px; height: 32px; background: #0A0A0A; color: #FFFFFF; font-size: 12px">HP</span>
+    </header>
+    <div style="width: 100%; max-width: 1120px; margin: 0 auto; padding: 16px 40px 64px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #525252; font-weight: 500">Sargo Digital</span><h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 500; letter-spacing: -0.03em">Parcourir les espaces</h1></div>
+        <button type="button" class="btn btn-primary" onClick="{{ openNew }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Créer un espace</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <label class="field" style="flex: 1 1 280px; max-width: 400px; border-radius: 999px; padding: 0 16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Filtrer les espaces</span><input value="{{ q }}" onInput="{{ onQ }}" placeholder="Filtrer par nom"></label>
+        <span role="group" aria-label="Filtre" style="display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #F0F0F0">
+          <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: {{ f.bg }}; box-shadow: {{ f.shadow }}; color: #0A0A0A; font: 500 13px/18px Inter, sans-serif; cursor: pointer">{{ f.label }}</button>
+          </sc-for>
+        </span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
+        <sc-for list="{{ spaces }}" as="s" hint-placeholder-count="5">
+          <div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 12px"><span class="avatar" style="width: 40px; height: 40px; border-radius: 10px; font-size: 14px; background: {{ s.bg }}; color: {{ s.fg }}">{{ s.letter }}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><a href="Dossier.dc.html" style="font-weight: 500; text-decoration: none">{{ s.name }}</a><span style="font-size: 12px; line-height: 16px; color: #737373">{{ s.kind }}</span></span></div>
+            <p style="margin: 0; color: #525252; font-size: 13px; line-height: 18px; min-height: 36px">{{ s.desc }}</p>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span class="num" style="font-size: 12px; color: #737373">{{ s.members }} membres · {{ s.videos }} vidéos</span>
+              <button type="button" class="btn btn-sm {{ s.btnCls }}" onClick="{{ s.toggle }}" disabled="{{ s.locked }}">{{ s.btn }}</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{ showNew }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(10,10,10,.42); backdrop-filter: blur(2px)"></div>
+    <div role="dialog" aria-label="Créer un espace" style="position: absolute; left: 50%; top: 120px; transform: translateX(-50%); width: min(480px, calc(100% - 32px)); padding: 24px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 24px 48px -12px rgba(10,10,10,.28), 0 0 0 1px rgba(10,10,10,.06); display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 18px; line-height: 26px; font-weight: 500">Créer un espace</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="Fermer" onClick="{{ closeNew }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 500">Nom</span><span class="field" style="border-radius: 999px; padding: 0 16px"><input placeholder="Ex. Support client"></span></label>
+      <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 500">Description <span style="color: #737373; font-weight: 400">· facultatif</span></span><span class="field" style="border-radius: 12px; padding: 0 16px"><input placeholder="À quoi sert cet espace ?"></span></label>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 500">Accès</span>
+        <sc-for list="{{ access }}" as="a" hint-placeholder-count="2">
+          <button type="button" role="radio" aria-checked="{{ a.on }}" onClick="{{ a.pick }}" style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid {{ a.border }}; box-shadow: {{ a.ring }}; border-radius: 12px; background: #FFFFFF; font: inherit; text-align: left; cursor: pointer"><span style="flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: {{ a.dot }}"></span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{ a.label }}</span><span style="font-size: 12px; line-height: 16px; color: #737373">{{ a.desc }}</span></span></button>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="btn btn-ghost" onClick="{{ closeNew }}">Annuler</button><button type="button" class="btn btn-primary" onClick="{{ closeNew }}">Créer l’espace</button></div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', f: 'all', joined: { all: true, compta: true, relances: true }, showNew: false, acc: 'open' }; }
+  renderVals() {
+    const s = this.state;
+    const S = [
+      { id: 'all', letter: 'S', name: 'Tout Sargo Digital', kind: 'Espace par défaut', desc: 'Toutes les vidéos partagées avec l’ensemble de l’entreprise.', members: 6, videos: 41, open: true, def: true },
+      { id: 'compta', letter: 'C', name: 'Équipe compta', kind: 'Ouvert', desc: 'Procédures comptables, clôtures et points hebdo.', members: 3, videos: 18, open: true },
+      { id: 'relances', letter: 'R', name: 'Relances clients', kind: 'Fermé · sur invitation', desc: 'Procédures et exemples de relance pour l’équipe compta et les commerciaux.', members: 3, videos: 12, open: false },
+      { id: 'onb', letter: 'O', name: 'Onboarding', kind: 'Ouvert', desc: 'Vidéos d’accueil pour les nouveaux arrivants.', members: 2, videos: 9, open: true },
+      { id: 'sales', letter: 'V', name: 'Ventes et démos', kind: 'Ouvert', desc: 'Démos produit et réponses aux questions fréquentes des prospects.', members: 2, videos: 14, open: true }
+    ];
+    const q = s.q.trim().toLowerCase();
+    const list = S.filter((x) => (!q || x.name.toLowerCase().includes(q)) && (s.f === 'all' || (s.f === 'mine' ? s.joined[x.id] : x.open)));
+    return {
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
+      filters: [['all', 'Tous'], ['mine', 'Mes espaces'], ['open', 'Ouverts']].map(([id, label]) => ({ label, on: s.f === id ? 'true' : 'false', bg: s.f === id ? '#FFFFFF' : 'transparent', shadow: s.f === id ? '0 1px 2px rgba(10,10,10,.08)' : 'none', pick: () => this.setState({ f: id }) })),
+      spaces: list.map((x) => {
+        const j = !!s.joined[x.id];
+        return { ...x, bg: x.def ? '#0A0A0A' : '#E5E5E5', fg: x.def ? '#FFFFFF' : '#262626', locked: !!x.def,
+          btn: x.def ? 'Membre' : j ? 'Quitter' : x.open ? 'Rejoindre' : 'Demander l’accès',
+          btnCls: j || x.def ? 'btn-secondary' : 'btn-primary',
+          toggle: () => this.setState({ joined: { ...s.joined, [x.id]: !j } }) };
+      }),
+      showNew: s.showNew, openNew: () => this.setState({ showNew: true }), closeNew: () => this.setState({ showNew: false }),
+      access: [['open', 'Ouvert', 'Tous les membres de Sargo Digital peuvent le rejoindre.'], ['closed', 'Fermé', 'Seules les personnes invitées voient son contenu.']].map(([id, label, desc]) => ({ label, desc, on: s.acc === id ? 'true' : 'false', border: s.acc === id ? '#0A0A0A' : '#EAEAEA', ring: s.acc === id ? '0 0 0 1px #0A0A0A' : 'none', dot: s.acc === id ? 'inset 0 0 0 5px #0A0A0A' : 'inset 0 0 0 1.5px #D4D4D4', pick: () => this.setState({ acc: id }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

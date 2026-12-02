@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relance des factures impayées — vidéo de Hugo Patti</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+a{color:#0A0A0A}a:hover{color:#0A0A0A}
+::placeholder{color:#737373;opacity:1}
+:focus-visible{outline:2px solid #0A0A0A;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{flex:none;display:block}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease,color .12s ease;user-select:none}
+.btn-primary{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(10,10,10,.24)}
+.btn-primary:hover{background:#262626;border-color:#262626;color:#FFFFFF}
+.btn-secondary{background:#FFFFFF;border-color:#E5E5E5;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.05)}
+.btn-secondary:hover{background:#FAFAFA;border-color:#D4D4D4;color:#0A0A0A}
+.btn-ghost{background:transparent;color:#525252}
+.btn-ghost:hover{background:#F5F5F5;color:#0A0A0A}
+.btn-rec{background:#DC2626;border-color:#DC2626;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(220,38,38,.32)}
+.btn-rec:hover{background:#C81E1E;border-color:#C81E1E;color:#FFFFFF}
+.btn-danger-ghost{background:transparent;color:#B91C1C}
+.btn-danger-ghost:hover{background:#FEF2F2;color:#991B1B}
+.btn-sm{height:32px;padding:0 10px;border-radius:8px;font-size:13px;line-height:18px;gap:6px}
+.btn-lg{height:44px;padding:0 18px;border-radius:12px;font-size:15px}
+.btn-icon{width:40px;padding:0}
+.btn-sm.btn-icon{width:32px;padding:0}
+.btn-block{width:100%}
+.field{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;color:#737373;box-shadow:0 1px 2px rgba(10,10,10,.04);transition:border-color .12s ease,box-shadow .12s ease}
+.field:hover{border-color:#D4D4D4}
+.field:focus-within{border-color:#0A0A0A;box-shadow:0 0 0 3px rgba(10,10,10,.08)}
+.field input,.field textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;padding:0}
+.field-muted{background:#F5F5F5;border-color:transparent;box-shadow:none}
+.field-muted:hover{border-color:#E5E5E5}
+.field-muted:focus-within{background:#FFFFFF}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #EAEAEA}
+.tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0;border:0;background:none;color:#737373;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;cursor:pointer;white-space:nowrap;transition:color .12s ease}
+.tab:hover{color:#0A0A0A}
+.tab[aria-selected="true"]{color:#0A0A0A}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:#0A0A0A}
+.tab .count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F0F0F0;color:#525252;font-size:12px;line-height:20px;text-align:center}
+.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#F0F0F0}
+.seg-item{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#525252;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,color .12s ease,box-shadow .12s ease}
+.seg-item:hover{color:#0A0A0A}
+.seg-item[aria-checked="true"],.seg-item[aria-pressed="true"],.seg-item[aria-selected="true"]{background:#FFFFFF;color:#0A0A0A;box-shadow:0 1px 2px rgba(10,10,10,.08),0 0 0 1px rgba(10,10,10,.04)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#404040;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.chip:hover{border-color:#D4D4D4;background:#FAFAFA}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF}
+.switch{position:relative;flex:none;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:#D4D4D4;cursor:pointer;transition:background-color .15s ease}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(10,10,10,.24);transition:transform .15s ease}
+.switch[aria-checked="true"]{background:#0A0A0A}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.card{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:12px}
+.card-link{display:flex;text-decoration:none;color:#0A0A0A;transition:border-color .15s ease,box-shadow .15s ease}
+.card-link:hover{border-color:#D4D4D4;box-shadow:0 8px 20px -8px rgba(10,10,10,.14),0 2px 4px -2px rgba(10,10,10,.06)}
+.row-link{transition:background-color .12s ease}
+.row-link:hover{background:#FAFAFA}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:#525252;text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-0.006em;transition:background-color .12s ease,color .12s ease}
+.nav:hover{background:#F5F5F5;color:#0A0A0A}
+.nav[aria-current="page"]{background:#F0F0F0;color:#0A0A0A}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #E5E5E5;border-bottom-width:2px;border-radius:5px;background:#FFFFFF;color:#525252;font:500 11px/1 Inter,system-ui,sans-serif}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;background:rgba(10,10,10,.78);color:#FFFFFF;font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#F5F5F5;color:#525252;font:500 12px/1 Inter,system-ui,sans-serif}
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:999px;background:#F0F0F0;color:#262626;font-weight:500;letter-spacing:0}
+.eyebrow{font:500 12px/16px Inter,system-ui,sans-serif;color:#737373;letter-spacing:0}
+.label{font:500 12px/16px Inter,system-ui,sans-serif;color:#525252;text-transform:uppercase;letter-spacing:.04em}
+.divider{height:1px;background:#EAEAEA;border:0;margin:0}
+.dialog{background:#FFFFFF;border-radius:16px;box-shadow:0 24px 48px -12px rgba(10,10,10,.28),0 0 0 1px rgba(10,10,10,.06)}
+.popover{background:#FFFFFF;border-radius:16px;box-shadow:0 16px 40px -12px rgba(10,10,10,.24),0 0 0 1px rgba(10,10,10,.06)}
+.scrim{position:absolute;inset:0;background:rgba(10,10,10,.42);backdrop-filter:blur(2px)}
+.menu-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:10px;background:transparent;text-align:left;text-decoration:none;color:#0A0A0A;font:400 14px/20px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s ease}
+.menu-row:hover{background:#F5F5F5}
+.icon-tile{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:10px;background:#F5F5F5;color:#262626}
+.check{width:16px;height:16px;margin:0;accent-color:#0A0A0A;cursor:pointer}
+.range{width:100%;accent-color:#0A0A0A;cursor:pointer}
+.pc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#FFFFFF;cursor:pointer;transition:background-color .12s ease}
+.pc:hover{background:rgba(255,255,255,.12)}
+.pc[aria-pressed="true"]{background:rgba(255,255,255,.18)}
+.btn-pill{border-radius:999px}
+.side-card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;box-shadow:0 1px 2px rgba(10,10,10,.04);overflow:hidden}
+.side-row{display:flex;align-items:center;gap:10px;width:100%;padding:0 12px;border:0;background:transparent;font:500 13px/18px Inter,system-ui,sans-serif;color:#262626;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s ease}
+.side-row:hover{background:#FAFAFA}
+.fab{position:fixed;left:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:999px;background:#0A0A0A;color:#FFFFFF;font:500 14px/20px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px -6px rgba(10,10,10,.45);transition:background-color .12s ease,transform .12s ease}
+.fab:hover{background:#262626;color:#FFFFFF;transform:translateY(-1px)}
+.help{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#262626;box-shadow:0 4px 12px -4px rgba(10,10,10,.2);cursor:pointer}
+.help:hover{background:#FAFAFA}
+
+.react{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#404040;font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .12s ease}
+.react:hover{background:#F5F5F5}
+.react[aria-pressed="true"]{background:#0A0A0A;color:#FFFFFF}
+.chap{display:flex;align-items:baseline;gap:12px;width:100%;padding:8px 10px;margin:0 -10px;border:0;border-radius:8px;background:transparent;font:400 14px/20px Inter,system-ui,sans-serif;color:#0A0A0A;text-align:left;cursor:pointer}
+.chap:hover{background:#F5F5F5}
+.chap[aria-current="true"]{background:#F0F0F0;font-weight:500}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; font-size: 14px; line-height: 20px; letter-spacing: -0.006em; background: #FFFFFF">
+
+  <header style="display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px; background: #FFFFFF; border-bottom: 1px solid #F0F0F0">
+    <span class="avatar" style="width: 32px; height: 32px; border-radius: 9px; background: #0A0A0A; color: #FFFFFF; font-size: 12px">SD</span>
+    <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding-left: 2px">
+      <h1 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Relance des factures impayées — process complet</h1>
+      <div style="font-size: 12px; line-height: 16px; color: #737373">Hugo Patti · Sargo Digital · il y a 2 h</div>
+    </div>
+    <button class="btn btn-secondary btn-pill" onClick="{{copyLink}}" style="height: 36px"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>{{copyLabel}}</button>
+    <a href="#rdv" class="btn btn-primary btn-pill" style="height: 36px">Prendre rendez-vous</a>
+  </header>
+
+  <sc-if value="{{locked}}" hint-placeholder-val="{{ false }}">
+    <main style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 24px">
+      <form onSubmit="{{unlock}}" class="card" style="width: 400px; max-width: 100%; padding: 32px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 12px 32px -16px rgba(10,10,10,0.2)">
+        <span class="icon-tile" style="width: 44px; height: 44px; border-radius: 12px"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em">Cette vidéo est protégée</h1>
+          <p style="margin: 0; color: #525252">Hugo Patti vous a communiqué un mot de passe pour la regarder.</p>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 500">Mot de passe</span>
+          <span class="field"><input type="password" value="{{pwd}}" onInput="{{onPwd}}" autocomplete="off"></span>
+          <sc-if value="{{pwdError}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; line-height: 16px; color: #B91C1C">Saisissez le mot de passe reçu.</span></sc-if>
+        </label>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Regarder la vidéo</button>
+      </form>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{unlocked}}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+      <main style="flex: 999 1 560px; min-width: 0; padding: 16px 32px 48px; display: flex; flex-direction: column; gap: 16px">
+        <div style="border-radius: 14px; overflow: hidden; background: #0A0A0A; box-shadow: 0 0 0 1px rgba(10,10,10,0.08), 0 12px 32px -16px rgba(10,10,10,0.3)">
+          <div style="position: relative; aspect-ratio: 16 / 9; background: #171717">
+            <div aria-hidden="true" style="position: absolute; inset: 5% 7% 12% 7%; border-radius: 8px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
+              <div style="height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 10px; background: #F5F5F5; border-bottom: 1px solid #EAEAEA"><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span><span style="width: 6px; height: 6px; border-radius: 50%; background: #D4D4D4"></span></div>
+              <div style="flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px"><span style="height: 10px; width: 34%; border-radius: 3px; background: #D4D4D4"></span><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><span style="height: 40px; border-radius: 6px; border: 1px solid #F0F0F0"></span><span style="height: 40px; border-radius: 6px; border: 1px solid #F0F0F0"></span><span style="height: 40px; border-radius: 6px; border: 1px solid #F0F0F0"></span></div><span style="height: 7px; border-radius: 3px; background: #F0F0F0"></span><span style="height: 7px; width: 80%; border-radius: 3px; background: #F0F0F0"></span></div>
+            </div>
+            <div aria-hidden="true" style="position: absolute; left: 3%; bottom: 5%; width: 15%; aspect-ratio: 1; border-radius: 50%; background: #404040; box-shadow: 0 0 0 3px #FFFFFF, 0 8px 20px rgba(10,10,10,0.35); overflow: hidden; display: flex; align-items: flex-end; justify-content: center"><svg width="78%" viewBox="0 0 120 100" style="display: block"><circle cx="60" cy="38" r="22" fill="#8A8A8A"/><path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#8A8A8A"/></svg></div>
+            <sc-if value="{{ccOn}}" hint-placeholder-val="{{ true }}">
+              <div style="position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); max-width: 64%; padding: 6px 12px; border-radius: 6px; background: rgba(10,10,10,0.82); color: #FFFFFF; font-size: 18px; line-height: 26px; font-weight: 500; text-align: center">{{caption}}</div>
+            </sc-if>
+            <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+              <button aria-label="Lire la vidéo" onClick="{{togglePlay}}" style="position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 80px; height: 80px; border-radius: 50%; border: 0; background: #FFFFFF; color: #0A0A0A; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(10,10,10,0.35)"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left: 3px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
+            </sc-if>
+          </div>
+          <div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; color: #FFFFFF">
+            <label style="display: flex"><span class="sr">Position de lecture</span><input class="range" type="range" min="0" max="252" value="{{t}}" onInput="{{onSeek}}" style="accent-color: #FFFFFF"></label>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px">
+              <button class="pc" aria-label="{{playLabel}}" onClick="{{togglePlay}}">
+                <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+                <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></sc-if>
+              </button>
+              <span class="num" style="padding: 0 8px; font-size: 13px">{{now}} <span style="color: #A3A3A3">/ 4:12</span></span>
+              <span style="flex: 1"></span>
+              <div role="group" aria-label="Langue des sous-titres" style="display: flex; gap: 2px">
+                <sc-for list="{{langs}}" as="l" hint-placeholder-count="3"><button class="pc num" aria-pressed="{{l.on}}" onClick="{{l.pick}}" style="width: auto; padding: 0 8px; font: 500 12px/1 Inter, system-ui, sans-serif">{{l.label}}</button></sc-for>
+              </div>
+              <button class="pc num" aria-label="Vitesse de lecture" onClick="{{cycleSpeed}}" style="width: auto; padding: 0 8px; font: 500 13px/18px Inter, system-ui, sans-serif">{{speed}}×</button>
+              <button class="pc" aria-label="Plein écran"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px">
+          <div role="group" aria-label="Réagir" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 0 0 1px #EAEAEA, 0 1px 2px rgba(10,10,10,0.04)">
+            <sc-for list="{{reactions}}" as="r" hint-placeholder-count="3"><button class="react" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.label}}</button></sc-for>
+          </div>
+          <button class="btn btn-secondary btn-pill" onClick="{{goActivity}}"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Commenter</button>
+        </div>
+
+        <a id="rdv" href="#" class="card card-link" style="align-items: center; gap: 16px; padding: 16px 20px; border-color: #0A0A0A; background: #0A0A0A; color: #FFFFFF">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; line-height: 16px; color: #A3A3A3">Prochaine étape</span><span style="font-size: 15px; line-height: 22px; font-weight: 500">Réservez 20 minutes avec Hugo pour mettre en place votre agent de relances</span></span>
+          <span class="btn btn-pill" style="background: #FFFFFF; color: #0A0A0A">Choisir un créneau</span>
+        </a>
+
+        <section style="display: flex; flex-direction: column; gap: 24px; padding-top: 8px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h2 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Message de Hugo</h2>
+            <p style="margin: 4px 0 0; color: #262626; max-width: 72ch; line-height: 22px; white-space: pre-line">Bonjour Madame Durand,
+
+Comme convenu, voici en 4 minutes comment l’agent SargoBot prendrait en charge vos relances de factures. Dites-moi si ce fonctionnement vous convient, on peut le brancher dès la semaine prochaine.</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h2 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; letter-spacing: -0.015em">Chapitres</h2>
+            <div style="display: flex; flex-direction: column; margin-top: 4px">
+              <sc-for list="{{chapters}}" as="c" hint-placeholder-count="4"><div style="display: flex; align-items: baseline; gap: 8px; padding: 3px 0"><button onClick="{{c.seek}}" class="num" style="border: 0; background: transparent; padding: 0; font: 500 14px/20px Inter, system-ui, sans-serif; color: #0A0A0A; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">{{c.t}}</button><span>{{c.label}}</span></div></sc-for>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside style="flex: 1 1 360px; max-width: 100%; border-left: 1px solid #EAEAEA; display: flex; flex-direction: column">
+        <div class="tabs" role="tablist" aria-label="Panneau" style="gap: 18px; padding: 0 20px">
+          <sc-for list="{{ptabs}}" as="t" hint-placeholder-count="2"><button class="tab" role="tab" id="{{t.tid}}" aria-controls="{{t.pid}}" tabindex="{{t.ti}}" aria-selected="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+        </div>
+        <sc-if value="{{pActivity}}" hint-placeholder-val="{{ true }}">
+          <div role="tabpanel" id="cp-activity" aria-labelledby="ct-activity" style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+            <sc-if value="{{posted}}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #F0FDF4; color: #14532D; font-size: 13px; line-height: 20px"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px"><path d="M20 6 9 17l-5-5"/></svg><span>Merci{{nameShown}}, Hugo a été prévenu et vous répondra par e-mail.</span></div>
+            </sc-if>
+            <sc-if value="{{notPosted}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <label class="field" style="border-radius: 999px; padding: 0 16px"><span class="sr">Votre nom</span><input value="{{name}}" onInput="{{onName}}" autocomplete="name" placeholder="Votre nom"></label>
+                <label class="field" style="border-radius: 999px; padding: 0 16px"><span class="sr">Votre e-mail</span><input type="email" autocomplete="email" placeholder="E-mail, pour recevoir la réponse"></label>
+                <label class="field" style="height: auto; padding: 10px 14px; border-radius: 16px; align-items: flex-start"><span class="sr">Commentaire</span><textarea rows="3" value="{{msg}}" onInput="{{onMsg}}" placeholder="Laisser un commentaire à {{now}}…" style="resize: vertical"></textarea></label>
+                <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 12px; line-height: 16px; color: #737373">Aucun compte nécessaire</span><button class="btn btn-primary btn-sm btn-pill" onClick="{{post}}">Envoyer</button></div>
+              </div>
+            </sc-if>
+            <hr class="divider">
+            <div style="font-weight: 500"><span class="num">1</span> commentaire</div>
+            <div style="display: flex; gap: 10px"><span class="avatar" style="width: 28px; height: 28px; font-size: 11px; background: #0A0A0A; color: #FFFFFF">HP</span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; line-height: 18px"><span style="font-weight: 500">Hugo Patti</span> <span style="color: #737373">à <span class="num">1:08</span> · il y a 2 h</span></span><span style="color: #262626">Ici, c’est l’agent qui choisit le ton selon le retard. Vous pouvez valider chaque modèle avant l’envoi.</span></div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{pTranscript}}" hint-placeholder-val="{{ false }}">
+          <div role="tabpanel" id="cp-transcript" aria-labelledby="ct-transcript" style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; gap: 6px"><button class="btn btn-secondary btn-sm btn-pill">Rechercher</button><button class="btn btn-secondary btn-sm btn-pill">Copier</button><button class="btn btn-secondary btn-sm btn-pill">Télécharger</button></div>
+            <sc-for list="{{tlines}}" as="l" hint-placeholder-count="6"><button onClick="{{l.seek}}" style="{{l.style}}"><span class="num" style="flex: none; width: 40px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">{{l.t}}</span><span>{{l.text}}</span></button></sc-for>
+          </div>
+        </sc-if>
+      </aside>
+    </div>
+  </sc-if>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 20px 24px; border-top: 1px solid #EAEAEA; background: #FFFFFF; font-size: 12px; line-height: 16px; color: #737373">
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><span style="width: 5px; height: 5px; border-radius: 50%; background: #FFFFFF"></span></span>Envoyé avec Sargo Clip</span>
+    <span aria-hidden="true">·</span><span>Hébergé en Europe · conforme RGPD</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"protegee":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { ptab: 'activity', copied: false, t: 0, playing: false, speed: 1, lang: 'fr', react: null, pwd: '', pwdError: false, open: false, name: '', msg: '', posted: false };
+  }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.cl); }
+  fmt(x) { return Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); }
+  play() {
+    clearInterval(this.iv);
+    if (this.state.playing) return this.setState({ playing: false });
+    this.setState({ playing: true });
+    this.iv = setInterval(() => { const n = this.state.t + this.state.speed; if (n >= 252) { clearInterval(this.iv); this.setState({ t: 252, playing: false }); } else this.setState({ t: n }); }, 1000);
+  }
+  renderVals() {
+    const s = this.state;
+    const fr = [[0, 'Bonjour à tous, aujourd’hui on voit comment relancer une facture impayée.'], [21, 'Ici, le filtre « En retard » affiche les sept factures concernées.'], [68, 'Le bouton « Relancer » confie l’envoi à l’agent SargoBot.'], [112, 'Vous voyez l’historique de chaque échange juste en dessous.'], [171, 'Après trois relances sans réponse, on passe à l’appel.'], [236, 'Voilà, n’hésitez pas à commenter si quelque chose n’est pas clair.']];
+    const en = [[0, 'Hi everyone, today we’ll see how to chase an unpaid invoice.'], [21, 'Here, the “Overdue” filter shows the seven invoices concerned.'], [68, 'The “Follow up” button hands sending over to the SargoBot agent.'], [112, 'You can see the history of every exchange right below.'], [171, 'After three reminders with no answer, we move to a phone call.'], [236, 'That’s it, feel free to comment if anything is unclear.']];
+    const caps = s.lang === 'en' ? en : fr;
+    let ci = 0; caps.forEach((c, i) => { if (s.t >= c[0]) ci = i; });
+    const chaps = [[0, 'Introduction'], [21, 'Trouver les factures en retard'], [68, 'Lancer la relance automatique'], [171, 'Escalade et clôture']];
+    let chi = 0; chaps.forEach((c, i) => { if (s.t >= c[0]) chi = i; });
+    const locked = !!this.props.protegee && !s.open;
+    return {
+      locked, unlocked: !locked,
+      pwd: s.pwd, onPwd: (e) => this.setState({ pwd: e.target.value, pwdError: false }), pwdError: s.pwdError,
+      unlock: (e) => { e.preventDefault(); if (s.pwd.trim()) this.setState({ open: true }); else this.setState({ pwdError: true }); },
+      t: s.t, now: this.fmt(s.t), onSeek: (e) => this.setState({ t: Number(e.target.value) }),
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? 'Pause' : 'Lire', togglePlay: () => this.play(),
+      ccOn: s.lang !== 'off', caption: s.lang === 'off' ? '' : caps[ci][1],
+      langs: [['fr', 'FR'], ['en', 'EN'], ['off', 'Sans']].map(l => ({ label: l[1], on: s.lang === l[0], pick: () => this.setState({ lang: l[0] }) })),
+      speed: s.speed, cycleSpeed: () => { const l = [1, 1.2, 1.5, 2]; this.setState({ speed: l[(l.indexOf(s.speed) + 1) % l.length] }); },
+      reactions: ['Utile', 'Merci', 'Question'].map(r => ({ label: r, on: s.react === r, pick: () => this.setState({ react: s.react === r ? null : r }) })),
+      chapters: chaps.map((c, i) => ({ t: this.fmt(c[0]), label: c[1], cur: i === chi ? 'true' : 'false', seek: () => this.setState({ t: c[0] }) })),
+      name: s.name, onName: (e) => this.setState({ name: e.target.value }),
+      msg: s.msg, onMsg: (e) => this.setState({ msg: e.target.value }),
+      post: () => { if (s.msg.trim()) this.setState({ posted: true }); },
+      ptabs: [['activity', 'Activité'], ['transcript', 'Transcription']].map(t => ({ label: t[1], tid: 'ct-' + t[0], pid: 'cp-' + t[0], ti: s.ptab === t[0] ? '0' : '-1', on: s.ptab === t[0], pick: () => this.setState({ ptab: t[0] }) })),
+      pActivity: s.ptab === 'activity', pTranscript: s.ptab === 'transcript', goActivity: () => this.setState({ ptab: 'activity' }),
+      tlines: caps.map((c, i) => ({ t: this.fmt(c[0]), text: c[1], seek: () => this.setState({ t: c[0] }), style: 'display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; font: 400 14px/22px Inter, system-ui, sans-serif; color: #0A0A0A; text-align: left; cursor: pointer; background: ' + (i === ci ? '#F0F0F0' : 'transparent') })),
+      copyLabel: s.copied ? 'Lien copié' : 'Copier le lien', copyLink: () => { this.setState({ copied: true }); clearTimeout(this.cl); this.cl = setTimeout(() => this.setState({ copied: false }), 1800); },
+      posted: s.posted, notPosted: !s.posted, nameShown: s.name.trim() ? ' ' + s.name.trim() : ''
+    };
+  }
+}
+</script>
+</body>
+</html>
