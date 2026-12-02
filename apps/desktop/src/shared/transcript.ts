@@ -354,6 +354,20 @@ export function mapRange(
   return hi > lo ? { start: lo, end: hi } : null
 }
 
+/**
+ * Position d'un mot dans la vidéo finale (null s'il est coupé). Whisper donne parfois une
+ * durée nulle aux mots très courts (« d' », « de ») : ils suivent alors l'instant où ils sont dits.
+ */
+export function mapWord(
+  segments: Segment[],
+  track: string,
+  w: { start: number; end: number },
+): { start: number; end: number } | null {
+  if (w.end > w.start) return mapRange(segments, track, w.start, w.end)
+  const t = toOutput(segments, track, w.start)
+  return t === null ? null : { start: t, end: t }
+}
+
 /** Ligne affichée dans la vidéo finale, reliée à sa ligne d'origine. */
 export interface OutputLine extends CaptionLine {
   track: string
@@ -364,7 +378,7 @@ function visibleText(line: CaptionLine, track: string, words: Word[], segments: 
   if (line.edited) return line.text
   const inLine = words.filter((w) => w.start >= line.start - 1 && w.end <= line.end + 1)
   if (!inLine.length) return line.text
-  const kept = inLine.filter((w) => mapRange(segments, track, w.start, w.end))
+  const kept = inLine.filter((w) => mapWord(segments, track, w))
   return joinWords(kept)
 }
 
@@ -391,7 +405,7 @@ export function outputWords(
   const out: (Word & { track: string })[] = []
   for (const [track, data] of Object.entries(tracks))
     for (const w of data.words) {
-      const r = mapRange(segments, track, w.start, w.end)
+      const r = mapWord(segments, track, w)
       if (r) out.push({ ...w, track, start: Math.round(r.start), end: Math.round(r.end) })
     }
   return out.sort((a, b) => a.start - b.start)

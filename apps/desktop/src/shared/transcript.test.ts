@@ -12,6 +12,7 @@ import {
   isFiller,
   mapRange,
   outputLines,
+  outputWords,
   planSegments,
   removeLine,
   replaceAll,
@@ -223,5 +224,23 @@ describe('édition des sous-titres', () => {
     const e = excerpt(text, r!, 40)
     expect(e.text.slice(e.highlight[0], e.highlight[1])).toBe('relancer')
     expect(e.text.length).toBeLessThanOrEqual(42)
+  })
+})
+
+describe('mots de durée nulle (Whisper)', () => {
+  it('restent dans le texte des sous-titres et dans les mots de la vidéo', () => {
+    const words = [
+      { id: 'w1', text: ' Heu,', start: 5040, end: 5320 },
+      { id: 'w2', text: ' d', start: 5340, end: 5340 },
+      { id: 'w3', text: "'abord,", start: 5340, end: 5880 },
+      { id: 'w4', text: ' on', start: 5960, end: 6120 },
+    ]
+    const tracks = { self: { words, lines: buildLines(words) } }
+    const segs = identitySegments(10_000)
+    expect(outputLines(tracks, segs).map((l) => l.text)).toEqual(["Heu, d'abord, on"])
+    expect(outputWords(tracks, segs).map((w) => w.text)).toContain(' d')
+    // Mot parasite coupé : le « d » reste.
+    const plan = { ...initialPlan(10_000), cutFillers: true }
+    expect(outputLines(tracks, planSegments(plan, tracks))[0]!.text).toBe("d'abord, on")
   })
 })

@@ -142,7 +142,7 @@ test('vidéo parlée de 6 min : transcrite sur l’ordinateur, corrigée, export
     await expect.poll(() => readdirSync(exportDir)).toEqual(['Relance de facture.srt'])
     const srt = readFileSync(join(exportDir, 'Relance de facture.srt'), 'utf8')
     const cues = srt
-      .replace(/^﻿/, '')
+      .replace(/^\uFEFF/, '')
       .trim()
       .split(/\r\n\r\n/)
     expect(cues[0]).toContain('Bonjour à toutes et à tous.')
