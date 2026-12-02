@@ -128,6 +128,7 @@ export class ApiClient {
     'videos.list': (ws, query) =>
       this.request('GET', `/api/v1/workspaces/${enc(ws)}/videos${qs(query)}`),
     'videos.get': (id) => this.request('GET', `/api/v1/videos/${enc(id)}`),
+    'videos.feed': (ws) => this.request('GET', `/api/v1/workspaces/${enc(ws)}/feed`),
     'videos.update': (id, body) =>
       this.request('PATCH', `/api/v1/videos/${enc(id)}`, { json: body }),
     'videos.action': (id, action) => this.request('POST', `/api/v1/videos/${enc(id)}/${action}`),
@@ -181,6 +182,9 @@ export class ApiClient {
   }
   completeUpload(videoId: string) {
     return this.request<VideoDto>('POST', `/api/v1/videos/${enc(videoId)}/upload/complete`)
+  }
+  shareVideo(spaceId: string, videoId: string) {
+    return this.operations['spaces.shareVideo'](spaceId, videoId)
   }
   uploadThumbnail(videoId: string, jpeg: Uint8Array) {
     return this.request<void>('PUT', `/api/v1/videos/${enc(videoId)}/thumbnail`, {

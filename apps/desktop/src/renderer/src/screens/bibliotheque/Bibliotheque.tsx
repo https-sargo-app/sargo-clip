@@ -97,7 +97,17 @@ export function Bibliotheque() {
           setTab(t)
           clearSel()
         }}
-        trailing={count(videos.length)}
+        trailing={
+          <>
+            {count(videos.length)}
+            <a
+              href={`#${routes.corbeille}`}
+              style={{ marginLeft: 16, color: 'var(--sc-color-text-muted)' }}
+            >
+              Corbeille
+            </a>
+          </>
+        }
         items={[
           { value: 'videos', label: 'Vidéos', count: active.data?.length ?? 0 },
           { value: 'archive', label: 'Archives', count: archived.data?.length ?? 0 },

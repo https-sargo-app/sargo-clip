@@ -10,7 +10,12 @@ import {
 } from 'react-router-dom'
 import { Toaster } from './components/toast'
 import { routes } from './routes'
+import { Accueil } from './screens/accueil/Accueil'
+import { Archives } from './screens/archives/Archives'
 import { Bibliotheque } from './screens/bibliotheque/Bibliotheque'
+import { Espace } from './screens/espaces/Espace'
+import { Espaces } from './screens/espaces/Espaces'
+import { Historique } from './screens/historique/Historique'
 import { Connexion } from './screens/connexion/Connexion'
 import { Shell } from './screens/shell/Shell'
 import { VideoPage } from './screens/video/Video'
@@ -65,7 +70,16 @@ const router = createHashRouter([
       { path: routes.connexion, element: <ConnexionRoute /> },
       {
         element: <Shell />,
-        children: [{ path: routes.bibliotheque, element: <Bibliotheque /> }],
+        children: [
+          { path: routes.bibliotheque, element: <Bibliotheque /> },
+          { path: routes.accueil, element: <Accueil /> },
+          { path: routes.historique, element: <Historique tab="hist" /> },
+          { path: routes.plusTard, element: <Historique tab="later" /> },
+          { path: routes.archives, element: <Archives tab="archive" /> },
+          { path: routes.corbeille, element: <Archives tab="trash" /> },
+          { path: routes.espaces, element: <Espaces /> },
+          { path: '/espaces/:id', element: <Espace /> },
+        ],
       },
       { path: '/video/:id', element: <VideoPage /> },
       { path: routes.lanceur, element: <Lanceur /> },

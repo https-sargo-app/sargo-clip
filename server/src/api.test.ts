@@ -376,6 +376,13 @@ describe.skipIf(!available)('API (PostgreSQL + S3)', () => {
       })
     })
 
+    it('fil de l’accueil : mes vidéos et celles des espaces visibles', async () => {
+      const feed = await call<VideoDto[]>('GET', `/api/v1/workspaces/${workspaceId}/feed`, {
+        token,
+      })
+      expect(feed.json.map((v) => v.title)).toContain('Relance clients')
+    })
+
     it('historique et « À regarder plus tard » (écran 12)', async () => {
       await call('PUT', `/api/v1/videos/${video.id}/progress`, {
         token,

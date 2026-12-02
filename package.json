@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r test",
-    "e2e": "pnpm --filter @sargo/ui build:catalogue && pnpm --filter @sargo/desktop build && playwright test",
+    "e2e": "pnpm --filter @sargo/ui build:catalogue && pnpm --filter @sargo/desktop build && pnpm --filter @sargo/server build && playwright test",
     "tokens:check": "node scripts/gen-tokens.mjs --check",
     "check": "pnpm tokens:check && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },

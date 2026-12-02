@@ -65,6 +65,10 @@ export interface IpcInvokeContract {
   'api:call': { args: [op: ApiOperation, args: unknown[]]; result: ApiResult<unknown> }
   'uploads:list': { args: []; result: UploadState[] }
   'uploads:retry': { args: [recordingId: string]; result: void }
+  /** Importe des fichiers vidéo (chemins absolus), éventuellement dans un espace. */
+  'uploads:import': { args: [paths: string[], spaceId: string | null]; result: ImportResult }
+  /** Ouvre le sélecteur de fichiers du système puis importe. */
+  'uploads:pick': { args: [spaceId: string | null]; result: ImportResult }
   /** Ouvre la fenêtre principale sur une route (`/video/…`, `/bibliotheque`…). */
   'window:openRoute': { args: [route: string]; result: void }
   /** Ouvre le lanceur (bouton « Enregistrer une vidéo »). */
@@ -93,6 +97,12 @@ export interface IpcEventContract {
 export type IpcChannel = keyof IpcInvokeContract
 export type IpcSendChannel = keyof IpcSendContract
 export type IpcEventChannel = keyof IpcEventContract
+
+export interface ImportResult {
+  queued: number
+  /** Fichiers refusés (format non pris en charge). */
+  rejected: string[]
+}
 
 export interface ContentSize {
   width?: number
@@ -134,6 +144,9 @@ export interface SargoApi {
   uploads: {
     list(): Promise<UploadState[]>
     retry(recordingId: string): Promise<void>
+    /** Fichiers déposés sur la page (glisser-déposer). */
+    importFiles(files: File[], spaceId: string | null): Promise<ImportResult>
+    pick(spaceId: string | null): Promise<ImportResult>
     onChange(listener: (states: UploadState[]) => void): Unsubscribe
   }
   onNavigate(listener: (route: string) => void): Unsubscribe

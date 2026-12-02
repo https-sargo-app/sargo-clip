@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type {
   IpcChannel,
   IpcEventChannel,
@@ -61,6 +61,13 @@ const api: SargoApi = {
   uploads: {
     list: () => invoke('uploads:list'),
     retry: (id) => invoke('uploads:retry', id),
+    importFiles: (files, spaceId) =>
+      invoke(
+        'uploads:import',
+        files.map((f) => webUtils.getPathForFile(f)).filter(Boolean),
+        spaceId,
+      ),
+    pick: (spaceId) => invoke('uploads:pick', spaceId),
     onChange: (listener) => on('uploads:state', listener),
   },
   onNavigate: (listener) => on('app:navigate', listener),

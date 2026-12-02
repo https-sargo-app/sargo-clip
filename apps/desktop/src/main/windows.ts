@@ -87,6 +87,8 @@ export class WindowManager {
   create(
     kind: WindowKind,
     options: BrowserWindowConstructorOptions & { backgroundThrottling?: boolean },
+    /** Route initiale (sinon celle de la fenêtre) : évite une navigation juste après le chargement. */
+    route: string = ROUTES[kind],
   ): BrowserWindow {
     const existing = this.get(kind)
     if (existing) return existing
@@ -105,7 +107,7 @@ export class WindowManager {
       if (this.windows.get(kind) === win) this.windows.delete(kind)
     })
     guardNavigation(win)
-    void loadRoute(win, ROUTES[kind])
+    void loadRoute(win, route)
     return win
   }
 

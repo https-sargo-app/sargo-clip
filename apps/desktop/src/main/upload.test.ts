@@ -41,6 +41,7 @@ function fakeApi(opts: { failOnPart?: number; failWith?: ApiRequestError } = {})
       completed = true
     }),
     uploadThumbnail: vi.fn(async () => undefined),
+    shareVideo: vi.fn(async () => undefined),
   }
   return api
 }
@@ -162,6 +163,32 @@ describe('UploadQueue', () => {
     await q.retry('rec-1')
     await q.idle()
     expect(api.completed()).toBe(true)
+  })
+})
+
+describe('import de fichiers', () => {
+  it('envoie un .mov avec son type et le partage dans l’espace choisi', async () => {
+    const api = fakeApi()
+    const { deps, rec } = await setup(api)
+    const q = new UploadQueue(deps)
+    await q.enqueueImport({
+      id: 'imp-1',
+      filePath: rec.filePath,
+      title: 'Démo client',
+      durationMs: 4200,
+      mimeType: 'video/quicktime',
+      spaceId: 'space-1',
+    })
+    await q.idle()
+    expect(api.createVideo).toHaveBeenCalledWith(
+      'ws-1',
+      expect.objectContaining({
+        title: 'Démo client',
+        mimeType: 'video/quicktime',
+        durationMs: 4200,
+      }),
+    )
+    expect(api.shareVideo).toHaveBeenCalledWith('space-1', 'vid-1')
   })
 })
 

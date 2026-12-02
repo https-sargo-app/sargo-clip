@@ -11,6 +11,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { windowDiagnostics } from './diagnostics'
 
 /*
  * Critère de fin de l'étape 2 (docs/PLAN.md) : une vidéo enregistrée apparaît dans
@@ -29,6 +30,7 @@ let bucket = ''
 const PORT = 3200 + Math.floor(Math.random() * 500)
 const API = `http://127.0.0.1:${PORT}`
 
+const logs: string[] = []
 let server: ChildProcess
 let app: ElectronApplication
 let dbName: string
@@ -120,11 +122,21 @@ async function windowFor(route: string | RegExp, timeout = 15_000): Promise<Page
     if (page) return page
     await new Promise((r) => setTimeout(r, 100))
   }
-  const urls = app.windows().map((p) => p.url())
-  throw new Error(`Aucune fenêtre ${route} (ouvertes : ${urls.join(', ')})`)
+  const urls = await Promise.all(
+    app
+      .windows()
+      .map(
+        async (p) => `${p.url()} [${(await p.textContent('body').catch(() => ''))?.slice(0, 80)}]`,
+      ),
+  )
+  const diag = await windowDiagnostics(app)
+  throw new Error(
+    `Aucune fenêtre ${route} (ouvertes : ${urls.join(', ')})\n${logs.join('\n')}\n${JSON.stringify(diag, null, 1)}`,
+  )
 }
 
-const mainWindow = () => windowFor(/#\/(connexion|bibliotheque|video|accueil)/)
+// Fenêtre principale : toute route hors lanceur et fenêtres d'enregistrement.
+const mainWindow = () => windowFor(/#\/(?!lanceur|enregistreur)/)
 
 test('création de compte (écran 14) puis bibliothèque vide', async () => {
   const launcher = await windowFor('/lanceur')
@@ -238,6 +250,95 @@ test('renommer, archiver, supprimer avec annulation', async () => {
   await expect(main.getByText('Aucune vidéo pour l’instant')).toBeVisible()
   await main.getByRole('status').getByRole('button', { name: 'Annuler' }).click()
   await expect(main.getByRole('link', { name: 'Démonstration du produit' }).first()).toBeVisible()
+})
+
+test('accueil (écran 7) : fil et « Bien démarrer »', async () => {
+  const main = await mainWindow()
+  await main.getByRole('link', { name: 'Accueil', exact: true }).click()
+  await expect(
+    main.getByRole('heading', { name: 'Récemment dans Espace de Camille' }),
+  ).toBeVisible()
+  await expect(
+    main.getByRole('link', { name: 'Démonstration du produit', exact: true }),
+  ).toBeVisible()
+  const check = main.getByRole('region', { name: 'Bien démarrer' })
+  await expect(check.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+})
+
+test('espaces (écrans 17 et 11) : créer, partager une vidéo, ouvrir l’espace', async () => {
+  const main = await mainWindow()
+  await main.getByRole('link', { name: 'Parcourir les espaces' }).click()
+  await expect(main.getByRole('heading', { level: 1, name: 'Parcourir les espaces' })).toBeVisible()
+  await expect(
+    main
+      .getByRole('article', { name: 'Tout Espace de Camille' })
+      .getByRole('button', { name: 'Membre' }),
+  ).toBeDisabled()
+
+  await main.getByRole('button', { name: 'Créer un espace' }).click()
+  const dialog = main.getByRole('dialog', { name: 'Créer un espace' })
+  await dialog.getByLabel('Nom').fill('Équipe compta')
+  await dialog.getByLabel('Description · facultatif').fill('Procédures comptables')
+  await dialog.getByRole('radio', { name: /Fermé/ }).click()
+  await dialog.getByRole('button', { name: 'Créer l’espace' }).click()
+  await expect(main.getByRole('heading', { level: 1, name: 'Équipe compta' })).toBeVisible()
+  await expect(main.getByText('Procédures comptables')).toBeVisible()
+  await expect(main.getByRole('link', { name: 'Équipe compta' })).toBeVisible() // barre latérale
+
+  // Partage depuis la bibliothèque (popover « Partager dans un espace »).
+  await main.getByRole('link', { name: 'Ma bibliothèque' }).click()
+  await main.getByRole('button', { name: 'Non partagée' }).click()
+  const pop = main.getByRole('dialog', { name: 'Partager dans un espace' })
+  await pop.getByRole('radio', { name: /Équipe compta/ }).click()
+  await pop.getByRole('button', { name: 'Partager' }).click()
+  await expect(
+    main.getByRole('status').filter({ hasText: 'Vidéo partagée dans « Équipe compta »' }),
+  ).toBeVisible()
+  await expect(main.getByRole('button', { name: 'Équipe compta' })).toBeVisible()
+
+  await main.getByRole('link', { name: 'Équipe compta' }).click()
+  await expect(main.getByRole('tab', { name: /Vidéos/ })).toContainText('1')
+  await expect(main.getByRole('link', { name: 'Démonstration du produit' }).first()).toBeVisible()
+  await main.getByRole('radio', { name: 'Liste' }).click()
+  await expect(main.getByRole('table', { name: 'Vidéos' }).getByRole('row')).toHaveCount(2)
+  await main.getByRole('tab', { name: /Membres/ }).click()
+  await expect(main.getByRole('listitem').filter({ hasText: 'Camille Exemple' })).toBeVisible()
+})
+
+test('historique et « À regarder plus tard » (écran 12)', async () => {
+  const main = await mainWindow()
+  await main.getByRole('link', { name: 'Historique', exact: true }).click()
+  await expect(main.getByRole('heading', { level: 1, name: 'Historique' })).toBeVisible()
+  const today = main.getByRole('region', { name: 'Aujourd’hui' })
+  await expect(today.getByRole('link', { name: 'Démonstration du produit' }).last()).toBeVisible()
+  await expect(today.getByRole('link', { name: /Reprendre|Revoir/ })).toBeVisible()
+
+  // « À regarder plus tard » depuis le menu de la page vidéo.
+  await today.getByRole('link', { name: 'Démonstration du produit' }).last().click()
+  await main.getByRole('button', { name: 'Plus d’actions' }).click()
+  await main.getByRole('menuitem', { name: 'À regarder plus tard' }).click()
+  await main.getByRole('link', { name: 'Ouvrir la bibliothèque' }).click()
+  await main.getByRole('link', { name: 'À regarder plus tard' }).click()
+  await expect(main.getByRole('heading', { level: 1, name: 'À regarder plus tard' })).toBeVisible()
+  await expect(main.getByText('Pas encore vue')).toBeVisible()
+  await main.getByRole('button', { name: 'Retirer « Démonstration du produit »' }).click()
+  await expect(main.getByText('Rien à regarder pour l’instant')).toBeVisible()
+})
+
+test('corbeille (écran 15) : restaurer', async () => {
+  const main = await mainWindow()
+  await main.getByRole('link', { name: 'Ma bibliothèque' }).click()
+  await main.getByRole('button', { name: 'Actions pour « Démonstration du produit »' }).click()
+  await main.getByRole('menuitem', { name: 'Supprimer' }).click()
+  await main.getByRole('alertdialog').getByRole('button', { name: 'Supprimer' }).click()
+  await main.getByRole('link', { name: 'Corbeille' }).click()
+  await expect(main.getByRole('heading', { level: 1, name: 'Corbeille' })).toBeVisible()
+  const row = main.getByRole('row').filter({ hasText: 'Démonstration du produit' })
+  await expect(row).toContainText('Effacée dans 30 jours')
+  await row.getByRole('button', { name: 'Restaurer' }).click()
+  await expect(main.getByText('La corbeille est vide')).toBeVisible()
+  await main.getByRole('tab', { name: /Archives/ }).click()
+  await expect(main.getByText('Aucune vidéo archivée')).toBeVisible()
 })
 
 test('déconnexion', async () => {

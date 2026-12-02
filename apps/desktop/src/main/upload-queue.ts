@@ -13,7 +13,7 @@ export interface UploadApi {
       title: string
       durationMs: number
       sizeBytes: number
-      mimeType: 'video/mp4'
+      mimeType: ImportMime
       width?: number
       height?: number
     },
@@ -24,6 +24,20 @@ export interface UploadApi {
   uploadPart(videoId: string, part: number, data: Uint8Array): Promise<unknown>
   completeUpload(videoId: string): Promise<unknown>
   uploadThumbnail(videoId: string, jpeg: Uint8Array): Promise<void>
+  shareVideo(spaceId: string, videoId: string): Promise<unknown>
+}
+
+export type ImportMime = 'video/mp4' | 'video/quicktime' | 'video/webm'
+
+/** Vidéo importée depuis un fichier (écran 11 : glisser-déposer ou « Importer une vidéo »). */
+export interface ImportedFile {
+  id: string
+  filePath: string
+  title: string
+  durationMs: number
+  mimeType: ImportMime
+  /** Espace où partager la vidéo une fois envoyée. */
+  spaceId: string | null
 }
 
 export interface UploadDeps {
@@ -45,6 +59,8 @@ interface Job extends UploadState {
   filePath: string
   durationMs: number
   workspaceId: string | null
+  mimeType?: ImportMime
+  spaceId?: string | null
 }
 
 const isJob = (v: unknown): v is Job[] => Array.isArray(v)
@@ -88,6 +104,26 @@ export class UploadQueue {
       durationMs: rec.durationMs,
       workspaceId: null,
       totalBytes: await this.deps.fileSize(rec.filePath),
+      sentBytes: 0,
+      status: 'queued',
+      error: null,
+    })
+    await this.changed()
+    this.kick()
+  }
+
+  async enqueueImport(file: ImportedFile): Promise<void> {
+    await this.loaded
+    this.jobs.push({
+      recordingId: file.id,
+      videoId: null,
+      title: file.title,
+      filePath: file.filePath,
+      durationMs: file.durationMs,
+      workspaceId: null,
+      mimeType: file.mimeType,
+      spaceId: file.spaceId,
+      totalBytes: await this.deps.fileSize(file.filePath),
       sentBytes: 0,
       status: 'queued',
       error: null,
@@ -144,7 +180,7 @@ export class UploadQueue {
           title: job.title,
           durationMs: job.durationMs,
           sizeBytes: job.totalBytes,
-          mimeType: 'video/mp4',
+          mimeType: job.mimeType ?? 'video/mp4',
           ...(dims ?? {}),
         })
         job.videoId = created.video.id
@@ -183,6 +219,7 @@ export class UploadQueue {
         await fh.close()
       }
       await api.completeUpload(job.videoId)
+      if (job.spaceId) await api.shareVideo(job.spaceId, job.videoId).catch(() => undefined)
       return this.finish(job)
     } catch (err) {
       const f = failure(err)

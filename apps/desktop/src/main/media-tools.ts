@@ -21,9 +21,20 @@ export function parseDimensions(ffmpegOutput: string): { width: number; height: 
   return m ? { width: Number(m[1]), height: Number(m[2]) } : null
 }
 
+/** Durée lue dans la sortie de ffmpeg (« Duration: 00:01:02.50 »), en ms. */
+export function parseDurationMs(ffmpegOutput: string): number | null {
+  const m = /Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/.exec(ffmpegOutput)
+  return m ? Math.round((Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3])) * 1000) : null
+}
+
 export async function probeDimensions(file: string) {
   const { stderr } = await run(['-hide_banner', '-i', file])
   return parseDimensions(stderr)
+}
+
+export async function probeMedia(file: string) {
+  const { stderr } = await run(['-hide_banner', '-i', file])
+  return { dimensions: parseDimensions(stderr), durationMs: parseDurationMs(stderr) }
 }
 
 /** Miniature JPEG de 640 px de large, prise à une seconde (ou au milieu des vidéos courtes). */

@@ -29,6 +29,8 @@ export interface ApiOperations {
   'me.get': { args: []; result: MeDto | null }
   'videos.list': { args: [workspaceId: string, query: VideoListQuery]; result: VideoDto[] }
   'videos.get': { args: [id: string]; result: VideoDto }
+  /** Accueil : vidéos récentes visibles dans l'espace de travail. */
+  'videos.feed': { args: [workspaceId: string]; result: VideoDto[] }
   'videos.update': { args: [id: string, body: UpdateVideoBody]; result: VideoDto }
   'videos.action': { args: [id: string, action: VideoAction]; result: VideoDto }
   'videos.delete': { args: [id: string]; result: void }

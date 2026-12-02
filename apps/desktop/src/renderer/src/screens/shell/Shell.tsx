@@ -47,7 +47,8 @@ export function Shell() {
   )
 
   if (me === undefined) return <div className={s.loading}>Chargement…</div>
-  if (me === null) return <Navigate to={routes.connexion} replace />
+  // `key` : la redirection se rejoue si l'adresse change pendant qu'elle est en cours.
+  if (me === null) return <Navigate key={pathname} to={routes.connexion} replace />
 
   const joined = (spaces.data ?? []).filter(
     (sp) => sp.membership === 'member' || sp.membership === 'manager',

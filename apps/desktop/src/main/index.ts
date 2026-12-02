@@ -1,6 +1,8 @@
 import {
   app,
+  BrowserWindow,
   desktopCapturer,
+  dialog,
   globalShortcut,
   ipcMain,
   Menu,
@@ -9,13 +11,12 @@ import {
   session,
   shell,
   Tray,
-  type BrowserWindow,
   type Display,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
 import { rm, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { basename, extname, join } from 'node:path'
 import type { IpcChannel, IpcInvokeContract, IpcSendChannel, IpcSendContract } from '../shared/ipc'
 import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
 import { recordShortcut } from '../shared/shortcuts'
@@ -26,7 +27,7 @@ import { ChunkWriter } from './chunk-writer'
 import { transcode } from './ffmpeg'
 import { newId, recordingBaseName } from './files'
 import { bubbleBounds, centered, controlsBounds, launcherBounds, SHADOW_PAD } from './layout'
-import { makeThumbnail, probeDimensions } from './media-tools'
+import { makeThumbnail, probeDimensions, probeMedia } from './media-tools'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import { RecorderController } from './recorder-controller'
 import { toCaptureSources } from './sources'
@@ -141,16 +142,17 @@ function main() {
   function showLibrary(route?: string) {
     const existing = windows.get('main')
     if (existing && route) existing.webContents.send('app:navigate', route)
-    const win = windows.create('main', {
-      width: 1440,
-      height: 900,
-      minWidth: 960,
-      minHeight: 640,
-      backgroundColor: '#FFFFFF',
-    })
-    if (!existing && route) {
-      win.webContents.once('did-finish-load', () => win.webContents.send('app:navigate', route))
-    }
+    const win = windows.create(
+      'main',
+      {
+        width: 1440,
+        height: 900,
+        minWidth: 960,
+        minHeight: 640,
+        backgroundColor: '#FFFFFF',
+      },
+      route,
+    )
     showWhenReady(win)
     win.focus()
   }
@@ -360,6 +362,48 @@ function main() {
             )
       return { ok: false, error: { status: e.status, code: e.code, message: e.message } }
     }
+  })
+  /** Import de fichiers vidéo : .mp4, .mov, .webm ; durée et dimensions lues par ffmpeg. */
+  async function importPaths(paths: string[], spaceId: string | null) {
+    const types: Record<string, 'video/mp4' | 'video/quicktime' | 'video/webm'> = {
+      '.mp4': 'video/mp4',
+      '.m4v': 'video/mp4',
+      '.mov': 'video/quicktime',
+      '.webm': 'video/webm',
+    }
+    const rejected: string[] = []
+    let queued = 0
+    for (const path of paths) {
+      const mimeType = types[extname(path).toLowerCase()]
+      const info = mimeType ? await probeMedia(path).catch(() => null) : null
+      if (!mimeType || !info?.durationMs) {
+        rejected.push(basename(path))
+        continue
+      }
+      await uploads.enqueueImport({
+        id: newId(),
+        filePath: path,
+        title: basename(path, extname(path)),
+        durationMs: info.durationMs,
+        mimeType,
+        spaceId,
+      })
+      queued++
+    }
+    return { queued, rejected }
+  }
+  handle('uploads:import', (_e, paths, spaceId) => importPaths(paths.slice(0, 20), spaceId))
+  handle('uploads:pick', async (event, spaceId) => {
+    const owner = BrowserWindow.fromWebContents(event.sender)
+    const options: Electron.OpenDialogOptions = {
+      title: 'Importer une vidéo',
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Vidéos', extensions: ['mp4', 'm4v', 'mov', 'webm'] }],
+    }
+    const res = owner
+      ? await dialog.showOpenDialog(owner, options)
+      : await dialog.showOpenDialog(options)
+    return res.canceled ? { queued: 0, rejected: [] } : importPaths(res.filePaths, spaceId)
   })
   handle('uploads:list', () => uploads.states())
   handle('uploads:retry', (_e, id) => uploads.retry(id))

@@ -8,6 +8,7 @@ import {
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { windowDiagnostics } from './diagnostics'
 
 let app: ElectronApplication
 let dataDir: string
@@ -31,7 +32,8 @@ async function windowFor(route: string): Promise<Page> {
     if (page) return page
     await new Promise((r) => setTimeout(r, 100))
   }
-  throw new Error(`Aucune fenêtre ${route}`)
+  const diag = await windowDiagnostics(app)
+  throw new Error(`Aucune fenêtre ${route}\n${JSON.stringify(diag, null, 1)}`)
 }
 
 test('au lancement : le lanceur (écran 18) ; « Bibliothèque » demande la connexion', async () => {

@@ -28,6 +28,8 @@ export interface VideoActionsOptions {
   workspaceId: string | null
   folders: FolderDto[]
   spaces: SpaceDto[]
+  /** Espace dans lequel créer les dossiers (écran 11), sinon la bibliothèque. */
+  spaceId?: string
   /** Retire ou remplace des vidéos dans la liste affichée (mise à jour immédiate). */
   update: (fn: (list: VideoDto[]) => VideoDto[]) => void
 }
@@ -36,7 +38,13 @@ export interface VideoActionsOptions {
  * Actions sur les vidéos (Main.dc.html) : renommer, déplacer, dupliquer, archiver,
  * supprimer (corbeille), avec dialogues et « Annuler » dans le message de confirmation.
  */
-export function useVideoActions({ workspaceId, folders, spaces, update }: VideoActionsOptions) {
+export function useVideoActions({
+  workspaceId,
+  folders,
+  spaces,
+  spaceId,
+  update,
+}: VideoActionsOptions) {
   const [dlg, setDlg] = useState<Dlg>(null)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -264,7 +272,11 @@ export function useVideoActions({ workspaceId, folders, spaces, update }: VideoA
               onClick={() => {
                 if (dlg?.kind !== 'folder' || !workspaceId) return
                 void run(
-                  () => api('folders.create', workspaceId, { name: dlg.draft }),
+                  () =>
+                    api('folders.create', workspaceId, {
+                      name: dlg.draft,
+                      spaceId: spaceId ?? null,
+                    }),
                   'Dossier créé',
                 )
               }}

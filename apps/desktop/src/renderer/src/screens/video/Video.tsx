@@ -50,7 +50,7 @@ export function VideoPage() {
     update: () => navigate(routes.bibliotheque),
   })
 
-  if (me === null) return <Navigate to={routes.connexion} replace />
+  if (me === null) return <Navigate key={id} to={routes.connexion} replace />
 
   return (
     <div className={s.page}>

@@ -28,7 +28,7 @@ const createSchema = z.object({
     .min(0)
     .max(24 * 3600_000),
   sizeBytes: z.number().int().positive().max(MAX_VIDEO_BYTES, 'La vidéo dépasse 10 Go.'),
-  mimeType: z.enum(['video/mp4', 'video/webm']),
+  mimeType: z.enum(['video/mp4', 'video/webm', 'video/quicktime']),
   width: z.number().int().positive().max(16384).optional(),
   height: z.number().int().positive().max(16384).optional(),
   folderId: uuid.nullable().optional(),
@@ -86,6 +86,47 @@ export function videoRoutes(app: FastifyInstance, ctx: AppContext) {
     return dtos(rows, user.id)
   })
 
+  /**
+   * Accueil (écran 7) : vidéos récentes de l'espace de travail que l'utilisateur peut voir
+   * (les siennes et celles partagées dans un espace ouvert ou dont il est membre).
+   */
+  app.get('/api/v1/workspaces/:workspaceId/feed', async (req): Promise<VideoDto[]> => {
+    const user = await requireUser(ctx, req)
+    const { workspaceId } = parse(z.object({ workspaceId: uuid }), req.params)
+    await requireMember(db, workspaceId, user.id)
+    const rows = await db
+      .selectFrom('videos')
+      .selectAll()
+      .where('workspace_id', '=', workspaceId)
+      .where('status', '=', 'ready')
+      .where('archived_at', 'is', null)
+      .where('trashed_at', 'is', null)
+      .where((eb) =>
+        eb.or([
+          eb('owner_id', '=', user.id),
+          eb.exists(
+            eb
+              .selectFrom('video_spaces')
+              .innerJoin('spaces', 'spaces.id', 'video_spaces.space_id')
+              .leftJoin('space_members', (j) =>
+                j
+                  .onRef('space_members.space_id', '=', 'spaces.id')
+                  .on('space_members.user_id', '=', user.id),
+              )
+              .select('video_spaces.video_id')
+              .whereRef('video_spaces.video_id', '=', 'videos.id')
+              .where((e) =>
+                e.or([e('spaces.kind', '=', 'open'), e('space_members.user_id', 'is not', null)]),
+              ),
+          ),
+        ]),
+      )
+      .orderBy('created_at', 'desc')
+      .limit(12)
+      .execute()
+    return dtos(rows, user.id)
+  })
+
   /** Crée la vidéo et ouvre l'envoi multipart. */
   app.post(
     '/api/v1/workspaces/:workspaceId/videos',
@@ -95,7 +136,9 @@ export function videoRoutes(app: FastifyInstance, ctx: AppContext) {
       await requireMember(db, workspaceId, user.id)
       const body = parse(createSchema, req.body)
       await checkFolder(body.folderId, workspaceId)
-      const ext = body.mimeType === 'video/webm' ? 'webm' : 'mp4'
+      const ext = { 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/mp4': 'mp4' }[
+        body.mimeType
+      ]
       const video = await db.transaction().execute(async (tx) => {
         const inserted = await tx
           .insertInto('videos')
