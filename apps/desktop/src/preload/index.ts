@@ -8,6 +8,7 @@ import type {
   IpcSendContract,
   SargoApi,
 } from '../shared/ipc'
+import type { ImportResult } from '../shared/library'
 import { recordShortcut } from '../shared/shortcuts'
 
 function invoke<C extends IpcChannel>(
@@ -57,18 +58,15 @@ const api: SargoApi = {
     reveal: (id) => invoke('recordings:reveal', id),
   },
   call: (op, ...args) => invoke('api:call', op, args) as never,
-  auth: { onChange: (listener) => on('auth:changed', listener) },
-  uploads: {
-    list: () => invoke('uploads:list'),
-    retry: (id) => invoke('uploads:retry', id),
-    importFiles: (files, spaceId) =>
-      invoke(
-        'uploads:import',
-        files.map((f) => webUtils.getPathForFile(f)).filter(Boolean),
-        spaceId,
-      ),
-    pick: (spaceId) => invoke('uploads:pick', spaceId),
-    onChange: (listener) => on('uploads:state', listener),
+  library: {
+    onChange: (listener) => on('library:changed', listener),
+    importFiles: async (files) => {
+      const paths = files.map((f) => webUtils.getPathForFile(f)).filter(Boolean)
+      const res = await invoke('api:call', 'library.import', [paths])
+      if (!res.ok) throw new Error(res.error.message)
+      return res.data as ImportResult
+    },
+    pick: () => invoke('library:pick'),
   },
   onNavigate: (listener) => on('app:navigate', listener),
   window: {

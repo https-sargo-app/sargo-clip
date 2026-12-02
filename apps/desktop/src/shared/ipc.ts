@@ -2,8 +2,8 @@
  * Contrat IPC typé entre `main` et les fenêtres (exposé par `preload` via contextBridge).
  * Chaque canal est déclaré ici une seule fois.
  */
-import type { MeDto } from '@sargo/api'
-import type { ApiOperation, ApiOperations, ApiResult, UploadState } from './api-ops'
+import type { ApiOperation, ApiOperations, ApiResult } from './api-ops'
+import type { ImportResult } from './library'
 import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
 import type {
   BubbleSize,
@@ -63,12 +63,8 @@ export interface IpcInvokeContract {
   'window:fit': { args: [size: ContentSize]; result: void }
   /** Appel de l'API par le processus principal (qui détient la session). */
   'api:call': { args: [op: ApiOperation, args: unknown[]]; result: ApiResult<unknown> }
-  'uploads:list': { args: []; result: UploadState[] }
-  'uploads:retry': { args: [recordingId: string]; result: void }
-  /** Importe des fichiers vidéo (chemins absolus), éventuellement dans un espace. */
-  'uploads:import': { args: [paths: string[], spaceId: string | null]; result: ImportResult }
-  /** Ouvre le sélecteur de fichiers du système puis importe. */
-  'uploads:pick': { args: [spaceId: string | null]; result: ImportResult }
+  /** « Importer une vidéo » : sélecteur de fichiers du système. */
+  'library:pick': { args: []; result: ImportResult }
   /** Ouvre la fenêtre principale sur une route (`/video/…`, `/bibliotheque`…). */
   'window:openRoute': { args: [route: string]; result: void }
   /** Ouvre le lanceur (bouton « Enregistrer une vidéo »). */
@@ -89,20 +85,14 @@ export interface IpcSendContract {
 export interface IpcEventContract {
   'recorder:state': [state: RecorderState]
   'capture:command': [command: CaptureCommand]
-  'auth:changed': [me: MeDto | null]
-  'uploads:state': [states: UploadState[]]
+  /** La bibliothèque a changé (ajout, renommage, corbeille…) : les listes se rechargent. */
+  'library:changed': []
   'app:navigate': [route: string]
 }
 
 export type IpcChannel = keyof IpcInvokeContract
 export type IpcSendChannel = keyof IpcSendContract
 export type IpcEventChannel = keyof IpcEventContract
-
-export interface ImportResult {
-  queued: number
-  /** Fichiers refusés (format non pris en charge). */
-  rejected: string[]
-}
 
 export interface ContentSize {
   width?: number
@@ -140,14 +130,11 @@ export interface SargoApi {
     op: K,
     ...args: ApiOperations[K]['args']
   ): Promise<ApiResult<ApiOperations[K]['result']>>
-  auth: { onChange(listener: (me: MeDto | null) => void): Unsubscribe }
-  uploads: {
-    list(): Promise<UploadState[]>
-    retry(recordingId: string): Promise<void>
+  library: {
+    onChange(listener: () => void): Unsubscribe
     /** Fichiers déposés sur la page (glisser-déposer). */
-    importFiles(files: File[], spaceId: string | null): Promise<ImportResult>
-    pick(spaceId: string | null): Promise<ImportResult>
-    onChange(listener: (states: UploadState[]) => void): Unsubscribe
+    importFiles(files: File[]): Promise<ImportResult>
+    pick(): Promise<ImportResult>
   }
   onNavigate(listener: (route: string) => void): Unsubscribe
   window: {

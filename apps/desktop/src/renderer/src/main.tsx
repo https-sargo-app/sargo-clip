@@ -3,11 +3,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import './app.css'
-import { connectSession } from './session'
+import { connectLibrary } from './library-store'
 import { connectRecorderStore } from './store'
 
 connectRecorderStore()
-connectSession()
+connectLibrary()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

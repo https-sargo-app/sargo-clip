@@ -7,6 +7,7 @@ import {
   ipcMain,
   Menu,
   nativeImage,
+  protocol,
   screen,
   session,
   shell,
@@ -15,26 +16,25 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
-import { rm, stat } from 'node:fs/promises'
-import { basename, extname, join } from 'node:path'
+import { rm } from 'node:fs/promises'
+import { join } from 'node:path'
 import type { IpcChannel, IpcInvokeContract, IpcSendChannel, IpcSendContract } from '../shared/ipc'
 import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
 import { recordShortcut } from '../shared/shortcuts'
-import type { ApiOperation, UploadState } from '../shared/api-ops'
-import { ApiClient, ApiRequestError } from './api-client'
+import type { ApiOperation } from '../shared/api-ops'
 import { buildAppInfo } from './app-info'
 import { ChunkWriter } from './chunk-writer'
 import { transcode } from './ffmpeg'
 import { newId, recordingBaseName } from './files'
 import { bubbleBounds, centered, controlsBounds, launcherBounds, SHADOW_PAD } from './layout'
-import { makeThumbnail, probeDimensions, probeMedia } from './media-tools'
+import { Library, LibraryError } from './library'
+import { fileResponse, MEDIA_SCHEME } from './media-protocol'
+import { makeThumbnail, probeMedia } from './media-tools'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import { RecorderController } from './recorder-controller'
 import { toCaptureSources } from './sources'
 import { RecordingsStore, SetupStore } from './stores'
-import { TokenStore } from './token-store'
 import { renderLogoBitmap } from './tray-icon'
-import { UploadQueue } from './upload-queue'
 import { showWhenReady, WindowManager } from './windows'
 
 app.setName('Sargo Clip')
@@ -50,6 +50,14 @@ if (!app.requestSingleInstanceLock()) {
 
 const LAUNCHER_WIDTH = 360
 
+// Protocole interne de lecture des vidéos locales (avant que l'application soit prête).
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: MEDIA_SCHEME,
+    privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true },
+  },
+])
+
 function main() {
   const userData = app.getPath('userData')
   const recordingsDir =
@@ -60,28 +68,31 @@ function main() {
   const shortcut = recordShortcut(process.platform)
   let tray: Tray | null = null
 
-  // ——— Serveur Sargo Clip (auto-hébergé) ———
-  const apiUrl =
-    process.env['SARGO_API_URL'] ?? import.meta.env['MAIN_VITE_API_URL'] ?? 'http://localhost:3000'
-  const api = new ApiClient(apiUrl, new TokenStore(userData))
-  api.onSessionChange = (me) => {
-    windows.broadcast('auth:changed', me)
-    if (me) uploads.kick()
-  }
-  const uploads = new UploadQueue({
-    api,
-    async workspaceId() {
-      const me = await api.operations['me.get']().catch(() => null)
-      return me?.workspaces[0]?.id ?? null
-    },
-    fileSize: async (path) => (await stat(path)).size,
-    probe: probeDimensions,
+  // ——— Bibliothèque locale (aucun serveur : tout reste sur l'ordinateur) ———
+  const library = new Library({
+    dataPath: join(userData, 'bibliotheque.json'),
+    videosDir: recordingsDir,
+    thumbsDir: join(userData, 'miniatures'),
+    probe: probeMedia,
     thumbnail: makeThumbnail,
-    onVideoCreated: (recordingId, videoId) => recordings.setVideoId(recordingId, videoId),
-    broadcast: (states: UploadState[]) => windows.broadcast('uploads:state', states),
-    tmpDir: app.getPath('temp'),
-    storePath: join(userData, 'envois.json'),
+    reveal: (path) => shell.showItemInFolder(path),
+    onChange: () => windows.broadcast('library:changed'),
   })
+  protocol.handle(MEDIA_SCHEME, async (req) => {
+    const url = new URL(req.url)
+    const path = await library.resolveMedia(url.hostname, url.pathname.slice(1))
+    if (!path) return new Response('Introuvable', { status: 404 })
+    return fileResponse(path, req.headers.get('range')).catch(
+      () => new Response('Introuvable', { status: 404 }),
+    )
+  })
+  // Enregistrements de l'étape 1 repris dans la bibliothèque, puis corbeille vidée (30 jours).
+  void recordings
+    .list()
+    .then((legacy) => library.migrate(legacy))
+    .then(() => library.purgeTrash())
+    .catch((err: unknown) => console.error(err))
+  setInterval(() => void library.purgeTrash().catch(() => undefined), 3_600_000).unref()
 
   // ——— Autorisations Chromium : caméra, micro et capture réservés à nos fenêtres ———
   const trusted = (contents: Electron.WebContents | null) => !!contents && windows.isOwn(contents)
@@ -276,8 +287,7 @@ function main() {
       transcode({ input, output, durationMs, onProgress }),
     removeFile: (path) => rm(path, { force: true }),
     async saveRecording(rec) {
-      await recordings.add(rec)
-      await uploads.enqueue(rec)
+      await library.addRecording(rec)
     },
   })
 
@@ -322,15 +332,12 @@ function main() {
   handle('permissions:request', (_e, kind) => requestPermission(kind))
   handle('permissions:openSettings', (_e, kind) => openPermissionSettings(kind))
   handle('setup:get', () => setupStore.get())
-  handle('recordings:list', () => recordings.list())
-  handle('recordings:open', async (_e, id) => {
-    const rec = await recordings.get(id)
-    if (rec) await shell.openPath(rec.filePath)
+  handle('recordings:list', () => library.recentRecordings(3))
+  handle('recordings:open', (_e, id) => {
+    windows.get('launcher')?.hide()
+    showLibrary(`/video/${id}`)
   })
-  handle('recordings:reveal', async (_e, id) => {
-    const rec = await recordings.get(id)
-    if (rec) shell.showItemInFolder(rec.filePath)
-  })
+  handle('recordings:reveal', (_e, id) => library.operations['videos.reveal'](id))
   handle('window:openLibrary', () => {
     windows.get('launcher')?.hide()
     showLibrary('/bibliotheque')
@@ -342,58 +349,33 @@ function main() {
   })
   handle('window:openLauncher', () => showLauncher())
   handle('api:call', async (_e, op, args) => {
-    const fn = api.operations[op as ApiOperation] as
+    const fn = library.operations[op as ApiOperation] as
       ((...a: unknown[]) => Promise<unknown>) | undefined
-    if (!fn)
+    if (!fn) {
       return {
         ok: false,
         error: { status: 400, code: 'unknown_op', message: 'Opération inconnue.' },
       }
+    }
     try {
       return { ok: true, data: await fn(...args) }
     } catch (err) {
-      const e =
-        err instanceof ApiRequestError
-          ? err
-          : new ApiRequestError(
-              -1,
-              'internal',
-              'Une erreur est survenue. Réessayez dans un instant.',
-            )
-      return { ok: false, error: { status: e.status, code: e.code, message: e.message } }
+      if (err instanceof LibraryError) {
+        return { ok: false, error: { status: err.status, code: err.code, message: err.message } }
+      }
+      console.error(err)
+      return {
+        ok: false,
+        error: {
+          status: 500,
+          code: 'internal',
+          message: 'Une erreur est survenue. Réessayez dans un instant.',
+        },
+      }
     }
   })
-  /** Import de fichiers vidéo : .mp4, .mov, .webm ; durée et dimensions lues par ffmpeg. */
-  async function importPaths(paths: string[], spaceId: string | null) {
-    const types: Record<string, 'video/mp4' | 'video/quicktime' | 'video/webm'> = {
-      '.mp4': 'video/mp4',
-      '.m4v': 'video/mp4',
-      '.mov': 'video/quicktime',
-      '.webm': 'video/webm',
-    }
-    const rejected: string[] = []
-    let queued = 0
-    for (const path of paths) {
-      const mimeType = types[extname(path).toLowerCase()]
-      const info = mimeType ? await probeMedia(path).catch(() => null) : null
-      if (!mimeType || !info?.durationMs) {
-        rejected.push(basename(path))
-        continue
-      }
-      await uploads.enqueueImport({
-        id: newId(),
-        filePath: path,
-        title: basename(path, extname(path)),
-        durationMs: info.durationMs,
-        mimeType,
-        spaceId,
-      })
-      queued++
-    }
-    return { queued, rejected }
-  }
-  handle('uploads:import', (_e, paths, spaceId) => importPaths(paths.slice(0, 20), spaceId))
-  handle('uploads:pick', async (event, spaceId) => {
+  /** « Importer une vidéo » : sélecteur de fichiers du système. */
+  handle('library:pick', async (event) => {
     const owner = BrowserWindow.fromWebContents(event.sender)
     const options: Electron.OpenDialogOptions = {
       title: 'Importer une vidéo',
@@ -403,10 +385,8 @@ function main() {
     const res = owner
       ? await dialog.showOpenDialog(owner, options)
       : await dialog.showOpenDialog(options)
-    return res.canceled ? { queued: 0, rejected: [] } : importPaths(res.filePaths, spaceId)
+    return res.canceled ? { imported: 0, rejected: [] } : library.importFiles(res.filePaths)
   })
-  handle('uploads:list', () => uploads.states())
-  handle('uploads:retry', (_e, id) => uploads.retry(id))
   handle('window:fit', (event, size) => {
     const kind = windows.kindOf(event.sender)
     const win = kind && windows.get(kind)
@@ -482,5 +462,4 @@ function main() {
   app.on('window-all-closed', () => undefined)
 
   showLauncher()
-  uploads.kick()
 }

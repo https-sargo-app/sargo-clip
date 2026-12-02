@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r test",
-    "e2e": "pnpm --filter @sargo/ui build:catalogue && pnpm --filter @sargo/desktop build && pnpm --filter @sargo/server build && playwright test",
+    "e2e": "pnpm --filter @sargo/ui build:catalogue && pnpm --filter @sargo/desktop build && playwright test",
     "tokens:check": "node scripts/gen-tokens.mjs --check",
     "check": "pnpm tokens:check && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
@@ -24,13 +24,16 @@
     "@eslint/js": "^9.39.0",
     "@playwright/test": "1.63.0",
     "@types/node": "^22.19.0",
-    "@types/pg": "^8.23.1",
     "eslint": "^9.39.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^16.5.0",
-    "pg": "^8.23.1",
     "prettier": "^3.10.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/https-sargo-app/sargo-clip"
   }
 }

@@ -42,7 +42,7 @@ export class SetupStore {
   }
 }
 
-/** Index des enregistrements locaux (avant la bibliothèque serveur de l'étape 2). */
+/** Index des enregistrements de l'étape 1, repris dans la bibliothèque au premier lancement. */
 export class RecordingsStore {
   private readonly path: string
   constructor(userData: string) {
@@ -65,14 +65,6 @@ export class RecordingsStore {
 
   async get(id: string): Promise<LocalRecording | undefined> {
     return (await this.list()).find((r) => r.id === id)
-  }
-
-  async setVideoId(id: string, videoId: string): Promise<void> {
-    const all = await readJson(this.path, [], isRecordingList)
-    await writeJson(
-      this.path,
-      all.map((r) => (r.id === id ? { ...r, videoId } : r)),
-    )
   }
 
   async add(recording: LocalRecording): Promise<void> {

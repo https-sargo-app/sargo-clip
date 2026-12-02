@@ -8,6 +8,11 @@
   flex-direction: column;
   gap: 24px;
 }
+.page[data-dropping] {
+  outline: 2px dashed var(--sc-color-ink);
+  outline-offset: -8px;
+  border-radius: var(--sc-radius-card);
+}
 .head {
   display: flex;
   flex-wrap: wrap;

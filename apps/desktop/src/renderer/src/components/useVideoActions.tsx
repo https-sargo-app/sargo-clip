@@ -1,21 +1,10 @@
-import type { FolderDto, SpaceDto, VideoDto } from '@sargo/api'
-import {
-  Avatar,
-  Button,
-  Chip,
-  Dialog,
-  Field,
-  IconFolder,
-  IconTrash,
-  Popover,
-  usePopoverClose,
-} from '@sargo/ui'
+import { Button, Chip, Dialog, Field, IconFolder, IconTrash } from '@sargo/ui'
 import { useRef, useState, type ReactNode } from 'react'
+import type { FolderDto, VideoDto } from '../../../shared/library'
 import { api, errorMessage } from '../api'
 import { refreshData } from '../hooks/useAsync'
-import { routes } from '../routes'
 import { toast } from './toast'
-import { ShareButtonContent, videoCardStyles as s, type VideoCardActions } from './VideoCard'
+import type { VideoCardActions } from './VideoCard'
 
 type Dlg =
   | { kind: 'rename'; videos: VideoDto[]; draft: string }
@@ -25,26 +14,16 @@ type Dlg =
   | null
 
 export interface VideoActionsOptions {
-  workspaceId: string | null
   folders: FolderDto[]
-  spaces: SpaceDto[]
-  /** Espace dans lequel créer les dossiers (écran 11), sinon la bibliothèque. */
-  spaceId?: string
   /** Retire ou remplace des vidéos dans la liste affichée (mise à jour immédiate). */
   update: (fn: (list: VideoDto[]) => VideoDto[]) => void
 }
 
 /**
  * Actions sur les vidéos (Main.dc.html) : renommer, déplacer, dupliquer, archiver,
- * supprimer (corbeille), avec dialogues et « Annuler » dans le message de confirmation.
+ * supprimer (corbeille), afficher le fichier ; « Annuler » dans le message de confirmation.
  */
-export function useVideoActions({
-  workspaceId,
-  folders,
-  spaces,
-  spaceId,
-  update,
-}: VideoActionsOptions) {
+export function useVideoActions({ folders, update }: VideoActionsOptions) {
   const [dlg, setDlg] = useState<Dlg>(null)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -58,11 +37,12 @@ export function useVideoActions({
       await fn()
       setDlg(null)
       setError(null)
-      if (message)
+      if (message) {
         toast(
           message,
           undo ? () => void undo().then(refreshData, (e) => toast(errorMessage(e))) : undefined,
         )
+      }
       refreshData()
     } catch (err) {
       if (dlg) setError(errorMessage(err))
@@ -93,6 +73,8 @@ export function useVideoActions({
       () => each(videos, (v) => api('videos.action', v.id, 'archive')),
     )
   }
+  const rename = (v: VideoDto, title: string) =>
+    void run(() => api('videos.update', v.id, { title }), 'Vidéo renommée')
 
   const actions: VideoCardActions = {
     rename: (v) => setDlg({ kind: 'rename', videos: [v], draft: v.title }),
@@ -101,6 +83,7 @@ export function useVideoActions({
     archive: (v) => archive([v]),
     unarchive: (v) => unarchive([v]),
     trash: (v) => setDlg({ kind: 'delete', videos: [v] }),
+    reveal: (v) => void api('videos.reveal', v.id).catch((err) => toast(errorMessage(err))),
   }
 
   const bulk = {
@@ -114,7 +97,7 @@ export function useVideoActions({
     setDlg(null)
     setError(null)
   }
-  const title17 = (videos: VideoDto[]) =>
+  const label = (videos: VideoDto[]) =>
     videos.length === 1 ? `« ${videos[0]!.title} »` : `${videos.length} vidéos`
 
   const dialogs: ReactNode = (
@@ -131,11 +114,9 @@ export function useVideoActions({
             </Button>
             <Button
               variant="primary"
-              onClick={() => {
-                if (dlg?.kind !== 'rename' || !dlg.draft.trim()) return
-                const v = dlg.videos[0]!
-                void run(() => api('videos.update', v.id, { title: dlg.draft }), 'Vidéo renommée')
-              }}
+              onClick={() =>
+                dlg?.kind === 'rename' && dlg.draft.trim() && rename(dlg.videos[0]!, dlg.draft)
+              }
             >
               Enregistrer
             </Button>
@@ -150,10 +131,7 @@ export function useVideoActions({
             value={dlg.draft}
             onChange={(e) => setDlg({ ...dlg, draft: e.target.value })}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && dlg.draft.trim()) {
-                const v = dlg.videos[0]!
-                void run(() => api('videos.update', v.id, { title: dlg.draft }), 'Vidéo renommée')
-              }
+              if (e.key === 'Enter' && dlg.draft.trim()) rename(dlg.videos[0]!, dlg.draft)
             }}
             error={error ?? undefined}
           />
@@ -216,6 +194,11 @@ export function useVideoActions({
                 {f.name}
               </Chip>
             ))}
+            {folders.length === 0 && (
+              <span style={{ fontSize: 13, color: 'var(--sc-color-text-subtle)' }}>
+                Créez d’abord un dossier avec « Nouveau dossier ».
+              </span>
+            )}
           </div>
         )}
         {error && (
@@ -231,8 +214,8 @@ export function useVideoActions({
         role="alertdialog"
         tone="danger"
         icon={<IconTrash size={18} />}
-        title={dlg?.kind === 'delete' ? `Supprimer ${title17(dlg.videos)} ?` : ''}
-        description="Les liens partagés cesseront de fonctionner. La vidéo reste 30 jours dans la corbeille avant suppression définitive."
+        title={dlg?.kind === 'delete' ? `Supprimer ${label(dlg.videos)} ?` : ''}
+        description="La vidéo reste 30 jours dans la corbeille avant suppression définitive."
         footer={
           <>
             <Button variant="secondary" onClick={close}>
@@ -269,17 +252,10 @@ export function useVideoActions({
             </Button>
             <Button
               variant="primary"
-              onClick={() => {
-                if (dlg?.kind !== 'folder' || !workspaceId) return
-                void run(
-                  () =>
-                    api('folders.create', workspaceId, {
-                      name: dlg.draft,
-                      spaceId: spaceId ?? null,
-                    }),
-                  'Dossier créé',
-                )
-              }}
+              onClick={() =>
+                dlg?.kind === 'folder' &&
+                void run(() => api('folders.create', dlg.draft), 'Dossier créé')
+              }
             >
               Créer
             </Button>
@@ -299,141 +275,5 @@ export function useVideoActions({
     </>
   )
 
-  /** Bouton « Non partagée ▾ » et popover « Partager dans un espace ». */
-  const share = (v: VideoDto) =>
-    v.canEdit ? (
-      <Popover
-        label="Partager dans un espace"
-        title="Partager dans un espace"
-        trigger={(props) => (
-          <button type="button" className={s.shareBtn} {...props}>
-            <ShareButtonContent video={v} />
-          </button>
-        )}
-      >
-        <SharePanel
-          video={v}
-          spaces={spaces}
-          onShared={(name) => toast(`Vidéo partagée dans « ${name} »`)}
-        />
-      </Popover>
-    ) : (
-      <span className={s.shareBtn}>
-        <ShareButtonContent video={v} />
-      </span>
-    )
-
-  return { actions, bulk, dialogs, share }
-}
-
-function SharePanel({
-  video,
-  spaces,
-  onShared,
-}: {
-  video: VideoDto
-  spaces: SpaceDto[]
-  onShared: (name: string) => void
-}) {
-  const close = usePopoverClose()
-  const [query, setQuery] = useState('')
-  const available = spaces.filter(
-    (sp) =>
-      (sp.membership === 'member' || sp.membership === 'manager') &&
-      !video.spaces.some((x) => x.id === sp.id),
-  )
-  const matches = available.filter((sp) =>
-    sp.name.toLowerCase().includes(query.trim().toLowerCase()),
-  )
-  const [chosen, setChosen] = useState<string | null>(null)
-  const target = matches.find((sp) => sp.id === chosen) ?? matches[0]
-
-  return (
-    <>
-      <Field
-        label="Rechercher un espace"
-        hideLabel
-        variant="muted"
-        shape="pill"
-        placeholder="Rechercher"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      {matches.length === 0 ? (
-        <div className={s.spaceHelp}>Aucun autre espace disponible.</div>
-      ) : (
-        <div
-          role="radiogroup"
-          aria-label="Espace"
-          style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
-        >
-          {matches.slice(0, 4).map((sp) => (
-            <button
-              key={sp.id}
-              type="button"
-              role="radio"
-              aria-checked={sp.id === target?.id}
-              className={s.spaceCard}
-              style={{
-                border: 0,
-                textAlign: 'left',
-                cursor: 'pointer',
-                background: sp.id === target?.id ? undefined : 'transparent',
-              }}
-              onClick={() => setChosen(sp.id)}
-            >
-              <Avatar
-                name={sp.name.replace(/^Tout /, '')}
-                shape="square"
-                size={22}
-                tone={sp.isDefault ? 'ink' : 'muted'}
-                decorative
-              />
-              <span className={s.spaceText}>
-                {sp.name}
-                <span className={s.spaceHelp}>
-                  {sp.isDefault
-                    ? 'Visible par tous les membres de l’espace'
-                    : sp.kind === 'open'
-                      ? 'Espace ouvert'
-                      : 'Espace fermé'}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-      <div className={s.popoverRow}>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            close()
-            location.hash = routes.video(video.id)
-          }}
-        >
-          Plus d’options
-        </Button>
-        <Button
-          variant="primary"
-          size="sm"
-          shape="pill"
-          disabled={!target}
-          onClick={() => {
-            if (!target) return
-            void api('spaces.shareVideo', target.id, video.id).then(
-              () => {
-                close()
-                onShared(target.name)
-                refreshData()
-              },
-              (err) => toast(errorMessage(err)),
-            )
-          }}
-        >
-          Partager
-        </Button>
-      </div>
-    </>
-  )
+  return { actions, bulk, dialogs }
 }

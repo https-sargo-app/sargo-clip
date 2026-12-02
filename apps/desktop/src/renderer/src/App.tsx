@@ -13,13 +13,9 @@ import { routes } from './routes'
 import { Accueil } from './screens/accueil/Accueil'
 import { Archives } from './screens/archives/Archives'
 import { Bibliotheque } from './screens/bibliotheque/Bibliotheque'
-import { Espace } from './screens/espaces/Espace'
-import { Espaces } from './screens/espaces/Espaces'
 import { Historique } from './screens/historique/Historique'
-import { Connexion } from './screens/connexion/Connexion'
 import { Shell } from './screens/shell/Shell'
 import { VideoPage } from './screens/video/Video'
-import { useMe } from './session'
 import { Bubble } from './screens/enregistreur/Bubble'
 import { Capture } from './screens/enregistreur/Capture'
 import { Controls } from './screens/enregistreur/Controls'
@@ -53,13 +49,6 @@ function Root() {
   )
 }
 
-/** Écran 14 : redirige vers la bibliothèque une fois connecté. */
-function ConnexionRoute() {
-  const me = useMe()
-  if (me) return <Navigate to={routes.bibliotheque} replace />
-  return <Connexion />
-}
-
 // Routeur par hachage : l'application est chargée en file:// une fois packagée.
 const router = createHashRouter([
   {
@@ -67,7 +56,6 @@ const router = createHashRouter([
     children: [
       { path: '/', element: <Navigate to={routes.bibliotheque} replace /> },
       { path: routes.catalogue, element: <Catalogue /> },
-      { path: routes.connexion, element: <ConnexionRoute /> },
       {
         element: <Shell />,
         children: [
@@ -77,8 +65,6 @@ const router = createHashRouter([
           { path: routes.plusTard, element: <Historique tab="later" /> },
           { path: routes.archives, element: <Archives tab="archive" /> },
           { path: routes.corbeille, element: <Archives tab="trash" /> },
-          { path: routes.espaces, element: <Espaces /> },
-          { path: '/espaces/:id', element: <Espace /> },
         ],
       },
       { path: '/video/:id', element: <VideoPage /> },

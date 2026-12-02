@@ -1,48 +1,48 @@
-import type { VideoDto } from '@sargo/api'
-import { Avatar, Badge, Button, cx, IconCheck, IconChevronDown, IconPlay } from '@sargo/ui'
+import { Badge, Button, cx, IconCheck, IconChevronDown, IconPlay } from '@sargo/ui'
 import { useState } from 'react'
+import type { VideoDto } from '../../../../shared/library'
 import { formatDuration } from '../../../../shared/recorder'
 import { api } from '../../api'
 import { toast } from '../../components/toast'
 import { timeAgo } from '../../format'
 import { useAsync } from '../../hooks/useAsync'
+import { importVideos } from '../../library-store'
 import { routes } from '../../routes'
-import { useWorkspace } from '../../session'
 import s from './Accueil.module.css'
 
 /** Écran 7 — Accueil (premier lancement : « Bien démarrer »). */
 export function Accueil() {
-  const workspace = useWorkspace()
-  const ws = workspace?.id ?? null
-  const feed = useAsync(() => (ws ? api('videos.feed', ws) : Promise.resolve([])), [ws])
-  const mine = useAsync(
-    () => (ws ? api('videos.list', ws, { state: 'active' }) : Promise.resolve([])),
-    [ws],
-  )
+  const recent = useAsync(() => api('videos.recent', 12), [])
+  const all = useAsync(() => api('videos.list', { state: 'active' }), [])
+  const history = useAsync(() => api('history.list'), [])
   const [open, setOpen] = useState(true)
 
-  const hasVideo = (mine.data?.length ?? 0) > 0
-  const first = !mine.loading && !hasVideo
+  const videos = all.data ?? []
+  const first = !all.loading && videos.length === 0
   const steps = [
-    { label: 'Créer votre compte', help: 'C’est fait, bienvenue !', done: true },
-    { label: 'Enregistrer une vidéo', help: 'Une minute suffit pour commencer', done: hasVideo },
+    { label: 'Installer Sargo Clip', help: 'C’est fait, bienvenue !', done: true },
     {
-      label: 'Partager dans un espace',
-      help: 'Pour que vos collègues la retrouvent',
-      done: (mine.data ?? []).some((v) => v.spaces.length > 0),
+      label: 'Enregistrer une vidéo',
+      help: 'Une minute suffit pour commencer',
+      done: videos.length > 0,
     },
     {
-      label: 'Inviter votre équipe',
-      help: 'Pour commenter et réagir ensemble',
-      done: (workspace?.memberCount ?? 1) > 1,
+      label: 'Ranger une vidéo dans un dossier',
+      help: 'Pour retrouver vos vidéos facilement',
+      done: videos.some((v) => v.folderId !== null),
+    },
+    {
+      label: 'Revoir une vidéo',
+      help: 'L’historique garde l’endroit où vous vous êtes arrêté',
+      done: (history.data?.length ?? 0) > 0,
     },
   ]
   const doneCount = steps.filter((st) => st.done).length
 
   const importVideo = async () => {
-    const res = await window.sargo.uploads.pick(null)
-    if (res.queued > 0)
-      toast(res.queued > 1 ? `${res.queued} vidéos en cours d’envoi` : 'Vidéo en cours d’envoi')
+    const res = await importVideos()
+    if (res.imported > 0)
+      toast(res.imported > 1 ? `${res.imported} vidéos importées` : 'Vidéo importée')
     if (res.rejected.length > 0) toast(`Format non pris en charge : ${res.rejected.join(', ')}`)
   }
 
@@ -54,7 +54,7 @@ export function Accueil() {
             Enregistrez votre première vidéo
           </h1>
           <p className={s.heroText}>
-            Montrez votre écran, expliquez à voix haute, partagez-la avec votre équipe.
+            Montrez votre écran, expliquez à voix haute. Tout reste sur votre ordinateur.
           </p>
           <div className={s.heroActions}>
             <Button
@@ -72,14 +72,14 @@ export function Accueil() {
         </section>
       )}
 
-      {(feed.data?.length ?? 0) > 0 && (
-        <section aria-labelledby="h-feed" className={s.section}>
-          <h2 id="h-feed" className={s.h2}>
-            Récemment dans {workspace?.name}
+      {(recent.data?.length ?? 0) > 0 && (
+        <section aria-labelledby="h-recent" className={s.section}>
+          <h2 id="h-recent" className={s.h2}>
+            Vos dernières vidéos
           </h2>
           <div className={s.grid}>
-            {feed.data!.map((v) => (
-              <FeedCard key={v.id} video={v} />
+            {recent.data!.map((v) => (
+              <RecentCard key={v.id} video={v} />
             ))}
           </div>
         </section>
@@ -138,7 +138,7 @@ export function Accueil() {
   )
 }
 
-function FeedCard({ video: v }: { video: VideoDto }) {
+function RecentCard({ video: v }: { video: VideoDto }) {
   const href = `#${routes.video(v.id)}`
   return (
     <div className={s.card}>
@@ -153,16 +153,9 @@ function FeedCard({ video: v }: { video: VideoDto }) {
         <span className="sc-sr">Lire « {v.title} »</span>
       </a>
       <div className={s.body}>
-        <div className={s.meta}>
-          <Avatar name={v.owner.name} initials={v.owner.initials} size={28} decorative />
-          <span className={s.metaText}>
-            <span>
-              <span className={s.author}>{v.owner.name}</span>
-              <span className={s.muted}> · {timeAgo(v.createdAt)}</span>
-            </span>
-            <span className={s.muted}>{v.spaces[0]?.name ?? 'Ma bibliothèque'}</span>
-          </span>
-        </div>
+        <span className={s.muted} style={{ fontSize: 12, lineHeight: '16px' }}>
+          {timeAgo(v.createdAt)}
+        </span>
         <a href={href} className={s.title}>
           {v.title}
         </a>

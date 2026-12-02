@@ -17,13 +17,9 @@ export const routes = {
   accueil: '/accueil',
   notifications: '/notifications',
   reglages: '/reglages',
-  espace: (id: string) => `/espaces/${encodeURIComponent(id)}`,
-  espaces: '/espaces',
   historique: '/historique',
   plusTard: '/plus-tard',
   capture: (id: string) => `/capture/${encodeURIComponent(id)}`,
-  connexion: '/connexion',
   archives: '/archives',
   corbeille: '/corbeille',
-  membre: (id: string) => `/membres/${encodeURIComponent(id)}`,
 } as const

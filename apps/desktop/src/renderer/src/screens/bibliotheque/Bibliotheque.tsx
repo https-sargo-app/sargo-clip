@@ -1,13 +1,14 @@
-import type { VideoDto } from '@sargo/api'
 import { Button, CardLink, IconClose, IconFolder, Tabs } from '@sargo/ui'
-import { useState } from 'react'
+import { useState, type DragEvent } from 'react'
+import type { VideoDto } from '../../../../shared/library'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
 import { useVideoActions } from '../../components/useVideoActions'
 import { EmptyState, VideoCard, VideoGrid } from '../../components/VideoCard'
 import { useAsync } from '../../hooks/useAsync'
 import { routes } from '../../routes'
-import { useWorkspace } from '../../session'
+import { importVideos } from '../../library-store'
+import { toast } from '../../components/toast'
 import s from './Page.module.css'
 
 type Tab = 'videos' | 'archive'
@@ -15,8 +16,6 @@ const count = (n: number) => `${n} vidéo${n > 1 ? 's' : ''}`
 
 /** Écran 1 — Ma bibliothèque. */
 export function Bibliotheque() {
-  const workspace = useWorkspace()
-  const ws = workspace?.id ?? null
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const q = params.get('q')?.trim() ?? ''
@@ -24,29 +23,41 @@ export function Bibliotheque() {
   const [tab, setTab] = useState<Tab>('videos')
   const [selected, setSelected] = useState<string[]>([])
 
+  const [dropping, setDropping] = useState(false)
+
   const active = useAsync(
-    () =>
-      ws
-        ? api('videos.list', ws, { state: 'active', q, folderId: folderId ?? undefined })
-        : Promise.resolve([]),
-    [ws, q, folderId],
+    () => api('videos.list', { state: 'active', q, folderId: folderId ?? undefined }),
+    [q, folderId],
   )
-  const archived = useAsync(
-    () => (ws ? api('videos.list', ws, { state: 'archived', q }) : Promise.resolve([])),
-    [ws, q],
-  )
-  const folders = useAsync(() => (ws ? api('folders.list', ws) : Promise.resolve([])), [ws])
-  const spaces = useAsync(() => (ws ? api('spaces.list', ws) : Promise.resolve([])), [ws])
+  const archived = useAsync(() => api('videos.list', { state: 'archived', q }), [q])
+  const folders = useAsync(() => api('folders.list'), [])
 
   const current = tab === 'videos' ? active : archived
   const videos = current.data ?? []
   const folder = folders.data?.find((f) => f.id === folderId) ?? null
-  const { actions, bulk, dialogs, share } = useVideoActions({
-    workspaceId: ws,
+  const { actions, bulk, dialogs } = useVideoActions({
     folders: folders.data ?? [],
-    spaces: spaces.data ?? [],
     update: (fn) => current.setData((prev) => fn(prev ?? [])),
   })
+
+  /** Glisser-déposer de fichiers vidéo : import dans la bibliothèque. */
+  const drop = {
+    onDragOver: (e: DragEvent) => {
+      if (!e.dataTransfer.types.includes('Files')) return
+      e.preventDefault()
+      setDropping(true)
+    },
+    onDragLeave: () => setDropping(false),
+    onDrop: (e: DragEvent) => {
+      e.preventDefault()
+      setDropping(false)
+      void importVideos([...e.dataTransfer.files]).then((res) => {
+        if (res.imported > 0)
+          toast(res.imported > 1 ? `${res.imported} vidéos importées` : 'Vidéo importée')
+        if (res.rejected.length > 0) toast(`Format non pris en charge : ${res.rejected.join(', ')}`)
+      })
+    },
+  }
 
   const selectedVideos = videos.filter((v) => selected.includes(v.id))
   const toggle = (v: VideoDto) =>
@@ -65,10 +76,10 @@ export function Bibliotheque() {
       ? 'Les vidéos archivées restent accessibles par leur lien, sans encombrer la bibliothèque.'
       : q || folder
         ? 'Essayez un autre filtre ou une autre recherche.'
-        : 'Vos enregistrements apparaissent ici dès la fin de l’envoi.'
+        : 'Vos enregistrements apparaissent ici dès qu’ils sont terminés. Vous pouvez aussi glisser un fichier vidéo sur cette page.'
 
   return (
-    <div className={s.page}>
+    <div className={s.page} {...drop} data-dropping={dropping || undefined}>
       <div className={s.head}>
         <div className={s.titles}>
           <div className={s.eyebrow}>
@@ -162,7 +173,6 @@ export function Bibliotheque() {
                     actions={actions}
                     selected={selected.includes(v.id)}
                     onToggleSelect={toggle}
-                    share={share(v)}
                   />
                 ))}
               </VideoGrid>

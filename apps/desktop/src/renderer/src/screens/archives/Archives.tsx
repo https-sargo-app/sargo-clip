@@ -1,12 +1,12 @@
-import type { VideoDto } from '@sargo/api'
 import { Button, Dialog, IconTrash, Tabs, cx } from '@sargo/ui'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import type { VideoDto } from '../../../../shared/library'
+import { formatDuration } from '../../../../shared/recorder'
 import { api, errorMessage } from '../../api'
 import { toast } from '../../components/toast'
 import { refreshData, useAsync } from '../../hooks/useAsync'
 import { routes } from '../../routes'
-import { useWorkspace } from '../../session'
 import s from '../lists.module.css'
 import page from '../bibliotheque/Page.module.css'
 
@@ -28,15 +28,8 @@ function deletedAgo(iso: string, now = Date.now()) {
 /** Écran 15 — Archives et corbeille. */
 export function Archives({ tab }: { tab: Tab }) {
   const navigate = useNavigate()
-  const ws = useWorkspace()?.id ?? null
-  const archived = useAsync(
-    () => (ws ? api('videos.list', ws, { state: 'archived' }) : Promise.resolve([])),
-    [ws],
-  )
-  const trashed = useAsync(
-    () => (ws ? api('videos.list', ws, { state: 'trashed' }) : Promise.resolve([])),
-    [ws],
-  )
+  const archived = useAsync(() => api('videos.list', { state: 'archived' }), [])
+  const trashed = useAsync(() => api('videos.list', { state: 'trashed' }), [])
   const [sel, setSel] = useState<string[]>([])
   const [confirm, setConfirm] = useState<VideoDto[] | null>(null)
 
@@ -143,7 +136,7 @@ export function Archives({ tab }: { tab: Tab }) {
                   </span>
                   <span role="columnheader">Vidéo</span>
                   <span role="columnheader">{tab === 'archive' ? 'Archivée' : 'Supprimée'}</span>
-                  <span role="columnheader">Par</span>
+                  <span role="columnheader">Durée</span>
                   <span role="columnheader">
                     <span className="sc-sr">Actions</span>
                   </span>
@@ -185,7 +178,7 @@ export function Archives({ tab }: { tab: Tab }) {
                         </span>
                       </span>
                       <span role="cell" className={s.by}>
-                        {v.owner.name}
+                        {formatDuration(v.durationMs)}
                       </span>
                       <span role="cell" className={s.rowActions}>
                         <Button variant="secondary" size="sm" onClick={() => void restore([v])}>

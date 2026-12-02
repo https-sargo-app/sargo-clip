@@ -2,6 +2,8 @@
 
 Chaque étape se termine par une démo et des tests qui passent. Ne passe pas à l'étape suivante sans validation.
 
+> **Révision du 2 déc. 2026** : application 100 % locale et open source, sans serveur ni comptes. L'étape 2 a été réalisée en local ; les étapes 3 à 5 sont à redéfinir. Voir `docs/DECISIONS.md`.
+
 ## Étape 0 — Socle
 - Monorepo (pnpm workspaces) : `apps/desktop`, `apps/web-viewer`, `server`, `web/landing`, `packages/ui`.
 - Electron + Vite + React + TypeScript, ESLint/Prettier, Vitest, Playwright.

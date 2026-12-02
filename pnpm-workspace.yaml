@@ -1,11 +1,9 @@
 packages:
   - apps/*
-  - server
   - web/landing
   - packages/*
 
 onlyBuiltDependencies:
-  - '@node-rs/argon2'
   - ffmpeg-static
   - esbuild
 

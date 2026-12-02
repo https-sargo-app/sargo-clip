@@ -1,6 +1,6 @@
-import type { VideoDto } from '@sargo/api'
 import { Badge, Button, ButtonLink, IconClock, IconClose, IconPlay, Tabs } from '@sargo/ui'
 import { useNavigate } from 'react-router-dom'
+import type { VideoDto } from '../../../../shared/library'
 import { formatDuration } from '../../../../shared/recorder'
 import { api, errorMessage } from '../../api'
 import { toast } from '../../components/toast'
@@ -40,7 +40,6 @@ export function Historique({ tab }: { tab: Tab }) {
   const history = useAsync(() => api('history.list'), [])
   const later = useAsync(() => api('watchLater.list'), [])
 
-  const place = (v: VideoDto) => v.spaces[0]?.name ?? 'Ma bibliothèque'
   const rows: Row[] =
     tab === 'hist'
       ? (history.data ?? []).map((h) => {
@@ -49,7 +48,7 @@ export function Historique({ tab }: { tab: Tab }) {
           return {
             video: h.video,
             group: dayLabel(h.watchedAt),
-            meta: `${h.video.owner.name} · ${place(h.video)}`,
+            meta: `Enregistrée ${timeAgo(h.video.createdAt)}`,
             status: complete
               ? 'Vue en entier'
               : `Arrêtée à ${formatDuration(h.positionMs)} sur ${formatDuration(h.video.durationMs)}`,
@@ -61,7 +60,7 @@ export function Historique({ tab }: { tab: Tab }) {
       : (later.data ?? []).map((l) => ({
           video: l.video,
           group: 'Ajoutées récemment',
-          meta: `${l.video.owner.name} · ${place(l.video)} · ajoutée ${timeAgo(l.addedAt)}`,
+          meta: `Ajoutée ${timeAgo(l.addedAt)}`,
           status: 'Pas encore vue',
           cta: 'Lire',
           resumeMs: 0,

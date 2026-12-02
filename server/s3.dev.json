@@ -1,9 +1,0 @@
-{
-  "identities": [
-    {
-      "name": "sargo",
-      "credentials": [{ "accessKey": "sargo-dev", "secretKey": "sargo-dev-secret" }],
-      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
-    }
-  ]
-}

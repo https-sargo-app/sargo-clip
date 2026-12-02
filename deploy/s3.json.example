@@ -1,9 +1,0 @@
-{
-  "identities": [
-    {
-      "name": "sargo-clip",
-      "credentials": [{ "accessKey": "REMPLACER", "secretKey": "REMPLACER" }],
-      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
-    }
-  ]
-}
