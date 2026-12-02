@@ -14,21 +14,26 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
-import { rm } from 'node:fs/promises'
+import { rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { IpcChannel, IpcInvokeContract, IpcSendChannel, IpcSendContract } from '../shared/ipc'
 import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
 import { recordShortcut } from '../shared/shortcuts'
+import type { ApiOperation, UploadState } from '../shared/api-ops'
+import { ApiClient, ApiRequestError } from './api-client'
 import { buildAppInfo } from './app-info'
 import { ChunkWriter } from './chunk-writer'
 import { transcode } from './ffmpeg'
 import { newId, recordingBaseName } from './files'
 import { bubbleBounds, centered, controlsBounds, launcherBounds, SHADOW_PAD } from './layout'
+import { makeThumbnail, probeDimensions } from './media-tools'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import { RecorderController } from './recorder-controller'
 import { toCaptureSources } from './sources'
 import { RecordingsStore, SetupStore } from './stores'
+import { TokenStore } from './token-store'
 import { renderLogoBitmap } from './tray-icon'
+import { UploadQueue } from './upload-queue'
 import { showWhenReady, WindowManager } from './windows'
 
 app.setName('Sargo Clip')
@@ -53,6 +58,29 @@ function main() {
   const recordings = new RecordingsStore(userData)
   const shortcut = recordShortcut(process.platform)
   let tray: Tray | null = null
+
+  // ——— Serveur Sargo Clip (auto-hébergé) ———
+  const apiUrl =
+    process.env['SARGO_API_URL'] ?? import.meta.env['MAIN_VITE_API_URL'] ?? 'http://localhost:3000'
+  const api = new ApiClient(apiUrl, new TokenStore(userData))
+  api.onSessionChange = (me) => {
+    windows.broadcast('auth:changed', me)
+    if (me) uploads.kick()
+  }
+  const uploads = new UploadQueue({
+    api,
+    async workspaceId() {
+      const me = await api.operations['me.get']().catch(() => null)
+      return me?.workspaces[0]?.id ?? null
+    },
+    fileSize: async (path) => (await stat(path)).size,
+    probe: probeDimensions,
+    thumbnail: makeThumbnail,
+    onVideoCreated: (recordingId, videoId) => recordings.setVideoId(recordingId, videoId),
+    broadcast: (states: UploadState[]) => windows.broadcast('uploads:state', states),
+    tmpDir: app.getPath('temp'),
+    storePath: join(userData, 'envois.json'),
+  })
 
   // ——— Autorisations Chromium : caméra, micro et capture réservés à nos fenêtres ———
   const trusted = (contents: Electron.WebContents | null) => !!contents && windows.isOwn(contents)
@@ -110,7 +138,9 @@ function main() {
     win.setBounds(launcherBounds(display.workArea, LAUNCHER_WIDTH + SHADOW_PAD * 2, height, icon))
   }
 
-  function showLibrary() {
+  function showLibrary(route?: string) {
+    const existing = windows.get('main')
+    if (existing && route) existing.webContents.send('app:navigate', route)
     const win = windows.create('main', {
       width: 1440,
       height: 900,
@@ -118,6 +148,9 @@ function main() {
       minHeight: 640,
       backgroundColor: '#FFFFFF',
     })
+    if (!existing && route) {
+      win.webContents.once('did-finish-load', () => win.webContents.send('app:navigate', route))
+    }
     showWhenReady(win)
     win.focus()
   }
@@ -240,7 +273,10 @@ function main() {
     transcode: (input, output, durationMs, onProgress) =>
       transcode({ input, output, durationMs, onProgress }),
     removeFile: (path) => rm(path, { force: true }),
-    saveRecording: (rec) => recordings.add(rec),
+    async saveRecording(rec) {
+      await recordings.add(rec)
+      await uploads.enqueue(rec)
+    },
   })
 
   // ——— IPC ———
@@ -295,8 +331,38 @@ function main() {
   })
   handle('window:openLibrary', () => {
     windows.get('launcher')?.hide()
-    showLibrary()
+    showLibrary('/bibliotheque')
   })
+  handle('window:openRoute', (_e, route) => {
+    if (!/^\/[\w\-/]*$/.test(route)) return
+    windows.get('launcher')?.hide()
+    showLibrary(route)
+  })
+  handle('window:openLauncher', () => showLauncher())
+  handle('api:call', async (_e, op, args) => {
+    const fn = api.operations[op as ApiOperation] as
+      ((...a: unknown[]) => Promise<unknown>) | undefined
+    if (!fn)
+      return {
+        ok: false,
+        error: { status: 400, code: 'unknown_op', message: 'Opération inconnue.' },
+      }
+    try {
+      return { ok: true, data: await fn(...args) }
+    } catch (err) {
+      const e =
+        err instanceof ApiRequestError
+          ? err
+          : new ApiRequestError(
+              -1,
+              'internal',
+              'Une erreur est survenue. Réessayez dans un instant.',
+            )
+      return { ok: false, error: { status: e.status, code: e.code, message: e.message } }
+    }
+  })
+  handle('uploads:list', () => uploads.states())
+  handle('uploads:retry', (_e, id) => uploads.retry(id))
   handle('window:fit', (event, size) => {
     const kind = windows.kindOf(event.sender)
     const win = kind && windows.get(kind)
@@ -344,7 +410,7 @@ function main() {
   tray.setToolTip('Sargo Clip')
   const trayMenu = Menu.buildFromTemplate([
     { label: 'Nouvel enregistrement', click: showLauncher },
-    { label: 'Bibliothèque', click: showLibrary },
+    { label: 'Bibliothèque', click: () => showLibrary('/bibliotheque') },
     { type: 'separator' },
     { label: 'Quitter Sargo Clip', role: 'quit' },
   ])
@@ -372,4 +438,5 @@ function main() {
   app.on('window-all-closed', () => undefined)
 
   showLauncher()
+  uploads.kick()
 }

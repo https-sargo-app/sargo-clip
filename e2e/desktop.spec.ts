@@ -34,16 +34,16 @@ async function windowFor(route: string): Promise<Page> {
   throw new Error(`Aucune fenêtre ${route}`)
 }
 
-test('au lancement : le lanceur (écran 18), puis la bibliothèque', async () => {
+test('au lancement : le lanceur (écran 18) ; « Bibliothèque » demande la connexion', async () => {
   const launcher = await windowFor('/lanceur')
   await expect(launcher).toHaveTitle('Sargo Clip')
   await expect(
     launcher.getByRole('dialog', { name: 'Sargo Clip — nouvel enregistrement' }),
   ).toBeVisible()
   await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
-  const main = await windowFor('/catalogue')
+  const main = await windowFor('/connexion')
   await expect(
-    main.getByRole('heading', { level: 1, name: 'Catalogue des composants' }),
+    main.getByRole('heading', { level: 1, name: 'Connexion à Sargo Clip' }),
   ).toBeVisible()
 })
 

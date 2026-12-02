@@ -370,3 +370,12 @@
 .again {
   align-self: center;
 }
+
+.uploadError {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sc-color-danger);
+}

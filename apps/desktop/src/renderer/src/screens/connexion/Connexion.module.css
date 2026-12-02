@@ -1,0 +1,121 @@
+/* design/ecrans-complementaires/Connexion.dc.html */
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 64px;
+  padding: 0 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.logo {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-color-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sc-color-surface);
+}
+.main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 48px 24px;
+}
+.column {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.subtitle {
+  margin: 0;
+  color: var(--sc-color-text-muted);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.submit {
+  height: 44px;
+}
+.done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--sc-radius-card);
+  background: var(--sc-color-success-bg);
+  color: var(--sc-color-success);
+  font-size: 13px;
+  font-weight: 500;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sc-color-success-dot);
+}
+.failure {
+  padding: 12px 14px;
+  border-radius: var(--sc-radius-card);
+  background: var(--sc-color-danger-bg);
+  color: var(--sc-color-danger);
+  font-size: 13px;
+  line-height: 18px;
+}
+.legal {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--sc-color-text-subtle);
+}
+.footer {
+  padding: 20px 24px;
+  display: flex;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--sc-color-text-subtle);
+}

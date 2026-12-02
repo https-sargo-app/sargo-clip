@@ -12,7 +12,7 @@ import { secureWebPreferences } from './window-options'
 
 /** Une fenêtre = une route du renderer (CAHIER_DES_CHARGES.md §2). */
 export const ROUTES = {
-  main: '/catalogue',
+  main: '/bibliotheque',
   launcher: '/lanceur',
   capture: '/enregistreur/capture',
   countdown: '/enregistreur/compte-a-rebours',

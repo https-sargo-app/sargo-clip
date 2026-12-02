@@ -1,14 +1,8 @@
 /** Textes dérivés des dates et durées, en français. */
 
-const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
-const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
 const relFmt = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'always', style: 'short' })
 
-/** « Enregistrement du 2 déc. à 17:42 ». */
-export function recordingTitle(iso: string): string {
-  const d = new Date(iso)
-  return `Enregistrement du ${dateFmt.format(d)} à ${timeFmt.format(d)}`
-}
+export { recordingTitle } from '../../shared/titles'
 
 /** « à l’instant », « il y a 5 min », « il y a 2 h », « il y a 3 j ». */
 export function timeAgo(iso: string, now: number = Date.now()): string {

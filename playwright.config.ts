@@ -20,7 +20,7 @@ export default defineConfig({
     {
       // Application Electron construite (apps/desktop/out). Sous Linux sans écran : xvfb-run.
       name: 'desktop',
-      testMatch: /(desktop|recording)\.spec\.ts/,
+      testMatch: /(desktop|recording|library)\.spec\.ts/,
     },
   ],
   webServer: {

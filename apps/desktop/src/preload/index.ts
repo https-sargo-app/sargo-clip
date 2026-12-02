@@ -56,7 +56,17 @@ const api: SargoApi = {
     open: (id) => invoke('recordings:open', id),
     reveal: (id) => invoke('recordings:reveal', id),
   },
+  call: (op, ...args) => invoke('api:call', op, args) as never,
+  auth: { onChange: (listener) => on('auth:changed', listener) },
+  uploads: {
+    list: () => invoke('uploads:list'),
+    retry: (id) => invoke('uploads:retry', id),
+    onChange: (listener) => on('uploads:state', listener),
+  },
+  onNavigate: (listener) => on('app:navigate', listener),
   window: {
+    openRoute: (route) => invoke('window:openRoute', route),
+    openLauncher: () => invoke('window:openLauncher'),
     openLibrary: () => invoke('window:openLibrary'),
     fit: (size) => invoke('window:fit', size),
     moveBy: (dx, dy) => invoke('window:moveBy', dx, dy),

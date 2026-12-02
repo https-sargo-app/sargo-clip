@@ -2,6 +2,8 @@
  * Contrat IPC typé entre `main` et les fenêtres (exposé par `preload` via contextBridge).
  * Chaque canal est déclaré ici une seule fois.
  */
+import type { MeDto } from '@sargo/api'
+import type { ApiOperation, ApiOperations, ApiResult, UploadState } from './api-ops'
 import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
 import type {
   BubbleSize,
@@ -59,6 +61,14 @@ export interface IpcInvokeContract {
   'window:openLibrary': { args: []; result: void }
   /** Ajuste la taille de la fenêtre appelante à son contenu. */
   'window:fit': { args: [size: ContentSize]; result: void }
+  /** Appel de l'API par le processus principal (qui détient la session). */
+  'api:call': { args: [op: ApiOperation, args: unknown[]]; result: ApiResult<unknown> }
+  'uploads:list': { args: []; result: UploadState[] }
+  'uploads:retry': { args: [recordingId: string]; result: void }
+  /** Ouvre la fenêtre principale sur une route (`/video/…`, `/bibliotheque`…). */
+  'window:openRoute': { args: [route: string]; result: void }
+  /** Ouvre le lanceur (bouton « Enregistrer une vidéo »). */
+  'window:openLauncher': { args: []; result: void }
   /** Déplace la fenêtre appelante (glisser la bulle caméra). */
   'window:moveBy': { args: [dx: number, dy: number]; result: void }
 }
@@ -75,6 +85,9 @@ export interface IpcSendContract {
 export interface IpcEventContract {
   'recorder:state': [state: RecorderState]
   'capture:command': [command: CaptureCommand]
+  'auth:changed': [me: MeDto | null]
+  'uploads:state': [states: UploadState[]]
+  'app:navigate': [route: string]
 }
 
 export type IpcChannel = keyof IpcInvokeContract
@@ -112,7 +125,21 @@ export interface SargoApi {
     open(id: string): Promise<void>
     reveal(id: string): Promise<void>
   }
+  /** Appel brut de l'API (voir renderer/src/api.ts pour la version qui lève une erreur). */
+  call<K extends ApiOperation>(
+    op: K,
+    ...args: ApiOperations[K]['args']
+  ): Promise<ApiResult<ApiOperations[K]['result']>>
+  auth: { onChange(listener: (me: MeDto | null) => void): Unsubscribe }
+  uploads: {
+    list(): Promise<UploadState[]>
+    retry(recordingId: string): Promise<void>
+    onChange(listener: (states: UploadState[]) => void): Unsubscribe
+  }
+  onNavigate(listener: (route: string) => void): Unsubscribe
   window: {
+    openRoute(route: string): Promise<void>
+    openLauncher(): Promise<void>
     openLibrary(): Promise<void>
     fit(size: ContentSize): Promise<void>
     moveBy(dx: number, dy: number): Promise<void>

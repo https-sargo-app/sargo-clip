@@ -67,6 +67,14 @@ export class RecordingsStore {
     return (await this.list()).find((r) => r.id === id)
   }
 
+  async setVideoId(id: string, videoId: string): Promise<void> {
+    const all = await readJson(this.path, [], isRecordingList)
+    await writeJson(
+      this.path,
+      all.map((r) => (r.id === id ? { ...r, videoId } : r)),
+    )
+  }
+
   async add(recording: LocalRecording): Promise<void> {
     const all = await readJson(this.path, [], isRecordingList)
     await writeJson(this.path, [recording, ...all.filter((r) => r.id !== recording.id)])

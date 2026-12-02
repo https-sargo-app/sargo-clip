@@ -19,6 +19,8 @@ Les migrations de la base s'appliquent au démarrage de l'API. La corbeille est 
 
 Le fichier `docker-compose.yml` utilise SeaweedFS (licence Apache 2.0). Tout stockage compatible S3 convient (MinIO, Garage, Ceph…) : renseignez `S3_ENDPOINT` et retirez le service `s3`. MinIO ne publie plus d'images prêtes à l'emploi depuis 2025 ; il faut alors la construire soi-même.
 
+SeaweedFS est lancé avec `-volume.max=0` (nombre de volumes calculé selon l'espace disque) et des volumes de 1 Go.
+
 ## Sauvegardes
 
 - Base : `docker compose exec postgres pg_dump -U sargo sargo > sauvegarde.sql`

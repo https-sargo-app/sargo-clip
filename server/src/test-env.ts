@@ -64,6 +64,7 @@ export async function createTestApp() {
   await app.ready()
 
   async function close() {
+    await storage.destroyBucket().catch(() => undefined)
     await app.close()
     await db.destroy()
     const a = new pg.Client({ connectionString: integrationEnv.databaseUrl })

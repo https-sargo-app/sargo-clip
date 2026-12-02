@@ -6,7 +6,9 @@ import {
   CreateMultipartUploadCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
+  DeleteBucketCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
   UploadPartCommand,
@@ -128,6 +130,17 @@ export class Storage {
       contentLength: res.ContentLength,
       contentRange: res.ContentRange,
     }
+  }
+
+  /** Vide puis supprime le compartiment (tests uniquement). */
+  async destroyBucket(): Promise<void> {
+    for (;;) {
+      const page = await this.client.send(new ListObjectsV2Command({ Bucket: this.bucket }))
+      const keys = (page.Contents ?? []).map((o) => o.Key!).filter(Boolean)
+      if (keys.length === 0) break
+      await this.remove(keys)
+    }
+    await this.client.send(new DeleteBucketCommand({ Bucket: this.bucket }))
   }
 
   async remove(keys: string[]): Promise<void> {
