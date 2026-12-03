@@ -105,3 +105,12 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 **Décidé par Sargo Digital :** corriger et publier une 1.0.1.
 
 **Réalisé :** en l'absence de certificat, le workflow de publication signe l'application macOS **ad hoc** (`mac.identity: "-"`, sans « hardened runtime », réservé à la notarisation), puis vérifie la signature de l'application et de la copie contenue dans le `.dmg` (`codesign --verify --deep --strict`). Le visiteur voit l'avertissement habituel des applications non notarisées, contournable dans Réglages Système › Confidentialité et sécurité › « Ouvrir quand même ». Seuls un certificat « Developer ID » et la notarisation (question n° 4) suppriment tout avertissement et permettent les mises à jour automatiques sur Mac.
+
+## 3 décembre 2026 — Mention « Créé par Sargo Digital »
+
+**Décidé par Sargo Digital :** la mention « Créé par Sargo Digital », suivie de « Téléchargez le vôtre gratuitement » et du lien vers la landing page, figure partout où l'application ou ses fichiers sont vus. Elle est **toujours présente** : aucun réglage ne la retire.
+
+**Réalisé** (textes et adresse dans `apps/desktop/src/shared/brand.ts`) :
+- **Application** : bas de la barre latérale et onglet « À propos » des Réglages ; le lien s'ouvre dans le navigateur.
+- **Vidéos partagées** (« Partager », deux qualités) : filigrane en bas à droite pendant toute la vidéo, puis carton de fin de 3 s (fond encre, mention, invitation, adresse). ffmpeg incruste deux images, `resources/marque/filigrane.png` et `carton.png`, produites par `node apps/desktop/scripts/marque.mjs` et versionnées. Les deux qualités sont donc toujours réencodées ; le cache est invalidé par `BRAND_REVISION` (`main/share.ts`) si la mention change. Les vidéos de la bibliothèque ne sont pas modifiées.
+- **Captures copiées ou téléchargées** : bandeau encre sous l'image (une ou deux lignes selon la largeur). L'aperçu dans l'éditeur reste sans bandeau.

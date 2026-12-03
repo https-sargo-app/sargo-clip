@@ -25,9 +25,14 @@ export interface ShareInfo {
   shareFolder: string | null
   /** Feuille de partage du système disponible (macOS). */
   systemShare: boolean
-  /** Copie optimisée déjà prête (taille connue), sinon null. */
+  /**
+   * Fichiers déjà préparés (taille connue), sinon null. Chaque fichier partagé est converti
+   * pour y incruster la mention « Créé par Sargo Digital » (décision du 3 déc. 2026).
+   */
   optimized: ShareFile | null
-  original: ShareFile
+  original: ShareFile | null
+  /** Poids de la vidéo dans la bibliothèque : estimation de la version originale. */
+  sourceBytes: number
 }
 
 export type ShareResult =

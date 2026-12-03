@@ -1,5 +1,6 @@
 import { Button, Dialog, IconCopy, IconDownload, IconFolder, IconShare, Seg } from '@sargo/ui'
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react'
+import { BRAND_CREDIT } from '../../../shared/brand'
 import type { VideoDto } from '../../../shared/library'
 import { formatDuration } from '../../../shared/recorder'
 import {
@@ -23,7 +24,7 @@ export function ShareDialog({ video, onClose }: { video: VideoDto | null; onClos
   const api = window.sargo.share
   const [info, setInfo] = useState<ShareInfo | null>(null)
   const [quality, setQuality] = useState<ShareQuality>('original')
-  const [progress, setProgress] = useState<number | null>(null)
+  const [progress, setProgress] = useState<Partial<Record<ShareQuality, number>>>({})
   const [busy, setBusy] = useState(false)
   const id = video?.id ?? null
 
@@ -34,10 +35,10 @@ export function ShareDialog({ video, onClose }: { video: VideoDto | null; onClos
     void api.info(id).then((i) => {
       if (!alive) return
       setInfo(i)
-      setQuality(i.original.sizeBytes > EMAIL_LIMIT_BYTES ? 'optimized' : 'original')
+      setQuality(i.sourceBytes > EMAIL_LIMIT_BYTES ? 'optimized' : 'original')
     })
     const off = api.onProgress((videoId, q, ratio) => {
-      if (videoId === id && q === 'optimized') setProgress(ratio)
+      if (videoId === id) setProgress((p) => ({ ...p, [q]: ratio }))
     })
     return () => {
       alive = false
@@ -45,38 +46,36 @@ export function ShareDialog({ video, onClose }: { video: VideoDto | null; onClos
     }
   }, [api, id])
 
-  // La version 720p est préparée dès qu'on la choisit (une seule fois, puis gardée en cache).
-  const needsOptimized = quality === 'optimized' && info !== null && info.optimized === null
+  // Le fichier partagé est préparé dès qu'on choisit sa qualité (mention Sargo Digital
+  // incrustée, 720p pour « Optimisée »), une seule fois, puis gardé en cache.
+  const missing = info !== null && info[quality] === null ? quality : null
   useEffect(() => {
-    if (!id || !needsOptimized) return
+    if (!id || !missing) return
     let alive = true
-    api.prepare(id, 'optimized').then(
+    api.prepare(id, missing).then(
       (file) => {
         if (!alive) return
-        setInfo((i) => (i ? { ...i, optimized: file } : i))
-        setProgress(null)
+        setInfo((i) => (i ? { ...i, [missing]: file } : i))
+        setProgress((p) => ({ ...p, [missing]: undefined }))
       },
       (err: Error) => {
         if (!alive) return
-        setProgress(null)
-        toast(`La version optimisée n’a pas pu être préparée. ${err.message}`)
+        setProgress((p) => ({ ...p, [missing]: undefined }))
+        toast(`La vidéo n’a pas pu être préparée. ${err.message}`)
       },
     )
     return () => {
       alive = false
     }
-  }, [api, id, needsOptimized])
+  }, [api, id, missing])
 
   if (!video) return null
-  const file: ShareFile | null = info
-    ? quality === 'original'
-      ? info.original
-      : info.optimized
-    : null
+  const file: ShareFile | null = info ? info[quality] : null
   const ready = file !== null && !busy
   // Préparation en cours : avancement reçu, ou 0 % en attendant le premier.
-  const preparing = needsOptimized ? (progress ?? 0) : null
-  const tooBig = file !== null && file.sizeBytes > EMAIL_LIMIT_BYTES
+  const preparing = missing ? (progress[missing] ?? 0) : null
+  const sizeBytes = file?.sizeBytes ?? (quality === 'original' ? info?.sourceBytes : undefined)
+  const tooBig = sizeBytes !== undefined && sizeBytes > EMAIL_LIMIT_BYTES
 
   const run = async (
     action: () => Promise<ShareResult>,
@@ -122,6 +121,11 @@ export function ShareDialog({ video, onClose }: { video: VideoDto | null; onClos
   const optimizedLabel = info?.optimized
     ? `Optimisée · 720p · ${formatSize(info.optimized.sizeBytes)}`
     : 'Optimisée · 720p'
+  const originalLabel = info?.original
+    ? `Originale · ${formatSize(info.original.sizeBytes)}`
+    : info
+      ? `Originale · ${formatSize(info.sourceBytes)}`
+      : 'Originale'
 
   return (
     <Dialog open onClose={onClose} title="Partager la vidéo" width={520} closeLabel="Fermer">
@@ -139,7 +143,7 @@ export function ShareDialog({ video, onClose }: { video: VideoDto | null; onClos
           <span className={s.videoTitle}>{video.title}</span>
           <span className={`${s.hint} sc-num`}>
             {formatDuration(video.durationMs)}
-            {file ? ` · ${formatSize(file.sizeBytes)}` : ''}
+            {sizeBytes !== undefined ? ` · ${formatSize(sizeBytes)}` : ''}
           </span>
           <span className={s.hint}>
             Faites glisser la miniature vers un e-mail ou une conversation.
@@ -158,19 +162,20 @@ export function ShareDialog({ video, onClose }: { video: VideoDto | null; onClos
           options={[
             {
               value: 'original',
-              label: info ? `Originale · ${formatSize(info.original.sizeBytes)}` : 'Originale',
+              label: originalLabel,
             },
             { value: 'optimized', label: optimizedLabel },
           ]}
         />
         <span className={s.hint}>
-          « Optimisée » : version 720p plus légère, pensée pour l’e-mail et les messageries.
+          « Optimisée » : version 720p plus légère, pensée pour l’e-mail et les messageries. La
+          mention « {BRAND_CREDIT} » est ajoutée à la vidéo partagée.
         </span>
         {preparing !== null && (
           <div className={s.progress} role="status">
             <div
               role="progressbar"
-              aria-label="Préparation de la version 720p"
+              aria-label="Préparation de la vidéo"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(preparing * 100)}
@@ -178,9 +183,7 @@ export function ShareDialog({ video, onClose }: { video: VideoDto | null; onClos
             >
               <div className={s.fill} style={{ width: `${Math.round(preparing * 100)}%` }} />
             </div>
-            <span className="sc-num">
-              Préparation de la version 720p… {Math.round(preparing * 100)} %
-            </span>
+            <span className="sc-num">Préparation de la vidéo… {Math.round(preparing * 100)} %</span>
           </div>
         )}
         {tooBig && (

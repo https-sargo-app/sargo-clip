@@ -211,6 +211,29 @@ test('partage local (étape 3) : 720p, export, copier, dossier de partage', asyn
   expect(existsSync(exported)).toBe(true)
   const info = spawnSync(ffmpeg, ['-hide_banner', '-i', exported], { encoding: 'utf8' }).stderr
   expect(info).toMatch(/Video: h264.*\d+x720/)
+  // Mention Sargo Digital : la vidéo partagée se termine par le carton de fin (fond encre).
+  await expect(dialog.getByText('« Créé par Sargo Digital » est ajoutée')).toBeVisible()
+  const corner = spawnSync(
+    ffmpeg,
+    [
+      '-hide_banner',
+      '-sseof',
+      '-0.5',
+      '-i',
+      exported,
+      '-frames:v',
+      '1',
+      '-vf',
+      'crop=8:8:0:0,scale=1:1',
+      '-f',
+      'rawvideo',
+      '-pix_fmt',
+      'rgb24',
+      '-',
+    ],
+    { encoding: 'buffer' },
+  ).stdout
+  expect(Math.max(...corner)).toBeLessThan(24)
 
   // Copier : la vidéo est placée dans le presse-papiers au format du système (Linux : liste d'URI).
   await dialog.getByRole('button', { name: /^Copier la vidéo/ }).click()
@@ -234,8 +257,9 @@ test('partage local (étape 3) : 720p, export, copier, dossier de partage', asyn
     dialog.getByRole('button', { name: /^Envoyer vers mon dossier de partage/ }),
   ).toBeVisible()
 
-  // Qualité originale : export sous le nom de la vidéo.
+  // Qualité originale : préparée à son tour (mention incrustée), exportée sous le nom de la vidéo.
   await dialog.getByRole('radio', { name: /^Originale/ }).click()
+  await expect(dialog.getByRole('button', { name: /^Exporter…/ })).toBeEnabled({ timeout: 60_000 })
   await dialog.getByRole('button', { name: /^Exporter…/ }).click()
   await expect.poll(() => existsSync(join(exportDir, 'Démonstration du produit.mp4'))).toBe(true)
   await dialog.getByRole('button', { name: 'Fermer' }).click()

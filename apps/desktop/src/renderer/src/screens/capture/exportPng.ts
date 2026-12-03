@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { Annotation, CaptureDto } from '../../../../shared/capture'
 import { api } from '../../api'
 import { AnnotationSvg } from './AnnotationSvg'
-import { brandBandHeight, drawBrandBand } from './brandBand'
+import { drawBrandBand, layoutBrandBand } from './brandBand'
 
 const dataUrls = new Map<string, Promise<string>>()
 
@@ -55,14 +55,14 @@ export async function renderCapturePng(
     const scale = maxWidth ? Math.min(1, maxWidth / capture.width) : 1
     const width = Math.max(1, Math.round(capture.width * scale))
     const height = Math.max(1, Math.round(capture.height * scale))
-    const band = branded ? brandBandHeight(width) : 0
+    const band = branded ? await layoutBrandBand(width) : null
     const canvas = document.createElement('canvas')
     canvas.width = width
-    canvas.height = height + band
+    canvas.height = height + (band?.height ?? 0)
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Canevas indisponible')
     ctx.drawImage(img, 0, 0, width, height)
-    if (branded) await drawBrandBand(ctx, 0, height, width, band)
+    if (band) drawBrandBand(ctx, height, band)
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
     if (!blob) throw new Error('Export impossible')
     return blob.arrayBuffer()

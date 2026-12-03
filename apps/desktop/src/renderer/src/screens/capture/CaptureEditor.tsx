@@ -152,9 +152,9 @@ function Editor({ dto }: { dto: CaptureDto }) {
     const t = setTimeout(() => {
       void (async () => {
         try {
-          const preview = await renderCapturePng(dto, annotations, { maxWidth: PREVIEW_WIDTH }).catch(
-            () => undefined,
-          )
+          const preview = await renderCapturePng(dto, annotations, {
+            maxWidth: PREVIEW_WIDTH,
+          }).catch(() => undefined)
           await api('captures.save', dto.id, { annotations, preview })
         } catch (err) {
           toast(errorMessage(err))

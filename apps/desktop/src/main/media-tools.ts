@@ -37,6 +37,12 @@ export async function probeMedia(file: string) {
   return { dimensions: parseDimensions(stderr), durationMs: parseDurationMs(stderr) }
 }
 
+/** Dimensions et présence d'une piste son, en une seule lecture (partage). */
+export async function probeShareInput(file: string) {
+  const { stderr } = await run(['-hide_banner', '-i', file])
+  return { dimensions: parseDimensions(stderr), hasAudio: hasAudioStream(stderr) }
+}
+
 export async function probeAudio(file: string) {
   const { stderr } = await run(['-hide_banner', '-i', file])
   return { hasAudio: hasAudioStream(stderr) }

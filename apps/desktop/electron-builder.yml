@@ -26,6 +26,9 @@ asarUnpack:
 extraResources:
   - from: build/licences
     to: licences
+  # Mention « Créé par Sargo Digital » des vidéos partagées (scripts/marque.mjs), lue par ffmpeg.
+  - from: resources/marque
+    to: marque
 win:
   target:
     - target: nsis

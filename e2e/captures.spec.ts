@@ -170,7 +170,11 @@ test('exporter en PNG, copier, puis retrouver et supprimer dans la bibliothèque
   const exported = readdirSync(exportDir)
   expect(exported).toEqual([expect.stringMatching(/^Capture du .*\.png$/)])
   const file = join(exportDir, exported[0]!)
-  expect(pngSize(file)).toEqual({ width: 640, height: 420 })
+  // Bandeau « Créé par Sargo Digital » ajouté sous l'image (640 × 420 à l'origine).
+  const size = pngSize(file)
+  expect(size.width).toBe(640)
+  expect(size.height).toBeGreaterThan(440)
+  expect(size.height).toBeLessThan(480)
   // Les annotations sont dans l'image : elle diffère de la capture d'origine.
   const original = readFileSync(join(capturesDir, readdirSync(capturesDir)[0]!))
   expect(readFileSync(file).equals(original)).toBe(false)
@@ -184,7 +188,7 @@ test('exporter en PNG, copier, puis retrouver et supprimer dans la bibliothèque
     const view = new DataView(b.buffer)
     return { width: view.getUint32(16), height: view.getUint32(20) }
   })
-  expect(copied).toEqual({ width: 640, height: 420 })
+  expect(copied).toEqual(size)
 
   await main.getByRole('link', { name: 'Retour à la bibliothèque' }).click()
   await expect(main.getByRole('heading', { level: 1, name: 'Captures d’écran' })).toBeVisible()
