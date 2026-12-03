@@ -196,6 +196,123 @@ test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () =>
   )
 })
 
+/** Une image décodée de la vidéo (RGB 8 bits) à l'instant `seconds`. */
+function frameAt(file: string, seconds: number) {
+  const info = probe(file).info
+  const [, w, h] = /, (\d{2,5})x(\d{2,5})/.exec(info) ?? []
+  const width = Number(w)
+  const height = Number(h)
+  const res = spawnSync(
+    ffmpeg,
+    [
+      '-v',
+      'error',
+      '-ss',
+      String(seconds),
+      '-i',
+      file,
+      '-frames:v',
+      '1',
+      '-f',
+      'rawvideo',
+      '-pix_fmt',
+      'rgb24',
+      '-',
+    ],
+    { maxBuffer: 64 * 1024 * 1024 },
+  )
+  const data = res.stdout
+  return {
+    width,
+    height,
+    at(x: number, y: number): [number, number, number] {
+      const i = (Math.round(y) * width + Math.round(x)) * 3
+      return [data[i]!, data[i + 1]!, data[i + 2]!]
+    },
+  }
+}
+
+/** Rond de la bulle à l'écran (fenêtre moins la marge des ombres et le sélecteur de taille). */
+async function bubbleOnScreen() {
+  return app.evaluate(({ BrowserWindow, screen }) => {
+    const win = BrowserWindow.getAllWindows().find((w) =>
+      w.webContents.getURL().endsWith('#/enregistreur/bulle'),
+    )!
+    const b = win.getBounds()
+    const display = screen.getDisplayMatching(b).bounds
+    const size = b.width - 48
+    return { x: b.x + 24, y: b.y + 24 + 44, size, display }
+  })
+}
+
+test('la caméra est incrustée par la composition, sans les boutons de la bulle', async () => {
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  const countdown = await windowFor('/enregistreur/compte-a-rebours')
+  await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
+  const controls = await windowFor('/enregistreur/controles')
+  const bar = controls.getByRole('toolbar', { name: 'Contrôles d’enregistrement' })
+  const bubble = await windowFor('/enregistreur/bulle')
+  // Sous Linux, la protection contre la capture est sans effet : la fenêtre de la bulle est
+  // vidée, seule la composition peut montrer la caméra dans la vidéo.
+  await bubble.addStyleTag({
+    content:
+      '*{background:transparent!important;box-shadow:none!important} video{visibility:hidden!important}',
+  })
+  await expect(bubble.locator('video')).toHaveJSProperty('readyState', 4)
+  await controls.waitForTimeout(2500)
+  const before = await bubbleOnScreen()
+
+  await bubble.evaluate(() => window.sargo.window.moveBy(240, -160))
+  await expect.poll(async () => (await bubbleOnScreen()).x).toBe(before.x + 240)
+  await controls.waitForTimeout(2500)
+  const after = await bubbleOnScreen()
+  await bar.getByRole('button', { name: 'Arrêter et terminer' }).click()
+
+  const ready = await windowFor('/enregistreur/pret')
+  await expect(ready.getByRole('heading', { name: 'Votre vidéo est prête' })).toBeVisible({
+    timeout: 60_000,
+  })
+  const file = join(videosDir, mp4Files().sort().at(-1)!)
+
+  const check = (seconds: number, b: typeof before, other: typeof before) => {
+    const frame = frameAt(file, seconds)
+    const sx = frame.width / b.display.width
+    const sy = frame.height / b.display.height
+    const cx = (b.x - b.display.x + b.size / 2) * sx
+    const cy = (b.y - b.display.y + b.size / 2) * sy
+    const r = (b.size / 2) * sx
+    // Anneau blanc autour de la caméra, caméra (image factice de Chromium, non noire) au centre.
+    expect(Math.min(...frame.at(cx, cy - r - 2 * sx))).toBeGreaterThan(200)
+    expect(Math.max(...frame.at(cx, cy))).toBeGreaterThan(40)
+    // Hors de la bulle (et à l'ancienne place de la bulle) : l'écran, sans anneau blanc.
+    expect(Math.min(...frame.at(cx, cy - r - 12 * sx))).toBeLessThan(200)
+    const ox = (other.x - other.display.x + other.size / 2) * sx
+    const oy = (other.y - other.display.y - 2) * sy
+    expect(Math.min(...frame.at(ox, oy))).toBeLessThan(200)
+  }
+  check(1.5, before, after)
+  check(4.2, after, before)
+  if (process.env['SARGO_E2E_APERCU']) {
+    spawnSync(ffmpeg, [
+      '-y',
+      '-v',
+      'error',
+      '-ss',
+      '4.2',
+      '-i',
+      file,
+      '-frames:v',
+      '1',
+      process.env['SARGO_E2E_APERCU'],
+    ])
+  }
+
+  await ready.getByRole('button', { name: 'Refaire un enregistrement' }).click()
+  await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
+  rmSync(file)
+})
+
 test('annuler et supprimer : aucun fichier conservé', async () => {
   const launcher = await windowFor('/lanceur')
   await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()

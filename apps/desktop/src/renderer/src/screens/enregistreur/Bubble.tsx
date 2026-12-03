@@ -7,7 +7,10 @@ import s from './Enregistreur.module.css'
 
 const SIZES: BubbleSize[] = ['S', 'M', 'L']
 
-/** Écran 2 — bulle caméra (filmée avec l'écran), déplaçable et redimensionnable. */
+/**
+ * Écran 2 — bulle caméra, déplaçable et redimensionnable. Protégée de la capture : la caméra
+ * est incrustée dans la vidéo par le compositeur (capture/compositor.ts) à la même place.
+ */
 export function Bubble() {
   const state = useRecorder()
   const api = window.sargo

@@ -114,3 +114,16 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - **Application** : bas de la barre latérale et onglet « À propos » des Réglages ; le lien s'ouvre dans le navigateur.
 - **Vidéos partagées** (« Partager », deux qualités) : filigrane en bas à droite pendant toute la vidéo, puis carton de fin de 3 s (fond encre, mention, invitation, adresse). ffmpeg incruste deux images, `resources/marque/filigrane.png` et `carton.png`, produites par `node apps/desktop/scripts/marque.mjs` et versionnées. Les deux qualités sont donc toujours réencodées ; le cache est invalidé par `BRAND_REVISION` (`main/share.ts`) si la mention change. Les vidéos de la bibliothèque ne sont pas modifiées.
 - **Captures copiées ou téléchargées** : bandeau encre sous l'image (une ou deux lignes selon la largeur). L'aperçu dans l'éditeur reste sans bandeau.
+
+## 3 décembre 2026 — Composition de l'image enregistrée (lot 1 de l'enregistreur)
+
+**Contexte :** l'enregistreur doit reprendre les fonctions de l'enregistreur de référence fourni par Sargo Digital (modes, bulle caméra réglable, fonds, notes, clics, son de l'ordinateur), en cinq lots. Ce premier lot pose le socle.
+
+**Réalisé :**
+- En mode écran + caméra, l'image enregistrée est **composée** dans la fenêtre cachée de capture : l'écran, puis la bulle caméra (rond, anneau blanc, ombre, miroir). Le dessin se fait dans un worker (`capture/compositor.worker.ts`) à 30 images/s, à partir des pistes lues image par image (`MediaStreamTrackProcessor`). L'image composée forme une piste (`MediaStreamTrackGenerator`) enregistrée comme avant (WebM, puis MP4).
+- La fenêtre de la bulle n'est plus filmée (`setContentProtection`). Le processus principal transmet sa position au compositeur à chaque déplacement ou changement de taille, en fractions de l'écran filmé. Ses boutons (S, M, L) n'apparaissent plus dans la vidéo.
+- Une fenêtre enregistrée a aussi sa bulle caméra, à la même place relative que sur l'écran.
+- Caméra indisponible : l'écran est enregistré sans bulle.
+- Les modes écran seul et caméra seule restent un flux brut, sans composition.
+
+**À noter :** la protection contre la capture demande macOS ou Windows 10 2004 et plus. Si un système filmait quand même la fenêtre de la bulle, celle-ci serait recouverte par la bulle composée, dessinée exactement au même endroit. Sous Linux, la protection n'existe pas (le test E2E vide la fenêtre de la bulle pour vérifier la composition seule).

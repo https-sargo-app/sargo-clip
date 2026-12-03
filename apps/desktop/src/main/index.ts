@@ -33,6 +33,12 @@ import type {
 import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
 import { captureShortcut, recordShortcut } from '../shared/shortcuts'
 import { captureTitle, cropRect } from '../shared/capture'
+import {
+  EMPTY_LAYOUT,
+  normalizeRect,
+  ringFraction,
+  type CompositionLayout,
+} from '../shared/composition'
 import { CaptureStore } from './captures'
 import type { ApiOperation } from '../shared/api-ops'
 import type { ShareQuality, ShareResult } from '../shared/share'
@@ -43,7 +49,14 @@ import { appOperations } from './app-api'
 import { ChunkWriter } from './chunk-writer'
 import { transcode } from './ffmpeg'
 import { newId, recordingBaseName } from './files'
-import { bubbleBounds, centered, controlsBounds, launcherBounds, SHADOW_PAD } from './layout'
+import {
+  bubbleBounds,
+  bubbleFace,
+  centered,
+  controlsBounds,
+  launcherBounds,
+  SHADOW_PAD,
+} from './layout'
 import { Library, LibraryError } from './library'
 import { fileResponse, MEDIA_SCHEME } from './media-protocol'
 import { extractAudio, makeThumbnail, probeAudio, probeMedia, waveform } from './media-tools'
@@ -181,7 +194,16 @@ function main() {
     trash: (path) => shell.trashItem(path),
     onChange: () => windows.broadcast('library:changed'),
   })
-  settings.onChange((next) => windows.broadcast('settings:changed', next))
+  /** Effet miroir de la bulle, appliqué aussi à la bulle composée dans la vidéo. */
+  let mirrorCamera = false
+  void settings.get().then((s) => (mirrorCamera = s.mirrorCamera))
+  settings.onChange((next) => {
+    windows.broadcast('settings:changed', next)
+    if (next.mirrorCamera !== mirrorCamera) {
+      mirrorCamera = next.mirrorCamera
+      sendLayout()
+    }
+  })
 
   // ——— Mises à jour (GitHub Releases) : application installée seulement ———
   const updatable =
@@ -380,6 +402,46 @@ function main() {
     return win ? win.getBounds() : null
   }
 
+  /** Ordre à la fenêtre de capture (mis en file tant qu'elle n'écoute pas encore). */
+  function sendToCapture(command: CaptureCommand) {
+    if (command.type === 'prepare') {
+      ensureCaptureWindow()
+      command = { ...command, layout: compositionLayout() }
+    }
+    if (!windows.get('capture')) return
+    if (captureQueue) captureQueue.push(command)
+    else windows.send('capture', 'capture:command', command)
+  }
+
+  /**
+   * Bulle caméra dans l'image : position du rond de la bulle (fenêtre protégée de la
+   * capture), en fractions de l'écran enregistré.
+   */
+  function compositionLayout(): CompositionLayout {
+    const bubble = bubbleRect()
+    if (!bubble) return EMPTY_LAYOUT
+    const face = bubbleFace(bubble)
+    const rect = normalizeRect(face, displayById(controller.targetDisplayId).bounds)
+    if (!rect) return EMPTY_LAYOUT
+    return {
+      bubble: { rect, mirror: mirrorCamera, shape: 'circle', ring: ringFraction(face.width) },
+    }
+  }
+
+  function sendLayout() {
+    if (windows.get('capture')) sendToCapture({ type: 'layout', layout: compositionLayout() })
+  }
+
+  /** Déplacement de la bulle : au plus une mise à jour par image (30 i/s). */
+  let layoutTimer: ReturnType<typeof setTimeout> | null = null
+  function scheduleLayout() {
+    if (layoutTimer) return
+    layoutTimer = setTimeout(() => {
+      layoutTimer = null
+      sendLayout()
+    }, 33)
+  }
+
   // ——— Enregistrement ———
   const controller: RecorderController = new RecorderController({
     now: () => Date.now(),
@@ -401,12 +463,7 @@ function main() {
       const s = await settings.get()
       return { countdown: s.countdown, maxHeight: qualityMaxHeight(s.quality) }
     },
-    capture(command) {
-      if (command.type === 'prepare') ensureCaptureWindow()
-      if (!windows.get('capture')) return
-      if (captureQueue) captureQueue.push(command)
-      else windows.send('capture', 'capture:command', command)
-    },
+    capture: sendToCapture,
     ui: {
       showLauncher,
       hideLauncher: () => windows.get('launcher')?.hide(),
@@ -420,11 +477,9 @@ function main() {
         const win = windows.createFloating(
           'bubble',
           bubbleBounds(display.workArea, BUBBLE_PX[size]),
-          {
-            captureVisible: true,
-          },
         )
         showWhenReady(win, { focus: false })
+        sendLayout()
       },
       resizeBubble(size) {
         const win = windows.get('bubble')
@@ -434,6 +489,7 @@ function main() {
         const next = bubbleBounds({ x: 0, y: 0, width: 0, height: 0 }, px)
         // Garde le coin inférieur gauche en place (la bulle a pu être déplacée).
         win.setBounds({ x, y: y + height - next.height, width: next.width, height: next.height })
+        sendLayout()
         const controls = windows.get('controls')
         if (controls) {
           const display = displayById(controller.targetDisplayId)
@@ -454,7 +510,10 @@ function main() {
         )
         showWhenReady(win, { focus: false })
       },
-      hideRecordingUi: () => windows.close('countdown', 'controls', 'bubble'),
+      hideRecordingUi() {
+        windows.close('countdown', 'controls', 'bubble')
+        sendLayout()
+      },
       showReady() {
         const display = displayById(controller.targetDisplayId)
         const win = windows.create('ready', {
@@ -842,6 +901,7 @@ function main() {
     if (!win || !Number.isFinite(dx) || !Number.isFinite(dy)) return
     const [x, y] = win.getPosition()
     win.setPosition(Math.round(x! + dx), Math.round(y! + dy))
+    scheduleLayout()
   })
 
   onCapture('capture:listening', () => {

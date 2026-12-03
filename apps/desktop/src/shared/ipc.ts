@@ -2,6 +2,7 @@
  * Contrat IPC typé entre `main` et les fenêtres (exposé par `preload` via contextBridge).
  * Chaque canal est déclaré ici une seule fois.
  */
+import type { CompositionLayout } from './composition'
 import type { ApiOperation, ApiOperations, ApiResult } from './api-ops'
 import type { ImportResult } from './library'
 import type { TranscriptionStatus } from './transcript'
@@ -46,7 +47,10 @@ export type CaptureCommand =
       sourceId: string | null
       /** Hauteur maximale de l'image (qualité choisie dans les Réglages). */
       maxHeight?: number
+      /** Mise en page initiale de la composition (bulle caméra). */
+      layout?: CompositionLayout
     }
+  | { type: 'layout'; layout: CompositionLayout }
   | { type: 'start' }
   | { type: 'pause' }
   | { type: 'resume' }
