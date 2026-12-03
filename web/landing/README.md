@@ -1,0 +1,53 @@
+# Landing page de Sargo Clip
+
+Site statique de téléchargement (`design/landing/Landing.dc.html`) : HTML, CSS et un petit module
+TypeScript, construits par Vite. Aucun framework, aucun service en ligne : les polices (Inter, Space
+Grotesk, JetBrains Mono) sont servies par le site lui-même.
+
+| Page                                | Contenu                                                   |
+| ----------------------------------- | --------------------------------------------------------- |
+| `index.html`                        | Landing, formulaire et téléchargement                     |
+| `politique-de-confidentialite.html` | Politique de confidentialité                              |
+| `mentions-legales.html`             | Mentions légales (bloc « À compléter par Sargo Digital ») |
+
+## Développer et construire
+
+```sh
+pnpm --filter @sargo/landing dev       # http://localhost:5183
+pnpm --filter @sargo/landing build     # → web/landing/dist
+pnpm --filter @sargo/landing preview   # sert dist/ sur http://localhost:5182
+```
+
+Tests (Playwright, projet `landing` : construit puis sert le site) :
+
+```sh
+npx playwright test --project landing
+```
+
+## Réglages
+
+- **Liens de téléchargement** : `src/config.ts`, seul endroit où figurent les adresses
+  (GitHub Releases, `latest`, installateurs `Sargo-Clip-Setup.exe` et `Sargo-Clip.dmg`). Les pages
+  HTML y font référence par `__RELEASES_URL__`, `__REPO_URL__` et `__ISSUES_URL__`, remplacés au
+  build.
+- **Formulaire** : variable `VITE_LEAD_ENDPOINT`, lue au moment du build (voir `.env.example`).
+  - vide (par défaut) : le formulaire est vérifié dans le navigateur, puis le téléchargement
+    démarre ; rien n'est envoyé ni enregistré ;
+  - renseignée : les coordonnées partent en `POST` JSON
+    (`prenom`, `nom`, `email`, `entreprise`, `telephone`, `consentement`, `systeme`) vers cette
+    adresse, puis le téléchargement démarre, même si l'envoi échoue (délai maximal 2,5 s). L'outil
+    doit accepter les requêtes du domaine du site (CORS).
+
+  ```sh
+  VITE_LEAD_ENDPOINT=https://exemple.fr/leads pnpm --filter @sargo/landing build
+  ```
+
+- **Pages légales** : avant la mise en ligne, compléter le bloc « À compléter par Sargo Digital »
+  de `mentions-legales.html` et la durée de conservation dans `politique-de-confidentialite.html`.
+
+## Mettre en ligne
+
+`dist/` est un site statique autonome, construit avec des chemins relatifs (`base: './'`) : il se
+dépose tel quel sur n'importe quel hébergeur statique (serveur web classique, GitHub Pages,
+Netlify, Cloudflare Pages, stockage objet…), à la racine d'un domaine ou dans un sous-dossier.
+Aucune règle de réécriture n'est nécessaire.
