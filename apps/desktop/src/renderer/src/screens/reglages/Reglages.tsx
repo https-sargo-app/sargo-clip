@@ -174,6 +174,10 @@ export function Reglages() {
                   <KbdCombo keys={window.sargo?.shortcuts.record.keys ?? []} />
                 </div>
                 <div className={s.keyRow}>
+                  <span>Capture d’écran</span>
+                  <KbdCombo keys={window.sargo?.shortcuts.capture.keys ?? []} />
+                </div>
+                <div className={s.keyRow}>
                   <span>Rechercher</span>
                   <KbdCombo keys={[modKey(), 'K']} />
                 </div>
