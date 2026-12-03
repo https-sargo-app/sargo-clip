@@ -4,6 +4,7 @@
     "sidebar-border": "#EDEDED",
     "thumb": "#F2F2F2",
     "silhouette": "#8A8A8A",
-    "on-ink-danger": "#FCA5A5"
+    "on-ink-danger": "#FCA5A5",
+    "warning-dot": "#D97706"
   }
 }

@@ -1,0 +1,46 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--sc-radius-card);
+  background: var(--sc-color-surface-muted);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sc-color-text-muted);
+}
+.title {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sc-color-ink);
+}
+.progress {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--sc-color-text-subtle);
+}
+.bar {
+  height: 4px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-border);
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: var(--sc-color-ink);
+  transition: width 0.3s ease;
+}
+.error {
+  color: var(--sc-color-danger);
+}

@@ -5,6 +5,7 @@ import {
   dialog,
   globalShortcut,
   ipcMain,
+  net,
   clipboard,
   ClipboardItem,
   Menu,
@@ -19,7 +20,8 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
-import { copyFile, rm } from 'node:fs/promises'
+import { copyFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { IpcChannel, IpcInvokeContract, IpcSendChannel, IpcSendContract } from '../shared/ipc'
 import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
@@ -33,7 +35,14 @@ import { newId, recordingBaseName } from './files'
 import { bubbleBounds, centered, controlsBounds, launcherBounds, SHADOW_PAD } from './layout'
 import { Library, LibraryError } from './library'
 import { fileResponse, MEDIA_SCHEME } from './media-protocol'
-import { makeThumbnail, probeMedia } from './media-tools'
+import { extractAudio, makeThumbnail, probeAudio, probeMedia, waveform } from './media-tools'
+import { mediaOperations, srtFor } from './media-api'
+import { MontageService } from './montage'
+import { TranscriptionService, type ModelProvider } from './transcription'
+import { TranscriptStore } from './transcripts'
+import { FakeEngine, WorkerEngine } from './whisper/engine'
+import { manifestSize, ModelStore, WHISPER_SMALL } from './whisper/model'
+import { planSegments } from '../shared/transcript'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import { RecorderController } from './recorder-controller'
 import { toCaptureSources } from './sources'
@@ -78,17 +87,70 @@ function main() {
     dataPath: join(userData, 'bibliotheque.json'),
     videosDir: recordingsDir,
     thumbsDir: join(userData, 'miniatures'),
+    originalsDir: join(userData, 'originaux'),
     probe: probeMedia,
     thumbnail: makeThumbnail,
     reveal: (path) => shell.showItemInFolder(path),
     onChange: () => windows.broadcast('library:changed'),
-    onErased: (id) => void shares.remove(id),
+    onErased: (id) => {
+      void shares.remove(id)
+      void transcripts.remove(id)
+    },
+    onDuplicated: async (from, to) => {
+      const info = await library.editInfo(from)
+      const doc = await transcripts.get(from)
+      await transcripts.copy(
+        from,
+        to,
+        info.edit ? planSegments(info.edit, doc?.tracks ?? {}) : null,
+      )
+    },
   })
+  const transcripts = new TranscriptStore(join(userData, 'transcriptions'))
+
+  // ——— Transcription locale (Whisper, modèle téléchargé une seule fois) ———
+  const e2eTranscript = process.env['SARGO_E2E'] ? process.env['SARGO_E2E_TRANSCRIPT'] : undefined
+  const modelStore = new ModelStore(join(userData, 'modeles'), (url, init) =>
+    net.fetch(url, { ...init, bypassCustomProtocolHandlers: true }),
+  )
+  const model: ModelProvider = e2eTranscript
+    ? fakeModel(process.env['SARGO_E2E_MODEL_READY'] === '1')
+    : {
+        total: manifestSize(WHISPER_SMALL),
+        modelName: WHISPER_SMALL.id,
+        isReady: () => modelStore.isReady(),
+        download: (onProgress, signal) => modelStore.download(onProgress, signal),
+      }
+  const engine = e2eTranscript
+    ? new FakeEngine(e2eTranscript)
+    : new WorkerEngine(join(__dirname, 'whisper-worker.js'), () => modelStore.dir)
+  const transcription = new TranscriptionService({
+    model,
+    engine,
+    transcripts,
+    source: async (id) => ({ path: (await library.editInfo(id)).sourcePath }),
+    extractAudio,
+    setCaptions: (id, has) => library.setCaptions(id, has),
+    tmpDir: join(tmpdir(), 'sargo-clip'),
+    broadcast: (status) => windows.broadcast('transcription:status', status),
+  })
+  const montage = new MontageService({
+    library,
+    transcripts,
+    probe: probeAudio,
+    onProgress: (id, ratio) => windows.broadcast('montage:progress', id, ratio),
+  })
+  const mediaOps = mediaOperations({ library, transcripts, transcription, montage, waveform })
   const shares = new ShareService(join(userData, 'partage'))
   const settings = new SettingsStore(userData)
   protocol.handle(MEDIA_SCHEME, async (req) => {
     const url = new URL(req.url)
-    const path = await library.resolveMedia(url.hostname, url.pathname.slice(1))
+    const rest = url.pathname.slice(1)
+    const [id = '', track = ''] = rest.split('/').map(decodeURIComponent)
+    const path =
+      url.hostname === 'source'
+        ? await library.resolveSource(id, track)
+        : await library.resolveMedia(url.hostname, rest)
     if (!path) return new Response('Introuvable', { status: 404 })
     return fileResponse(path, req.headers.get('range')).catch(
       () => new Response('Introuvable', { status: 404 }),
@@ -297,6 +359,9 @@ function main() {
     removeFile: (path) => rm(path, { force: true }),
     async saveRecording(rec) {
       await library.addRecording(rec)
+      // Sous-titres automatiques dès que le modèle est installé.
+      if (await transcription.modelReady())
+        void transcription.start(rec.id).catch((err: unknown) => console.error(err))
     },
   })
 
@@ -358,8 +423,8 @@ function main() {
   })
   handle('window:openLauncher', () => showLauncher())
   handle('api:call', async (_e, op, args) => {
-    const fn = library.operations[op as ApiOperation] as
-      ((...a: unknown[]) => Promise<unknown>) | undefined
+    const ops = { ...library.operations, ...mediaOps }
+    const fn = ops[op as ApiOperation] as ((...a: unknown[]) => Promise<unknown>) | undefined
     if (!fn) {
       return {
         ok: false,
@@ -503,6 +568,32 @@ function main() {
     return folder
   }
   handle('share:chooseFolder', (event) => chooseShareFolder(event))
+  handle('captions:exportSrt', async (event, id) => {
+    try {
+      const { title, srt } = await srtFor(library, transcripts, id)
+      const fileName = `${title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 150) || 'Sous-titres'}.srt`
+      let target: string | undefined
+      if (e2eSaveDir) target = await uniqueTarget(e2eSaveDir, fileName)
+      else {
+        const owner = BrowserWindow.fromWebContents(event.sender)
+        const options: Electron.SaveDialogOptions = {
+          title: 'Exporter les sous-titres',
+          defaultPath: join(app.getPath('downloads'), fileName),
+          filters: [{ name: 'Sous-titres SubRip', extensions: ['srt'] }],
+        }
+        const res = owner
+          ? await dialog.showSaveDialog(owner, options)
+          : await dialog.showSaveDialog(options)
+        target = res.canceled ? undefined : res.filePath
+      }
+      if (!target) return { ok: false, reason: 'cancelled' }
+      // BOM UTF-8 : accents corrects dans les lecteurs et logiciels de montage sous Windows.
+      await writeFile(target, '\uFEFF' + srt.replace(/\n/g, '\r\n'), 'utf8')
+      return { ok: true, path: target }
+    } catch (err) {
+      return fail(err)
+    }
+  })
   handle('share:toFolder', async (event, id, quality) => {
     try {
       const { shareFolder } = await settings.get()
@@ -609,4 +700,23 @@ function main() {
   app.on('window-all-closed', () => undefined)
 
   showLauncher()
+}
+
+/** Modèle factice des tests de bout en bout : « téléchargement » d'une seconde. */
+function fakeModel(ready: boolean): ModelProvider {
+  let ok = ready
+  return {
+    total: manifestSize(WHISPER_SMALL),
+    modelName: 'test',
+    isReady: async () => ok,
+    async download(onProgress, signal) {
+      const total = manifestSize(WHISPER_SMALL)
+      for (let i = 1; i <= 4; i++) {
+        await new Promise((r) => setTimeout(r, 250))
+        if (signal.aborted) throw new Error('annulé')
+        onProgress((total * i) / 4, total)
+      }
+      ok = true
+    },
+  }
 }

@@ -39,3 +39,24 @@
 - Les fichiers partagés portent le titre de la vidéo (« Démonstration du produit (720p).mp4 »).
 
 **Non retenu pour l'instant :** intégration directe avec Google Drive ou OneDrive (lien automatique) ; page de partage HTML autonome (à envisager avec l'étape 4, sous-titres et chapitres).
+
+## 2 décembre 2026 — Étape 4 : sous-titres, montage et recherche, avec un modèle local
+
+**Décidé par Sargo Digital :**
+- Transcription par **Whisper exécuté sur l'ordinateur** (question ouverte n° 1 tranchée). Le modèle est **téléchargé une seule fois**, avec l'accord de l'utilisateur, puis tout fonctionne hors connexion. Les vidéos ne sont jamais envoyées en ligne.
+- **Résumé, chapitres et assistant IA : reportés** (ils demanderaient un grand modèle de langue local ou une clé d'API).
+
+**Réalisé :**
+- Modèle : `whisper-small` d'OpenAI (licence MIT), export ONNX quantifié avec horodatage des mots (`onnx-community/whisper-small_timestamped`, révision figée), ≈ 250 Mo. Téléchargement reprenable, empreintes SHA-256 vérifiées, rangé dans le profil (`modeles/`). Seul appel réseau de l'application, et uniquement sur action de l'utilisateur (« Activer la transcription »).
+- Moteur : transformers.js + ONNX Runtime dans un processus séparé (`utilityProcess`), arrêté après une minute d'inactivité. Langue détectée automatiquement ou choisie. Ordre de grandeur sur un processeur à 4 cœurs : une vidéo de 6 min 30 transcrite en 5 à 6 minutes.
+- Transcription lancée automatiquement après chaque enregistrement une fois le modèle installé, ou à la demande (« Générer les sous-titres »).
+- **Sous-titres (écran 4)** : correction ligne par ligne, scinder, supprimer, ajouter, rechercher et remplacer, six styles, position, taille, caractères par ligne, enregistrement automatique, export **.srt** (UTF-8). Bouton CC dans le lecteur.
+- **Mots parasites et silences** (page vidéo et écran 5) : « euh », « hum », « bah »… et pauses de plus d'une seconde coupés de la vidéo.
+- **Montage (écran 5)** : « Couper et assembler » (scinder, supprimer, rogner aux poignées, ajouter un clip de la bibliothèque, annuler / rétablir) et « Par la transcription » (supprimer un mot coupe la vidéo). Aperçu sans rendu, puis rendu ffmpeg à l'enregistrement. **La vidéo d'origine est gardée** : « Revenir à l'original » reste possible après coup. Les sous-titres suivent le montage.
+- **Recherche globale (écran 10, ⌘K / Ctrl+K)** : titres, dossiers et texte prononcé, extrait surligné et horodaté, ⌘↵ ouvre la vidéo au moment trouvé.
+
+**Adapté ou non retenu (application locale) :**
+- Écran 4 : onglet « Langues » (traduction) et option « Incruster » (sous-titres gravés dans l'image) non réalisés.
+- Écran 10 : filtre « Personnes » et portée « Dans : espace » retirés (pas de comptes ni d'espaces) ; le champ « Coller un lien Sargo Clip » du dialogue « Ajouter un clip » devient une recherche dans la bibliothèque.
+- Le champ de recherche de l'en-tête ouvre désormais la recherche ⌘K.
+

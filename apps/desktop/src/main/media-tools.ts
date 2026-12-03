@@ -37,6 +37,11 @@ export async function probeMedia(file: string) {
   return { dimensions: parseDimensions(stderr), durationMs: parseDurationMs(stderr) }
 }
 
+export async function probeAudio(file: string) {
+  const { stderr } = await run(['-hide_banner', '-i', file])
+  return { hasAudio: hasAudioStream(stderr) }
+}
+
 /** Miniature JPEG de 640 px de large, prise à une seconde (ou au milieu des vidéos courtes). */
 export async function makeThumbnail(file: string, out: string, durationMs: number): Promise<void> {
   const at = Math.max(0, Math.min(1, durationMs / 2000))
@@ -56,4 +61,85 @@ export async function makeThumbnail(file: string, out: string, durationMs: numbe
     out,
   ])
   if (code !== 0) throw new Error(`Miniature impossible : ${stderr.trim().split('\n').pop()}`)
+}
+
+/** La sortie de ffmpeg mentionne-t-elle un flux audio ? */
+export const hasAudioStream = (ffmpegOutput: string) =>
+  /Stream #\d+:\d+.*: Audio:/.test(ffmpegOutput)
+
+export class NoAudioError extends Error {
+  constructor() {
+    super('Cette vidéo n’a pas de son.')
+  }
+}
+
+/** Son de la vidéo en flottants 32 bits, 16 kHz, mono (entrée de Whisper). */
+export async function extractAudio(file: string, out: string): Promise<void> {
+  const { code, stderr } = await run([
+    '-hide_banner',
+    '-nostdin',
+    '-y',
+    '-i',
+    file,
+    '-map',
+    '0:a:0?',
+    '-vn',
+    '-ac',
+    '1',
+    '-ar',
+    '16000',
+    '-f',
+    'f32le',
+    out,
+  ])
+  if (!hasAudioStream(stderr)) throw new NoAudioError()
+  if (code !== 0)
+    throw new Error(`Extraction du son impossible : ${stderr.trim().split('\n').pop()}`)
+}
+
+/** Volume crête de `buckets` tranches égales (0 à 1), pour dessiner la piste audio. */
+export function waveform(
+  file: string,
+  buckets: number,
+  binary = ffmpegBinary(),
+): Promise<number[]> {
+  return new Promise((resolve, reject) => {
+    const rate = 2000
+    const child = spawn(
+      binary,
+      [
+        '-hide_banner',
+        '-nostdin',
+        '-i',
+        file,
+        '-map',
+        '0:a:0?',
+        '-vn',
+        '-ac',
+        '1',
+        '-ar',
+        String(rate),
+        '-f',
+        's16le',
+        'pipe:1',
+      ],
+      { windowsHide: true },
+    )
+    const parts: Buffer[] = []
+    child.stdout.on('data', (d: Buffer) => parts.push(d))
+    child.stderr.resume()
+    child.on('error', reject)
+    child.on('close', () => {
+      const buf = Buffer.concat(parts)
+      const n = Math.floor(buf.length / 2)
+      const out = new Array<number>(buckets).fill(0)
+      if (!n) return resolve(out)
+      for (let i = 0; i < n; i++) {
+        const b = Math.min(buckets - 1, Math.floor((i / n) * buckets))
+        const v = Math.abs(buf.readInt16LE(i * 2)) / 32768
+        if (v > out[b]!) out[b] = v
+      }
+      resolve(out.map((v) => Math.round(v * 1000) / 1000))
+    })
+  })
 }

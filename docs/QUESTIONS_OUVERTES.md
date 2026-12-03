@@ -3,7 +3,7 @@
 Claude Code doit demander la décision avant d'implémenter ces points.
 
 ## Technique
-1. **Transcription et IA** : service externe (API) ou modèle local (ex. Whisper exécuté sur la machine) ? Coût, confidentialité, langues. *Application 100 % locale (2 déc. 2026) : modèle local ou clé d'API fournie par l'utilisateur.*
+1. ~~**Transcription et IA**~~ — *Décidé le 2 déc. 2026 : Whisper exécuté sur l'ordinateur, modèle téléchargé une fois ; résumé, chapitres et assistant IA reportés (voir `docs/DECISIONS.md`).*
 2. ~~**Hébergement**~~ — *Décidé le 2 déc. 2026 : sans objet, application 100 % locale (voir `docs/DECISIONS.md`).*
 3. ~~**Comptes**~~ — *Décidé le 2 déc. 2026 : pas de comptes (application locale).*
 4. **Code de signature** : certificats Windows et compte développeur Apple à fournir.

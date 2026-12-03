@@ -1,0 +1,54 @@
+/* Dialogue d'accord pour le modèle de transcription (style de « Partager la vidéo », Video.dc.html) */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sc-color-text-muted);
+}
+.points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.points li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.points svg {
+  margin-top: 2px;
+  color: var(--sc-color-ink);
+}
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sc-color-text-subtle);
+}
+.bar {
+  height: 4px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-border);
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: var(--sc-color-ink);
+  transition: width 0.3s ease;
+}
+.error {
+  padding: 10px 12px;
+  border-radius: var(--sc-radius-field);
+  background: var(--sc-color-surface-subtle);
+  box-shadow: inset 0 0 0 1px var(--sc-color-border-soft);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sc-color-danger);
+}

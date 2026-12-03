@@ -4,6 +4,7 @@
  */
 import type { ApiOperation, ApiOperations, ApiResult } from './api-ops'
 import type { ImportResult } from './library'
+import type { TranscriptionStatus } from './transcript'
 import type { ShareFile, ShareInfo, ShareQuality, ShareResult } from './share'
 import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
 import type {
@@ -76,6 +77,8 @@ export interface IpcInvokeContract {
   'share:export': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
   'share:toFolder': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
   'share:chooseFolder': { args: []; result: string | null }
+  /** Écran 4 : « Exporter .srt » (boîte d'enregistrement du système). */
+  'captions:exportSrt': { args: [videoId: string]; result: ShareResult }
   /** Ouvre la fenêtre principale sur une route (`/video/…`, `/bibliotheque`…). */
   'window:openRoute': { args: [route: string]; result: void }
   /** Ouvre le lanceur (bouton « Enregistrer une vidéo »). */
@@ -102,6 +105,9 @@ export interface IpcEventContract {
   'library:changed': []
   'share:progress': [videoId: string, quality: ShareQuality, ratio: number]
   'app:navigate': [route: string]
+  'transcription:status': [status: TranscriptionStatus]
+  /** Avancement du rendu d'un montage (null : terminé). */
+  'montage:progress': [videoId: string, ratio: number | null]
 }
 
 export type IpcChannel = keyof IpcInvokeContract
@@ -162,6 +168,11 @@ export interface SargoApi {
     toFolder(videoId: string, quality: ShareQuality): Promise<ShareResult>
     chooseFolder(): Promise<string | null>
     startDrag(videoId: string, quality: ShareQuality): void
+  }
+  media: {
+    onTranscription(listener: (status: TranscriptionStatus) => void): Unsubscribe
+    onMontageProgress(listener: (videoId: string, ratio: number | null) => void): Unsubscribe
+    exportSrt(videoId: string): Promise<ShareResult>
   }
   onNavigate(listener: (route: string) => void): Unsubscribe
   window: {

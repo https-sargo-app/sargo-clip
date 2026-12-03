@@ -8,16 +8,25 @@ directories:
 files:
   - out/**
   - package.json
+  # Transcription (étape 4) : seul ONNX Runtime pour Node sert ; la version Web n'est pas utilisée.
+  - '!**/node_modules/onnxruntime-web/**'
 asarUnpack:
   - '**/node_modules/ffmpeg-static/**'
+  # Bibliothèques natives d'ONNX Runtime : chargées hors de l'archive asar.
+  - '**/node_modules/onnxruntime-node/**'
 win:
   target: nsis
+  # Binaires ONNX Runtime des autres systèmes retirés (≈ 150 Mo).
+  files:
+    - '!**/node_modules/onnxruntime-node/bin/*/{darwin,linux}/**'
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   artifactName: Sargo-Clip-${version}-Setup.${ext}
 mac:
   target: dmg
+  files:
+    - '!**/node_modules/onnxruntime-node/bin/*/{win32,linux}/**'
   category: public.app-category.productivity
   hardenedRuntime: true
   entitlements: build/entitlements.mac.plist
@@ -27,6 +36,9 @@ mac:
   extendInfo:
     NSCameraUsageDescription: Sargo Clip utilise la caméra pour vous filmer pendant l’enregistrement.
     NSMicrophoneUsageDescription: Sargo Clip utilise le micro pour enregistrer votre voix.
+linux:
+  files:
+    - '!**/node_modules/onnxruntime-node/bin/*/{win32,darwin}/**'
 dmg:
   artifactName: Sargo-Clip-${version}.${ext}
 publish: null

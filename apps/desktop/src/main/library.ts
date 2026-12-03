@@ -1,10 +1,11 @@
-import { access, copyFile, mkdir, rm, stat } from 'node:fs/promises'
-import { basename, extname, join } from 'node:path'
-import type { ApiOperation, ApiOperations } from '../shared/api-ops'
+import { access, copyFile, mkdir, rename, rm, stat } from 'node:fs/promises'
+import { basename, dirname, extname, join } from 'node:path'
+import type { LibraryOperations } from '../shared/api-ops'
 import type { FolderDto, ImportResult, VideoDto, VideoListQuery } from '../shared/library'
 import { IMPORT_TYPES } from '../shared/library'
 import type { LocalRecording } from '../shared/recorder'
 import { recordingTitle } from '../shared/titles'
+import type { EditPlan } from '../shared/transcript'
 import { newId, readJson, writeJson } from './files'
 
 /** Durée de conservation dans la corbeille (CAHIER_DES_CHARGES.md §3). */
@@ -26,6 +27,14 @@ export interface VideoRecord {
   updatedAt: string
   archivedAt: string | null
   trashedAt: string | null
+  /** Sous-titres disponibles (transcription terminée). */
+  hasCaptions?: boolean
+  /** Montage appliqué (écran 5) ; le fichier d'origine est gardé dans `originalPath`. */
+  edit?: EditPlan | null
+  originalPath?: string | null
+  originalDurationMs?: number | null
+  /** Copies internes des vidéos ajoutées au montage, par piste. */
+  clipFiles?: Record<string, string>
 }
 
 interface FolderRecord {
@@ -69,6 +78,8 @@ export interface LibraryDeps {
   videosDir: string
   /** Dossier des miniatures. */
   thumbsDir: string
+  /** Fichiers d'origine des vidéos montées (« Revenir à l'original »). */
+  originalsDir: string
   probe(
     path: string,
   ): Promise<{ durationMs: number | null; dimensions: { width: number; height: number } | null }>
@@ -79,6 +90,8 @@ export interface LibraryDeps {
   onChange?: () => void
   /** Appelé quand une vidéo est effacée définitivement (nettoyage des copies de partage). */
   onErased?: (id: string) => void
+  /** Appelé après « Dupliquer » (copie de la transcription). */
+  onDuplicated?: (fromId: string, toId: string) => Promise<void>
 }
 
 /**
@@ -136,6 +149,8 @@ export class Library {
       trashedAt: v.trashedAt,
       videoUrl: `sargo-media://video/${v.id}`,
       thumbnailUrl: v.thumbPath ? `sargo-media://thumb/${v.id}?v=${version}` : null,
+      hasCaptions: !!v.hasCaptions,
+      edited: !!v.edit,
     }
   }
 
@@ -172,6 +187,13 @@ export class Library {
     }
   }
 
+  /** Vidéos actives (recherche globale). */
+  async activeVideos(): Promise<VideoDto[]> {
+    await this.ready
+    const active = this.data.videos.filter((v) => !v.archivedAt && !v.trashedAt)
+    return (await this.present(sortByDate(active))).map((v) => this.toDto(v))
+  }
+
   async ids(): Promise<Set<string>> {
     await this.ready
     return new Set(this.data.videos.map((v) => v.id))
@@ -185,6 +207,18 @@ export class Library {
     if (kind === 'video') return v.filePath
     if (kind === 'thumb') return v.thumbPath
     return null
+  }
+
+  /**
+   * Fichier source d'une piste du montage (`sargo-media://source/<id>/<piste>`) : l'original
+   * pour `self`, la copie interne pour un clip ajouté. Sert à l'aperçu de l'écran 5.
+   */
+  async resolveSource(id: string, track: string): Promise<string | null> {
+    await this.ready
+    const v = this.data.videos.find((x) => x.id === id)
+    if (!v) return null
+    if (track === 'self') return v.originalPath ?? v.filePath
+    return v.clipFiles?.[track] ?? null
   }
 
   async recent(limit: number): Promise<VideoDto[]> {
@@ -205,6 +239,105 @@ export class Library {
       createdAt: v.createdAt,
       durationMs: v.durationMs,
     }))
+  }
+
+  // ——— Transcription et montage (étape 4) ———
+
+  /** Fichiers et montage d'une vidéo. */
+  async editInfo(id: string) {
+    await this.ready
+    const v = this.find(id)
+    return {
+      id: v.id,
+      title: v.title,
+      filePath: v.filePath,
+      /** Fichier à transcrire et à monter : l'original s'il existe. */
+      sourcePath: v.originalPath ?? v.filePath,
+      sourceDurationMs: v.originalDurationMs ?? v.durationMs,
+      durationMs: v.durationMs,
+      width: v.width,
+      height: v.height,
+      edit: v.edit ?? null,
+      clipFiles: { ...(v.clipFiles ?? {}) },
+    }
+  }
+
+  async setCaptions(id: string, has: boolean) {
+    await this.ready
+    if (!!this.data.videos.find((v) => v.id === id)?.hasCaptions === has) return
+    await this.mutate((d) => {
+      const v = d.videos.find((x) => x.id === id)
+      if (v) v.hasCaptions = has
+    })
+  }
+
+  /** Dossier interne d'une vidéo montée (original et clips ajoutés). */
+  originalsFor(id: string) {
+    return join(this.deps.originalsDir, id)
+  }
+
+  async addClipFile(id: string, track: string, path: string) {
+    await this.mutate((d) => {
+      const v = d.videos.find((x) => x.id === id)
+      if (!v) throw notFound()
+      v.clipFiles = { ...(v.clipFiles ?? {}), [track]: path }
+    })
+  }
+
+  /**
+   * Remplace le fichier de la vidéo par le montage rendu (`rendered`, dans le même dossier).
+   * Au premier montage, le fichier d'origine est mis de côté pour « Revenir à l'original ».
+   */
+  async applyEdit(id: string, plan: EditPlan, rendered: string): Promise<VideoDto> {
+    await this.ready
+    const v = this.find(id)
+    if (!v.originalPath) {
+      const original = join(this.originalsFor(id), `original${extname(v.filePath) || '.mp4'}`)
+      await moveFile(v.filePath, original)
+      await this.mutate(() => {
+        v.originalPath = original
+        v.originalDurationMs = v.durationMs
+      })
+    } else await rm(v.filePath, { force: true })
+    await moveFile(rendered, v.filePath)
+    return this.refreshFile(id, { edit: plan })
+  }
+
+  /** « Revenir à l'original » : remet le fichier d'origine en place et oublie le montage. */
+  async revertEdit(id: string): Promise<VideoDto> {
+    await this.ready
+    const v = this.find(id)
+    if (!v.originalPath) return this.toDto(v)
+    await rm(v.filePath, { force: true })
+    await moveFile(v.originalPath, v.filePath)
+    await rm(this.originalsFor(id), { recursive: true, force: true })
+    return this.refreshFile(id, {
+      edit: null,
+      originalPath: null,
+      originalDurationMs: null,
+      clipFiles: {},
+    })
+  }
+
+  /** Relit durée, taille, dimensions et miniature après un changement de fichier. */
+  private async refreshFile(id: string, patch: Partial<VideoRecord>): Promise<VideoDto> {
+    const v = this.find(id)
+    const fresh = await this.describe(v.filePath, {
+      id,
+      title: v.title,
+      createdAt: v.createdAt,
+    })
+    return this.mutate(() => {
+      Object.assign(v, patch, {
+        durationMs: fresh.durationMs,
+        sizeBytes: fresh.sizeBytes,
+        width: fresh.width,
+        height: fresh.height,
+        thumbPath: fresh.thumbPath,
+        updatedAt: this.now().toISOString(),
+      })
+      return this.toDto(v)
+    })
   }
 
   // ——— Ajout ———
@@ -304,6 +437,7 @@ export class Library {
     const v = this.find(id)
     await rm(v.filePath, { force: true })
     if (v.thumbPath) await rm(v.thumbPath, { force: true })
+    await rm(join(this.deps.originalsDir, id), { recursive: true, force: true })
     await this.mutate((d) => {
       d.videos = d.videos.filter((x) => x.id !== id)
       d.history = d.history.filter((h) => h.videoId !== id)
@@ -332,7 +466,9 @@ export class Library {
   // ——— Opérations exposées aux fenêtres ———
 
   readonly operations: {
-    [K in ApiOperation]: (...args: ApiOperations[K]['args']) => Promise<ApiOperations[K]['result']>
+    [K in keyof LibraryOperations]: (
+      ...args: LibraryOperations[K]['args']
+    ) => Promise<LibraryOperations[K]['result']>
   } = {
     'videos.list': async (query: VideoListQuery) => {
       await this.ready
@@ -423,7 +559,13 @@ export class Library {
         updatedAt: now,
         archivedAt: null,
         trashedAt: null,
+        // La copie est une vidéo à part entière : son montage est figé.
+        edit: null,
+        originalPath: null,
+        originalDurationMs: null,
+        clipFiles: {},
       }
+      await this.deps.onDuplicated?.(v.id, copyId)
       await this.mutate((d) => {
         d.videos.unshift(copy)
       })
@@ -546,5 +688,17 @@ async function uniquePath(dir: string, base: string, ext: string): Promise<strin
       () => false,
     )
     if (!taken) return candidate
+  }
+}
+
+/** Déplace un fichier, y compris d'un disque à l'autre. */
+export async function moveFile(from: string, to: string) {
+  await mkdir(dirname(to), { recursive: true })
+  try {
+    await rename(from, to)
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EXDEV') throw err
+    await copyFile(from, to)
+    await rm(from, { force: true })
   }
 }

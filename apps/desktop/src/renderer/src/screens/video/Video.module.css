@@ -49,9 +49,14 @@
   line-height: 16px;
   color: var(--sc-color-text-subtle);
 }
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
 .main {
-  max-width: 1120px;
-  margin: 0 auto;
+  flex: 999 1 560px;
+  min-width: 0;
   padding: 8px 32px 48px;
   display: flex;
   flex-direction: column;
@@ -177,6 +182,9 @@
 .pc:hover {
   background: rgba(255, 255, 255, 0.12);
 }
+.pc[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.18);
+}
 .pc:focus-visible,
 .bigPlay:focus-visible {
   outline-color: var(--sc-color-surface);
@@ -212,4 +220,168 @@
   gap: 10px;
   color: var(--sc-color-surface);
   font-size: 14px;
+}
+
+/* Panneau à onglets (Video.dc.html, aside) */
+.aside {
+  flex: 1 1 384px;
+  max-width: 100%;
+  border-left: 1px solid var(--sc-color-border-soft);
+  background: var(--sc-color-surface);
+  display: flex;
+  flex-direction: column;
+}
+.tabs {
+  gap: 18px;
+  padding: 0 12px 0 20px;
+  overflow-x: auto;
+  align-items: center;
+}
+.panelEdit {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.panelTranscript {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.toolCard {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.toolRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toolLabel {
+  flex: 1;
+}
+.count {
+  color: var(--sc-color-text-subtle);
+}
+.linksCard {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+.linksLabel {
+  padding: 10px 10px 6px;
+  font: 500 12px/16px var(--sc-font-family);
+  color: var(--sc-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.menuRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--sc-radius-field);
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  color: var(--sc-color-ink);
+  font: 400 14px/20px var(--sc-font-family);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.menuRow:hover {
+  background: var(--sc-color-surface-muted);
+  color: var(--sc-color-ink);
+}
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sc-radius-field);
+  background: var(--sc-color-surface-muted);
+  color: var(--sc-color-text-strong);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rowTitle {
+  font-weight: 500;
+}
+.rowHelp {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sc-color-text-subtle);
+}
+.chevron {
+  color: var(--sc-color-text-disabled);
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--sc-radius-card);
+  background: var(--sc-color-surface-muted);
+}
+.bannerText {
+  flex: 1;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.chap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--sc-radius-md);
+  background: transparent;
+  font: 400 14px/22px var(--sc-font-family);
+  color: var(--sc-color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.chap:hover {
+  background: var(--sc-color-surface-muted);
+}
+.chap[aria-current='true'] {
+  background: var(--sc-color-surface-chip);
+}
+.chapTime {
+  flex: none;
+  width: 40px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.busy {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sc-color-text-subtle);
 }

@@ -31,6 +31,32 @@
   flex: 1 1 auto;
   max-width: 640px;
   margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-surface-muted);
+  color: var(--sc-color-text-subtle);
+  font: 400 14px/20px var(--sc-font-family);
+  text-align: left;
+  cursor: text;
+  transition: border-color 0.12s ease;
+}
+.search:hover {
+  border-color: var(--sc-color-border);
+}
+.searchText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.searchKeys {
+  margin-left: auto;
 }
 .avatarButton {
   border: 0;
