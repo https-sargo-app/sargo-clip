@@ -1,6 +1,7 @@
 import { Button, Chip, Dialog, IconCheck, IconFolder, KbdCombo, Seg, Switch, Tabs } from '@sargo/ui'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { BRAND_CREDIT, BRAND_CTA, DOWNLOAD_URL } from '../../../../shared/brand'
 import { LANGUAGES } from '../../../../shared/transcript'
 import {
   formatBytes,
@@ -458,6 +459,12 @@ function AboutSections() {
             <span className="sc-num">Version {about.data?.version ?? '…'}</span>
             <span className={s.help}>
               Application libre et gratuite, publiée par Sargo Digital sous licence Apache 2.0.
+            </span>
+            <span className={s.help}>
+              {BRAND_CREDIT} ·{' '}
+              <a href={DOWNLOAD_URL} target="_blank" rel="noreferrer" className={s.link}>
+                {BRAND_CTA}
+              </a>
             </span>
           </span>
         </div>

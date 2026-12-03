@@ -20,7 +20,7 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
-import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type {
@@ -57,7 +57,13 @@ import { planSegments } from '../shared/transcript'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import { RecorderController } from './recorder-controller'
 import { toCaptureSources } from './sources'
-import { clipboardFileFormat, osClipboardType, ShareService, uniqueTarget } from './share'
+import {
+  brandedTranscoder,
+  clipboardFileFormat,
+  osClipboardType,
+  ShareService,
+  uniqueTarget,
+} from './share'
 import { RecordingsStore, SettingsStore, SetupStore } from './stores'
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
@@ -154,7 +160,17 @@ function main() {
     onProgress: (id, ratio) => windows.broadcast('montage:progress', id, ratio),
   })
   const mediaOps = mediaOperations({ library, transcripts, transcription, montage, waveform })
-  const shares = new ShareService(join(userData, 'partage'))
+  // Mention « Créé par Sargo Digital » incrustée dans les vidéos partagées (scripts/marque.mjs).
+  const brandDir = app.isPackaged
+    ? join(process.resourcesPath, 'marque')
+    : join(app.getAppPath(), 'resources', 'marque')
+  const shares = new ShareService(
+    join(userData, 'partage'),
+    brandedTranscoder({
+      watermark: join(brandDir, 'filigrane.png'),
+      endCard: join(brandDir, 'carton.png'),
+    }),
+  )
   const settings = new SettingsStore(userData)
   // ——— Captures d'écran (écran 13) ———
   const captures = new CaptureStore({
@@ -661,14 +677,16 @@ function main() {
 
   handle('share:info', async (_e, id) => {
     const src = await library.shareSource(id)
-    const [original, optimized, prefs] = await Promise.all([
-      shares.prepare(src, 'original'),
+    const [original, optimized, prefs, source] = await Promise.all([
+      shares.peek(src, 'original'),
       shares.peek(src, 'optimized'),
       settings.get(),
+      stat(src.filePath),
     ])
     return {
       original,
       optimized,
+      sourceBytes: source.size,
       shareFolder: prefs.shareFolder,
       systemShare: process.platform === 'darwin',
     }
@@ -787,7 +805,8 @@ function main() {
     void (async () => {
       const src = await library.shareSource(id)
       // Le glisser-déposer doit démarrer tout de suite : uniquement un fichier déjà prêt.
-      const file = (await shares.peek(src, q)) ?? (await shares.prepare(src, 'original'))
+      const file = await shares.peek(src, q)
+      if (!file) return
       const thumb = src.thumbPath ? nativeImage.createFromPath(src.thumbPath) : null
       const icon =
         thumb && !thumb.isEmpty()

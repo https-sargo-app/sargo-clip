@@ -13,6 +13,7 @@ import {
   SidebarNav,
 } from '@sargo/ui'
 import { Outlet, useLocation } from 'react-router-dom'
+import { BRAND_CREDIT, BRAND_CTA, DOWNLOAD_URL } from '../../../../shared/brand'
 import { api } from '../../api'
 import { modKey, openSearch } from '../../components/SearchDialog'
 import { routes } from '../../routes'
@@ -82,6 +83,12 @@ export function Shell() {
             </Button>
           </div>
         )}
+        <p className={s.credit}>
+          <span>{BRAND_CREDIT}</span>
+          <a href={DOWNLOAD_URL} target="_blank" rel="noreferrer" className={s.creditLink}>
+            {BRAND_CTA}
+          </a>
+        </p>
       </Sidebar>
 
       <button
