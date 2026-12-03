@@ -6,10 +6,11 @@
 #   publication du brouillon.
 # - Étiquette : git tag v1.0.1 && git push origin v1.0.1 (doit correspondre à package.json).
 #
-# Le workflow crée une version en brouillon et y dépose les installateurs Windows, macOS et
-# Linux, les fichiers latest*.yml des mises à jour et le code source de FFmpeg (GPL). Relire le
-# brouillon sur GitHub puis cliquer sur « Publish release » : la landing page et les mises à
-# jour automatiques pointent alors vers cette version.
+# Les installateurs Windows, macOS et Linux sont compilés en parallèle, puis déposés ensemble,
+# avec les fichiers latest*.yml des mises à jour et le code source de FFmpeg (GPL), dans un seul
+# brouillon de version (notes : .github/notes-de-version.md). Relire le brouillon sur GitHub
+# puis cliquer sur « Publish release », sans le supprimer ni en créer un autre : la landing page
+# et les mises à jour automatiques pointent alors vers cette version.
 #
 # Pour une nouvelle version : changer "version" dans apps/desktop/package.json, fusionner sur
 # main, puis relancer. Une version déjà publiée n'est jamais reconstruite.
@@ -35,12 +36,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  draft:
-    name: Brouillon de la version
+  version:
+    name: Version à publier
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.version.outputs.tag }}
-      build: ${{ steps.release.outputs.build }}
+      build: ${{ steps.published.outputs.build }}
     steps:
       - uses: actions/checkout@v4
       - name: Lire la version de l'application
@@ -56,33 +57,28 @@ jobs:
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - name: Créer le brouillon (une seule fois, avant les compilations en parallèle)
-        id: release
+      - name: Vérifier qu'elle n'est pas déjà publiée
+        id: published
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          draft=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null || echo absent)
-          if [ "$draft" = "false" ]; then
-            # Déjà publiée (c'est aussi le cas quand la publication du brouillon crée l'étiquette).
+          published=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            -q "[.[] | select(.tag_name == \"$TAG\" and (.draft | not))] | length" | awk '{s+=$1} END {print s+0}')
+          if [ "${published:-0}" != "0" ]; then
+            # C'est aussi le cas quand la publication du brouillon crée l'étiquette.
             echo "La version $TAG est déjà publiée : rien à construire. Pour une nouvelle version, changer la version dans apps/desktop/package.json."
             echo "build=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$draft" = "true" ]; then
-            gh release edit "$TAG" --target "$GITHUB_SHA"
           else
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Sargo Clip ${TAG#v}" \
-              --notes "Installateurs : Sargo-Clip-Setup.exe (Windows), Sargo-Clip.dmg (macOS, Apple Silicon), Sargo-Clip.AppImage (Linux). Code source de FFmpeg (GPL v3) : ffmpeg-*.tar.xz."
+            echo "build=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "build=true" >> "$GITHUB_OUTPUT"
 
   build:
     name: Installateur ${{ matrix.name }}
-    needs: draft
-    if: needs.draft.outputs.build == 'true'
+    needs: version
+    if: needs.version.outputs.build == 'true'
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - name: Windows
@@ -110,10 +106,9 @@ jobs:
         run: pnpm --filter "@sargo/desktop..." build
       - name: Rassembler les licences
         run: pnpm --filter @sargo/desktop licences
-      - name: Construire et déposer l'installateur
+      - name: Construire l'installateur
         working-directory: apps/desktop
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Noms intermédiaires : une variable CSC_LINK vide est prise pour un chemin de
           # certificat et fait échouer electron-builder. Exportées seulement si définies.
           SIGN_LINK: ${{ matrix.name == 'Windows' && secrets.WIN_CSC_LINK || matrix.name == 'macOS' && secrets.MAC_CSC_LINK || '' }}
@@ -131,18 +126,54 @@ jobs:
           if [ -n "$NOTARY_ID" ] && [ -n "$NOTARY_PASSWORD" ] && [ -n "$NOTARY_TEAM" ]; then
             export APPLE_ID="$NOTARY_ID" APPLE_APP_SPECIFIC_PASSWORD="$NOTARY_PASSWORD" APPLE_TEAM_ID="$NOTARY_TEAM"
           fi
-          pnpm exec electron-builder ${{ matrix.target }} --publish always
-      - name: Déposer le code source de FFmpeg (GPL v3)
+          # Rien n'est déposé ici : le dépôt se fait en une fois, dans l'étape « publish ».
+          pnpm exec electron-builder ${{ matrix.target }} --publish never
+      - name: Télécharger le code source de FFmpeg (GPL v3)
         working-directory: apps/desktop
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.draft.outputs.tag }}
         run: |
           version=$(sed -n '1s/^FFmpeg \([0-9.]*\).*/\1/p' build/licences/FFMPEG-SOURCE.txt)
-          file="ffmpeg-$version.tar.xz"
-          if gh release view "$TAG" --json assets -q '.assets[].name' | grep -qx "$file"; then
-            echo "$file déjà déposé"
+          curl -fsSL --retry 4 -o "ffmpeg-$version.tar.xz" "https://ffmpeg.org/releases/ffmpeg-$version.tar.xz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installateur-${{ matrix.name }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            apps/desktop/release/*/Sargo-Clip*
+            apps/desktop/release/*/latest*.yml
+            apps/desktop/ffmpeg-*.tar.xz
+
+  publish:
+    name: Dépôt dans le brouillon
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: fichiers
+          pattern: installateur-*
+          merge-multiple: true
+      - name: Un seul brouillon pour la version, avec tous les fichiers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          drafts=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            -q ".[] | select(.tag_name == \"$TAG\" and .draft) | .id")
+          keep=$(echo "$drafts" | head -n1)
+          # Brouillons en double de la même version (compilations interrompues) : retirés.
+          for id in $(echo "$drafts" | tail -n +2); do
+            echo "Brouillon en double $id supprimé"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done
+          if [ -z "$keep" ]; then
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Sargo Clip ${TAG#v}" \
+              --notes-file .github/notes-de-version.md
           else
-            curl -fsSL --retry 4 -o "$file" "https://ffmpeg.org/releases/$file"
-            gh release upload "$TAG" "$file" --clobber
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$keep" -f target_commitish="$GITHUB_SHA" \
+              -f name="Sargo Clip ${TAG#v}" -F body=@.github/notes-de-version.md > /dev/null
           fi
+          find fichiers -type f | sort
+          find fichiers -type f -print0 | xargs -0 gh release upload "$TAG" --clobber
+          echo "Brouillon prêt : $(gh release view "$TAG" --json url -q .url)"
