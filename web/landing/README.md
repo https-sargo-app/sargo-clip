@@ -42,12 +42,22 @@ npx playwright test --project landing
   VITE_LEAD_ENDPOINT=https://exemple.fr/leads pnpm --filter @sargo/landing build
   ```
 
-- **Pages légales** : avant la mise en ligne, compléter le bloc « À compléter par Sargo Digital »
-  de `mentions-legales.html` et la durée de conservation dans `politique-de-confidentialite.html`.
+- **Pages légales** : compléter le bloc « À compléter par Sargo Digital » de
+  `mentions-legales.html` et la durée de conservation dans `politique-de-confidentialite.html`.
+  Avec `VITE_PAGES_LEGALES=0`, le site est construit sans ces deux pages et sans aucun lien vers
+  elles (éléments marqués `data-legal` : colonne « Légal » et lien « Contact » du pied de page,
+  lien sous le formulaire). C'est le cas de la version en ligne tant que les textes manquent.
 
 ## Mettre en ligne
 
-`dist/` est un site statique autonome, construit avec des chemins relatifs (`base: './'`) : il se
-dépose tel quel sur n'importe quel hébergeur statique (serveur web classique, GitHub Pages,
-Netlify, Cloudflare Pages, stockage objet…), à la racine d'un domaine ou dans un sous-dossier.
-Aucune règle de réécriture n'est nécessaire.
+En ligne sur **GitHub Pages** : https://https-sargo-app.github.io/sargo-clip/. Le workflow
+`.github/workflows/landing.yml` reconstruit et publie le site à chaque modification de
+`web/landing` fusionnée sur `main` (ou par Actions › Landing page › Run workflow). Réglages par
+variables du dépôt (Settings › Secrets and variables › Actions › Variables) :
+
+- `LEAD_ENDPOINT` : adresse du formulaire (vide : rien n'est envoyé) ;
+- `LANDING_PAGES_LEGALES` : `1` pour publier les pages légales (par défaut `0`).
+
+Ailleurs : `dist/` est un site statique autonome, construit avec des chemins relatifs
+(`base: './'`) ; il se dépose tel quel sur n'importe quel hébergeur statique, à la racine d'un
+domaine ou dans un sous-dossier, sans règle de réécriture.

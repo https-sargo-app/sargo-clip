@@ -1,0 +1,60 @@
+# Mise en ligne de la landing page (web/landing) sur GitHub Pages, à chaque modification
+# fusionnée sur main, ou à la demande (Actions › Landing page › Run workflow).
+# Adresse : https://https-sargo-app.github.io/sargo-clip/
+#
+# À faire une fois : Settings › Pages › Build and deployment › Source : « GitHub Actions ».
+#
+# Variables du dépôt (Settings › Secrets and variables › Actions › Variables), facultatives :
+#   LEAD_ENDPOINT         adresse qui reçoit le formulaire (question n° 6) ; vide : rien n'est envoyé
+#   LANDING_PAGES_LEGALES 1 pour publier les mentions légales et la politique de confidentialité,
+#                         une fois leurs textes complétés (question n° 7). Par défaut : 0.
+name: Landing page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/landing/**'
+      - '.github/workflows/landing.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Construire
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Construire la landing
+        env:
+          VITE_LEAD_ENDPOINT: ${{ vars.LEAD_ENDPOINT }}
+          VITE_PAGES_LEGALES: ${{ vars.LANDING_PAGES_LEGALES || '0' }}
+        run: pnpm --filter @sargo/landing build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/landing/dist
+
+  deploy:
+    name: Mettre en ligne
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
