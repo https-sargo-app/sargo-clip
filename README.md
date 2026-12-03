@@ -41,8 +41,18 @@ pnpm install
 pnpm dev            # application de bureau (barre des menus / zone de notification + lanceur)
 pnpm catalogue      # catalogue des composants dans le navigateur (http://localhost:5180)
 pnpm check          # tokens, formatage, lint, types, tests unitaires
-pnpm e2e            # Playwright : catalogue (navigateur) + application Electron
+pnpm e2e            # Playwright : catalogue, landing (navigateur) + application Electron
 ```
+
+Installateurs (sur le système visé ; sans signature si les variables `CSC_LINK`… ne sont pas définies) :
+
+```bash
+pnpm --filter @sargo/desktop package:win     # release/<version>/Sargo-Clip-Setup.exe
+pnpm --filter @sargo/desktop package:mac     # Sargo-Clip.dmg (+ .zip pour les mises à jour)
+pnpm --filter @sargo/desktop package:linux   # Sargo-Clip.AppImage
+```
+
+Publication : changer `version` dans `apps/desktop/package.json`, puis pousser l'étiquette `v<version>` ; `.github/workflows/release.yml` crée un brouillon de version GitHub avec les trois installateurs, à relire puis publier.
 
 Transcription réelle (lente, à la demande) : le test `e2e/whisper-reel.spec.ts` transcrit une vidéo parlée de plus de 6 minutes avec le vrai modèle.
 
@@ -51,17 +61,17 @@ SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav
 ```
 
 - Application **100 % locale** : aucun serveur ni compte. Les vidéos sont enregistrées dans `Vidéos/Sargo Clip` (MP4 H.264/AAC) ; l'index de la bibliothèque, les miniatures et les réglages sont dans le profil de l'application.
-- Raccourci global : ⌥⇧R (macOS) / Ctrl+Maj+R (Windows). Recherche : ⌘K / Ctrl+K.
-- Transcription : modèle Whisper small (≈ 250 Mo) téléchargé une fois avec l'accord de l'utilisateur, puis exécuté sur l'ordinateur ; c'est le seul accès réseau de l'application.
+- Raccourcis globaux : ⌥⇧R (macOS) / Ctrl+Maj+R (Windows) pour enregistrer, ⌥⇧S / Ctrl+Maj+S pour une capture d'écran. Recherche : ⌘K / Ctrl+K.
+- Transcription : modèle Whisper small (≈ 250 Mo) téléchargé une fois avec l'accord de l'utilisateur, puis exécuté sur l'ordinateur ; c'est, avec la vérification des mises à jour (GitHub Releases, désactivable dans les Réglages), le seul accès réseau de l'application.
 - Au premier lancement, Electron télécharge son binaire (le paquet `electron` n'a plus de script d'installation).
 - Sous Linux sans écran, préfixer `pnpm e2e` par `xvfb-run -a`.
 - `design/tokens.json` est la source des couleurs, rayons, hauteurs et ombres : `pnpm tokens` régénère `packages/ui/src/tokens.css`. Les valeurs présentes dans les maquettes mais absentes de `tokens.json` sont isolées dans `packages/ui/tokens.extra.json`.
 
-| Dossier        | Rôle                                                                                                                                                                                                                                                                        | État                                        |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue                                                                                                                   | Étape 0 ✔                                   |
-| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15), partage local (copier, glisser, export, 720p, dossier synchronisé), sous-titres (4), montage (5), recherche ⌘K (10) | Étapes 1–4 — à valider sur Windows et macOS |
-| `web/landing`  | Landing page                                                                                                                                                                                                                                                                | Socle — étape 5                             |
+| Dossier        | Rôle                                                                                                                                                                                                                                                                                      | État                                        |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue                                                                                                                                 | Étape 0 ✔                                   |
+| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15), partage local, sous-titres (4), montage (5), recherche ⌘K (10), réglages (9), captures annotées (13), mises à jour, installateurs | Étapes 1–5 — à valider sur Windows et macOS |
+| `web/landing`  | Landing page de téléchargement, mentions légales, politique de confidentialité                                                                                                                                                                                                            | Étape 5 — textes légaux à compléter         |
 
 ## Licence
 

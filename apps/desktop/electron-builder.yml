@@ -1,4 +1,7 @@
-# Packaging (étape 5). La signature dépend de la question ouverte n° 4 (certificats).
+# Packaging (étape 5). Les installateurs sont publiés dans les GitHub Releases du dépôt
+# (décision Q5) par .github/workflows/release.yml. Signature et notarisation : variables
+# d'environnement fournies par les secrets GitHub (question ouverte n° 4) ; sans elles,
+# les installateurs sont produits sans signature.
 appId: app.sargo.clip
 productName: Sargo Clip
 copyright: © Sargo Digital
@@ -14,31 +17,63 @@ asarUnpack:
   - '**/node_modules/ffmpeg-static/**'
   # Bibliothèques natives d'ONNX Runtime : chargées hors de l'archive asar.
   - '**/node_modules/onnxruntime-node/**'
+  # sharp (chargé par transformers.js) : sa bibliothèque libvips doit être hors de l'archive,
+  # sinon transformers.js ne se charge pas et la transcription échoue.
+  - '**/node_modules/sharp/**'
+  - '**/node_modules/@img/**'
+# Licences jointes (scripts/licences.mjs), ouvertes depuis Réglages › À propos.
+extraResources:
+  - from: build/licences
+    to: licences
 win:
-  target: nsis
+  target:
+    - target: nsis
+      arch: x64
   # Binaires ONNX Runtime des autres systèmes retirés (≈ 150 Mo).
   files:
     - '!**/node_modules/onnxruntime-node/bin/*/{darwin,linux}/**'
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  artifactName: Sargo-Clip-${version}-Setup.${ext}
+  # Nom sans numéro de version : la landing page pointe vers releases/latest/download/…
+  artifactName: Sargo-Clip-Setup.${ext}
 mac:
-  target: dmg
+  # Apple Silicon. Le .zip sert aux mises à jour automatiques (electron-updater).
+  target:
+    - target: dmg
+      arch: arm64
+    - target: zip
+      arch: arm64
   files:
     - '!**/node_modules/onnxruntime-node/bin/*/{win32,linux}/**'
+  # Nom du .zip ; le .dmg a le sien (section dmg).
+  artifactName: Sargo-Clip-mac.${ext}
   category: public.app-category.productivity
   hardenedRuntime: true
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
-  # Notarisation activée à l'étape 5, quand le compte développeur Apple sera fourni.
-  notarize: false
+  # Notarisation : faite seulement si APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD et APPLE_TEAM_ID
+  # sont définis (secrets GitHub).
   extendInfo:
     NSCameraUsageDescription: Sargo Clip utilise la caméra pour vous filmer pendant l’enregistrement.
     NSMicrophoneUsageDescription: Sargo Clip utilise le micro pour enregistrer votre voix.
+dmg:
+  artifactName: Sargo-Clip.${ext}
 linux:
+  executableName: sargo-clip
+  syncDesktopName: true
+  target:
+    - target: AppImage
+      arch: x64
+  category: AudioVideo
   files:
     - '!**/node_modules/onnxruntime-node/bin/*/{win32,darwin}/**'
-dmg:
-  artifactName: Sargo-Clip-${version}.${ext}
-publish: null
+appImage:
+  artifactName: Sargo-Clip.${ext}
+# Mises à jour : electron-updater lit latest.yml / latest-mac.yml / latest-linux.yml de la
+# dernière version publiée. Le workflow crée une version en brouillon, publiée à la main.
+publish:
+  provider: github
+  owner: https-sargo-app
+  repo: sargo-clip
+  releaseType: draft

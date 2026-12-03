@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/**
+ * Rassemble les licences jointes à l'installateur (dossier `licences/` des ressources,
+ * ouvert par Réglages › À propos › « Licences ») :
+ * - LICENSE et NOTICE de Sargo Clip, docs/LICENCES-TIERS.md ;
+ * - la licence GPL de FFmpeg et l'offre de code source ;
+ * - les avis tiers d'ONNX Runtime ;
+ * - le texte de licence de chaque dépendance npm de production.
+ *
+ * Usage : node scripts/licences.mjs (depuis apps/desktop). Sortie : build/licences/.
+ */
+import { execFileSync } from 'node:child_process'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join, resolve } from 'node:path'
+
+const app = resolve(import.meta.dirname, '..')
+const root = resolve(app, '..', '..')
+const out = join(app, 'build', 'licences')
+const require = createRequire(join(app, 'package.json'))
+
+rmSync(out, { recursive: true, force: true })
+mkdirSync(out, { recursive: true })
+
+copyFileSync(join(root, 'LICENSE'), join(out, 'LICENSE.txt'))
+copyFileSync(join(root, 'NOTICE'), join(out, 'NOTICE.txt'))
+copyFileSync(join(root, 'docs', 'LICENCES-TIERS.md'), join(out, 'LICENCES-TIERS.md'))
+
+// FFmpeg (GPL v3) : licence du binaire embarqué et offre de code source.
+const ffmpegDir = dirname(require.resolve('ffmpeg-static/package.json'))
+const ffmpegPkg = JSON.parse(readFileSync(join(ffmpegDir, 'package.json'), 'utf8'))
+const ffmpegTag = ffmpegPkg['ffmpeg-static']?.['binary-release-tag'] ?? ''
+// Version réelle du binaire téléchargé pour ce système (peut différer de l'étiquette :
+// 7.0.2 sous Linux pour l'étiquette b6.1.1).
+const ffmpegBin = require('ffmpeg-static')
+const versionLine = execFileSync(ffmpegBin, ['-version'], { encoding: 'utf8' }).split('\n')[0]
+const ffmpegVersion = /^ffmpeg version n?(\d+(?:\.\d+)*)/.exec(versionLine)?.[1]
+if (!ffmpegVersion) throw new Error(`Version de FFmpeg illisible : ${versionLine}`)
+for (const f of ['ffmpeg.LICENSE', 'ffmpeg.README']) {
+  if (existsSync(join(ffmpegDir, f)))
+    copyFileSync(join(ffmpegDir, f), join(out, `FFMPEG-${f.split('.')[1]}.txt`))
+}
+writeFileSync(
+  join(out, 'FFMPEG-SOURCE.txt'),
+  `FFmpeg ${ffmpegVersion} — code source
+
+Sargo Clip embarque le programme FFmpeg ${ffmpegVersion} (paquet npm ffmpeg-static ${ffmpegPkg.version},
+version des binaires ${ffmpegTag}), distribué sous la licence GNU GPL version 3 (voir FFMPEG-LICENSE.txt).
+FFmpeg est un programme séparé, lancé par Sargo Clip en ligne de commande.
+
+Le code source correspondant est publié à côté de chaque installateur, dans la même
+version (« release ») GitHub de Sargo Clip :
+  https://github.com/https-sargo-app/sargo-clip/releases
+fichier ffmpeg-${ffmpegVersion}.tar.xz.
+
+Il est aussi disponible sur le site du projet FFmpeg :
+  https://ffmpeg.org/releases/ffmpeg-${ffmpegVersion}.tar.xz
+
+Binaire : ${versionLine}
+Origine et options de compilation : voir FFMPEG-README.txt et
+  https://github.com/eugeneware/ffmpeg-static/releases/tag/${ffmpegTag}
+`,
+)
+
+// ONNX Runtime (dépendance de transformers.js) : avis des composants tiers.
+let ortNotice = null
+try {
+  const hf = dirname(require.resolve('@huggingface/transformers/package.json'))
+  const ort = dirname(
+    createRequire(join(hf, 'package.json')).resolve('onnxruntime-node/package.json'),
+  )
+  const name = readdirSync(ort).find((f) => /^ThirdPartyNotices/i.test(f))
+  if (name) ortNotice = join(ort, name)
+} catch {
+  // Module introuvable : on renvoie vers l'avis publié par le projet.
+}
+if (ortNotice) copyFileSync(ortNotice, join(out, 'ONNXRUNTIME-ThirdPartyNotices.txt'))
+else
+  writeFileSync(
+    join(out, 'ONNXRUNTIME-ThirdPartyNotices.txt'),
+    `ONNX Runtime (MIT) — avis des composants tiers :
+  https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
+`,
+  )
+
+// Dépendances npm de production.
+const raw = execFileSync('pnpm', ['licenses', 'list', '--prod', '--json'], {
+  cwd: app,
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+})
+const byLicense = JSON.parse(raw)
+const packages = Object.values(byLicense)
+  .flat()
+  .sort((a, b) => a.name.localeCompare(b.name))
+const parts = []
+for (const p of packages) {
+  const dir = p.paths?.[0]
+  const file =
+    dir && existsSync(dir) ? readdirSync(dir).find((f) => /^(licen[cs]e|copying)/i.test(f)) : null
+  const text = file ? readFileSync(join(dir, file), 'utf8').trim() : `Licence : ${p.license}`
+  parts.push(
+    `${'='.repeat(78)}\n${p.name} ${p.versions.join(', ')} — ${p.license}\n${p.homepage ?? ''}\n${'='.repeat(78)}\n\n${text}\n`,
+  )
+}
+writeFileSync(
+  join(out, 'LICENCES-NPM.txt'),
+  `Licences des modules npm inclus dans Sargo Clip (${packages.length} modules)\n\n${parts.join('\n')}`,
+)
+console.log(`Licences rassemblées dans ${out} (${packages.length} modules npm).`)
