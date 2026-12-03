@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { Annotation, CaptureDto } from '../../../../shared/capture'
 import { api } from '../../api'
 import { AnnotationSvg } from './AnnotationSvg'
+import { brandBandHeight, drawBrandBand } from './brandBand'
 
 const dataUrls = new Map<string, Promise<string>>()
 
@@ -29,12 +30,13 @@ function imageDataUrl(id: string): Promise<string> {
 
 /**
  * Image annotée en PNG, à la taille d'origine ou réduite à `maxWidth` (aperçu de la
- * bibliothèque).
+ * bibliothèque). `branded` : bandeau « Créé par Sargo Digital » ajouté sous l'image (images
+ * copiées ou téléchargées, décision du 3 déc. 2026).
  */
 export async function renderCapturePng(
   capture: Pick<CaptureDto, 'id' | 'width' | 'height'>,
   annotations: Annotation[],
-  maxWidth?: number,
+  { maxWidth, branded = false }: { maxWidth?: number; branded?: boolean } = {},
 ): Promise<ArrayBuffer> {
   const href = await imageDataUrl(capture.id)
   const markup = renderToStaticMarkup(
@@ -51,12 +53,16 @@ export async function renderCapturePng(
     img.src = svgUrl
     await img.decode()
     const scale = maxWidth ? Math.min(1, maxWidth / capture.width) : 1
+    const width = Math.max(1, Math.round(capture.width * scale))
+    const height = Math.max(1, Math.round(capture.height * scale))
+    const band = branded ? brandBandHeight(width) : 0
     const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(capture.width * scale))
-    canvas.height = Math.max(1, Math.round(capture.height * scale))
+    canvas.width = width
+    canvas.height = height + band
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Canevas indisponible')
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    ctx.drawImage(img, 0, 0, width, height)
+    if (branded) await drawBrandBand(ctx, 0, height, width, band)
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
     if (!blob) throw new Error('Export impossible')
     return blob.arrayBuffer()

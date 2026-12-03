@@ -152,7 +152,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
     const t = setTimeout(() => {
       void (async () => {
         try {
-          const preview = await renderCapturePng(dto, annotations, PREVIEW_WIDTH).catch(
+          const preview = await renderCapturePng(dto, annotations, { maxWidth: PREVIEW_WIDTH }).catch(
             () => undefined,
           )
           await api('captures.save', dto.id, { annotations, preview })
@@ -330,7 +330,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
 
   const copyImage = async () => {
     try {
-      await window.sargo.shot.copyImage(await renderCapturePng(dto, annotations))
+      await window.sargo.shot.copyImage(await renderCapturePng(dto, annotations, { branded: true }))
       toast('Image copiée dans le presse-papiers')
     } catch (err) {
       toast(errorMessage(err))
@@ -340,7 +340,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
     try {
       const res = await window.sargo.shot.exportPng(
         dto.id,
-        await renderCapturePng(dto, annotations),
+        await renderCapturePng(dto, annotations, { branded: true }),
       )
       if (res.ok) toast('Image téléchargée')
       else if (res.reason === 'failed') toast(res.message ?? 'Le téléchargement a échoué.')
