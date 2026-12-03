@@ -30,10 +30,13 @@ npx playwright test --project landing
   (GitHub Releases, `latest`, installateurs `Sargo-Clip-Setup.exe` et `Sargo-Clip.dmg`). Les pages
   HTML y font référence par `__RELEASES_URL__`, `__REPO_URL__` et `__ISSUES_URL__`, remplacés au
   build.
-- **Formulaire** : variable `VITE_LEAD_ENDPOINT`, lue au moment du build (voir `.env.example`).
-  - vide (par défaut) : le formulaire est vérifié dans le navigateur, puis le téléchargement
-    démarre ; rien n'est envoyé ni enregistré ;
-  - renseignée : les coordonnées partent en `POST` JSON
+- **Téléchargement : direct ou avec formulaire** : variable `VITE_LEAD_ENDPOINT`, lue au moment
+  du build (voir `.env.example`).
+  - vide (par défaut, version en ligne actuelle) : **téléchargement direct**, sans formulaire ni
+    coordonnées demandées. Les variantes sont délimitées dans `index.html` par
+    `<!-- si:direct -->…<!-- /si:direct -->` et `<!-- si:formulaire -->…<!-- /si:formulaire -->` ;
+    le build ne garde que celle du mode choisi ;
+  - renseignée : **formulaire avant téléchargement**. Les coordonnées partent en `POST` JSON
     (`prenom`, `nom`, `email`, `entreprise`, `telephone`, `consentement`, `systeme`) vers cette
     adresse, puis le téléchargement démarre, même si l'envoi échoue (délai maximal 2,5 s). L'outil
     doit accepter les requêtes du domaine du site (CORS).

@@ -87,3 +87,13 @@
 - **Publiée sans les pages légales** tant que leurs textes ne sont pas fournis (question n° 7). Les pages « Mentions légales » et « Politique de confidentialité » restent dans le code ; elles ne sont pas construites et aucun lien n'y mène (`VITE_PAGES_LEGALES=0`). Pour les publier : compléter les textes, puis définir la variable du dépôt `LANDING_PAGES_LEGALES` à `1`.
 
 **À noter :** un site édité en France doit afficher des mentions légales (éditeur, hébergeur, contact) ; leur absence est un risque assumé en attendant les textes. Le formulaire reste en place, mais sans outil d'envoi (question n° 6) les coordonnées saisies ne sont ni envoyées ni enregistrées.
+
+## 3 décembre 2026 — Téléchargement direct sur la landing page
+
+**Décidé par Sargo Digital :** tant qu'aucun outil ne reçoit les contacts (question n° 6), la landing propose un **téléchargement direct**, sans formulaire ni coordonnées demandées (« Gratuit. Sans inscription. »).
+
+**Réalisé :** le mode dépend de l'adresse d'envoi, lue au build (`VITE_LEAD_ENDPOINT`, variable du dépôt `LEAD_ENDPOINT` pour la version en ligne) :
+- vide : téléchargement direct ; le formulaire, l'écran « Téléchargement prêt » et la question de la FAQ sur les coordonnées ne sont pas dans la page ;
+- renseignée : le formulaire avant téléchargement revient tel quel, sans changement de code.
+
+Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulaire.spec.ts`).

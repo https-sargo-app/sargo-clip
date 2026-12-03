@@ -11,9 +11,9 @@ export const ISSUES_URL = REPO_URL + '/issues'
 
 /**
  * Outil qui reçoit les coordonnées du formulaire (CRM, e-mailing : décision Q6, outil non choisi).
- * Vide : rien n'est envoyé ni enregistré, le téléchargement démarre après la vérification du formulaire.
- * Renseigné (variable VITE_LEAD_ENDPOINT au moment du build) : envoi JSON par POST, puis téléchargement,
- * même si l'envoi échoue.
+ * Vide : la page est construite sans formulaire, avec un téléchargement direct (vite.config.ts).
+ * Renseigné (variable VITE_LEAD_ENDPOINT au moment du build) : formulaire avant téléchargement,
+ * envoi JSON par POST, puis téléchargement, même si l'envoi échoue.
  */
 // `?.` : ce module est aussi lu par vite.config.ts (Node), où import.meta.env n'existe pas.
 export const LEAD_ENDPOINT: string = (import.meta.env?.VITE_LEAD_ENDPOINT ?? '').trim()

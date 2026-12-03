@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 const CATALOGUE_URL = 'http://127.0.0.1:5181'
 const LANDING_URL = 'http://127.0.0.1:5182'
+const LANDING_FORM_URL = 'http://127.0.0.1:5184'
 
 export default defineConfig({
   testDir: 'e2e',
@@ -21,10 +22,20 @@ export default defineConfig({
     {
       // Landing page construite (web/landing/dist) servie par `vite preview`.
       name: 'landing',
-      testMatch: /landing\.spec\.ts/,
+      testMatch: /\/landing\.spec\.ts/,
       use: {
         browserName: 'chromium',
         baseURL: LANDING_URL,
+        viewport: { width: 1440, height: 1000 },
+      },
+    },
+    {
+      // Landing construite avec une adresse d'envoi (fictive) : variante avec formulaire.
+      name: 'landing-formulaire',
+      testMatch: /landing-formulaire\.spec\.ts/,
+      use: {
+        browserName: 'chromium',
+        baseURL: LANDING_FORM_URL,
         viewport: { width: 1440, height: 1000 },
       },
     },
@@ -47,11 +58,19 @@ export default defineConfig({
       reuseExistingServer: !process.env['CI'],
     },
     {
-      // Construit puis sert la landing ; VITE_LEAD_ENDPOINT vide : le formulaire n'envoie rien.
+      // Construit puis sert la landing ; VITE_LEAD_ENDPOINT vide : téléchargement direct.
       command:
         'pnpm --filter @sargo/landing build && pnpm --filter @sargo/landing preview --port 5182 --strictPort --host 127.0.0.1',
       url: LANDING_URL,
       env: { VITE_LEAD_ENDPOINT: '' },
+      reuseExistingServer: !process.env['CI'],
+    },
+    {
+      // Variante avec formulaire, construite dans un autre dossier (dist-formulaire).
+      command:
+        'pnpm --filter @sargo/landing exec vite build --outDir dist-formulaire && pnpm --filter @sargo/landing exec vite preview --outDir dist-formulaire --port 5184 --strictPort --host 127.0.0.1 --bypass-lock',
+      url: LANDING_FORM_URL,
+      env: { VITE_LEAD_ENDPOINT: 'https://leads.exemple.test/inscription' },
       reuseExistingServer: !process.env['CI'],
     },
   ],

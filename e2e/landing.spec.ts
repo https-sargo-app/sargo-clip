@@ -1,45 +1,14 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page, type Request } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { MAC_UA, MAC_URL, RELEASES_URL, WINDOWS_URL, external, fakeGithub } from './landing-helpers'
 
 /*
- * Landing page (web/landing), construite sans VITE_LEAD_ENDPOINT :
- * le formulaire ne doit rien envoyer et le téléchargement part des GitHub Releases (décision Q5).
+ * Landing page (web/landing), construite sans VITE_LEAD_ENDPOINT : téléchargement direct, sans
+ * formulaire ni coordonnées demandées, depuis les GitHub Releases (décisions Q5 et du 3 déc. 2026).
+ * Le formulaire (adresse d'envoi configurée) est testé dans landing-formulaire.spec.ts.
  */
 
-const RELEASES_URL = 'https://github.com/https-sargo-app/sargo-clip/releases/latest'
-const WINDOWS_URL = `${RELEASES_URL}/download/Sargo-Clip-Setup.exe`
-const MAC_URL = `${RELEASES_URL}/download/Sargo-Clip.dmg`
-const MAC_UA =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
-
-/** Simule le téléchargement depuis GitHub : aucune requête ne sort de la machine de test. */
-async function fakeGithub(page: Page) {
-  await page.route('https://github.com/**', (route) =>
-    route.fulfill({
-      status: 200,
-      headers: { 'content-disposition': 'attachment; filename="installateur"' },
-      body: 'installateur',
-    }),
-  )
-}
-
-/** Requêtes vers autre chose que le site servi en local. */
-function external(page: Page) {
-  const list: Request[] = []
-  page.on('request', (r) => {
-    if (!r.url().startsWith('http://127.0.0.1:5182/')) list.push(r)
-  })
-  return list
-}
-
-async function fill(page: Page) {
-  const form = page.locator('#formulaire')
-  await form.getByLabel('Prénom').fill('Camille')
-  await form.getByLabel('Nom', { exact: true }).fill('Test')
-  await form.getByLabel('E-mail professionnel').fill('camille@exemple.fr')
-  await form.getByLabel('Entreprise').fill('Exemple')
-  await form.getByRole('checkbox').check()
-}
+const ORIGIN = 'http://127.0.0.1:5182/'
 
 test.beforeEach(async ({ page }) => {
   await fakeGithub(page)
@@ -57,7 +26,7 @@ test('hero : titre, accroche et bouton de téléchargement', async ({ page }) =>
 })
 
 test('polices servies localement (Inter, Space Grotesk, JetBrains Mono)', async ({ page }) => {
-  const requests = external(page)
+  const requests = external(page, ORIGIN)
   await page.reload()
   await page.evaluate(() => document.fonts.ready)
   const ok = await page.evaluate(() => [
@@ -84,86 +53,60 @@ test('aucun concurrent nommé, ni dans le texte ni dans le code de la page', asy
 })
 
 test('liens de téléchargement vers les GitHub Releases', async ({ page }) => {
-  await expect(page.getByRole('link', { name: 'Toutes les versions' })).toHaveAttribute(
-    'href',
-    RELEASES_URL,
-  )
+  for (const link of await page.getByRole('link', { name: 'Toutes les versions' }).all()) {
+    await expect(link).toHaveAttribute('href', RELEASES_URL)
+  }
   // Chromium sous Linux : système non reconnu, Windows choisi par défaut ; les deux restent proposés.
   await expect(page.getByRole('button', { name: /^Windows/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
   await expect(page.getByRole('button', { name: /^Mac/ })).toHaveAttribute('aria-pressed', 'false')
-  await fill(page)
-  await page.getByRole('button', { name: 'Télécharger pour Windows' }).click()
-  const done = page.locator('[data-done]')
-  await expect(
-    done.getByRole('link', { name: 'Télécharger Sargo Clip pour Windows' }),
-  ).toHaveAttribute('href', WINDOWS_URL)
-  await expect(done.getByRole('link', { name: 'Télécharger pour Mac' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Télécharger pour Windows' })).toHaveAttribute(
+    'href',
+    WINDOWS_URL,
+  )
+  await expect(page.getByRole('link', { name: 'Télécharger pour Mac' })).toHaveAttribute(
     'href',
     MAC_URL,
   )
-  await expect(done.getByRole('link', { name: 'Toutes les versions' })).toHaveAttribute(
-    'href',
-    RELEASES_URL,
-  )
 })
 
-test('formulaire vide : erreurs affichées et annoncées', async ({ page }) => {
-  const requests = external(page)
-  await page.getByRole('button', { name: 'Télécharger pour Windows' }).click()
-  await expect(page.getByRole('alert')).toHaveText(
-    '5 champs sont à corriger avant le téléchargement.',
-  )
-  const prenom = page.getByLabel('Prénom')
-  await expect(prenom).toBeFocused()
-  await expect(prenom).toHaveAttribute('aria-invalid', 'true')
-  await expect(prenom).toHaveAccessibleDescription('Indiquez votre prénom.')
-  await expect(page.getByText('Indiquez votre nom.')).toBeVisible()
-  await expect(page.getByText('Indiquez votre e-mail professionnel.')).toBeVisible()
-  await expect(page.getByText('Indiquez le nom de votre entreprise.')).toBeVisible()
-  await expect(page.getByText('Cochez cette case pour continuer.')).toBeVisible()
+test('téléchargement direct : ni formulaire, ni coordonnées, ni envoi de données', async ({
+  page,
+}) => {
+  const requests = external(page, ORIGIN)
+  await expect(page.locator('#telecharger')).toContainText('Sans inscription.')
+  await expect(page.locator('form')).toHaveCount(0)
+  await expect(page.getByRole('textbox')).toHaveCount(0)
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
+  await expect(page.getByText(/coordonnées/)).toHaveCount(0)
 
-  await page.getByLabel('E-mail professionnel').fill('pas-une-adresse')
-  await page.getByRole('button', { name: 'Télécharger pour Windows' }).click()
-  await expect(page.getByText('Cette adresse e-mail n’est pas valide.')).toBeVisible()
-
-  // Une erreur disparaît dès que le champ est corrigé.
-  await prenom.fill('Camille')
-  await expect(prenom).not.toHaveAttribute('aria-invalid', 'true')
-  await expect(page.getByText('Indiquez votre prénom.')).toBeHidden()
-  await expect(page.locator('[data-done]')).toBeHidden()
-  expect(requests).toEqual([])
-})
-
-test('formulaire valide : téléchargement Mac, sans aucun envoi de données', async ({ page }) => {
-  const requests = external(page)
   await page.getByRole('button', { name: /^Mac/ }).click()
   await expect(page.getByRole('button', { name: /^Mac/ })).toHaveAttribute('aria-pressed', 'true')
-  await fill(page)
+  await expect(page.getByRole('heading', { name: 'Sargo Clip pour Mac' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Télécharger pour Windows' })).toHaveAttribute(
+    'href',
+    WINDOWS_URL,
+  )
   const download = page.waitForRequest(MAC_URL)
-  await page.getByRole('button', { name: 'Télécharger pour Mac' }).click()
+  await page.getByRole('link', { name: 'Télécharger pour Mac' }).click()
   await download
-  await expect(
-    page.getByRole('heading', { name: 'Merci Camille, à vous de filmer.' }),
-  ).toBeFocused()
-  await expect(page.getByText('TÉLÉCHARGEMENT PRÊT')).toBeVisible()
   // Seule requête sortante : l'installateur. Ni POST, ni stockage local.
   expect(requests.map((r) => `${r.method()} ${r.url()}`)).toEqual([`GET ${MAC_URL}`])
   expect(
     await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]),
   ).toEqual([0, 0, ''])
-
-  await page.getByRole('button', { name: 'Modifier mes informations' }).click()
-  await expect(page.getByLabel('Prénom')).toHaveValue('Camille')
 })
 
 test.describe('visiteur sur Mac', () => {
   test.use({ userAgent: MAC_UA })
   test('le bouton Mac est mis en avant', async ({ page }) => {
     await expect(page.getByRole('button', { name: /^Mac/ })).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByRole('button', { name: 'Télécharger pour Mac' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Télécharger pour Mac' })).toHaveAttribute(
+      'href',
+      MAC_URL,
+    )
   })
 })
 
