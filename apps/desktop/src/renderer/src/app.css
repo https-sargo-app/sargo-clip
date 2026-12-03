@@ -1,0 +1,5 @@
+html[data-transparent],
+html[data-transparent] body {
+  background: transparent;
+  overflow: hidden;
+}

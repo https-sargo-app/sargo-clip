@@ -39,19 +39,21 @@ Prérequis : Node 22.12+ et pnpm 10 (`corepack enable`).
 ```bash
 pnpm install
 pnpm catalogue      # catalogue des composants dans le navigateur (http://localhost:5180)
-pnpm dev            # application de bureau Electron (s'ouvre sur /catalogue)
+pnpm dev            # application de bureau Electron (ouvre le lanceur)
 pnpm check          # tokens, formatage, lint, types, tests unitaires
 pnpm e2e            # Playwright : catalogue (navigateur) + application Electron
 ```
 
+- L'application démarre dans la barre des menus (macOS) ou la zone de notification (Windows) et ouvre le lanceur. Raccourci global : ⌥⇧R (macOS) / Ctrl+Maj+R (Windows).
+- Les vidéos sont enregistrées dans `Vidéos/Sargo Clip` (MP4 H.264/AAC). La prise en cours est écrite au fil de l'eau dans `Vidéos/Sargo Clip/.en-cours` (WebM).
 - Au premier lancement, Electron télécharge son binaire (le paquet `electron` n'a plus de script d'installation).
 - Sous Linux sans écran, préfixer `pnpm e2e` par `xvfb-run -a`.
 - `design/tokens.json` est la source des couleurs, rayons, hauteurs et ombres : `pnpm tokens` régénère `packages/ui/src/tokens.css`. Les valeurs présentes dans les maquettes mais absentes de `tokens.json` sont isolées dans `packages/ui/tokens.extra.json`.
 
-| Dossier           | Rôle                                                                                                                                              | État            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `packages/ui`     | Tokens + 15 composants (Button, Field, Tabs, Seg, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue | Étape 0 ✔       |
-| `apps/desktop`    | Electron + electron-vite, IPC typé (`src/shared/ipc.ts`), routes du cahier des charges (`routes.ts`)                                              | Socle           |
-| `apps/web-viewer` | Page client (écran 6)                                                                                                                             | Socle — étape 3 |
-| `server`          | API Fastify (`GET /health`)                                                                                                                       | Socle — étape 2 |
-| `web/landing`     | Landing page                                                                                                                                      | Socle — étape 5 |
+| Dossier           | Rôle                                                                                                                                                      | État                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `packages/ui`     | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue | Étape 0 ✔                                |
+| `apps/desktop`    | Electron + electron-vite, IPC typé (`src/shared/ipc.ts`) ; lanceur (écran 18) et enregistrement local (écran 2) : WebM → MP4 avec ffmpeg                  | Étape 1 — à valider sur Windows et macOS |
+| `apps/web-viewer` | Page client (écran 6)                                                                                                                                     | Socle — étape 3                          |
+| `server`          | API Fastify (`GET /health`)                                                                                                                               | Socle — étape 2                          |
+| `web/landing`     | Landing page                                                                                                                                              | Socle — étape 5                          |

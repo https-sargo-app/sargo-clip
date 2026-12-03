@@ -158,3 +158,48 @@ export const IconList = makeIcon(
   'List',
   <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
 )
+export const IconCheck = makeIcon('Check', <path d="M20 6 9 17l-5-5" />)
+/** Écran (Lanceur.dc.html · Zone). */
+export const IconMonitor = makeIcon(
+  'Monitor',
+  <>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+  </>,
+)
+/** Caméra (Lanceur.dc.html). */
+export const IconCamera = makeIcon(
+  'Camera',
+  <>
+    <rect x="3" y="6" width="13" height="12" rx="2.5" />
+    <path d="m16 10 5-3v10l-5-3" />
+  </>,
+)
+/** Micro (Lanceur.dc.html). */
+export const IconMic = makeIcon(
+  'Mic',
+  <>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </>,
+)
+export const IconPause = makeIcon(
+  'Pause',
+  <>
+    <rect x="6" y="5" width="4" height="14" rx="1" />
+    <rect x="14" y="5" width="4" height="14" rx="1" />
+  </>,
+  { fill: 'currentColor', stroke: 'none' },
+)
+export const IconPlay = makeIcon(
+  'Play',
+  <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />,
+  { fill: 'currentColor', stroke: 'none' },
+)
+export const IconRestart = makeIcon(
+  'Restart',
+  <>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+  </>,
+)

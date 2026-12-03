@@ -1,0 +1,74 @@
+/** Placement des fenêtres flottantes pendant l'enregistrement (écran 2 : en bas à gauche, marge 24 px). */
+export interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export const EDGE = 24
+/** Marge transparente autour du contenu, pour laisser passer les ombres. */
+export const SHADOW_PAD = 24
+/** Hauteur réservée au-dessus de la bulle pour le sélecteur de taille (top: -44px). */
+export const BUBBLE_TOOLBAR = 44
+export const CONTROLS_HEIGHT = 48
+/** Écart entre la bulle et la barre de contrôle (gap: 12px). */
+export const GAP = 12
+
+export function bubbleBounds(workArea: Rect, bubblePx: number): Rect {
+  const width = bubblePx + SHADOW_PAD * 2
+  const height = bubblePx + BUBBLE_TOOLBAR + SHADOW_PAD * 2
+  return {
+    x: Math.round(workArea.x + EDGE - SHADOW_PAD),
+    y: Math.round(workArea.y + workArea.height - EDGE - bubblePx - BUBBLE_TOOLBAR - SHADOW_PAD),
+    width,
+    height,
+  }
+}
+
+/** Barre de contrôle à droite de la bulle (ou seule en bas à gauche), alignée en bas. */
+export function controlsBounds(workArea: Rect, contentWidth: number, bubble: Rect | null): Rect {
+  const left = bubble ? bubble.x + bubble.width - SHADOW_PAD + GAP : workArea.x + EDGE
+  return {
+    x: Math.round(left - SHADOW_PAD),
+    y: Math.round(workArea.y + workArea.height - EDGE - CONTROLS_HEIGHT - SHADOW_PAD),
+    width: Math.round(contentWidth + SHADOW_PAD * 2),
+    height: CONTROLS_HEIGHT + SHADOW_PAD * 2,
+  }
+}
+
+export function centered(area: Rect, width: number, height: number): Rect {
+  return {
+    x: Math.round(area.x + (area.width - width) / 2),
+    y: Math.round(area.y + (area.height - height) / 2),
+    width: Math.round(width),
+    height: Math.round(height),
+  }
+}
+
+/**
+ * Lanceur sous l'icône de la barre des menus (macOS, en haut) ou au-dessus de la zone
+ * de notification (Windows, en bas), sans déborder de la zone de travail.
+ */
+export function launcherBounds(
+  workArea: Rect,
+  width: number,
+  height: number,
+  trayIcon: Rect | null,
+): Rect {
+  const margin = 8
+  const h = Math.min(height, workArea.height - margin * 2)
+  if (!trayIcon || trayIcon.width === 0) {
+    return { x: workArea.x + workArea.width - width - EDGE, y: workArea.y + EDGE, width, height: h }
+  }
+  const iconCenter = trayIcon.x + trayIcon.width / 2
+  const x = Math.min(
+    Math.max(Math.round(iconCenter - width / 2), workArea.x + margin),
+    workArea.x + workArea.width - width - margin,
+  )
+  const below = trayIcon.y < workArea.y + workArea.height / 2
+  const y = below
+    ? Math.max(trayIcon.y + trayIcon.height + 4, workArea.y + margin)
+    : Math.min(trayIcon.y - h - 4, workArea.y + workArea.height - h - margin)
+  return { x, y, width, height: h }
+}

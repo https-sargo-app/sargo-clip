@@ -1,15 +1,73 @@
-import { contextBridge, ipcRenderer } from 'electron'
-import type { IpcChannel, IpcContract, SargoApi } from '../shared/ipc'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type {
+  IpcChannel,
+  IpcEventChannel,
+  IpcEventContract,
+  IpcInvokeContract,
+  IpcSendChannel,
+  IpcSendContract,
+  SargoApi,
+} from '../shared/ipc'
+import { recordShortcut } from '../shared/shortcuts'
 
 function invoke<C extends IpcChannel>(
   channel: C,
-  ...args: IpcContract[C]['args']
-): Promise<IpcContract[C]['result']> {
+  ...args: IpcInvokeContract[C]['args']
+): Promise<IpcInvokeContract[C]['result']> {
   return ipcRenderer.invoke(channel, ...args)
 }
 
+function send<C extends IpcSendChannel>(channel: C, ...args: IpcSendContract[C]) {
+  ipcRenderer.send(channel, ...args)
+}
+
+function on<C extends IpcEventChannel>(
+  channel: C,
+  listener: (...args: IpcEventContract[C]) => void,
+): () => void {
+  const wrapped = (_e: IpcRendererEvent, ...args: unknown[]) =>
+    listener(...(args as IpcEventContract[C]))
+  ipcRenderer.on(channel, wrapped)
+  return () => {
+    ipcRenderer.removeListener(channel, wrapped)
+  }
+}
+
 const api: SargoApi = {
+  platform: process.platform,
+  shortcuts: { record: recordShortcut(process.platform) },
   getAppInfo: () => invoke('app:info'),
+  recorder: {
+    getState: () => invoke('recorder:getState'),
+    onState: (listener) => on('recorder:state', listener),
+    start: (setup) => invoke('recorder:start', setup),
+    command: (command) => invoke('recorder:command', command),
+    setBubbleSize: (size) => invoke('recorder:setBubbleSize', size),
+  },
+  sources: { list: () => invoke('sources:list') },
+  permissions: {
+    get: () => invoke('permissions:get'),
+    request: (kind) => invoke('permissions:request', kind),
+    openSettings: (kind) => invoke('permissions:openSettings', kind),
+  },
+  setup: { get: () => invoke('setup:get') },
+  recordings: {
+    list: () => invoke('recordings:list'),
+    open: (id) => invoke('recordings:open', id),
+    reveal: (id) => invoke('recordings:reveal', id),
+  },
+  window: {
+    openLibrary: () => invoke('window:openLibrary'),
+    fit: (size) => invoke('window:fit', size),
+    moveBy: (dx, dy) => invoke('window:moveBy', dx, dy),
+  },
+  capture: {
+    onCommand: (listener) => on('capture:command', listener),
+    ready: () => send('capture:ready'),
+    chunk: (data) => send('capture:chunk', data),
+    stopped: () => send('capture:stopped'),
+    failed: (message) => send('capture:failed', message),
+  },
 }
 
 contextBridge.exposeInMainWorld('sargo', api)

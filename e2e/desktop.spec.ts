@@ -1,30 +1,54 @@
-import { _electron as electron, expect, test, type ElectronApplication } from '@playwright/test'
-import { resolve } from 'node:path'
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 let app: ElectronApplication
+let dataDir: string
 
 test.beforeAll(async () => {
+  dataDir = mkdtempSync(join(tmpdir(), 'sargo-data-'))
   const args = [resolve(__dirname, '../apps/desktop')]
   // Sous Linux en conteneur (root), le bac à sable de Chromium ne peut pas démarrer.
   if (process.platform === 'linux' && process.getuid?.() === 0) args.unshift('--no-sandbox')
-  app = await electron.launch({ args })
+  app = await electron.launch({ args, env: { ...process.env, SARGO_USER_DATA: dataDir } })
 })
 
 test.afterAll(async () => {
   await app?.close()
+  rmSync(dataDir, { recursive: true, force: true })
 })
 
-test('la fenêtre s’ouvre sur le catalogue', async () => {
-  const win = await app.firstWindow()
-  await expect(win).toHaveTitle('Sargo Clip')
+async function windowFor(route: string): Promise<Page> {
+  for (let i = 0; i < 150; i++) {
+    const page = app.windows().find((p) => !p.isClosed() && p.url().endsWith(`#${route}`))
+    if (page) return page
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  throw new Error(`Aucune fenêtre ${route}`)
+}
+
+test('au lancement : le lanceur (écran 18), puis la bibliothèque', async () => {
+  const launcher = await windowFor('/lanceur')
+  await expect(launcher).toHaveTitle('Sargo Clip')
   await expect(
-    win.getByRole('heading', { level: 1, name: 'Catalogue des composants' }),
+    launcher.getByRole('dialog', { name: 'Sargo Clip — nouvel enregistrement' }),
   ).toBeVisible()
-  expect(win.url()).toMatch(/#\/catalogue$/)
+  await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
+  const main = await windowFor('/catalogue')
+  await expect(
+    main.getByRole('heading', { level: 1, name: 'Catalogue des composants' }),
+  ).toBeVisible()
 })
 
 test('isolation : pas de Node dans le renderer, IPC typé via preload', async () => {
-  const win = await app.firstWindow()
+  const win = await windowFor('/lanceur')
   const env = await win.evaluate(async () => ({
     require: typeof (window as unknown as { require?: unknown }).require,
     process: typeof (window as unknown as { process?: unknown }).process,
