@@ -15,6 +15,7 @@ import { Accueil } from './screens/accueil/Accueil'
 import { Archives } from './screens/archives/Archives'
 import { Bibliotheque } from './screens/bibliotheque/Bibliotheque'
 import { Historique } from './screens/historique/Historique'
+import { Reglages } from './screens/reglages/Reglages'
 import { Shell } from './screens/shell/Shell'
 import { VideoPage } from './screens/video/Video'
 import { Montage } from './screens/editeur/Montage'
@@ -74,6 +75,7 @@ const router = createHashRouter([
           { path: routes.plusTard, element: <Historique tab="later" /> },
           { path: routes.archives, element: <Archives tab="archive" /> },
           { path: routes.corbeille, element: <Archives tab="trash" /> },
+          { path: routes.reglages, element: <Reglages /> },
         ],
       },
       { path: '/video/:id', element: <VideoPage /> },

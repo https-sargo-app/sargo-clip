@@ -92,6 +92,18 @@ afterEach(() => {
 })
 
 describe('RecorderController', () => {
+  it('sans compte à rebours : démarre dès que la capture est prête, qualité transmise', async () => {
+    const t = setup()
+    t.fx.options = async () => ({ countdown: false, maxHeight: 720 })
+    await t.ctl.start(DEFAULT_SETUP)
+    expect(t.log).toEqual(['hideReady', 'hideLauncher', 'bubble:M'])
+    expect(t.captures[0]).toMatchObject({ type: 'prepare', maxHeight: 720 })
+    expect(t.ctl.getState().phase).toBe('countdown')
+    t.ctl.onCaptureReady()
+    expect(t.ctl.getState().phase).toBe('recording')
+    expect(t.captures.at(-1)).toEqual({ type: 'start' })
+  })
+
   it('parcours complet : compte à rebours, capture, arrêt, conversion', async () => {
     const t = setup()
     await t.ctl.start(DEFAULT_SETUP)
@@ -100,6 +112,7 @@ describe('RecorderController', () => {
       type: 'prepare',
       setup: { ...DEFAULT_SETUP, sourceId: 'screen:1:0' },
       sourceId: 'screen:1:0',
+      maxHeight: 2160,
     })
 
     t.ctl.onCaptureReady()

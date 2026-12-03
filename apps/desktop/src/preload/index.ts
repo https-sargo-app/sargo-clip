@@ -85,6 +85,10 @@ const api: SargoApi = {
     exportSrt: (id) => invoke('captions:exportSrt', id),
   },
   onNavigate: (listener) => on('app:navigate', listener),
+  app: {
+    onSettings: (listener) => on('settings:changed', listener),
+    onUpdate: (listener) => on('updates:status', listener),
+  },
   window: {
     openRoute: (route) => invoke('window:openRoute', route),
     openLauncher: () => invoke('window:openLauncher'),
@@ -94,6 +98,7 @@ const api: SargoApi = {
   },
   capture: {
     onCommand: (listener) => on('capture:command', listener),
+    listening: () => send('capture:listening'),
     ready: () => send('capture:ready'),
     chunk: (data) => send('capture:chunk', data),
     stopped: () => send('capture:stopped'),

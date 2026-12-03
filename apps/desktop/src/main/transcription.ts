@@ -37,6 +37,8 @@ export interface ModelProvider {
     onProgress: (received: number, total: number) => void,
     signal: AbortSignal,
   ): Promise<void>
+  /** Supprime le modèle téléchargé (Réglages → Données). */
+  remove(): Promise<void>
 }
 
 export interface TranscriptionDeps {
@@ -140,6 +142,24 @@ export class TranscriptionService {
 
   cancelDownload() {
     this.download?.abort()
+  }
+
+  /**
+   * Supprime le modèle (libère ≈ 250 Mo). Refusé pendant un téléchargement ou une
+   * transcription ; les sous-titres déjà créés sont conservés.
+   */
+  async removeModel(): Promise<void> {
+    await this.checked
+    if (this.model.state === 'downloading' || this.current || this.queue.length) {
+      throw new LibraryError(
+        409,
+        'model_busy',
+        'Attendez la fin de la transcription en cours avant de supprimer le modèle.',
+      )
+    }
+    await this.deps.model.remove()
+    this.model = { ...this.model, state: 'absent', received: 0, error: null }
+    this.emit(true)
   }
 
   /**

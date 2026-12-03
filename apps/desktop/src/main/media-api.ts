@@ -91,6 +91,7 @@ export function mediaOperations(deps: MediaApiDeps): {
       void transcription.downloadModel()
     },
     'transcription.cancelDownload': async () => transcription.cancelDownload(),
+    'transcription.removeModel': () => transcription.removeModel(),
     'transcription.start': (id, language) =>
       transcription.start(
         id,

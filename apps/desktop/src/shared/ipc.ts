@@ -15,6 +15,7 @@ import type {
   RecordingSetup,
 } from './recorder'
 import type { Shortcut } from './shortcuts'
+import type { AppSettings, UpdateState } from './settings'
 
 export interface AppInfo {
   name: string
@@ -38,7 +39,13 @@ export type RecorderCommand =
 
 /** Ordres envoyés à la fenêtre de capture (cachée), qui détient les flux et le MediaRecorder. */
 export type CaptureCommand =
-  | { type: 'prepare'; setup: RecordingSetup; sourceId: string | null }
+  | {
+      type: 'prepare'
+      setup: RecordingSetup
+      sourceId: string | null
+      /** Hauteur maximale de l'image (qualité choisie dans les Réglages). */
+      maxHeight?: number
+    }
   | { type: 'start' }
   | { type: 'pause' }
   | { type: 'resume' }
@@ -91,6 +98,8 @@ export interface IpcInvokeContract {
 export interface IpcSendContract {
   /** Début d'un glisser-déposer de la vidéo hors de l'application. */
   'share:drag': [videoId: string, quality: ShareQuality]
+  /** La fenêtre de capture écoute les ordres (ceux envoyés avant lui sont mis en attente). */
+  'capture:listening': []
   'capture:ready': []
   'capture:chunk': [data: ArrayBuffer]
   'capture:stopped': []
@@ -108,6 +117,8 @@ export interface IpcEventContract {
   'transcription:status': [status: TranscriptionStatus]
   /** Avancement du rendu d'un montage (null : terminé). */
   'montage:progress': [videoId: string, ratio: number | null]
+  'settings:changed': [settings: AppSettings]
+  'updates:status': [state: UpdateState]
 }
 
 export type IpcChannel = keyof IpcInvokeContract
@@ -175,6 +186,10 @@ export interface SargoApi {
     exportSrt(videoId: string): Promise<ShareResult>
   }
   onNavigate(listener: (route: string) => void): Unsubscribe
+  app: {
+    onSettings(listener: (settings: AppSettings) => void): Unsubscribe
+    onUpdate(listener: (state: UpdateState) => void): Unsubscribe
+  }
   window: {
     openRoute(route: string): Promise<void>
     openLauncher(): Promise<void>
@@ -185,6 +200,7 @@ export interface SargoApi {
   /** Réservé à la fenêtre de capture (le processus principal vérifie l'expéditeur). */
   capture: {
     onCommand(listener: (command: CaptureCommand) => void): Unsubscribe
+    listening(): void
     ready(): void
     chunk(data: ArrayBuffer): void
     stopped(): void
