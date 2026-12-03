@@ -1,7 +1,8 @@
 # Packaging (étape 5). Les installateurs sont publiés dans les GitHub Releases du dépôt
 # (décision Q5) par .github/workflows/release.yml. Signature et notarisation : variables
 # d'environnement fournies par les secrets GitHub (question ouverte n° 4) ; sans elles,
-# les installateurs sont produits sans signature.
+# l'installateur Windows n'est pas signé et l'application macOS est signée ad hoc
+# (options ajoutées par le workflow, voir release.yml).
 appId: app.sargo.clip
 productName: Sargo Clip
 copyright: © Sargo Digital

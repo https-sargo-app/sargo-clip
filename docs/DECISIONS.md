@@ -97,3 +97,11 @@
 - renseignée : le formulaire avant téléchargement revient tel quel, sans changement de code.
 
 Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulaire.spec.ts`).
+
+## 3 décembre 2026 — Version 1.0.1 : ouverture sur Mac
+
+**Constaté :** sur un Mac Apple Silicon, la 1.0.0 téléchargée s'affichait comme « endommagée ». Sans certificat, electron-builder ne signait pas du tout l'application ; or macOS refuse comme « endommagée » une application téléchargée dont la signature manque ou ne correspond plus au contenu.
+
+**Décidé par Sargo Digital :** corriger et publier une 1.0.1.
+
+**Réalisé :** en l'absence de certificat, le workflow de publication signe l'application macOS **ad hoc** (`mac.identity: "-"`, sans « hardened runtime », réservé à la notarisation), puis vérifie la signature de l'application et de la copie contenue dans le `.dmg` (`codesign --verify --deep --strict`). Le visiteur voit l'avertissement habituel des applications non notarisées, contournable dans Réglages Système › Confidentialité et sécurité › « Ouvrir quand même ». Seuls un certificat « Developer ID » et la notarisation (question n° 4) suppriment tout avertissement et permettent les mises à jour automatiques sur Mac.
