@@ -92,8 +92,17 @@ else
   )
 
 // Dépendances npm de production.
-const raw = execFileSync('pnpm', ['licenses', 'list', '--prod', '--json'], {
+// Lancé par `pnpm …` : npm_execpath désigne pnpm (script Node). Sous Windows, « pnpm » seul
+// est un pnpm.cmd qu'execFileSync ne sait pas lancer sans shell.
+const pnpmScript = process.env['npm_execpath']
+const licenseArgs = ['licenses', 'list', '--prod', '--json']
+const [pnpmCmd, pnpmArgs] =
+  pnpmScript && /\.[cm]?js$/.test(pnpmScript)
+    ? [process.execPath, [pnpmScript, ...licenseArgs]]
+    : [pnpmScript || 'pnpm', licenseArgs]
+const raw = execFileSync(pnpmCmd, pnpmArgs, {
   cwd: app,
+  shell: process.platform === 'win32' && pnpmCmd === 'pnpm',
   encoding: 'utf8',
   maxBuffer: 64 * 1024 * 1024,
 })
