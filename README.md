@@ -52,7 +52,7 @@ pnpm --filter @sargo/desktop package:mac     # Sargo-Clip.dmg (+ .zip pour les m
 pnpm --filter @sargo/desktop package:linux   # Sargo-Clip.AppImage
 ```
 
-Publication : changer `version` dans `apps/desktop/package.json`, puis pousser l'étiquette `v<version>` ; `.github/workflows/release.yml` crée un brouillon de version GitHub avec les trois installateurs, à relire puis publier.
+Publication : changer `version` dans `apps/desktop/package.json` et fusionner sur `main`, puis lancer **Actions › Publication › Run workflow** (ou pousser l'étiquette `v<version>`). Le workflow `.github/workflows/release.yml` crée un brouillon de version GitHub avec les trois installateurs ; le relire puis cliquer sur « Publish release » (l'étiquette est alors créée).
 
 Transcription réelle (lente, à la demande) : le test `e2e/whisper-reel.spec.ts` transcrit une vidéo parlée de plus de 6 minutes avec le vrai modèle.
 
