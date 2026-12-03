@@ -114,12 +114,24 @@ jobs:
         working-directory: apps/desktop
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_LINK: ${{ matrix.name == 'Windows' && secrets.WIN_CSC_LINK || matrix.name == 'macOS' && secrets.MAC_CSC_LINK || '' }}
-          CSC_KEY_PASSWORD: ${{ matrix.name == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || matrix.name == 'macOS' && secrets.MAC_CSC_KEY_PASSWORD || '' }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: pnpm exec electron-builder ${{ matrix.target }} --publish always
+          # Noms intermédiaires : une variable CSC_LINK vide est prise pour un chemin de
+          # certificat et fait échouer electron-builder. Exportées seulement si définies.
+          SIGN_LINK: ${{ matrix.name == 'Windows' && secrets.WIN_CSC_LINK || matrix.name == 'macOS' && secrets.MAC_CSC_LINK || '' }}
+          SIGN_PASSWORD: ${{ matrix.name == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || matrix.name == 'macOS' && secrets.MAC_CSC_KEY_PASSWORD || '' }}
+          NOTARY_ID: ${{ secrets.APPLE_ID }}
+          NOTARY_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          NOTARY_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$SIGN_LINK" ]; then
+            export CSC_LINK="$SIGN_LINK" CSC_KEY_PASSWORD="$SIGN_PASSWORD"
+          else
+            echo "::warning::Pas de certificat : installateur ${{ matrix.name }} non signé (question ouverte n° 4)."
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+          fi
+          if [ -n "$NOTARY_ID" ] && [ -n "$NOTARY_PASSWORD" ] && [ -n "$NOTARY_TEAM" ]; then
+            export APPLE_ID="$NOTARY_ID" APPLE_APP_SPECIFIC_PASSWORD="$NOTARY_PASSWORD" APPLE_TEAM_ID="$NOTARY_TEAM"
+          fi
+          pnpm exec electron-builder ${{ matrix.target }} --publish always
       - name: Déposer le code source de FFmpeg (GPL v3)
         working-directory: apps/desktop
         env:

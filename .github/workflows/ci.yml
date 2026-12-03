@@ -19,4 +19,8 @@ jobs:
       - run: pnpm check
       - run: pnpm --filter @sargo/landing build
       - run: pnpm exec playwright install --with-deps chromium
+      # Electron télécharge son binaire au premier lancement : le faire avant les tests, sinon
+      # deux tests lancés en parallèle se heurtent au fichier en cours d'écriture (ETXTBSY).
+      - name: Télécharger Electron
+        run: pnpm --filter @sargo/desktop exec node -e "require('electron')"
       - run: xvfb-run -a pnpm e2e
