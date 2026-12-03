@@ -433,6 +433,45 @@ export class Library {
     return old.length
   }
 
+  /**
+   * Conservation (Réglages → Données) : les vidéos archivées depuis plus de `months` mois
+   * passent à la corbeille, où elles restent encore 30 jours avant d'être effacées.
+   */
+  async expireArchives(months: number): Promise<number> {
+    await this.ready
+    const limit = new Date(this.now())
+    limit.setMonth(limit.getMonth() - months)
+    const expired = (v: VideoRecord) =>
+      !!v.archivedAt && !v.trashedAt && new Date(v.archivedAt) < limit
+    if (!this.data.videos.some(expired)) return 0
+    const stamp = this.now().toISOString()
+    return this.mutate((d) => {
+      const old = d.videos.filter(expired)
+      for (const v of old) {
+        v.trashedAt = stamp
+        v.updatedAt = stamp
+      }
+      return old.length
+    })
+  }
+
+  /** Espace occupé par les vidéos (corbeille comprise) et nombre de vidéos hors corbeille. */
+  async storage(): Promise<{ bytes: number; videos: number }> {
+    await this.ready
+    let bytes = 0
+    let videos = 0
+    for (const v of this.data.videos) {
+      bytes += v.sizeBytes
+      if (!v.trashedAt) videos++
+    }
+    return { bytes, videos }
+  }
+
+  /** Dossier où sont rangées les vidéos. */
+  get videosDir() {
+    return this.deps.videosDir
+  }
+
   private async erase(id: string) {
     const v = this.find(id)
     await rm(v.filePath, { force: true })

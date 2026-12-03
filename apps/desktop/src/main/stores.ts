@@ -1,6 +1,7 @@
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { DEFAULT_SETUP, type LocalRecording, type RecordingSetup } from '../shared/recorder'
+import { DEFAULT_SETTINGS, mergeSettings, type AppSettings } from '../shared/settings'
 import { readJson, writeJson } from './files'
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
@@ -28,27 +29,26 @@ const isLocalRecording = (v: unknown): v is LocalRecording =>
 const isRecordingList = (v: unknown): v is LocalRecording[] =>
   Array.isArray(v) && v.every(isLocalRecording)
 
-export interface AppSettings {
-  /** Dossier synchronisé où « Envoyer vers mon dossier de partage » copie les vidéos. */
-  shareFolder: string | null
-}
-
-const isSettings = (v: unknown): v is AppSettings =>
-  isObject(v) && (v['shareFolder'] === null || typeof v['shareFolder'] === 'string')
-
-/** Réglages de l'application (écran 9 à l'étape 5). */
+/** Réglages de l'application (écran 9). */
 export class SettingsStore {
   private readonly path: string
+  private listeners = new Set<(s: AppSettings) => void>()
   constructor(userData: string) {
     this.path = join(userData, 'reglages.json')
   }
-  get(): Promise<AppSettings> {
-    return readJson(this.path, { shareFolder: null }, isSettings)
+  async get(): Promise<AppSettings> {
+    const raw = await readJson<unknown>(this.path, {}, (_v): _v is unknown => true)
+    return mergeSettings(DEFAULT_SETTINGS, raw)
   }
-  async update(patch: Partial<AppSettings>): Promise<AppSettings> {
-    const next = { ...(await this.get()), ...patch }
+  async update(patch: unknown): Promise<AppSettings> {
+    const next = mergeSettings(await this.get(), patch)
     await writeJson(this.path, next)
+    for (const l of this.listeners) l(next)
     return next
+  }
+  onChange(listener: (s: AppSettings) => void): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
   }
 }
 

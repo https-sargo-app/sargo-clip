@@ -30,6 +30,8 @@ export interface RecorderEffects {
     setup: RecordingSetup,
   ): Promise<{ sourceId: string | null; displayId: number | null }>
   capture(command: CaptureCommand): void
+  /** Réglages de l'enregistrement (écran 9) ; par défaut : compte à rebours, jusqu'à la 4K. */
+  options?(): Promise<{ countdown: boolean; maxHeight: number }>
   ui: {
     showLauncher(): void
     hideLauncher(): void
@@ -91,13 +93,22 @@ export class RecorderController {
     const target = await this.fx.resolveTarget(setup)
     if (isBusyPhase(this.state.phase)) return
     this.displayId = target.displayId
+    const options = (await this.fx.options?.()) ?? { countdown: true, maxHeight: 2160 }
+    if (isBusyPhase(this.state.phase)) return
     const effective = { ...setup, sourceId: target.sourceId }
     this.dispatch({ type: 'start', setup: effective })
     this.fx.ui.hideLauncher()
-    this.fx.ui.showCountdown(target.displayId)
+    if (options.countdown) this.fx.ui.showCountdown(target.displayId)
     if (needsCamera(setup.mode)) this.fx.ui.showBubble(target.displayId, this.state.bubbleSize)
-    this.fx.capture({ type: 'prepare', setup: effective, sourceId: target.sourceId })
-    this.ticker = setInterval(() => this.dispatch({ type: 'tick', now: this.fx.now() }), 1000)
+    this.fx.capture({
+      type: 'prepare',
+      setup: effective,
+      sourceId: target.sourceId,
+      maxHeight: options.maxHeight,
+    })
+    // Sans compte à rebours : l'enregistrement démarre dès que la capture est prête.
+    if (!options.countdown) this.dispatch({ type: 'skipCountdown', now: this.fx.now() })
+    else this.ticker = setInterval(() => this.dispatch({ type: 'tick', now: this.fx.now() }), 1000)
   }
 
   /** Raccourci global : démarrer, passer le compte à rebours ou arrêter. */

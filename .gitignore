@@ -10,3 +10,6 @@ playwright-report/
 .env
 .env.*
 !.env.example
+
+# Licences rassemblées pour l’installateur (apps/desktop/scripts/licences.mjs)
+apps/desktop/build/licences/

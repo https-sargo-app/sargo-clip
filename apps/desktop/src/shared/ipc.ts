@@ -15,6 +15,8 @@ import type {
   RecordingSetup,
 } from './recorder'
 import type { Shortcut } from './shortcuts'
+import type { AppSettings, UpdateState } from './settings'
+import type { ZoneRect } from './capture'
 
 export interface AppInfo {
   name: string
@@ -38,7 +40,13 @@ export type RecorderCommand =
 
 /** Ordres envoyés à la fenêtre de capture (cachée), qui détient les flux et le MediaRecorder. */
 export type CaptureCommand =
-  | { type: 'prepare'; setup: RecordingSetup; sourceId: string | null }
+  | {
+      type: 'prepare'
+      setup: RecordingSetup
+      sourceId: string | null
+      /** Hauteur maximale de l'image (qualité choisie dans les Réglages). */
+      maxHeight?: number
+    }
   | { type: 'start' }
   | { type: 'pause' }
   | { type: 'resume' }
@@ -85,12 +93,27 @@ export interface IpcInvokeContract {
   'window:openLauncher': { args: []; result: void }
   /** Déplace la fenêtre appelante (glisser la bulle caméra). */
   'window:moveBy': { args: [dx: number, dy: number]; result: void }
+  /** Plein écran de la fenêtre principale (« Commenter en vidéo » d'une capture). */
+  'window:setFullScreen': { args: [on: boolean]; result: void }
+  /** Nouvelle capture d'écran : image figée de l'écran puis choix de la zone. */
+  'shot:take': { args: []; result: void }
+  /** Image figée affichée par la fenêtre de sélection de zone. */
+  'shot:pending': { args: []; result: { url: string; width: number; height: number } | null }
+  /** Zone choisie (null : tout l'écran) ; la capture s'ouvre dans l'éditeur. */
+  'shot:select': { args: [zone: ZoneRect | null]; result: void }
+  'shot:cancel': { args: []; result: void }
+  /** Image annotée (PNG) copiée dans le presse-papiers. */
+  'shot:copyImage': { args: [png: ArrayBuffer]; result: void }
+  /** « Télécharger .png » : boîte d'enregistrement du système. */
+  'shot:exportPng': { args: [captureId: string, png: ArrayBuffer]; result: ShareResult }
 }
 
 /** Messages sans réponse des fenêtres vers `main` (`ipcRenderer.send`). */
 export interface IpcSendContract {
   /** Début d'un glisser-déposer de la vidéo hors de l'application. */
   'share:drag': [videoId: string, quality: ShareQuality]
+  /** La fenêtre de capture écoute les ordres (ceux envoyés avant lui sont mis en attente). */
+  'capture:listening': []
   'capture:ready': []
   'capture:chunk': [data: ArrayBuffer]
   'capture:stopped': []
@@ -108,6 +131,8 @@ export interface IpcEventContract {
   'transcription:status': [status: TranscriptionStatus]
   /** Avancement du rendu d'un montage (null : terminé). */
   'montage:progress': [videoId: string, ratio: number | null]
+  'settings:changed': [settings: AppSettings]
+  'updates:status': [state: UpdateState]
 }
 
 export type IpcChannel = keyof IpcInvokeContract
@@ -124,7 +149,7 @@ type Unsubscribe = () => void
 /** API exposée aux fenêtres sous `window.sargo`. */
 export interface SargoApi {
   platform: string
-  shortcuts: { record: Shortcut }
+  shortcuts: { record: Shortcut; capture: Shortcut }
   getAppInfo(): Promise<AppInfo>
   recorder: {
     getState(): Promise<RecorderState>
@@ -175,16 +200,30 @@ export interface SargoApi {
     exportSrt(videoId: string): Promise<ShareResult>
   }
   onNavigate(listener: (route: string) => void): Unsubscribe
+  app: {
+    onSettings(listener: (settings: AppSettings) => void): Unsubscribe
+    onUpdate(listener: (state: UpdateState) => void): Unsubscribe
+  }
+  shot: {
+    take(): Promise<void>
+    pending(): Promise<{ url: string; width: number; height: number } | null>
+    select(zone: ZoneRect | null): Promise<void>
+    cancel(): Promise<void>
+    copyImage(png: ArrayBuffer): Promise<void>
+    exportPng(captureId: string, png: ArrayBuffer): Promise<ShareResult>
+  }
   window: {
     openRoute(route: string): Promise<void>
     openLauncher(): Promise<void>
     openLibrary(): Promise<void>
     fit(size: ContentSize): Promise<void>
     moveBy(dx: number, dy: number): Promise<void>
+    setFullScreen(on: boolean): Promise<void>
   }
   /** Réservé à la fenêtre de capture (le processus principal vérifie l'expéditeur). */
   capture: {
     onCommand(listener: (command: CaptureCommand) => void): Unsubscribe
+    listening(): void
     ready(): void
     chunk(data: ArrayBuffer): void
     stopped(): void

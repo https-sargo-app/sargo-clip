@@ -1,0 +1,26 @@
+/**
+ * Adresses de téléchargement et de contact de la landing page.
+ * Les installateurs sont publiés dans les GitHub Releases du dépôt (décision Q5) ;
+ * les noms de fichiers ne portent pas de numéro de version, si bien que « latest » suffit.
+ */
+export const REPO_URL = 'https://github.com/https-sargo-app/sargo-clip'
+export const RELEASES_URL = 'https://github.com/https-sargo-app/sargo-clip/releases/latest'
+export const WINDOWS_URL = RELEASES_URL + '/download/Sargo-Clip-Setup.exe'
+export const MAC_URL = RELEASES_URL + '/download/Sargo-Clip.dmg'
+export const ISSUES_URL = REPO_URL + '/issues'
+
+/**
+ * Outil qui reçoit les coordonnées du formulaire (CRM, e-mailing : décision Q6, outil non choisi).
+ * Vide : rien n'est envoyé ni enregistré, le téléchargement démarre après la vérification du formulaire.
+ * Renseigné (variable VITE_LEAD_ENDPOINT au moment du build) : envoi JSON par POST, puis téléchargement,
+ * même si l'envoi échoue.
+ */
+// `?.` : ce module est aussi lu par vite.config.ts (Node), où import.meta.env n'existe pas.
+export const LEAD_ENDPOINT: string = (import.meta.env?.VITE_LEAD_ENDPOINT ?? '').trim()
+
+export type Os = 'windows' | 'mac'
+
+export const SYSTEMS: Record<Os, { label: string; url: string }> = {
+  windows: { label: 'Windows', url: WINDOWS_URL },
+  mac: { label: 'Mac', url: MAC_URL },
+}

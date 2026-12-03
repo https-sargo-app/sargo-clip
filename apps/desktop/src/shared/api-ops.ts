@@ -11,6 +11,8 @@ import type {
   VideoListQuery,
   WatchLaterEntryDto,
 } from './library'
+import type { CaptureDto, CaptureSaveBody } from './capture'
+import type { AboutInfo, AppSettings, StorageInfo, UpdateState } from './settings'
 import type { CaptionStyle, ClipSource, EditPlan, Track, TranscriptionStatus } from './transcript'
 
 export type VideoAction = 'archive' | 'unarchive' | 'trash' | 'restore'
@@ -85,6 +87,8 @@ export interface MediaOperations {
   /** Démarre le téléchargement du modèle (≈ 250 Mo), suivi par « transcription:status ». */
   'transcription.downloadModel': { args: []; result: void }
   'transcription.cancelDownload': { args: []; result: void }
+  /** Supprime le modèle téléchargé (les sous-titres existants restent). */
+  'transcription.removeModel': { args: []; result: void }
   /** Transcrit la vidéo ; `language` null : langue détectée automatiquement. */
   'transcription.start': { args: [videoId: string, language: string | null]; result: void }
   'transcription.cancel': { args: [videoId: string]; result: void }
@@ -101,7 +105,37 @@ export interface MediaOperations {
   'search.query': { args: [query: string]; result: SearchResults }
 }
 
-export type ApiOperations = LibraryOperations & MediaOperations
+/** Réglages, À propos et mises à jour (écran 9). */
+export interface AppOperations {
+  'settings.get': { args: []; result: AppSettings }
+  /** Enregistre les champs fournis ; les valeurs invalides sont ignorées. */
+  'settings.update': { args: [patch: Partial<AppSettings>]; result: AppSettings }
+  'app.about': { args: []; result: AboutInfo }
+  'app.storage': { args: []; result: StorageInfo }
+  'app.openVideosFolder': { args: []; result: void }
+  'app.openLicenses': { args: []; result: void }
+  /** Ouvre le dépôt du code source dans le navigateur. */
+  'app.openSource': { args: []; result: void }
+  'updates.status': { args: []; result: UpdateState }
+  'updates.check': { args: []; result: UpdateState }
+  /** Redémarre l'application pour installer la mise à jour téléchargée. */
+  'updates.install': { args: []; result: void }
+}
+
+/** Captures d'écran annotées (écran 13). */
+export interface CaptureOperations {
+  'captures.list': { args: []; result: CaptureDto[] }
+  'captures.get': { args: [id: string]; result: CaptureDto }
+  /** Titre, annotations et aperçu annoté (miniature). */
+  'captures.save': { args: [id: string, body: CaptureSaveBody]; result: CaptureDto }
+  /** Envoie l'image à la corbeille du système. */
+  'captures.delete': { args: [id: string]; result: void }
+  'captures.reveal': { args: [id: string]; result: void }
+  /** Image d'origine (PNG), pour composer l'image annotée dans la fenêtre. */
+  'captures.image': { args: [id: string]; result: ArrayBuffer }
+}
+
+export type ApiOperations = LibraryOperations & MediaOperations & AppOperations & CaptureOperations
 
 export type ApiOperation = keyof ApiOperations
 

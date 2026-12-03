@@ -9,7 +9,7 @@ import type {
   SargoApi,
 } from '../shared/ipc'
 import type { ImportResult } from '../shared/library'
-import { recordShortcut } from '../shared/shortcuts'
+import { captureShortcut, recordShortcut } from '../shared/shortcuts'
 
 function invoke<C extends IpcChannel>(
   channel: C,
@@ -36,7 +36,10 @@ function on<C extends IpcEventChannel>(
 
 const api: SargoApi = {
   platform: process.platform,
-  shortcuts: { record: recordShortcut(process.platform) },
+  shortcuts: {
+    record: recordShortcut(process.platform),
+    capture: captureShortcut(process.platform),
+  },
   getAppInfo: () => invoke('app:info'),
   recorder: {
     getState: () => invoke('recorder:getState'),
@@ -85,15 +88,29 @@ const api: SargoApi = {
     exportSrt: (id) => invoke('captions:exportSrt', id),
   },
   onNavigate: (listener) => on('app:navigate', listener),
+  app: {
+    onSettings: (listener) => on('settings:changed', listener),
+    onUpdate: (listener) => on('updates:status', listener),
+  },
+  shot: {
+    take: () => invoke('shot:take'),
+    pending: () => invoke('shot:pending'),
+    select: (zone) => invoke('shot:select', zone),
+    cancel: () => invoke('shot:cancel'),
+    copyImage: (png) => invoke('shot:copyImage', png),
+    exportPng: (id, png) => invoke('shot:exportPng', id, png),
+  },
   window: {
     openRoute: (route) => invoke('window:openRoute', route),
     openLauncher: () => invoke('window:openLauncher'),
     openLibrary: () => invoke('window:openLibrary'),
     fit: (size) => invoke('window:fit', size),
     moveBy: (dx, dy) => invoke('window:moveBy', dx, dy),
+    setFullScreen: (on) => invoke('window:setFullScreen', on),
   },
   capture: {
     onCommand: (listener) => on('capture:command', listener),
+    listening: () => send('capture:listening'),
     ready: () => send('capture:ready'),
     chunk: (data) => send('capture:chunk', data),
     stopped: () => send('capture:stopped'),

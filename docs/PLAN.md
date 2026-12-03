@@ -31,6 +31,7 @@ Chaque étape se termine par une démo et des tests qui passent. Ne passe pas à
 - **Fini quand** : une vidéo de 6 min a ses sous-titres corrigeables et exportables en `.srt`.
 
 ## Étape 5 — Captures, réglages, distribution
+> Révision du 3 déc. 2026 : installateurs dans les GitHub Releases, mises à jour par `electron-updater`, formulaire sans outil d'envoi tant que le CRM n'est pas choisi ; « rôles » sans objet (pas de comptes). Signature en attente des certificats (question n° 4).
 - Captures annotées (écran 13), réglages complets (écran 9), rôles.
 - Installateurs signés, mises à jour automatiques, landing page en ligne avec formulaire relié au CRM.
 - **Fini quand** : un inconnu remplit le formulaire, télécharge, installe et enregistre sa première vidéo.

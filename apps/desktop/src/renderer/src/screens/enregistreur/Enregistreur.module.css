@@ -188,6 +188,10 @@
   object-fit: cover;
   display: block;
 }
+/* Réglages → « Inverser la caméra ». */
+.bubbleVideo[data-mirror='true'] {
+  transform: scaleX(-1);
+}
 .sizes {
   position: absolute;
   top: -44px;

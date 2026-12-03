@@ -4,6 +4,8 @@ import {
   IconHome,
   IconLibrary,
   IconSearch,
+  IconSettings,
+  Button,
   KbdCombo,
   Sidebar,
   SidebarBrand,
@@ -11,14 +13,17 @@ import {
   SidebarNav,
 } from '@sargo/ui'
 import { Outlet, useLocation } from 'react-router-dom'
+import { api } from '../../api'
 import { modKey, openSearch } from '../../components/SearchDialog'
 import { routes } from '../../routes'
+import { useUpdates } from '../../settings/useUpdates'
 import s from './Shell.module.css'
 
 /** Coquille des écrans de la fenêtre principale (écran 1 : barre latérale + en-tête). */
 export function Shell() {
   const { pathname } = useLocation()
   const at = (route: string) => pathname === route
+  const update = useUpdates()
 
   return (
     <div className={s.layout}>
@@ -53,7 +58,30 @@ export function Shell() {
           >
             Historique
           </SidebarItem>
+          <SidebarItem
+            href={`#${routes.reglages}`}
+            icon={<IconSettings size={18} />}
+            current={at(routes.reglages)}
+          >
+            Réglages
+          </SidebarItem>
         </SidebarNav>
+        {update.state === 'ready' && (
+          <div className={s.update} role="status">
+            <span className={s.updateText}>
+              <span className={s.updateTitle}>Mise à jour prête</span>
+              <span className={`${s.updateMeta} sc-num`}>Version {update.version}</span>
+            </span>
+            <Button
+              size="sm"
+              shape="pill"
+              variant="primary"
+              onClick={() => void api('updates.install')}
+            >
+              Redémarrer
+            </Button>
+          </div>
+        )}
       </Sidebar>
 
       <button

@@ -60,3 +60,22 @@
 - Écran 10 : filtre « Personnes » et portée « Dans : espace » retirés (pas de comptes ni d'espaces) ; le champ « Coller un lien Sargo Clip » du dialogue « Ajouter un clip » devient une recherche dans la bibliothèque.
 - Le champ de recherche de l'en-tête ouvre désormais la recherche ⌘K.
 
+
+## 3 décembre 2026 — Étape 5 : captures, réglages, distribution
+
+**Décidé par Sargo Digital :**
+- **Hébergement des installateurs** (question n° 5) : GitHub Releases du dépôt. La landing page pointe vers `releases/latest/download/Sargo-Clip-Setup.exe` et `Sargo-Clip.dmg`.
+- **Mises à jour** : vérifiées au démarrage dans les GitHub Releases (`electron-updater`), désactivables dans Réglages › Général. Rien n'est téléchargé sans que l'utilisateur clique sur « Redémarrer ».
+- **Formulaire avant téléchargement** (question n° 6, en partie) : gardé. L'outil qui reçoit les contacts n'est pas choisi : l'adresse d'envoi se règle au moment du build (`VITE_LEAD_ENDPOINT`) ; vide, rien n'est envoyé ni enregistré et le téléchargement démarre quand même.
+- **Comparatif** (question n° 8) : neutralisé. Aucun concurrent nommé, aucun logo tiers.
+
+**Réalisé :**
+- **Captures d'écran annotées (écran 13)** : raccourci ⌥⇧S / Ctrl+Maj+S, entrée « Capture d'écran » de la barre des menus et bouton du lanceur. Choix d'une zone ou de tout l'écran, puis éditeur : flèche, cadre, texte, numéro, flou, surligneur, quatre couleurs, déplacement, annuler / rétablir. L'image d'origine (`Images/Sargo Clip`) n'est jamais modifiée : les annotations sont gardées à part et appliquées à l'export (« Copier l'image », « Télécharger .png »). Onglet « Captures d'écran » dans la bibliothèque.
+- **Réglages (écran 9)** : Général (dossier de partage synchronisé, mises à jour), Enregistrement (qualité maximale, compte à rebours, caméra en miroir, raccourcis), Sous-titres (transcription automatique, langue, modèle installé ou à supprimer), Données (emplacement et taille de la bibliothèque, suppression automatique des archives après 6, 12 ou 24 mois), À propos (version, licences, code source).
+- **Installateurs** : `.exe` (NSIS, Windows x64), `.dmg` (macOS, Apple Silicon), `.AppImage` (Linux x64), construits et déposés en brouillon de version par `.github/workflows/release.yml` à chaque étiquette `v*`. Les licences (Apache 2.0, composants tiers, GPL de FFmpeg et offre de code source) sont jointes dans le dossier `licences` ; le code source de FFmpeg est déposé à côté des installateurs.
+- **Landing page** (`web/landing`) : page de téléchargement, mentions légales et politique de confidentialité, polices locales, aucun service tiers.
+
+**Adapté ou non retenu (application locale) :**
+- Écran 13 : « Copier le lien » remplacé par « Copier l'image », « Télécharger .png » et « Afficher dans le dossier » (pas de serveur pour héberger un lien).
+- Écran 9 : onglets Compte, Équipe, Facturation, Intégrations et Notifications retirés (pas de comptes ni de serveur) ; « rôles » de l'étape 5 sans objet.
+- macOS : seulement Apple Silicon (le binaire FFmpeg embarqué est celui du processeur de la machine de compilation). Une version Intel demanderait une seconde compilation.

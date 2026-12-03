@@ -17,15 +17,19 @@ export function videoBitrate(width: number, height: number): number {
   return Math.round(Math.min(16_000_000, Math.max(2_500_000, pixels * 30 * 0.13)))
 }
 
-/** Contraintes Chromium pour capturer un écran ou une fenêtre (`desktopCapturer`). */
-export function desktopVideoConstraints(sourceId: string): MediaTrackConstraints {
+/**
+ * Contraintes Chromium pour capturer un écran ou une fenêtre (`desktopCapturer`).
+ * L'image est réduite (proportions gardées) pour tenir dans `maxHeight` et la largeur 16:9
+ * correspondante.
+ */
+export function desktopVideoConstraints(sourceId: string, maxHeight = 2160): MediaTrackConstraints {
   return {
     mandatory: {
       chromeMediaSource: 'desktop',
       chromeMediaSourceId: sourceId,
       maxFrameRate: 30,
-      maxWidth: 3840,
-      maxHeight: 2160,
+      maxWidth: Math.round((maxHeight * 16) / 9),
+      maxHeight,
     },
   } as unknown as MediaTrackConstraints
 }
@@ -58,7 +62,7 @@ export class CaptureEngine {
   async handle(command: CaptureCommand): Promise<void> {
     switch (command.type) {
       case 'prepare':
-        return this.prepare(command.setup, command.sourceId)
+        return this.prepare(command.setup, command.sourceId, command.maxHeight)
       case 'start':
         return this.start()
       case 'pause':
@@ -74,21 +78,21 @@ export class CaptureEngine {
     }
   }
 
-  private async prepare(setup: RecordingSetup, sourceId: string | null) {
+  private async prepare(setup: RecordingSetup, sourceId: string | null, maxHeight = 2160) {
     this.discard()
     const generation = ++this.generation
     try {
       const video = needsScreen(setup.mode)
         ? await this.media.getUserMedia({
             audio: false,
-            video: desktopVideoConstraints(sourceId ?? ''),
+            video: desktopVideoConstraints(sourceId ?? '', maxHeight),
           })
         : await this.media.getUserMedia({
             audio: false,
             video: {
               ...(setup.cameraId ? { deviceId: { exact: setup.cameraId } } : {}),
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
+              width: { ideal: Math.round((Math.min(1080, maxHeight) * 16) / 9) },
+              height: { ideal: Math.min(1080, maxHeight) },
               frameRate: { ideal: 30 },
             },
           })

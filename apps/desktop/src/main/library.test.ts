@@ -139,6 +139,22 @@ describe('Library', () => {
     expect(await exists(join(videosDir, 'a.mp4'))).toBe(false)
   })
 
+  it('conservation : archives anciennes envoyées à la corbeille', async () => {
+    const { lib, ops } = makeLibrary()
+    await recording(lib, 'a')
+    await recording(lib, 'b')
+    await recording(lib, 'c')
+    await ops['videos.action']('a', 'archive')
+    now = new Date(now.getTime() + 100 * 86_400_000)
+    await ops['videos.action']('b', 'archive')
+    now = new Date(now.getTime() + 100 * 86_400_000)
+    // « a » est archivée depuis 200 jours, « b » depuis 100 ; « c » n'est pas archivée.
+    expect(await lib.expireArchives(6)).toBe(1)
+    expect((await ops['videos.list']({ state: 'trashed' })).map((v) => v.id)).toEqual(['a'])
+    expect(await lib.expireArchives(6)).toBe(0)
+    expect((await lib.storage()).videos).toBe(2)
+  })
+
   it('duplique le fichier et la miniature', async () => {
     const { lib, ops } = makeLibrary()
     await recording(lib, 'a')

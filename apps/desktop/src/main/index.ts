@@ -20,15 +20,26 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
-import { copyFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { IpcChannel, IpcInvokeContract, IpcSendChannel, IpcSendContract } from '../shared/ipc'
+import type {
+  CaptureCommand,
+  IpcChannel,
+  IpcInvokeContract,
+  IpcSendChannel,
+  IpcSendContract,
+} from '../shared/ipc'
 import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
-import { recordShortcut } from '../shared/shortcuts'
+import { captureShortcut, recordShortcut } from '../shared/shortcuts'
+import { captureTitle, cropRect } from '../shared/capture'
+import { CaptureStore } from './captures'
 import type { ApiOperation } from '../shared/api-ops'
 import type { ShareQuality, ShareResult } from '../shared/share'
+import { autoUpdater } from 'electron-updater'
+import { qualityMaxHeight } from '../shared/settings'
 import { buildAppInfo } from './app-info'
+import { appOperations } from './app-api'
 import { ChunkWriter } from './chunk-writer'
 import { transcode } from './ffmpeg'
 import { newId, recordingBaseName } from './files'
@@ -49,6 +60,7 @@ import { toCaptureSources } from './sources'
 import { clipboardFileFormat, osClipboardType, ShareService, uniqueTarget } from './share'
 import { RecordingsStore, SettingsStore, SetupStore } from './stores'
 import { renderLogoBitmap } from './tray-icon'
+import { UpdateService } from './updates'
 import { showWhenReady, WindowManager } from './windows'
 
 app.setName('Sargo Clip')
@@ -120,6 +132,7 @@ function main() {
         modelName: WHISPER_SMALL.id,
         isReady: () => modelStore.isReady(),
         download: (onProgress, signal) => modelStore.download(onProgress, signal),
+        remove: () => modelStore.remove(),
       }
   const engine = e2eTranscript
     ? new FakeEngine(e2eTranscript)
@@ -143,27 +156,115 @@ function main() {
   const mediaOps = mediaOperations({ library, transcripts, transcription, montage, waveform })
   const shares = new ShareService(join(userData, 'partage'))
   const settings = new SettingsStore(userData)
+  // ——— Captures d'écran (écran 13) ———
+  const captures = new CaptureStore({
+    dataPath: join(userData, 'captures.json'),
+    imagesDir: process.env['SARGO_CAPTURES_DIR'] ?? join(app.getPath('pictures'), 'Sargo Clip'),
+    previewsDir: join(userData, 'captures-apercus'),
+    reveal: (path) => shell.showItemInFolder(path),
+    trash: (path) => shell.trashItem(path),
+    onChange: () => windows.broadcast('library:changed'),
+  })
+  settings.onChange((next) => windows.broadcast('settings:changed', next))
+
+  // ——— Mises à jour (GitHub Releases) : application installée seulement ———
+  const updatable =
+    app.isPackaged &&
+    !process.env['SARGO_E2E'] &&
+    (process.platform !== 'linux' || !!process.env['APPIMAGE'])
+  const updates = new UpdateService(updatable ? autoUpdater : null, (state) =>
+    windows.broadcast('updates:status', state),
+  )
+  const appOps = appOperations({
+    settings,
+    library,
+    updates,
+    version: app.getVersion(),
+    platform: process.platform,
+    // Licences jointes à l'installateur (electron-builder.yml, extraResources).
+    licensesDir: app.isPackaged
+      ? join(process.resourcesPath, 'licences')
+      : join(app.getAppPath(), '..', '..'),
+    openPath: (path) => shell.openPath(path),
+    openExternal: (url) => shell.openExternal(url),
+  })
   protocol.handle(MEDIA_SCHEME, async (req) => {
     const url = new URL(req.url)
     const rest = url.pathname.slice(1)
     const [id = '', track = ''] = rest.split('/').map(decodeURIComponent)
+    const host = url.hostname
     const path =
-      url.hostname === 'source'
+      host === 'source'
         ? await library.resolveSource(id, track)
-        : await library.resolveMedia(url.hostname, rest)
+        : host === 'capture' || host === 'capture-preview'
+          ? await captures.resolve(host, id)
+          : host === 'shot'
+            ? (pendingShot?.file ?? null)
+            : await library.resolveMedia(host, rest)
     if (!path) return new Response('Introuvable', { status: 404 })
     return fileResponse(path, req.headers.get('range')).catch(
       () => new Response('Introuvable', { status: 404 }),
     )
   })
-  // Enregistrements de l'étape 1 repris dans la bibliothèque, puis corbeille vidée (30 jours).
+  /** Archives anciennes à la corbeille (Réglages → Données), corbeille vidée après 30 jours. */
+  async function housekeeping() {
+    const { archiveRetention } = await settings.get()
+    if (archiveRetention !== 'never') await library.expireArchives(Number(archiveRetention))
+    await library.purgeTrash()
+  }
+  // Enregistrements de l'étape 1 repris dans la bibliothèque, puis rangement.
   void recordings
     .list()
     .then((legacy) => library.migrate(legacy))
-    .then(() => library.purgeTrash())
+    .then(() => housekeeping())
     .then(async () => shares.prune(await library.ids()))
     .catch((err: unknown) => console.error(err))
-  setInterval(() => void library.purgeTrash().catch(() => undefined), 3_600_000).unref()
+  setInterval(() => void housekeeping().catch(() => undefined), 3_600_000).unref()
+  // Recherche de mise à jour peu après le démarrage, si l'utilisateur ne l'a pas désactivée.
+  setTimeout(() => {
+    void settings
+      .get()
+      .then((s) => (s.checkUpdates ? updates.check() : undefined))
+      .catch(() => undefined)
+  }, 10_000).unref()
+
+  // ——— Capture d'écran : écran figé, choix de la zone, puis éditeur ———
+  let pendingShot: { image: Electron.NativeImage; display: Display; file: string } | null = null
+  async function clearPendingShot() {
+    const file = pendingShot?.file
+    pendingShot = null
+    if (file) await rm(file, { force: true })
+  }
+  async function takeShot() {
+    windows.get('launcher')?.hide()
+    windows.close('zone')
+    await clearPendingShot()
+    // Laisse le lanceur disparaître de l'écran avant la prise de vue.
+    await new Promise((r) => setTimeout(r, 250))
+    const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+    const sources = await desktopCapturer.getSources({
+      types: ['screen'],
+      thumbnailSize: {
+        width: Math.round(display.bounds.width * display.scaleFactor),
+        height: Math.round(display.bounds.height * display.scaleFactor),
+      },
+    })
+    const source = sources.find((src) => src.display_id === String(display.id)) ?? sources[0]
+    if (!source || source.thumbnail.isEmpty()) throw new Error('Capture de l’écran impossible.')
+    const dir = join(tmpdir(), 'sargo-clip')
+    await mkdir(dir, { recursive: true })
+    const file = join(dir, `ecran-${newId()}.jpg`)
+    await writeFile(file, source.thumbnail.toJPEG(92))
+    pendingShot = { image: source.thumbnail, display, file }
+    const win = windows.createFloating('zone', display.bounds)
+    showWhenReady(win)
+  }
+  function startShot() {
+    void takeShot().catch((err: unknown) => {
+      console.error(err)
+      windows.close('zone')
+    })
+  }
 
   // ——— Autorisations Chromium : caméra, micro et capture réservés à nos fenêtres ———
   const trusted = (contents: Electron.WebContents | null) => !!contents && windows.isOwn(contents)
@@ -239,8 +340,23 @@ function main() {
     win.focus()
   }
 
+  /**
+   * Ordres en attente tant que la fenêtre de capture n'écoute pas encore (son script peut
+   * s'abonner après la fin du chargement de la page).
+   */
+  let captureQueue: CaptureCommand[] | null = []
   function ensureCaptureWindow() {
-    windows.create('capture', { width: 320, height: 240, show: false, backgroundThrottling: false })
+    if (windows.get('capture')) return
+    captureQueue = []
+    const win = windows.create('capture', {
+      width: 320,
+      height: 240,
+      show: false,
+      backgroundThrottling: false,
+    })
+    win.on('closed', () => {
+      captureQueue = []
+    })
   }
 
   const bubbleRect = () => {
@@ -265,15 +381,15 @@ function main() {
       if (!chosen) throw new Error('Aucun écran à enregistrer.')
       return { sourceId: chosen.id, displayId: chosen.displayId ?? displayById(null).id }
     },
+    async options() {
+      const s = await settings.get()
+      return { countdown: s.countdown, maxHeight: qualityMaxHeight(s.quality) }
+    },
     capture(command) {
       if (command.type === 'prepare') ensureCaptureWindow()
-      const win = windows.get('capture')
-      if (!win) return
-      if (win.webContents.isLoading()) {
-        win.webContents.once('did-finish-load', () =>
-          windows.send('capture', 'capture:command', command),
-        )
-      } else windows.send('capture', 'capture:command', command)
+      if (!windows.get('capture')) return
+      if (captureQueue) captureQueue.push(command)
+      else windows.send('capture', 'capture:command', command)
     },
     ui: {
       showLauncher,
@@ -359,9 +475,12 @@ function main() {
     removeFile: (path) => rm(path, { force: true }),
     async saveRecording(rec) {
       await library.addRecording(rec)
-      // Sous-titres automatiques dès que le modèle est installé.
-      if (await transcription.modelReady())
-        void transcription.start(rec.id).catch((err: unknown) => console.error(err))
+      // Sous-titres automatiques dès que le modèle est installé (désactivables dans les Réglages).
+      const prefs = await settings.get()
+      if (prefs.autoTranscribe && (await transcription.modelReady()))
+        void transcription
+          .start(rec.id, prefs.transcriptionLanguage)
+          .catch((err: unknown) => console.error(err))
     },
   })
 
@@ -422,8 +541,64 @@ function main() {
     showLibrary(route)
   })
   handle('window:openLauncher', () => showLauncher())
+  handle('window:setFullScreen', (event, on) => {
+    if (windows.kindOf(event.sender) !== 'main') return
+    windows.get('main')?.setFullScreen(!!on)
+  })
+  handle('shot:take', () => startShot())
+  handle('shot:pending', () => {
+    if (!pendingShot) return null
+    const { width, height } = pendingShot.image.getSize()
+    return { url: `${MEDIA_SCHEME}://shot/${newId()}`, width, height }
+  })
+  handle('shot:select', async (_e, zone) => {
+    const shot = pendingShot
+    if (!shot) return
+    const size = shot.image.getSize()
+    const rect = cropRect(zone, size.width / shot.display.bounds.width, size.width, size.height)
+    const image = rect ? shot.image.crop(rect) : shot.image
+    const { width, height } = image.getSize()
+    windows.close('zone')
+    await clearPendingShot()
+    const dto = await captures.add(image.toPNG(), width, height, captureTitle(new Date()))
+    showLibrary(`/capture/${dto.id}`)
+  })
+  handle('shot:cancel', async () => {
+    windows.close('zone')
+    await clearPendingShot()
+  })
+  handle('shot:copyImage', async (_e, png) => {
+    await clipboard.write([
+      new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }) }),
+    ])
+  })
+  handle('shot:exportPng', async (event, id, png) => {
+    try {
+      const { title } = await captures.operations['captures.get'](id)
+      const fileName = `${title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 150) || 'Capture'}.png`
+      let target: string | undefined
+      if (e2eSaveDir) target = await uniqueTarget(e2eSaveDir, fileName)
+      else {
+        const owner = BrowserWindow.fromWebContents(event.sender)
+        const options: Electron.SaveDialogOptions = {
+          title: 'Télécharger la capture',
+          defaultPath: join(app.getPath('downloads'), fileName),
+          filters: [{ name: 'Image PNG', extensions: ['png'] }],
+        }
+        const res = owner
+          ? await dialog.showSaveDialog(owner, options)
+          : await dialog.showSaveDialog(options)
+        target = res.canceled ? undefined : res.filePath
+      }
+      if (!target) return { ok: false, reason: 'cancelled' }
+      await writeFile(target, Buffer.from(png))
+      return { ok: true, path: target }
+    } catch (err) {
+      return fail(err)
+    }
+  })
   handle('api:call', async (_e, op, args) => {
-    const ops = { ...library.operations, ...mediaOps }
+    const ops = { ...library.operations, ...mediaOps, ...appOps, ...captures.operations }
     const fn = ops[op as ApiOperation] as ((...a: unknown[]) => Promise<unknown>) | undefined
     if (!fn) {
       return {
@@ -650,6 +825,11 @@ function main() {
     win.setPosition(Math.round(x! + dx), Math.round(y! + dy))
   })
 
+  onCapture('capture:listening', () => {
+    const pending = captureQueue ?? []
+    captureQueue = null
+    for (const command of pending) windows.send('capture', 'capture:command', command)
+  })
   onCapture('capture:ready', () => controller.onCaptureReady())
   onCapture('capture:chunk', (data) => controller.onChunk(data))
   onCapture('capture:stopped', () => void controller.onCaptureStopped())
@@ -672,6 +852,7 @@ function main() {
   tray.setToolTip('Sargo Clip')
   const trayMenu = Menu.buildFromTemplate([
     { label: 'Nouvel enregistrement', click: showLauncher },
+    { label: 'Capture d’écran', click: startShot },
     { label: 'Bibliothèque', click: () => showLibrary('/bibliotheque') },
     { type: 'separator' },
     { label: 'Quitter Sargo Clip', role: 'quit' },
@@ -692,6 +873,9 @@ function main() {
       })
   })
   if (!registered) console.warn(`Raccourci ${shortcut.accelerator} indisponible.`)
+  const shotKey = captureShortcut(process.platform).accelerator
+  if (!globalShortcut.register(shotKey, startShot))
+    console.warn(`Raccourci ${shotKey} indisponible.`)
 
   app.on('second-instance', showLauncher)
   app.on('activate', showLauncher)
@@ -717,6 +901,9 @@ function fakeModel(ready: boolean): ModelProvider {
         onProgress((total * i) / 4, total)
       }
       ok = true
+    },
+    async remove() {
+      ok = false
     },
   }
 }

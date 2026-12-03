@@ -20,6 +20,8 @@ export const routes = {
   historique: '/historique',
   plusTard: '/plus-tard',
   capture: (id: string) => `/capture/${encodeURIComponent(id)}`,
+  /** Fenêtre de sélection de la zone (écran figé). */
+  captureZone: '/capture-zone',
   archives: '/archives',
   corbeille: '/corbeille',
 } as const

@@ -150,6 +150,21 @@
   align-items: center;
   gap: 4px;
 }
+/* « Capture ⌥⇧S » (Lanceur.dc.html). */
+.hintLink {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--sc-color-text-muted);
+  cursor: pointer;
+}
+.hintLink:hover {
+  color: var(--sc-color-text);
+}
 
 .alert {
   padding: 10px 12px;

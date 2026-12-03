@@ -1,0 +1,62 @@
+/* Sélection de la zone d'une capture : écran figé, assombri hors de la zone choisie. */
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+  background: #0a0a0a;
+}
+.shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.42);
+  pointer-events: none;
+}
+.zone {
+  position: absolute;
+  outline: 2px solid #ffffff;
+  box-shadow: 0 0 0 9999px rgba(10, 10, 10, 0.42);
+  pointer-events: none;
+}
+.size {
+  position: absolute;
+  top: -28px;
+  left: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(10, 10, 10, 0.78);
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 6px 0 16px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.86);
+  color: #ffffff;
+  font-size: 13px;
+  cursor: default;
+  box-shadow: 0 16px 40px -12px rgba(10, 10, 10, 0.5);
+}
+.hintBtn,
+.hintBtn:hover:not(:disabled) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}

@@ -1,0 +1,109 @@
+/**
+ * Réglages de l'application (écran 9, Reglages.dc.html adapté à une application locale).
+ * Enregistrés dans le profil (`reglages.json`) ; une valeur absente ou invalide reprend
+ * sa valeur par défaut.
+ */
+
+export type VideoQuality = 'auto' | '720' | '1080' | '4k'
+export type ArchiveRetention = 'never' | '6' | '12' | '24'
+
+export interface AppSettings {
+  /** Dossier synchronisé où « Envoyer vers mon dossier de partage » copie les vidéos. */
+  shareFolder: string | null
+  /** Vérifier au démarrage si une nouvelle version est publiée (GitHub Releases). */
+  checkUpdates: boolean
+  /** Définition maximale de la capture d'écran. */
+  quality: VideoQuality
+  /** Compte à rebours de trois secondes avant l'enregistrement. */
+  countdown: boolean
+  /** Effet miroir sur la bulle de la caméra. */
+  mirrorCamera: boolean
+  /** Transcrire chaque nouvel enregistrement (une fois le modèle installé). */
+  autoTranscribe: boolean
+  /** Langue de la transcription automatique (null : détectée). */
+  transcriptionLanguage: string | null
+  /** Vidéos archivées envoyées à la corbeille après ce nombre de mois. */
+  archiveRetention: ArchiveRetention
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  shareFolder: null,
+  checkUpdates: true,
+  quality: 'auto',
+  countdown: true,
+  mirrorCamera: false,
+  autoTranscribe: true,
+  transcriptionLanguage: null,
+  archiveRetention: 'never',
+}
+
+const QUALITIES: VideoQuality[] = ['auto', '720', '1080', '4k']
+const RETENTIONS: ArchiveRetention[] = ['never', '6', '12', '24']
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+
+/** Garde les champs valides de `raw`, les autres prennent leur valeur de `base`. */
+export function mergeSettings(base: AppSettings, raw: unknown): AppSettings {
+  if (!isObject(raw)) return { ...base }
+  const out = { ...base }
+  const bool = (k: 'checkUpdates' | 'countdown' | 'mirrorCamera' | 'autoTranscribe') => {
+    if (typeof raw[k] === 'boolean') out[k] = raw[k]
+  }
+  bool('checkUpdates')
+  bool('countdown')
+  bool('mirrorCamera')
+  bool('autoTranscribe')
+  if (raw['shareFolder'] === null || typeof raw['shareFolder'] === 'string')
+    out.shareFolder = raw['shareFolder']
+  if (QUALITIES.includes(raw['quality'] as VideoQuality))
+    out.quality = raw['quality'] as VideoQuality
+  if (RETENTIONS.includes(raw['archiveRetention'] as ArchiveRetention))
+    out.archiveRetention = raw['archiveRetention'] as ArchiveRetention
+  const lang = raw['transcriptionLanguage']
+  if (lang === null || (typeof lang === 'string' && /^[a-z]{2,3}$/.test(lang)))
+    out.transcriptionLanguage = lang
+  return out
+}
+
+/** Hauteur maximale de capture (« Auto » : définition de l'écran, jusqu'à 1440p). */
+export function qualityMaxHeight(q: VideoQuality): number {
+  return q === '720' ? 720 : q === '1080' ? 1080 : q === '4k' ? 2160 : 1440
+}
+
+/** Taille lisible : « 38 Go », « 512 Mo ». */
+export function formatBytes(bytes: number): string {
+  if (bytes >= 1e9)
+    return `${(bytes / 1e9).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Go`
+  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} Mo`
+  return `${Math.max(0, Math.round(bytes / 1e3))} ko`
+}
+
+/** État des mises à jour (GitHub Releases). */
+export type UpdateState =
+  | { state: 'idle' }
+  | { state: 'checking' }
+  | { state: 'none'; checkedAt: string }
+  | { state: 'available'; version: string }
+  | { state: 'downloading'; version: string; ratio: number }
+  | { state: 'ready'; version: string }
+  | { state: 'error'; message: string }
+  /** Version de développement ou système sans mise à jour automatique (paquet Linux). */
+  | { state: 'unsupported' }
+
+export interface AboutInfo {
+  version: string
+  platform: string
+  /** Dossier des vidéos. */
+  videosDir: string
+  /** Dossier des licences (Apache 2.0, NOTICE, composants tiers et sources de FFmpeg). */
+  licensesDir: string | null
+  sourceUrl: string
+}
+
+export interface StorageInfo {
+  bytes: number
+  videos: number
+}
+
+export const SOURCE_URL = 'https://github.com/https-sargo-app/sargo-clip'
+export const RELEASES_URL = `${SOURCE_URL}/releases`

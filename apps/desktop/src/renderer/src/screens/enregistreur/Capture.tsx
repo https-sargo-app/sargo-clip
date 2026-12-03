@@ -12,7 +12,9 @@ export function Capture() {
       failed: api.capture.failed,
       sourceEnded: () => void api.recorder.command('stop'),
     })
-    return api.capture.onCommand((command) => void engine.handle(command))
+    const off = api.capture.onCommand((command) => void engine.handle(command))
+    api.capture.listening()
+    return off
   }, [])
   return null
 }

@@ -281,6 +281,10 @@ export function Lanceur() {
               <KbdCombo keys={api.shortcuts.record.keys} />
               enregistrer
             </span>
+            <button type="button" className={s.hintLink} onClick={() => void api.shot.take()}>
+              Capture
+              <KbdCombo keys={api.shortcuts.capture.keys} />
+            </button>
           </div>
         </div>
 

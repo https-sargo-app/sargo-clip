@@ -6,13 +6,13 @@ Claude Code doit demander la décision avant d'implémenter ces points.
 1. ~~**Transcription et IA**~~ — *Décidé le 2 déc. 2026 : Whisper exécuté sur l'ordinateur, modèle téléchargé une fois ; résumé, chapitres et assistant IA reportés (voir `docs/DECISIONS.md`).*
 2. ~~**Hébergement**~~ — *Décidé le 2 déc. 2026 : sans objet, application 100 % locale (voir `docs/DECISIONS.md`).*
 3. ~~**Comptes**~~ — *Décidé le 2 déc. 2026 : pas de comptes (application locale).*
-4. **Code de signature** : certificats Windows et compte développeur Apple à fournir.
+4. **Code de signature** : certificats Windows et compte développeur Apple à fournir. En attendant, les installateurs sont produits sans signature : avertissement SmartScreen sous Windows, Gatekeeper sous macOS (clic droit › Ouvrir), et **pas de mise à jour automatique sous macOS** (elle exige une application signée). Les secrets GitHub à créer sont listés en tête de `.github/workflows/release.yml`.
 
 ## Landing page
-5. Liens réels des installateurs `.exe` et `.dmg`.
-6. Outil où envoyer les leads du formulaire (CRM / e-mailing).
-7. Textes à fournir : politique de confidentialité, mentions légales, e-mail de contact, version minimale de macOS.
-8. Section « Arrêtez de payer Loom / Descript / Rev / Vimeo » : publicité comparative nommant des concurrents, encadrée en droit français ; plusieurs ont des offres gratuites. Faire valider la formulation par un juriste ou la neutraliser. Pas de logos tiers.
+5. ~~Liens réels des installateurs~~ — *Décidé le 3 déc. 2026 : GitHub Releases du dépôt (voir `docs/DECISIONS.md`).*
+6. **Outil où envoyer les contacts du formulaire** (CRM / e-mailing) — *formulaire gardé le 3 déc. 2026 ; l'outil reste à choisir. Adresse à fournir au build (`VITE_LEAD_ENDPOINT`, voir `web/landing/README.md`) ; sans elle, rien n'est envoyé.*
+7. **Textes à fournir** : politique de confidentialité, mentions légales (éditeur, SIREN, adresse, hébergeur de la landing), e-mail de contact, durée de conservation des données du formulaire. Les pages existent avec des champs « [à compléter] ». Versions minimales : macOS 12 et Windows 10 (64 bits), imposées par Electron 45.
+8. ~~Section comparative nommant des concurrents~~ — *Décidé le 3 déc. 2026 : neutralisée, aucun concurrent nommé ni logo tiers.*
 
 ## Contenu
 9. Toutes les données des maquettes sont fictives (Hugo Patti, Léa Martin, ANFISSA Formations, Atelier Morel, montants, nombres de vues…) : ne pas les reprendre en production.

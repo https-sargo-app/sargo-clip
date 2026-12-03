@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { BUBBLE_PX, type BubbleSize } from '../../../../shared/recorder'
 import { mediaErrorMessage } from '../../format'
+import { useSettings } from '../../settings/useSettings'
 import { useRecorder } from '../../store'
 import s from './Enregistreur.module.css'
 
@@ -14,6 +15,7 @@ export function Bubble() {
   const drag = useRef<{ x: number; y: number } | null>(null)
   const cameraId = state?.setup?.cameraId ?? null
   const size = state?.bubbleSize ?? 'M'
+  const { settings } = useSettings()
 
   useEffect(() => {
     let stream: MediaStream | null = null
@@ -70,6 +72,7 @@ export function Bubble() {
           <video
             ref={videoRef}
             className={s.bubbleVideo}
+            data-mirror={settings.mirrorCamera}
             autoPlay
             muted
             playsInline
