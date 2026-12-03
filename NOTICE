@@ -1,0 +1,8 @@
+Sargo Clip
+Copyright 2026 Sargo Digital
+
+Ce produit est distribué sous la licence Apache, version 2.0 (voir LICENSE).
+
+Il inclut des logiciels tiers distribués sous leurs propres licences,
+notamment Electron (MIT), Chromium (licences multiples) et FFmpeg (GPL).
+Voir docs/LICENCES-TIERS.md.

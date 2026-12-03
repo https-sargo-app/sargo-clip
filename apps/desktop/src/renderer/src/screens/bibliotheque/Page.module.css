@@ -1,0 +1,158 @@
+/* Mise en page commune des écrans de la fenêtre principale (Main.dc.html). */
+.page {
+  width: 100%;
+  max-width: var(--sc-layout-content-max);
+  margin: 0 auto;
+  padding: 24px var(--sc-layout-content-padding-x) 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.page[data-dropping] {
+  outline: 2px dashed var(--sc-color-ink);
+  outline-offset: -8px;
+  border-radius: var(--sc-radius-card);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.eyebrow {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sc-color-text-muted);
+  font-weight: 500;
+}
+.eyebrow a {
+  color: var(--sc-color-text-muted);
+}
+.h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 2px;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 16px;
+}
+.folder {
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  padding: 0 16px;
+  display: flex;
+}
+.folderText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.folderName {
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+}
+.folderMeta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sc-color-text-subtle);
+}
+.error {
+  padding: 12px 14px;
+  border-radius: var(--sc-radius-card);
+  background: var(--sc-color-danger-bg);
+  color: var(--sc-color-danger);
+  font-size: 13px;
+}
+.bulk {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  border-radius: 14px;
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  box-shadow: 0 16px 40px -12px rgba(10, 10, 10, 0.5);
+}
+.bulkCount {
+  font-size: 13px;
+  font-weight: 500;
+  padding-right: 8px;
+}
+.bulkSep {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0 4px;
+}
+.bulkBtn,
+.bulkBtn:hover:not(:disabled) {
+  color: var(--sc-color-surface);
+  background: transparent;
+}
+.bulkBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+.bulkDanger,
+.bulkDanger:hover:not(:disabled) {
+  color: var(--sc-color-on-ink-danger);
+}
+.bulkBtn:focus-visible,
+.bulkClose:focus-visible {
+  outline-color: var(--sc-color-surface);
+}
+.bulkClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--sc-radius-md);
+  background: transparent;
+  color: var(--sc-color-surface);
+  cursor: pointer;
+}
+.bulkClose:hover {
+  background: rgba(255, 255, 255, 0.12);
+}

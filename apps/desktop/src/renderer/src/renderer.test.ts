@@ -53,3 +53,19 @@ describe('deviceOptions', () => {
     ])
   })
 })
+
+describe('écrans 12 et 15', () => {
+  it('regroupe l’historique par jour', async () => {
+    const { dayLabel } = await import('./screens/historique/Historique')
+    const now = new Date(2026, 11, 2, 18, 0)
+    expect(dayLabel(new Date(2026, 11, 2, 9, 0).toISOString(), now)).toBe('Aujourd’hui')
+    expect(dayLabel(new Date(2026, 11, 1, 23, 0).toISOString(), now)).toBe('Hier')
+    expect(dayLabel(new Date(2026, 10, 28, 12, 0).toISOString(), now)).toBe('Samedi 28 novembre')
+  })
+  it('compte les jours avant effacement de la corbeille', async () => {
+    const { daysLeft } = await import('./screens/archives/Archives')
+    const now = Date.UTC(2026, 11, 30)
+    expect(daysLeft(new Date(Date.UTC(2026, 11, 28)).toISOString(), now)).toBe(28)
+    expect(daysLeft(new Date(Date.UTC(2026, 10, 1)).toISOString(), now)).toBe(0)
+  })
+})

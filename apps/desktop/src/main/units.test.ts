@@ -161,3 +161,14 @@ describe('renderLogoBitmap', () => {
     expect([bmp[i + 2], bmp[i + 1], bmp[i], bmp[i + 3]]).toEqual([220, 38, 38, 255])
   })
 })
+
+describe('ffmpeg : lecture des métadonnées', () => {
+  it('durée et dimensions', async () => {
+    const { parseDimensions, parseDurationMs } = await import('./media-tools')
+    const out =
+      '  Duration: 00:01:02.50, start: 0.000000, bitrate: 512 kb/s\n    Stream #0:0: Video: h264 (High), yuv420p, 1920x1080, 30 fps'
+    expect(parseDurationMs(out)).toBe(62_500)
+    expect(parseDimensions(out)).toEqual({ width: 1920, height: 1080 })
+    expect(parseDurationMs('Duration: N/A')).toBeNull()
+  })
+})

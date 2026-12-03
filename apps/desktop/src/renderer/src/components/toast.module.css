@@ -1,0 +1,22 @@
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 8px 0 16px;
+  border-radius: var(--sc-radius-card);
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  font-size: 13px;
+  box-shadow: 0 16px 40px -12px rgba(10, 10, 10, 0.5);
+}
+.undo,
+.undo:hover:not(:disabled) {
+  color: var(--sc-color-surface);
+  background: rgba(255, 255, 255, 0.12);
+}

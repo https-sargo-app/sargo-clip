@@ -3,9 +3,9 @@
 Claude Code doit demander la décision avant d'implémenter ces points.
 
 ## Technique
-1. **Transcription et IA** : service externe (API) ou modèle local (ex. Whisper exécuté sur la machine) ? Coût, confidentialité, langues.
-2. **Hébergement** : région des données (France / UE ?), fournisseur de stockage objet et de base de données.
-3. **Comptes** : connexion Google / Microsoft / SSO dès la v1, ou e-mail + mot de passe d'abord ?
+1. **Transcription et IA** : service externe (API) ou modèle local (ex. Whisper exécuté sur la machine) ? Coût, confidentialité, langues. *Application 100 % locale (2 déc. 2026) : modèle local ou clé d'API fournie par l'utilisateur.*
+2. ~~**Hébergement**~~ — *Décidé le 2 déc. 2026 : sans objet, application 100 % locale (voir `docs/DECISIONS.md`).*
+3. ~~**Comptes**~~ — *Décidé le 2 déc. 2026 : pas de comptes (application locale).*
 4. **Code de signature** : certificats Windows et compte développeur Apple à fournir.
 
 ## Landing page
@@ -16,4 +16,4 @@ Claude Code doit demander la décision avant d'implémenter ces points.
 
 ## Contenu
 9. Toutes les données des maquettes sont fictives (Hugo Patti, Léa Martin, ANFISSA Formations, Atelier Morel, montants, nombres de vues…) : ne pas les reprendre en production.
-10. Modèle économique futur (écran de facturation non dessiné) : reste-t-il gratuit ?
+10. ~~Modèle économique~~ — *Décidé le 2 déc. 2026 : gratuit et open source (Apache 2.0).*

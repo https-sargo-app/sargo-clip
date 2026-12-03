@@ -1,0 +1,248 @@
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { windowDiagnostics } from './diagnostics'
+
+/*
+ * Étape 2 en local (décision du 2 déc. 2026 : aucun serveur) : une vidéo enregistrée
+ * apparaît dans la bibliothèque et se lit depuis l'ordinateur ; dossiers, archives,
+ * corbeille, historique, « À regarder plus tard », accueil, import.
+ */
+
+const appDir = resolve(__dirname, '../apps/desktop')
+const ffmpeg: string = createRequire(join(appDir, 'package.json'))('ffmpeg-static')
+
+let app: ElectronApplication
+let dataDir: string
+let videosDir: string
+let inbox: string
+const logs: string[] = []
+
+test.describe.configure({ mode: 'serial' })
+
+test.beforeAll(async () => {
+  dataDir = mkdtempSync(join(tmpdir(), 'sargo-data-'))
+  videosDir = mkdtempSync(join(tmpdir(), 'sargo-videos-'))
+  inbox = mkdtempSync(join(tmpdir(), 'sargo-import-'))
+  const args = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', appDir]
+  if (process.platform === 'linux' && process.getuid?.() === 0) args.unshift('--no-sandbox')
+  app = await electron.launch({
+    args,
+    env: {
+      ...process.env,
+      SARGO_E2E: '1',
+      SARGO_USER_DATA: dataDir,
+      SARGO_RECORDINGS_DIR: videosDir,
+    },
+  })
+  app.on('window', (page) => {
+    page.on('pageerror', (e) => logs.push(`[${page.url().split('#')[1]}] ${e.message}`))
+  })
+})
+
+test.afterAll(async () => {
+  await app?.close()
+  for (const d of [dataDir, videosDir, inbox]) rmSync(d, { recursive: true, force: true })
+})
+
+async function windowFor(route: string | RegExp, timeout = 15_000): Promise<Page> {
+  const match = (url: string) =>
+    typeof route === 'string' ? url.endsWith(`#${route}`) : route.test(url)
+  const deadline = Date.now() + timeout
+  while (Date.now() < deadline) {
+    const page = app.windows().find((p) => !p.isClosed() && match(p.url()))
+    if (page) return page
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  const diag = await windowDiagnostics(app)
+  throw new Error(`Aucune fenêtre ${route}\n${logs.join('\n')}\n${JSON.stringify(diag, null, 1)}`)
+}
+
+// Fenêtre principale : toute route hors lanceur et fenêtres d'enregistrement.
+const mainWindow = () => windowFor(/#\/(?!lanceur|enregistreur)/)
+const mp4Files = () => readdirSync(videosDir).filter((f) => f.endsWith('.mp4'))
+
+test('premier lancement : bibliothèque vide et accueil', async () => {
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
+  const main = await windowFor('/bibliotheque')
+  await expect(main.getByRole('heading', { level: 1, name: 'Vidéos' })).toBeVisible()
+  await expect(main.getByText('Aucune vidéo pour l’instant')).toBeVisible()
+  await main.getByRole('link', { name: 'Accueil', exact: true }).click()
+  await expect(
+    main.getByRole('heading', { name: 'Enregistrez votre première vidéo' }),
+  ).toBeVisible()
+  await expect(
+    main.getByRole('region', { name: 'Bien démarrer' }).getByRole('progressbar'),
+  ).toHaveAttribute('aria-valuenow', '1')
+})
+
+test('enregistrer → la vidéo apparaît dans la bibliothèque et se lit localement', async () => {
+  const main = await mainWindow()
+  await main.getByRole('button', { name: 'Enregistrer une vidéo' }).first().click()
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  const countdown = await windowFor('/enregistreur/compte-a-rebours')
+  await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
+  const controls = await windowFor('/enregistreur/controles')
+  await controls.waitForTimeout(3000)
+  await controls.getByRole('button', { name: 'Arrêter et terminer' }).click()
+
+  const ready = await windowFor('/enregistreur/pret')
+  await expect(ready.getByRole('heading', { name: 'Votre vidéo est prête' })).toBeVisible({
+    timeout: 60_000,
+  })
+  expect(mp4Files()).toHaveLength(1)
+
+  // La bibliothèque se met à jour d'elle-même, miniature comprise.
+  await main.getByRole('link', { name: 'Ma bibliothèque' }).click()
+  await expect(main.getByRole('link', { name: /^Enregistrement du / }).first()).toBeVisible()
+  await expect(main.locator('img[src^="sargo-media://thumb/"]')).toHaveCount(1)
+  await expect
+    .poll(() =>
+      main
+        .locator('img[src^="sargo-media://thumb/"]')
+        .evaluate((i: HTMLImageElement) => i.naturalWidth),
+    )
+    .toBe(640)
+
+  await ready.getByRole('button', { name: 'Ouvrir la vidéo' }).click()
+  await expect.poll(() => main.url()).toMatch(/#\/video\/[0-9a-f-]{36}$/)
+  const video = main.locator('video')
+  expect(await video.getAttribute('src')).toMatch(/^sargo-media:\/\/video\//)
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 15_000 })
+    .toBeGreaterThan(0)
+  const duration = await video.evaluate((v: HTMLVideoElement) => v.duration)
+  expect(duration).toBeGreaterThan(2)
+  expect(duration).toBeLessThan(5)
+  await main.getByRole('button', { name: 'Lire la vidéo' }).click()
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 10_000 })
+    .toBeGreaterThan(0.5)
+  await main.getByRole('button', { name: 'Pause' }).click()
+  // Accès direct à la fin : requête partielle (Range) servie par le protocole interne.
+  await video.evaluate((v: HTMLVideoElement) => (v.currentTime = v.duration - 0.5))
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(1)
+})
+
+test('renommer, dossier, archiver, supprimer avec annulation', async () => {
+  const main = await mainWindow()
+  await main.getByRole('link', { name: 'Ouvrir la bibliothèque' }).click()
+  await main.getByRole('button', { name: /^Actions pour « / }).click()
+  await main.getByRole('menuitem', { name: 'Renommer' }).click()
+  await main
+    .getByRole('dialog', { name: 'Renommer la vidéo' })
+    .getByRole('textbox')
+    .fill('Démonstration du produit')
+  await main.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await expect(main.getByRole('link', { name: 'Démonstration du produit' }).first()).toBeVisible()
+
+  await main.getByRole('button', { name: 'Nouveau dossier' }).click()
+  await main.getByLabel('Nom du dossier').fill('Démos')
+  await main.getByRole('button', { name: 'Créer' }).click()
+  await main.getByRole('button', { name: 'Actions pour « Démonstration du produit »' }).click()
+  await main.getByRole('menuitem', { name: 'Déplacer vers…' }).click()
+  await main.getByRole('radio', { name: 'Démos' }).click()
+  await main.getByRole('button', { name: 'Déplacer', exact: true }).click()
+  await expect(main.getByRole('status').filter({ hasText: 'Déplacé vers « Démos »' })).toBeVisible()
+  await main.getByRole('link', { name: /Démos/ }).click()
+  await expect(main.getByRole('heading', { level: 1, name: 'Démos' })).toBeVisible()
+  await expect(main.getByRole('link', { name: 'Démonstration du produit' }).first()).toBeVisible()
+  await main.getByRole('link', { name: 'Ma bibliothèque' }).first().click()
+
+  await main.getByRole('button', { name: 'Actions pour « Démonstration du produit »' }).click()
+  await main.getByRole('menuitem', { name: 'Archiver' }).click()
+  await expect(main.getByText('Aucune vidéo pour l’instant')).toBeVisible()
+  await main.getByRole('tab', { name: /Archives/ }).click()
+  await main.getByRole('button', { name: 'Actions pour « Démonstration du produit »' }).click()
+  await main.getByRole('menuitem', { name: 'Désarchiver' }).click()
+  await main.getByRole('tab', { name: /Vidéos/ }).click()
+
+  await main.getByRole('button', { name: 'Actions pour « Démonstration du produit »' }).click()
+  await main.getByRole('menuitem', { name: 'Supprimer' }).click()
+  await main.getByRole('alertdialog').getByRole('button', { name: 'Supprimer' }).click()
+  await expect(main.getByText('Aucune vidéo pour l’instant')).toBeVisible()
+  await main.getByRole('status').getByRole('button', { name: 'Annuler' }).click()
+  await expect(main.getByRole('link', { name: 'Démonstration du produit' }).first()).toBeVisible()
+})
+
+test('accueil, historique et « À regarder plus tard »', async () => {
+  const main = await mainWindow()
+  await main.getByRole('link', { name: 'Accueil', exact: true }).click()
+  await expect(main.getByRole('heading', { name: 'Vos dernières vidéos' })).toBeVisible()
+  // Toutes les étapes faites (enregistrée, rangée, revue) : « Bien démarrer » disparaît.
+  await expect(main.getByRole('region', { name: 'Bien démarrer' })).toHaveCount(0)
+
+  await main.getByRole('link', { name: 'Historique', exact: true }).click()
+  const today = main.getByRole('region', { name: 'Aujourd’hui' })
+  await expect(today.getByRole('link', { name: /Reprendre|Revoir/ })).toBeVisible()
+  await today.getByRole('link', { name: 'Démonstration du produit' }).last().click()
+  await main.getByRole('button', { name: 'Plus d’actions' }).click()
+  await main.getByRole('menuitem', { name: 'À regarder plus tard' }).click()
+  await main.getByRole('link', { name: 'Ouvrir la bibliothèque' }).click()
+  await main.getByRole('link', { name: 'À regarder plus tard' }).click()
+  await expect(main.getByText('Pas encore vue')).toBeVisible()
+  await main.getByRole('button', { name: 'Retirer « Démonstration du produit »' }).click()
+  await expect(main.getByText('Rien à regarder pour l’instant')).toBeVisible()
+})
+
+test('import d’un fichier .mov', async () => {
+  const src = join(inbox, 'Démo client.mov')
+  const gen = spawnSync(ffmpeg, [
+    '-hide_banner',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc=size=640x360:rate=25:duration=2',
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    src,
+  ])
+  expect(gen.status).toBe(0)
+  const main = await mainWindow()
+  const res = await main.evaluate(
+    (path) => window.sargo.call('library.import', [path, '/tmp/notes.txt']),
+    src,
+  )
+  expect(res).toEqual({ ok: true, data: { imported: 1, rejected: ['notes.txt'] } })
+  await main.getByRole('link', { name: 'Ma bibliothèque' }).click()
+  await expect(main.getByRole('link', { name: 'Démo client' }).first()).toBeVisible()
+  expect(existsSync(join(videosDir, 'Démo client.mov'))).toBe(true)
+})
+
+test('corbeille (écran 15) : restaurer, supprimer définitivement', async () => {
+  const main = await mainWindow()
+  for (const title of ['Démonstration du produit', 'Démo client']) {
+    await main.getByRole('button', { name: `Actions pour « ${title} »` }).click()
+    await main.getByRole('menuitem', { name: 'Supprimer' }).click()
+    await main.getByRole('alertdialog').getByRole('button', { name: 'Supprimer' }).click()
+  }
+  await main.getByRole('link', { name: 'Corbeille' }).click()
+  await expect(main.getByRole('heading', { level: 1, name: 'Corbeille' })).toBeVisible()
+  const row = main.getByRole('row').filter({ hasText: 'Démonstration du produit' })
+  await expect(row).toContainText('Effacée dans 30 jours')
+  await row.getByRole('button', { name: 'Restaurer' }).click()
+
+  const imported = main.getByRole('row').filter({ hasText: 'Démo client' })
+  await imported.getByRole('button', { name: 'Supprimer' }).click()
+  await main
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Supprimer définitivement' })
+    .click()
+  await expect(main.getByText('La corbeille est vide')).toBeVisible()
+  expect(existsSync(join(videosDir, 'Démo client.mov'))).toBe(false)
+  expect(mp4Files()).toHaveLength(1)
+})

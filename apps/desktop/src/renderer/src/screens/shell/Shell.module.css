@@ -1,0 +1,89 @@
+/* design/app/Main.dc.html — coquille commune (barre latérale, en-tête) */
+.layout {
+  display: flex;
+  height: 100vh;
+  font-size: 14px;
+  line-height: 20px;
+}
+.sidebar {
+  overflow-y: auto;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--sc-color-surface);
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--sc-height-topbar);
+  padding: 0 32px;
+  background: var(--sc-color-surface);
+}
+.search {
+  flex: 1 1 auto;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.avatarButton {
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.fab {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px 0 12px;
+  border: 0;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  font: 500 14px/20px var(--sc-font-family);
+  box-shadow: var(--sc-shadow-fab);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    transform 0.12s ease;
+}
+.fab:hover {
+  background: var(--sc-color-ink-hover);
+  transform: translateY(-1px);
+}
+.fabDot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sc-color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fabDot::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sc-color-record);
+}
+.loading {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sc-color-text-subtle);
+}

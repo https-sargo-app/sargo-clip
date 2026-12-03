@@ -41,6 +41,7 @@ export interface RecordingResult {
   filePath: string
   fileName: string
   durationMs: number
+  createdAt?: string
 }
 
 export interface RecorderState {
@@ -193,4 +194,6 @@ export interface LocalRecording {
   fileName: string
   createdAt: string
   durationMs: number
+  /** Vidéo correspondante sur le serveur, une fois l'envoi commencé. */
+  videoId?: string | null
 }

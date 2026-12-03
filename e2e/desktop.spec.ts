@@ -8,6 +8,7 @@ import {
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { windowDiagnostics } from './diagnostics'
 
 let app: ElectronApplication
 let dataDir: string
@@ -31,20 +32,19 @@ async function windowFor(route: string): Promise<Page> {
     if (page) return page
     await new Promise((r) => setTimeout(r, 100))
   }
-  throw new Error(`Aucune fenêtre ${route}`)
+  const diag = await windowDiagnostics(app)
+  throw new Error(`Aucune fenêtre ${route}\n${JSON.stringify(diag, null, 1)}`)
 }
 
-test('au lancement : le lanceur (écran 18), puis la bibliothèque', async () => {
+test('au lancement : le lanceur (écran 18), puis la bibliothèque locale', async () => {
   const launcher = await windowFor('/lanceur')
   await expect(launcher).toHaveTitle('Sargo Clip')
   await expect(
     launcher.getByRole('dialog', { name: 'Sargo Clip — nouvel enregistrement' }),
   ).toBeVisible()
   await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
-  const main = await windowFor('/catalogue')
-  await expect(
-    main.getByRole('heading', { level: 1, name: 'Catalogue des composants' }),
-  ).toBeVisible()
+  const main = await windowFor('/bibliotheque')
+  await expect(main.getByRole('heading', { level: 1, name: 'Vidéos' })).toBeVisible()
 })
 
 test('isolation : pas de Node dans le renderer, IPC typé via preload', async () => {

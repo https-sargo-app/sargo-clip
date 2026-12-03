@@ -1,15 +1,17 @@
 import {
   app,
+  BrowserWindow,
   desktopCapturer,
+  dialog,
   globalShortcut,
   ipcMain,
   Menu,
   nativeImage,
+  protocol,
   screen,
   session,
   shell,
   Tray,
-  type BrowserWindow,
   type Display,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
@@ -19,11 +21,15 @@ import { join } from 'node:path'
 import type { IpcChannel, IpcInvokeContract, IpcSendChannel, IpcSendContract } from '../shared/ipc'
 import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
 import { recordShortcut } from '../shared/shortcuts'
+import type { ApiOperation } from '../shared/api-ops'
 import { buildAppInfo } from './app-info'
 import { ChunkWriter } from './chunk-writer'
 import { transcode } from './ffmpeg'
 import { newId, recordingBaseName } from './files'
 import { bubbleBounds, centered, controlsBounds, launcherBounds, SHADOW_PAD } from './layout'
+import { Library, LibraryError } from './library'
+import { fileResponse, MEDIA_SCHEME } from './media-protocol'
+import { makeThumbnail, probeMedia } from './media-tools'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import { RecorderController } from './recorder-controller'
 import { toCaptureSources } from './sources'
@@ -44,6 +50,14 @@ if (!app.requestSingleInstanceLock()) {
 
 const LAUNCHER_WIDTH = 360
 
+// Protocole interne de lecture des vidéos locales (avant que l'application soit prête).
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: MEDIA_SCHEME,
+    privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true },
+  },
+])
+
 function main() {
   const userData = app.getPath('userData')
   const recordingsDir =
@@ -53,6 +67,32 @@ function main() {
   const recordings = new RecordingsStore(userData)
   const shortcut = recordShortcut(process.platform)
   let tray: Tray | null = null
+
+  // ——— Bibliothèque locale (aucun serveur : tout reste sur l'ordinateur) ———
+  const library = new Library({
+    dataPath: join(userData, 'bibliotheque.json'),
+    videosDir: recordingsDir,
+    thumbsDir: join(userData, 'miniatures'),
+    probe: probeMedia,
+    thumbnail: makeThumbnail,
+    reveal: (path) => shell.showItemInFolder(path),
+    onChange: () => windows.broadcast('library:changed'),
+  })
+  protocol.handle(MEDIA_SCHEME, async (req) => {
+    const url = new URL(req.url)
+    const path = await library.resolveMedia(url.hostname, url.pathname.slice(1))
+    if (!path) return new Response('Introuvable', { status: 404 })
+    return fileResponse(path, req.headers.get('range')).catch(
+      () => new Response('Introuvable', { status: 404 }),
+    )
+  })
+  // Enregistrements de l'étape 1 repris dans la bibliothèque, puis corbeille vidée (30 jours).
+  void recordings
+    .list()
+    .then((legacy) => library.migrate(legacy))
+    .then(() => library.purgeTrash())
+    .catch((err: unknown) => console.error(err))
+  setInterval(() => void library.purgeTrash().catch(() => undefined), 3_600_000).unref()
 
   // ——— Autorisations Chromium : caméra, micro et capture réservés à nos fenêtres ———
   const trusted = (contents: Electron.WebContents | null) => !!contents && windows.isOwn(contents)
@@ -110,14 +150,20 @@ function main() {
     win.setBounds(launcherBounds(display.workArea, LAUNCHER_WIDTH + SHADOW_PAD * 2, height, icon))
   }
 
-  function showLibrary() {
-    const win = windows.create('main', {
-      width: 1440,
-      height: 900,
-      minWidth: 960,
-      minHeight: 640,
-      backgroundColor: '#FFFFFF',
-    })
+  function showLibrary(route?: string) {
+    const existing = windows.get('main')
+    if (existing && route) existing.webContents.send('app:navigate', route)
+    const win = windows.create(
+      'main',
+      {
+        width: 1440,
+        height: 900,
+        minWidth: 960,
+        minHeight: 640,
+        backgroundColor: '#FFFFFF',
+      },
+      route,
+    )
     showWhenReady(win)
     win.focus()
   }
@@ -240,7 +286,9 @@ function main() {
     transcode: (input, output, durationMs, onProgress) =>
       transcode({ input, output, durationMs, onProgress }),
     removeFile: (path) => rm(path, { force: true }),
-    saveRecording: (rec) => recordings.add(rec),
+    async saveRecording(rec) {
+      await library.addRecording(rec)
+    },
   })
 
   // ——— IPC ———
@@ -284,18 +332,60 @@ function main() {
   handle('permissions:request', (_e, kind) => requestPermission(kind))
   handle('permissions:openSettings', (_e, kind) => openPermissionSettings(kind))
   handle('setup:get', () => setupStore.get())
-  handle('recordings:list', () => recordings.list())
-  handle('recordings:open', async (_e, id) => {
-    const rec = await recordings.get(id)
-    if (rec) await shell.openPath(rec.filePath)
+  handle('recordings:list', () => library.recentRecordings(3))
+  handle('recordings:open', (_e, id) => {
+    windows.get('launcher')?.hide()
+    showLibrary(`/video/${id}`)
   })
-  handle('recordings:reveal', async (_e, id) => {
-    const rec = await recordings.get(id)
-    if (rec) shell.showItemInFolder(rec.filePath)
-  })
+  handle('recordings:reveal', (_e, id) => library.operations['videos.reveal'](id))
   handle('window:openLibrary', () => {
     windows.get('launcher')?.hide()
-    showLibrary()
+    showLibrary('/bibliotheque')
+  })
+  handle('window:openRoute', (_e, route) => {
+    if (!/^\/[\w\-/]*$/.test(route)) return
+    windows.get('launcher')?.hide()
+    showLibrary(route)
+  })
+  handle('window:openLauncher', () => showLauncher())
+  handle('api:call', async (_e, op, args) => {
+    const fn = library.operations[op as ApiOperation] as
+      ((...a: unknown[]) => Promise<unknown>) | undefined
+    if (!fn) {
+      return {
+        ok: false,
+        error: { status: 400, code: 'unknown_op', message: 'Opération inconnue.' },
+      }
+    }
+    try {
+      return { ok: true, data: await fn(...args) }
+    } catch (err) {
+      if (err instanceof LibraryError) {
+        return { ok: false, error: { status: err.status, code: err.code, message: err.message } }
+      }
+      console.error(err)
+      return {
+        ok: false,
+        error: {
+          status: 500,
+          code: 'internal',
+          message: 'Une erreur est survenue. Réessayez dans un instant.',
+        },
+      }
+    }
+  })
+  /** « Importer une vidéo » : sélecteur de fichiers du système. */
+  handle('library:pick', async (event) => {
+    const owner = BrowserWindow.fromWebContents(event.sender)
+    const options: Electron.OpenDialogOptions = {
+      title: 'Importer une vidéo',
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Vidéos', extensions: ['mp4', 'm4v', 'mov', 'webm'] }],
+    }
+    const res = owner
+      ? await dialog.showOpenDialog(owner, options)
+      : await dialog.showOpenDialog(options)
+    return res.canceled ? { imported: 0, rejected: [] } : library.importFiles(res.filePaths)
   })
   handle('window:fit', (event, size) => {
     const kind = windows.kindOf(event.sender)
@@ -344,7 +434,7 @@ function main() {
   tray.setToolTip('Sargo Clip')
   const trayMenu = Menu.buildFromTemplate([
     { label: 'Nouvel enregistrement', click: showLauncher },
-    { label: 'Bibliothèque', click: showLibrary },
+    { label: 'Bibliothèque', click: () => showLibrary('/bibliotheque') },
     { type: 'separator' },
     { label: 'Quitter Sargo Clip', role: 'quit' },
   ])

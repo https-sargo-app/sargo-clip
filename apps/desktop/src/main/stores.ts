@@ -42,7 +42,7 @@ export class SetupStore {
   }
 }
 
-/** Index des enregistrements locaux (avant la bibliothèque serveur de l'étape 2). */
+/** Index des enregistrements de l'étape 1, repris dans la bibliothèque au premier lancement. */
 export class RecordingsStore {
   private readonly path: string
   constructor(userData: string) {

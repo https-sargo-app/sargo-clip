@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type {
   IpcChannel,
   IpcEventChannel,
@@ -8,6 +8,7 @@ import type {
   IpcSendContract,
   SargoApi,
 } from '../shared/ipc'
+import type { ImportResult } from '../shared/library'
 import { recordShortcut } from '../shared/shortcuts'
 
 function invoke<C extends IpcChannel>(
@@ -56,7 +57,21 @@ const api: SargoApi = {
     open: (id) => invoke('recordings:open', id),
     reveal: (id) => invoke('recordings:reveal', id),
   },
+  call: (op, ...args) => invoke('api:call', op, args) as never,
+  library: {
+    onChange: (listener) => on('library:changed', listener),
+    importFiles: async (files) => {
+      const paths = files.map((f) => webUtils.getPathForFile(f)).filter(Boolean)
+      const res = await invoke('api:call', 'library.import', [paths])
+      if (!res.ok) throw new Error(res.error.message)
+      return res.data as ImportResult
+    },
+    pick: () => invoke('library:pick'),
+  },
+  onNavigate: (listener) => on('app:navigate', listener),
   window: {
+    openRoute: (route) => invoke('window:openRoute', route),
+    openLauncher: () => invoke('window:openLauncher'),
     openLibrary: () => invoke('window:openLibrary'),
     fit: (size) => invoke('window:fit', size),
     moveBy: (dx, dy) => invoke('window:moveBy', dx, dy),

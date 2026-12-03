@@ -295,7 +295,11 @@ export function Lanceur() {
                   <button
                     type="button"
                     className={s.recentRow}
-                    onClick={() => void api.recordings.open(r.id)}
+                    onClick={() =>
+                      void (r.videoId
+                        ? api.window.openRoute(`/video/${r.videoId}`)
+                        : api.recordings.open(r.id))
+                    }
                   >
                     <span className={s.thumb} aria-hidden="true" />
                     <span className={s.recentText}>

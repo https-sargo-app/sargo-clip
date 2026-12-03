@@ -2,6 +2,8 @@
  * Contrat IPC typé entre `main` et les fenêtres (exposé par `preload` via contextBridge).
  * Chaque canal est déclaré ici une seule fois.
  */
+import type { ApiOperation, ApiOperations, ApiResult } from './api-ops'
+import type { ImportResult } from './library'
 import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
 import type {
   BubbleSize,
@@ -59,6 +61,14 @@ export interface IpcInvokeContract {
   'window:openLibrary': { args: []; result: void }
   /** Ajuste la taille de la fenêtre appelante à son contenu. */
   'window:fit': { args: [size: ContentSize]; result: void }
+  /** Appel de l'API par le processus principal (qui détient la session). */
+  'api:call': { args: [op: ApiOperation, args: unknown[]]; result: ApiResult<unknown> }
+  /** « Importer une vidéo » : sélecteur de fichiers du système. */
+  'library:pick': { args: []; result: ImportResult }
+  /** Ouvre la fenêtre principale sur une route (`/video/…`, `/bibliotheque`…). */
+  'window:openRoute': { args: [route: string]; result: void }
+  /** Ouvre le lanceur (bouton « Enregistrer une vidéo »). */
+  'window:openLauncher': { args: []; result: void }
   /** Déplace la fenêtre appelante (glisser la bulle caméra). */
   'window:moveBy': { args: [dx: number, dy: number]; result: void }
 }
@@ -75,6 +85,9 @@ export interface IpcSendContract {
 export interface IpcEventContract {
   'recorder:state': [state: RecorderState]
   'capture:command': [command: CaptureCommand]
+  /** La bibliothèque a changé (ajout, renommage, corbeille…) : les listes se rechargent. */
+  'library:changed': []
+  'app:navigate': [route: string]
 }
 
 export type IpcChannel = keyof IpcInvokeContract
@@ -112,7 +125,21 @@ export interface SargoApi {
     open(id: string): Promise<void>
     reveal(id: string): Promise<void>
   }
+  /** Appel brut de l'API (voir renderer/src/api.ts pour la version qui lève une erreur). */
+  call<K extends ApiOperation>(
+    op: K,
+    ...args: ApiOperations[K]['args']
+  ): Promise<ApiResult<ApiOperations[K]['result']>>
+  library: {
+    onChange(listener: () => void): Unsubscribe
+    /** Fichiers déposés sur la page (glisser-déposer). */
+    importFiles(files: File[]): Promise<ImportResult>
+    pick(): Promise<ImportResult>
+  }
+  onNavigate(listener: (route: string) => void): Unsubscribe
   window: {
+    openRoute(route: string): Promise<void>
+    openLauncher(): Promise<void>
     openLibrary(): Promise<void>
     fit(size: ContentSize): Promise<void>
     moveBy(dx: number, dy: number): Promise<void>

@@ -17,6 +17,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm --filter @sargo/server build && pnpm --filter @sargo/web-viewer build && pnpm --filter @sargo/landing build
+      - run: pnpm --filter @sargo/landing build
       - run: pnpm exec playwright install --with-deps chromium
       - run: xvfb-run -a pnpm e2e
