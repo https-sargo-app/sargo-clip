@@ -1,6 +1,10 @@
 <!-- Notes des versions publiées par .github/workflows/release.yml (modifiables avant publication). -->
 
-Première version de Sargo Clip : enregistrez votre écran et votre caméra, retrouvez vos vidéos dans une bibliothèque locale. Gratuit, open source (Apache 2.0), tout reste sur votre ordinateur.
+Sargo Clip : enregistrez votre écran et votre caméra, retrouvez vos vidéos dans une bibliothèque locale. Gratuit, open source (Apache 2.0), tout reste sur votre ordinateur.
+
+## Nouveautés de la version 1.0.1
+
+- **Mac** : l'application s'ouvre de nouveau. La version 1.0.0 était déclarée « endommagée » par macOS ; ce n'était pas le cas, mais il fallait une commande dans le Terminal pour l'ouvrir. Si vous l'aviez contournée ainsi, installez simplement la 1.0.1 par-dessus.
 
 ## Télécharger
 
@@ -13,7 +17,8 @@ Première version de Sargo Clip : enregistrez votre écran et votre caméra, ret
 Cette version n'est pas encore signée numériquement :
 
 - **Windows** : si SmartScreen affiche « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ».
-- **macOS** : faites glisser Sargo Clip dans Applications, puis faites un clic droit sur l'application › « Ouvrir » › « Ouvrir ». Les mises à jour automatiques ne sont pas disponibles sur Mac tant que l'application n'est pas signée.
+- **macOS** : faites glisser Sargo Clip dans Applications, puis ouvrez-le. Au premier lancement, macOS indique qu'il ne peut pas vérifier l'application : cliquez sur « Terminé » (ou « OK »), ouvrez Réglages Système › Confidentialité et sécurité, descendez jusqu'au message sur Sargo Clip et cliquez sur « Ouvrir quand même », puis confirmez. Sur macOS 12 à 14, un clic droit sur l'application › « Ouvrir » › « Ouvrir » suffit. Les mises à jour automatiques ne sont pas disponibles sur Mac tant que l'application n'est pas signée.
+  - Si macOS affiche malgré tout « Sargo Clip est endommagé », ne le mettez pas à la Corbeille : ouvrez le Terminal et lancez `xattr -cr "/Applications/Sargo Clip.app"`, puis rouvrez l'application.
 - **Linux** : rendez le fichier exécutable (`chmod +x Sargo-Clip.AppImage`), puis lancez-le.
 
 ## Dans cette version
