@@ -10,7 +10,7 @@ Claude Code doit demander la décision avant d'implémenter ces points.
 
 ## Landing page
 5. ~~Liens réels des installateurs~~ — *Décidé le 3 déc. 2026 : GitHub Releases du dépôt (voir `docs/DECISIONS.md`).*
-6. **Outil où envoyer les contacts du formulaire** (CRM / e-mailing) — *formulaire gardé le 3 déc. 2026 ; l'outil reste à choisir. Adresse à fournir au build (`VITE_LEAD_ENDPOINT`, voir `web/landing/README.md`) ; sans elle, rien n'est envoyé.*
+6. **Outil où envoyer les contacts du formulaire** (CRM / e-mailing) — *en attendant, téléchargement direct sans formulaire (3 déc. 2026). Une fois l'outil choisi, définir la variable du dépôt `LEAD_ENDPOINT` : le formulaire revient (voir `web/landing/README.md`).*
 7. **Textes à fournir** : politique de confidentialité, mentions légales (éditeur, SIREN, adresse, hébergeur de la landing), e-mail de contact, durée de conservation des données du formulaire. Les pages existent avec des champs « [à compléter] » ; la landing est en ligne **sans** elles (décision du 3 déc. 2026) jusqu'à ce que ces textes soient fournis. Hébergeur : GitHub Inc. (GitHub Pages). Versions minimales : macOS 12 et Windows 10 (64 bits), imposées par Electron 45.
 8. ~~Section comparative nommant des concurrents~~ — *Décidé le 3 déc. 2026 : neutralisée, aucun concurrent nommé ni logo tiers.*
 

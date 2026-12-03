@@ -93,11 +93,8 @@ function setupFaq() {
   }
 }
 
-/* ——— Téléchargement : choix du système et formulaire ——— */
+/* ——— Téléchargement : choix du système, puis lien direct ou formulaire ——— */
 function setupDownload() {
-  const form = $<HTMLFormElement>('#formulaire')
-  const done = $('[data-done]')
-  if (!form || !done) return
   const osButtons = $$<HTMLButtonElement>('button[data-os]')
   const alertBox = $('[data-form-alert]')
   let os: Os = detectOs(navigator) ?? 'windows'
@@ -119,6 +116,12 @@ function setupDownload() {
     a.addEventListener('click', () => pick(a.dataset['pickOs'] as Os))
   }
   renderOs()
+
+  // Sans adresse d'envoi configurée, la page est construite sans formulaire : les liens
+  // [data-download] et [data-other] mis à jour ci-dessus suffisent.
+  const form = $<HTMLFormElement>('#formulaire')
+  const done = $('[data-done]')
+  if (!form || !done) return
 
   const fields: LeadField[] = ['prenom', 'nom', 'email', 'entreprise', 'telephone', 'consentement']
   const input = (name: LeadField) => form.elements.namedItem(name) as HTMLInputElement

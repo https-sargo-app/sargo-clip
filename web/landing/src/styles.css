@@ -2044,6 +2044,13 @@ a:hover {
 .done[hidden] {
   display: none;
 }
+.direct .step-label {
+  margin-bottom: 8px;
+}
+.direct .fine {
+  margin-top: 24px;
+  max-width: 52ch;
+}
 .done-tag {
   display: inline-flex;
   align-items: center;

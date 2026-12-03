@@ -13,3 +13,4 @@ playwright-report/
 
 # Licences rassemblées pour l’installateur (apps/desktop/scripts/licences.mjs)
 apps/desktop/build/licences/
+web/landing/dist-formulaire/

@@ -767,12 +767,25 @@
               <div class="dl-head">
                 <div class="how-title">
                   <span class="eyebrow">TÉLÉCHARGEMENT GRATUIT</span>
-                  <h2 id="titre-telecharger">Gratuit.<br /><span>Contre vos coordonnées.</span></h2>
+                  <h2 id="titre-telecharger">
+                    Gratuit.<br /><span
+                      ><!-- si:formulaire -->Contre vos coordonnées.<!-- /si:formulaire --><!-- si:direct -->Sans
+                      inscription.<!-- /si:direct --></span
+                    >
+                  </h2>
                 </div>
+                <!-- si:formulaire -->
                 <p class="dl-lead">
                   Choisissez votre ordinateur, laissez-nous vos coordonnées, et le téléchargement
                   démarre. Pas de carte bancaire.
                 </p>
+                <!-- /si:formulaire -->
+                <!-- si:direct -->
+                <p class="dl-lead">
+                  Choisissez votre ordinateur, et le téléchargement démarre. Sans compte, sans
+                  inscription, sans carte bancaire.
+                </p>
+                <!-- /si:direct -->
               </div>
 
               <div class="dl-grid">
@@ -829,6 +842,7 @@
                 </div>
 
                 <div class="dl-card on-paper">
+                  <!-- si:formulaire -->
                   <form id="formulaire" novalidate aria-labelledby="etape-2">
                     <span class="step-label" id="etape-2">ÉTAPE 2 — VOS COORDONNÉES</span>
                     <p class="form-alert" role="alert" data-form-alert></p>
@@ -966,6 +980,30 @@
                       <a href="__RELEASES_URL__">Toutes les versions</a>.
                     </p>
                   </noscript>
+                  <!-- /si:formulaire -->
+                  <!-- si:direct -->
+                  <div class="done direct" data-direct>
+                    <span class="step-label" id="etape-2">ÉTAPE 2 — TÉLÉCHARGER</span>
+                    <h3>Sargo Clip pour <span data-os-label>Windows</span></h3>
+                    <p>
+                      Gratuit, sans compte et sans inscription. Dernière version publiée sur GitHub.
+                    </p>
+                    <a class="btn btn-red" data-download href="__RELEASES_URL__"
+                      ><span>Télécharger pour <span data-os-label>Windows</span></span></a
+                    >
+                    <div class="done-links">
+                      <a data-other href="__RELEASES_URL__"
+                        >Télécharger pour <span data-other-label>Mac</span></a
+                      >
+                      <a href="__RELEASES_URL__">Toutes les versions</a>
+                    </div>
+                    <p class="fine">
+                      L’installateur n’est pas encore signé : au premier lancement, Windows ou macOS
+                      peut afficher un avertissement. La marche à suivre est indiquée dans les notes
+                      de version.
+                    </p>
+                  </div>
+                  <!-- /si:direct -->
                 </div>
               </div>
             </div>
@@ -1003,8 +1041,10 @@
                 </button>
               </h3>
               <p class="answer" id="r-1" role="region" aria-labelledby="q-1">
-                Oui. Sargo Clip est gratuit et open source (licence Apache 2.0). Nous vous demandons
-                seulement vos coordonnées avant le téléchargement.
+                Oui. Sargo Clip est gratuit et open source (licence Apache 2.0).
+                <!-- si:formulaire -->Nous vous demandons seulement vos coordonnées avant le
+                téléchargement.<!-- /si:formulaire --><!-- si:direct -->Aucune inscription n’est
+                demandée.<!-- /si:direct -->
               </p>
             </div>
             <div class="qa">
@@ -1067,6 +1107,7 @@
                 l'ordinateur par un modèle Whisper, téléchargé une seule fois avec votre accord.
               </p>
             </div>
+            <!-- si:formulaire -->
             <div class="qa">
               <h3>
                 <button
@@ -1098,6 +1139,7 @@
                 ne collecte rien.
               </p>
             </div>
+            <!-- /si:formulaire -->
             <div class="qa">
               <h3>
                 <button

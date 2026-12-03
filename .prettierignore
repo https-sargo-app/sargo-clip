@@ -2,5 +2,6 @@ design/
 docs/
 pnpm-lock.yaml
 dist/
+dist-formulaire/
 out/
 packages/ui/src/tokens.css
