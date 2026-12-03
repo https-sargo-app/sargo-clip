@@ -20,7 +20,7 @@ export default defineConfig({
     {
       // Application Electron construite (apps/desktop/out). Sous Linux sans écran : xvfb-run.
       name: 'desktop',
-      testMatch: /(desktop|recording|library|captions|settings)\.spec\.ts/,
+      testMatch: /(desktop|recording|library|captions|settings|captures)\.spec\.ts/,
     },
     {
       // Vrai moteur Whisper (lent, à la demande) : voir e2e/whisper-reel.spec.ts.

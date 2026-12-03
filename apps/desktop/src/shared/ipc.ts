@@ -16,6 +16,7 @@ import type {
 } from './recorder'
 import type { Shortcut } from './shortcuts'
 import type { AppSettings, UpdateState } from './settings'
+import type { ZoneRect } from './capture'
 
 export interface AppInfo {
   name: string
@@ -92,6 +93,19 @@ export interface IpcInvokeContract {
   'window:openLauncher': { args: []; result: void }
   /** Déplace la fenêtre appelante (glisser la bulle caméra). */
   'window:moveBy': { args: [dx: number, dy: number]; result: void }
+  /** Plein écran de la fenêtre principale (« Commenter en vidéo » d'une capture). */
+  'window:setFullScreen': { args: [on: boolean]; result: void }
+  /** Nouvelle capture d'écran : image figée de l'écran puis choix de la zone. */
+  'shot:take': { args: []; result: void }
+  /** Image figée affichée par la fenêtre de sélection de zone. */
+  'shot:pending': { args: []; result: { url: string; width: number; height: number } | null }
+  /** Zone choisie (null : tout l'écran) ; la capture s'ouvre dans l'éditeur. */
+  'shot:select': { args: [zone: ZoneRect | null]; result: void }
+  'shot:cancel': { args: []; result: void }
+  /** Image annotée (PNG) copiée dans le presse-papiers. */
+  'shot:copyImage': { args: [png: ArrayBuffer]; result: void }
+  /** « Télécharger .png » : boîte d'enregistrement du système. */
+  'shot:exportPng': { args: [captureId: string, png: ArrayBuffer]; result: ShareResult }
 }
 
 /** Messages sans réponse des fenêtres vers `main` (`ipcRenderer.send`). */
@@ -135,7 +149,7 @@ type Unsubscribe = () => void
 /** API exposée aux fenêtres sous `window.sargo`. */
 export interface SargoApi {
   platform: string
-  shortcuts: { record: Shortcut }
+  shortcuts: { record: Shortcut; capture: Shortcut }
   getAppInfo(): Promise<AppInfo>
   recorder: {
     getState(): Promise<RecorderState>
@@ -190,12 +204,21 @@ export interface SargoApi {
     onSettings(listener: (settings: AppSettings) => void): Unsubscribe
     onUpdate(listener: (state: UpdateState) => void): Unsubscribe
   }
+  shot: {
+    take(): Promise<void>
+    pending(): Promise<{ url: string; width: number; height: number } | null>
+    select(zone: ZoneRect | null): Promise<void>
+    cancel(): Promise<void>
+    copyImage(png: ArrayBuffer): Promise<void>
+    exportPng(captureId: string, png: ArrayBuffer): Promise<ShareResult>
+  }
   window: {
     openRoute(route: string): Promise<void>
     openLauncher(): Promise<void>
     openLibrary(): Promise<void>
     fit(size: ContentSize): Promise<void>
     moveBy(dx: number, dy: number): Promise<void>
+    setFullScreen(on: boolean): Promise<void>
   }
   /** Réservé à la fenêtre de capture (le processus principal vérifie l'expéditeur). */
   capture: {

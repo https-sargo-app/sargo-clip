@@ -19,6 +19,8 @@ export const ROUTES = {
   controls: '/enregistreur/controles',
   bubble: '/enregistreur/bulle',
   ready: '/enregistreur/pret',
+  /** Sélection de la zone d'une capture d'écran (écran figé, plein écran). */
+  zone: '/capture-zone',
 } as const
 
 export type WindowKind = keyof typeof ROUTES

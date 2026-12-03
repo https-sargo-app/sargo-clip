@@ -11,6 +11,7 @@ import type {
   VideoListQuery,
   WatchLaterEntryDto,
 } from './library'
+import type { CaptureDto, CaptureSaveBody } from './capture'
 import type { AboutInfo, AppSettings, StorageInfo, UpdateState } from './settings'
 import type { CaptionStyle, ClipSource, EditPlan, Track, TranscriptionStatus } from './transcript'
 
@@ -121,7 +122,20 @@ export interface AppOperations {
   'updates.install': { args: []; result: void }
 }
 
-export type ApiOperations = LibraryOperations & MediaOperations & AppOperations
+/** Captures d'écran annotées (écran 13). */
+export interface CaptureOperations {
+  'captures.list': { args: []; result: CaptureDto[] }
+  'captures.get': { args: [id: string]; result: CaptureDto }
+  /** Titre, annotations et aperçu annoté (miniature). */
+  'captures.save': { args: [id: string, body: CaptureSaveBody]; result: CaptureDto }
+  /** Envoie l'image à la corbeille du système. */
+  'captures.delete': { args: [id: string]; result: void }
+  'captures.reveal': { args: [id: string]; result: void }
+  /** Image d'origine (PNG), pour composer l'image annotée dans la fenêtre. */
+  'captures.image': { args: [id: string]; result: ArrayBuffer }
+}
+
+export type ApiOperations = LibraryOperations & MediaOperations & AppOperations & CaptureOperations
 
 export type ApiOperation = keyof ApiOperations
 

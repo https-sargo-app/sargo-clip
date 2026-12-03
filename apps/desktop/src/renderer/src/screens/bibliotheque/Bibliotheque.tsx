@@ -9,9 +9,10 @@ import { useAsync } from '../../hooks/useAsync'
 import { routes } from '../../routes'
 import { importVideos } from '../../library-store'
 import { toast } from '../../components/toast'
+import { CaptureList, captureCount } from '../capture/Captures'
 import s from './Page.module.css'
 
-type Tab = 'videos' | 'archive'
+type Tab = 'videos' | 'archive' | 'captures'
 const count = (n: number) => `${n} vidéo${n > 1 ? 's' : ''}`
 
 /** Écran 1 — Ma bibliothèque. */
@@ -20,7 +21,7 @@ export function Bibliotheque() {
   const [params] = useSearchParams()
   const q = params.get('q')?.trim() ?? ''
   const folderId = params.get('dossier')
-  const [tab, setTab] = useState<Tab>('videos')
+  const [tab, setTab] = useState<Tab>(params.get('onglet') === 'captures' ? 'captures' : 'videos')
   const [selected, setSelected] = useState<string[]>([])
 
   const [dropping, setDropping] = useState(false)
@@ -31,6 +32,7 @@ export function Bibliotheque() {
   )
   const archived = useAsync(() => api('videos.list', { state: 'archived', q }), [q])
   const folders = useAsync(() => api('folders.list'), [])
+  const shots = useAsync(() => api('captures.list'), [])
 
   const current = tab === 'videos' ? active : archived
   const videos = current.data ?? []
@@ -64,7 +66,13 @@ export function Bibliotheque() {
     setSelected((sel) => (sel.includes(v.id) ? sel.filter((x) => x !== v.id) : [...sel, v.id]))
   const clearSel = () => setSelected([])
 
-  const title = folder ? folder.name : tab === 'archive' ? 'Archives' : 'Vidéos'
+  const title = folder
+    ? folder.name
+    : tab === 'archive'
+      ? 'Archives'
+      : tab === 'captures'
+        ? 'Captures d’écran'
+        : 'Vidéos'
   const emptyTitle =
     tab === 'archive'
       ? 'Aucune vidéo archivée'
@@ -110,7 +118,7 @@ export function Bibliotheque() {
         }}
         trailing={
           <>
-            {count(videos.length)}
+            {tab === 'captures' ? captureCount(shots.data?.length ?? 0) : count(videos.length)}
             <a
               href={`#${routes.corbeille}`}
               style={{ marginLeft: 16, color: 'var(--sc-color-text-muted)' }}
@@ -122,63 +130,74 @@ export function Bibliotheque() {
         items={[
           { value: 'videos', label: 'Vidéos', count: active.data?.length ?? 0 },
           { value: 'archive', label: 'Archives', count: archived.data?.length ?? 0 },
+          { value: 'captures', label: 'Captures d’écran', count: shots.data?.length ?? 0 },
         ]}
       >
-        <div className={s.panel} style={{ paddingTop: 4 }}>
-          {current.error && (
-            <div role="alert" className={s.error}>
-              {current.error}
-            </div>
-          )}
-          {tab === 'videos' && !q && !folder && (folders.data?.length ?? 0) > 0 && (
-            <section aria-labelledby="h-dossiers" className={s.section}>
-              <h2 id="h-dossiers" className={s.h2}>
-                Dossiers
-              </h2>
-              <div className={s.folders}>
-                {folders.data!.map((f) => (
-                  <CardLink
-                    key={f.id}
-                    href={`#${routes.bibliotheque}?dossier=${f.id}`}
-                    className={s.folder}
-                  >
-                    <IconFolder size={20} />
-                    <span className={s.folderText}>
-                      <span className={s.folderName}>{f.name}</span>
-                      <span className={s.folderMeta}>{count(f.videoCount)}</span>
-                    </span>
-                  </CardLink>
-                ))}
+        {tab === 'captures' ? (
+          <div className={s.panel} style={{ paddingTop: 4 }}>
+            <CaptureList
+              captures={shots.data ?? []}
+              loading={shots.loading}
+              onRemoved={(cid) => shots.setData((list) => (list ?? []).filter((c) => c.id !== cid))}
+            />
+          </div>
+        ) : (
+          <div className={s.panel} style={{ paddingTop: 4 }}>
+            {current.error && (
+              <div role="alert" className={s.error}>
+                {current.error}
               </div>
-            </section>
-          )}
-          <section aria-labelledby="h-videos" className={s.section}>
-            <h2 id="h-videos" className={s.h2}>
-              Vidéos
-            </h2>
-            {!current.loading && videos.length === 0 ? (
-              <EmptyState title={emptyTitle} text={emptyText}>
-                {folder && (
-                  <Button variant="ghost" size="sm" onClick={() => navigate(routes.bibliotheque)}>
-                    Toutes mes vidéos
-                  </Button>
-                )}
-              </EmptyState>
-            ) : (
-              <VideoGrid>
-                {videos.map((v) => (
-                  <VideoCard
-                    key={v.id}
-                    video={v}
-                    actions={actions}
-                    selected={selected.includes(v.id)}
-                    onToggleSelect={toggle}
-                  />
-                ))}
-              </VideoGrid>
             )}
-          </section>
-        </div>
+            {tab === 'videos' && !q && !folder && (folders.data?.length ?? 0) > 0 && (
+              <section aria-labelledby="h-dossiers" className={s.section}>
+                <h2 id="h-dossiers" className={s.h2}>
+                  Dossiers
+                </h2>
+                <div className={s.folders}>
+                  {folders.data!.map((f) => (
+                    <CardLink
+                      key={f.id}
+                      href={`#${routes.bibliotheque}?dossier=${f.id}`}
+                      className={s.folder}
+                    >
+                      <IconFolder size={20} />
+                      <span className={s.folderText}>
+                        <span className={s.folderName}>{f.name}</span>
+                        <span className={s.folderMeta}>{count(f.videoCount)}</span>
+                      </span>
+                    </CardLink>
+                  ))}
+                </div>
+              </section>
+            )}
+            <section aria-labelledby="h-videos" className={s.section}>
+              <h2 id="h-videos" className={s.h2}>
+                Vidéos
+              </h2>
+              {!current.loading && videos.length === 0 ? (
+                <EmptyState title={emptyTitle} text={emptyText}>
+                  {folder && (
+                    <Button variant="ghost" size="sm" onClick={() => navigate(routes.bibliotheque)}>
+                      Toutes mes vidéos
+                    </Button>
+                  )}
+                </EmptyState>
+              ) : (
+                <VideoGrid>
+                  {videos.map((v) => (
+                    <VideoCard
+                      key={v.id}
+                      video={v}
+                      actions={actions}
+                      selected={selected.includes(v.id)}
+                      onToggleSelect={toggle}
+                    />
+                  ))}
+                </VideoGrid>
+              )}
+            </section>
+          </div>
+        )}
       </Tabs>
 
       {selectedVideos.length > 0 && (

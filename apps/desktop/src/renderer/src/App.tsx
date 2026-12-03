@@ -16,6 +16,8 @@ import { Archives } from './screens/archives/Archives'
 import { Bibliotheque } from './screens/bibliotheque/Bibliotheque'
 import { Historique } from './screens/historique/Historique'
 import { Reglages } from './screens/reglages/Reglages'
+import { CaptureEditor } from './screens/capture/CaptureEditor'
+import { Zone } from './screens/capture/Zone'
 import { Shell } from './screens/shell/Shell'
 import { VideoPage } from './screens/video/Video'
 import { Montage } from './screens/editeur/Montage'
@@ -34,6 +36,7 @@ const TRANSPARENT_ROUTES = new Set<string>([
   routes.enregistreurControles,
   routes.enregistreurBulle,
   routes.enregistreurPret,
+  routes.captureZone,
 ])
 
 function Root() {
@@ -81,6 +84,8 @@ const router = createHashRouter([
       { path: '/video/:id', element: <VideoPage /> },
       { path: '/video/:id/sous-titres', element: <SousTitres /> },
       { path: '/video/:id/montage', element: <Montage /> },
+      { path: '/capture/:id', element: <CaptureEditor /> },
+      { path: routes.captureZone, element: <Zone /> },
       { path: routes.lanceur, element: <Lanceur /> },
       { path: routes.enregistreurCompteARebours, element: <Countdown /> },
       { path: routes.enregistreurControles, element: <Controls /> },

@@ -8,6 +8,12 @@ export interface Shortcut {
   keys: string[]
 }
 
+export function captureShortcut(platform: Platform): Shortcut {
+  return platform === 'darwin'
+    ? { accelerator: 'Alt+Shift+S', keys: ['⌥', '⇧', 'S'] }
+    : { accelerator: 'Ctrl+Shift+S', keys: ['Ctrl', '⇧', 'S'] }
+}
+
 export function recordShortcut(platform: Platform): Shortcut {
   return platform === 'darwin'
     ? { accelerator: 'Alt+Shift+R', keys: ['⌥', '⇧', 'R'] }
