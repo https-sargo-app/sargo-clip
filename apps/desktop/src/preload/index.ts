@@ -68,6 +68,17 @@ const api: SargoApi = {
     },
     pick: () => invoke('library:pick'),
   },
+  share: {
+    info: (id) => invoke('share:info', id),
+    prepare: (id, q) => invoke('share:prepare', id, q),
+    onProgress: (listener) => on('share:progress', listener),
+    copy: (id, q) => invoke('share:copy', id, q),
+    system: (id, q) => invoke('share:system', id, q),
+    exportFile: (id, q) => invoke('share:export', id, q),
+    toFolder: (id, q) => invoke('share:toFolder', id, q),
+    chooseFolder: () => invoke('share:chooseFolder'),
+    startDrag: (id, q) => send('share:drag', id, q),
+  },
   onNavigate: (listener) => on('app:navigate', listener),
   window: {
     openRoute: (route) => invoke('window:openRoute', route),

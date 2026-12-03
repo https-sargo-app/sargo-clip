@@ -7,14 +7,17 @@ import {
   IconMenu,
   IconMore,
   IconPencil,
+  IconShare,
   IconTrash,
   Menu,
   MenuItem,
   MenuSeparator,
 } from '@sargo/ui'
+import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { VideoDto } from '../../../../shared/library'
 import { api, errorMessage } from '../../api'
+import { ShareDialog } from '../../components/ShareDialog'
 import { toast } from '../../components/toast'
 import { useVideoActions } from '../../components/useVideoActions'
 import { timeAgo } from '../../format'
@@ -29,6 +32,8 @@ export function VideoPage() {
   const [params] = useSearchParams()
   const startMs = Number(params.get('t') ?? 0) || 0
   const navigate = useNavigate()
+  // « Vidéo prête » → « Partager » ouvre la page avec le dialogue déjà affiché.
+  const [sharing, setSharing] = useState(params.get('partager') === '1')
   const video = useAsync(() => api('videos.get', id), [id])
   const v = video.data
   const folders = useAsync(() => api('folders.list'), [])
@@ -53,6 +58,12 @@ export function VideoPage() {
           <h1 className={s.title}>{v?.title ?? (video.error ? 'Vidéo introuvable' : '')}</h1>
           {v && <div className={s.byline}>{timeAgo(v.createdAt)}</div>}
         </div>
+        {v && (
+          <Button variant="primary" shape="pill" size="sm" onClick={() => setSharing(true)}>
+            <IconShare size={14} />
+            Partager
+          </Button>
+        )}
         {v && (
           <VideoMenu
             video={v}
@@ -80,6 +91,7 @@ export function VideoPage() {
         )}
       </main>
       {dialogs}
+      {sharing && v && <ShareDialog key={v.id} video={v} onClose={() => setSharing(false)} />}
     </div>
   )
 }

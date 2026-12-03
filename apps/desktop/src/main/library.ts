@@ -77,6 +77,8 @@ export interface LibraryDeps {
   now?: () => Date
   /** Appelé après chaque modification (rafraîchissement des fenêtres). */
   onChange?: () => void
+  /** Appelé quand une vidéo est effacée définitivement (nettoyage des copies de partage). */
+  onErased?: (id: string) => void
 }
 
 /**
@@ -154,6 +156,25 @@ export class Library {
     const v = this.data.videos.find((x) => x.id === id)
     if (!v) throw notFound()
     return v
+  }
+
+  /** Fichier, titre et version d'une vidéo, pour le partage. */
+  async shareSource(id: string) {
+    await this.ready
+    const v = this.find(id)
+    return {
+      id: v.id,
+      title: v.title,
+      filePath: v.filePath,
+      durationMs: v.durationMs,
+      updatedAt: v.updatedAt,
+      thumbPath: v.thumbPath,
+    }
+  }
+
+  async ids(): Promise<Set<string>> {
+    await this.ready
+    return new Set(this.data.videos.map((v) => v.id))
   }
 
   /** Chemin d'un fichier servi par `sargo-media://` (uniquement ceux de la bibliothèque). */
@@ -288,6 +309,7 @@ export class Library {
       d.history = d.history.filter((h) => h.videoId !== id)
       d.watchLater = d.watchLater.filter((w) => w.videoId !== id)
     })
+    this.deps.onErased?.(id)
   }
 
   /** Reprend les enregistrements de l'étape 1 (enregistrements.json) au premier lancement. */

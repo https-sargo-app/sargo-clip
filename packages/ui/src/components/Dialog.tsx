@@ -1,6 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
+import { IconClose } from '../icons'
+import { Button } from './Button'
 import { focusableIn, trapTab } from './focus'
 import s from './Dialog.module.css'
 
@@ -20,6 +22,8 @@ export interface DialogProps {
   width?: number
   /** Élément à focaliser à l'ouverture (sinon le premier élément focalisable). */
   initialFocusRef?: RefObject<HTMLElement | null>
+  /** Bouton de fermeture dans l'en-tête (Video.dc.html · « Partager la vidéo »), avec ce nom accessible. */
+  closeLabel?: string
   /** Fermer en cliquant hors du dialogue (vrai par défaut). */
   closeOnScrimClick?: boolean
   className?: string
@@ -39,6 +43,7 @@ export function Dialog({
   width = 440,
   initialFocusRef,
   closeOnScrimClick = true,
+  closeLabel,
   className,
 }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null)
@@ -95,9 +100,23 @@ export function Dialog({
           </span>
         )}
         <div className={s.head}>
-          <h2 id={titleId} className={s.title}>
-            {title}
-          </h2>
+          <div className={s.titleRow}>
+            <h2 id={titleId} className={s.title}>
+              {title}
+            </h2>
+            {closeLabel && (
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                aria-label={closeLabel}
+                onClick={onClose}
+                className={s.close}
+              >
+                <IconClose />
+              </Button>
+            )}
+          </div>
           {description && (
             <p id={descId} className={s.description}>
               {description}

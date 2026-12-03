@@ -1,4 +1,4 @@
-import { Badge, Button, IconCheck, IconClose, IconFolder } from '@sargo/ui'
+import { Badge, Button, IconCheck, IconClose, IconFolder, IconShare } from '@sargo/ui'
 import { useEffect, useRef } from 'react'
 import { formatDuration } from '../../../../shared/recorder'
 import { useFitWindow } from '../../hooks/useFitWindow'
@@ -95,6 +95,14 @@ export function Ready() {
                 onClick={() => void api.recordings.open(result.id)}
               >
                 Ouvrir la vidéo
+              </Button>
+              <Button
+                variant="secondary"
+                block
+                onClick={() => void api.window.openRoute(`/video/${result.id}?partager=1`)}
+              >
+                <IconShare />
+                Partager
               </Button>
               <Button
                 variant="ghost"
