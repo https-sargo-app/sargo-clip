@@ -79,3 +79,11 @@
 - Écran 13 : « Copier le lien » remplacé par « Copier l'image », « Télécharger .png » et « Afficher dans le dossier » (pas de serveur pour héberger un lien).
 - Écran 9 : onglets Compte, Équipe, Facturation, Intégrations et Notifications retirés (pas de comptes ni de serveur) ; « rôles » de l'étape 5 sans objet.
 - macOS : seulement Apple Silicon (le binaire FFmpeg embarqué est celui du processeur de la machine de compilation). Une version Intel demanderait une seconde compilation.
+
+## 3 décembre 2026 — Landing page en ligne
+
+**Décidé par Sargo Digital :**
+- **Hébergement** : GitHub Pages, à l'adresse `https://https-sargo-app.github.io/sargo-clip/`, mise en ligne par `.github/workflows/landing.yml` à chaque modification de `web/landing` fusionnée sur `main`.
+- **Publiée sans les pages légales** tant que leurs textes ne sont pas fournis (question n° 7). Les pages « Mentions légales » et « Politique de confidentialité » restent dans le code ; elles ne sont pas construites et aucun lien n'y mène (`VITE_PAGES_LEGALES=0`). Pour les publier : compléter les textes, puis définir la variable du dépôt `LANDING_PAGES_LEGALES` à `1`.
+
+**À noter :** un site édité en France doit afficher des mentions légales (éditeur, hébergeur, contact) ; leur absence est un risque assumé en attendant les textes. Le formulaire reste en place, mais sans outil d'envoi (question n° 6) les coordonnées saisies ne sont ni envoyées ni enregistrées.
