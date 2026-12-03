@@ -159,8 +159,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
-          drafts=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
-            -q ".[] | select(.tag_name == \"$TAG\" and .draft) | .id")
+          # Brouillons de cette version : par étiquette, ou par nom (un brouillon modifié sans
+          # étiquette devient « untagged-… »).
+          drafts=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q ".[] | select(.draft and (
+            .tag_name == \"$TAG\" or .name == \"Sargo Clip ${TAG#v}\" or .name == \"${TAG#v}\")) | .id")
           keep=$(echo "$drafts" | head -n1)
           # Brouillons en double de la même version (compilations interrompues) : retirés.
           for id in $(echo "$drafts" | tail -n +2); do
@@ -171,9 +173,12 @@ jobs:
             gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Sargo Clip ${TAG#v}" \
               --notes-file .github/notes-de-version.md
           else
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$keep" -f target_commitish="$GITHUB_SHA" \
+            # tag_name toujours renvoyé : sans lui, GitHub retire l'étiquette du brouillon.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$keep" -f tag_name="$TAG" \
+              -f target_commitish="$GITHUB_SHA" \
               -f name="Sargo Clip ${TAG#v}" -F body=@.github/notes-de-version.md > /dev/null
           fi
+          gh release view "$TAG" --json tagName,isDraft -q '"Brouillon \(.tagName), draft=\(.isDraft)"'
           find fichiers -type f | sort
           find fichiers -type f -print0 | xargs -0 gh release upload "$TAG" --clobber
           echo "Brouillon prêt : $(gh release view "$TAG" --json url -q .url)"
