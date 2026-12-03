@@ -1,0 +1,34 @@
+/* .chip (Main.dc.html) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--sc-height-btn-sm);
+  padding: 0 12px;
+  border-radius: var(--sc-radius-pill);
+  border: 1px solid var(--sc-color-border);
+  background: var(--sc-color-surface);
+  color: var(--sc-color-text);
+  font: 500 13px/18px var(--sc-font-family);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+.chip:hover {
+  border-color: var(--sc-color-border-strong);
+  background: var(--sc-color-surface-subtle);
+}
+.chip[aria-pressed='true'],
+.chip[aria-checked='true'] {
+  background: var(--sc-color-ink);
+  border-color: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+}
+
+.sm {
+  height: 28px;
+  font-size: 12px;
+}

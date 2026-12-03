@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - server
+  - web/landing
+  - packages/*
+
+onlyBuiltDependencies:
+  - esbuild

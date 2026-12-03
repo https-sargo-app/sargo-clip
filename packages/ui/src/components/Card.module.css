@@ -1,0 +1,29 @@
+/* .card, .card-link (Main.dc.html) */
+.card {
+  background: var(--sc-color-surface);
+  border: 1px solid var(--sc-color-border-soft);
+  border-radius: var(--sc-radius-card);
+}
+
+/* Les cartes cliquables de la bibliothèque et des écrans 10 à 18 ont une bordure #E5E5E5. */
+.strong {
+  border-color: var(--sc-color-border);
+}
+
+.interactive {
+  text-decoration: none;
+  color: var(--sc-color-ink);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.interactive:hover {
+  border-color: var(--sc-color-border-strong);
+  box-shadow: var(--sc-shadow-card-hover);
+}
+
+.selected,
+.selected:hover {
+  border-color: var(--sc-color-ink);
+  box-shadow: 0 0 0 1px var(--sc-color-ink);
+}

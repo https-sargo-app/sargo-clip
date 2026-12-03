@@ -1,0 +1,64 @@
+/* Fichier généré par scripts/gen-tokens.mjs — ne pas modifier à la main. */
+:root {
+  /* Couleurs — design/tokens.json */
+  --sc-color-ink: #0A0A0A;
+  --sc-color-ink-hover: #262626;
+  --sc-color-text-strong: #262626;
+  --sc-color-text: #404040;
+  --sc-color-text-muted: #525252;
+  --sc-color-text-subtle: #737373;
+  --sc-color-text-disabled: #A3A3A3;
+  --sc-color-border-strong: #D4D4D4;
+  --sc-color-border: #E5E5E5;
+  --sc-color-border-soft: #EAEAEA;
+  --sc-color-divider: #F0F0F0;
+  --sc-color-surface: #FFFFFF;
+  --sc-color-surface-subtle: #FAFAFA;
+  --sc-color-surface-muted: #F5F5F5;
+  --sc-color-surface-sidebar: #F7F7F7;
+  --sc-color-surface-chip: #F0F0F0;
+  --sc-color-recorder-backdrop: #E7E7E7;
+  --sc-color-player: #171717;
+  --sc-color-record: #DC2626;
+  --sc-color-record-hover: #C81E1E;
+  --sc-color-danger: #B91C1C;
+  --sc-color-danger-strong: #991B1B;
+  --sc-color-danger-bg: #FEF2F2;
+  --sc-color-success: #15803D;
+  --sc-color-success-dot: #16A34A;
+  --sc-color-success-bg: #F0FDF4;
+  --sc-color-warning: #B45309;
+  /* Couleurs — tokens.extra.json */
+  --sc-color-sidebar-border: #EDEDED;
+  --sc-color-thumb: #F2F2F2;
+  --sc-color-silhouette: #8A8A8A;
+  --sc-color-on-ink-danger: #FCA5A5;
+  /* Rayons */
+  --sc-radius-sm: 6px;
+  --sc-radius-md: 8px;
+  --sc-radius-field: 10px;
+  --sc-radius-card: 12px;
+  --sc-radius-dialog: 16px;
+  --sc-radius-pill: 999px;
+  /* Hauteurs */
+  --sc-height-btn-sm: 32px;
+  --sc-height-btn: 40px;
+  --sc-height-btn-lg: 44px;
+  --sc-height-field: 40px;
+  --sc-height-tab: 44px;
+  --sc-height-nav-item: 36px;
+  --sc-height-topbar: 64px;
+  /* Ombres */
+  --sc-shadow-xs: 0 1px 2px rgba(10,10,10,.05);
+  --sc-shadow-btn-primary: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(10,10,10,.24);
+  --sc-shadow-card-hover: 0 8px 20px -8px rgba(10,10,10,.14), 0 2px 4px -2px rgba(10,10,10,.06);
+  --sc-shadow-popover: 0 16px 40px -12px rgba(10,10,10,.24), 0 0 0 1px rgba(10,10,10,.06);
+  --sc-shadow-dialog: 0 24px 48px -12px rgba(10,10,10,.28), 0 0 0 1px rgba(10,10,10,.06);
+  --sc-shadow-fab: 0 8px 24px -6px rgba(10,10,10,.45);
+  /* Mise en page */
+  --sc-layout-sidebar: 248px;
+  --sc-layout-content-max: 1120px;
+  --sc-layout-content-padding-x: 40px;
+  /* Typographie */
+  --sc-font-family: Inter, system-ui, sans-serif;
+}

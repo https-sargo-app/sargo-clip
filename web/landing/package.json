@@ -1,0 +1,15 @@
+{
+  "name": "@sargo/landing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Landing page de téléchargement — étape 5",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

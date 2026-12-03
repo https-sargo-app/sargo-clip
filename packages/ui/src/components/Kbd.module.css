@@ -1,0 +1,21 @@
+/* .kbd (Main.dc.html) */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--sc-color-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--sc-color-surface);
+  color: var(--sc-color-text-muted);
+  font: 500 11px/1 var(--sc-font-family);
+}
+
+.combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

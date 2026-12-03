@@ -1,0 +1,30 @@
+# Packaging (étape 5). La signature dépend de la question ouverte n° 4 (certificats).
+appId: app.sargo.clip
+productName: Sargo Clip
+copyright: © Sargo Digital
+directories:
+  output: release/${version}
+  buildResources: build
+files:
+  - out/**
+  - package.json
+asarUnpack:
+  - '**/node_modules/ffmpeg-static/**'
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Sargo-Clip-${version}-Setup.${ext}
+mac:
+  target: dmg
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  # Notarisation activée à l'étape 5, quand le compte développeur Apple sera fourni.
+  notarize: false
+  extendInfo:
+    NSCameraUsageDescription: Sargo Clip utilise la caméra pour vous filmer pendant l’enregistrement.
+    NSMicrophoneUsageDescription: Sargo Clip utilise le micro pour enregistrer votre voix.
+dmg:
+  artifactName: Sargo-Clip-${version}.${ext}
+publish: null
