@@ -15,9 +15,9 @@
 # Pour une nouvelle version : changer "version" dans apps/desktop/package.json, fusionner sur
 # main, puis relancer. Une version déjà publiée n'est jamais reconstruite.
 #
-# Signature (question ouverte n° 4) : sans les secrets ci-dessous, les installateurs sont
-# produits sans signature (avertissement SmartScreen sous Windows, Gatekeeper sous macOS, et
-# pas de mise à jour automatique sous macOS).
+# Signature (question ouverte n° 4) : sans les secrets ci-dessous, l'installateur Windows n'est
+# pas signé (avertissement SmartScreen) et l'application macOS reçoit une signature ad hoc
+# (avertissement Gatekeeper, pas de mise à jour automatique sous macOS).
 #   Windows : WIN_CSC_LINK (certificat .pfx en base64), WIN_CSC_KEY_PASSWORD
 #   macOS   : MAC_CSC_LINK (certificat « Developer ID Application » .p12 en base64),
 #             MAC_CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
@@ -117,17 +117,40 @@ jobs:
           NOTARY_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           NOTARY_TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          extra=()
           if [ -n "$SIGN_LINK" ]; then
             export CSC_LINK="$SIGN_LINK" CSC_KEY_PASSWORD="$SIGN_PASSWORD"
           else
-            echo "::warning::Pas de certificat : installateur ${{ matrix.name }} non signé (question ouverte n° 4)."
+            echo "::warning::Pas de certificat : installateur ${{ matrix.name }} sans signature de développeur (question ouverte n° 4)."
             export CSC_IDENTITY_AUTO_DISCOVERY=false
+            if [ "${{ matrix.name }}" = "macOS" ]; then
+              # Sans signature du tout, macOS déclare l'application « endommagée » (Mac Apple
+              # Silicon). Signature ad hoc à la place : avertissement classique, contournable
+              # dans Réglages Système › Confidentialité et sécurité. Pas de durcissement
+              # (« hardened runtime ») : il refuserait les bibliothèques d'Electron signées ad hoc.
+              extra=(-c.mac.identity=- -c.mac.hardenedRuntime=false)
+            fi
           fi
           if [ -n "$NOTARY_ID" ] && [ -n "$NOTARY_PASSWORD" ] && [ -n "$NOTARY_TEAM" ]; then
             export APPLE_ID="$NOTARY_ID" APPLE_APP_SPECIFIC_PASSWORD="$NOTARY_PASSWORD" APPLE_TEAM_ID="$NOTARY_TEAM"
           fi
           # Rien n'est déposé ici : le dépôt se fait en une fois, dans l'étape « publish ».
-          pnpm exec electron-builder ${{ matrix.target }} --publish never
+          pnpm exec electron-builder ${{ matrix.target }} --publish never "${extra[@]}"
+      - name: Vérifier la signature de l'application (macOS)
+        if: matrix.name == 'macOS'
+        working-directory: apps/desktop
+        run: |
+          # Une signature absente ou invalide donne « Sargo Clip.app est endommagé » chez l'utilisateur.
+          app=$(find release -maxdepth 3 -name '*.app' -type d | head -n1)
+          echo "Application : $app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -E '^(Identifier|Format|Signature|TeamIdentifier|Authority)' || true
+          # Même vérification sur la copie contenue dans le .dmg téléchargé par les visiteurs.
+          dmg=$(find release -maxdepth 2 -name '*.dmg' | head -n1)
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" > /dev/null
+          codesign --verify --deep --strict --verbose=2 "$mnt"/*.app
+          hdiutil detach "$mnt" > /dev/null
       - name: Télécharger le code source de FFmpeg (GPL v3)
         working-directory: apps/desktop
         run: |
