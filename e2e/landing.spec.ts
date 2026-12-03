@@ -56,6 +56,10 @@ test('liens de téléchargement vers les GitHub Releases', async ({ page }) => {
   for (const link of await page.getByRole('link', { name: 'Toutes les versions' }).all()) {
     await expect(link).toHaveAttribute('href', RELEASES_URL)
   }
+  // Un seul lien « Toutes les versions » dans la section Téléchargement.
+  await expect(
+    page.locator('#telecharger').getByRole('link', { name: 'Toutes les versions' }),
+  ).toHaveCount(1)
   // Chromium sous Linux : système non reconnu, Windows choisi par défaut ; les deux restent proposés.
   await expect(page.getByRole('button', { name: /^Windows/ })).toHaveAttribute(
     'aria-pressed',
