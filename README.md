@@ -67,7 +67,7 @@ SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav
   - ⌥⇧S / Ctrl+Maj+S : capture d'écran ;
   - ⌥⇧M / Ctrl+Maj+M : ajouter un repère (pendant l'enregistrement seulement) ;
   - ⌘K / Ctrl+K : recherche.
-- Enregistreur (version 1.1) :
+- Enregistreur (versions 1.1 et 1.2) :
   - barre de lancement flottante, avec les modes Écran, Fenêtre, Zone et Caméra seule ;
   - bulle caméra réglable (taille, forme, filtres, fonds détourés), incrustée dans la vidéo ;
   - notes de l'orateur ;

@@ -2,25 +2,27 @@
 
 Sargo Clip : enregistrez votre écran et votre caméra, retrouvez vos vidéos dans une bibliothèque locale. Gratuit, open source (Apache 2.0), tout reste sur votre ordinateur.
 
-## Nouveautés de la version 1.1.0
+## Nouveautés de la version 1.2.0
 
-Un enregistreur entièrement repensé :
+Plus de confort pour enregistrer, et de nouveaux formats pour partager :
 
-- **Barre d'enregistrement flottante** : choisissez Écran, Fenêtre, Zone ou Caméra seule, activez la caméra et le micro d'un clic, puis « Enregistrer ». Raccourcis : ⌥⇧1 à 4 sur Mac, Ctrl+Maj+1 à 4 sur Windows.
-- **Bulle caméra réglable**, incrustée dans la vidéo :
-  - taille au curseur ;
-  - formes ronde, carrée, paysage ou portrait ;
-  - filtres de couleur ;
-  - fond flou, de couleur ou en image derrière vous ;
-  - effet miroir ;
-  - « Masquer la caméra ».
-- **Notes de l'orateur** : une fenêtre qui n'apparaît pas dans la vidéo, avec défilement automatique.
-- **Fond** derrière une fenêtre ou une zone : dégradés, couleurs ou image, avec marge et coins arrondis, dans une vidéo au format 16:9.
-- **Son de l'ordinateur** enregistré avec le micro (Windows ; macOS 13 et plus).
-- **Clics surlignés** dans la vidéo. Sur Mac, macOS demande l'autorisation « Surveillance de l'entrée ».
-- **Icônes du bureau masquées** pendant l'enregistrement (Windows, macOS).
+- **Barre en icônes et caméra en direct** : la bulle s'affiche dès l'ouverture, avec un panneau pour sa taille et sa forme ; en mode Fenêtre, survolez la fenêtre à enregistrer pour la choisir.
+- **Pendant l'enregistrement** :
+  - dessinez à l'écran (stylo, flèche, gomme) ;
+  - floutez des zones ;
+  - rognez les dernières secondes sans tout recommencer.
+- **Repères** : un clic sur le drapeau, ou ⌥⇧M (Mac) / Ctrl+Maj+M (Windows), marque un moment. Chaque repère devient un chapitre de la vidéo.
+- **Micro surveillé** : vu-mètre dans la barre et alerte « Micro muet ? » si aucun son n'arrive.
+- **Zoom sur les clics** (à activer dans les Réglages) : des zooms sont proposés au montage, à l'endroit où vous avez cliqué, et restent modifiables.
+- **Chapitres et tags** : découpez la vidéo en parties et copiez les chapitres pour une description. Classez vos vidéos par tags et retrouvez-les depuis la bibliothèque ou la recherche ⌘K.
+- **Nouveaux formats de partage** :
+  - vidéo verticale 9:16 ou carrée, recadrée ou entière sur un fond flou ;
+  - sous-titres incrustés ;
+  - GIF de 10 s ;
+  - son seul (M4A).
+- **Son plus propre** : réduction du bruit renforcée après l'enregistrement, et volume harmonisé des fichiers partagés.
 
-Tout fonctionne hors connexion : le détourage de la bulle tourne sur l'ordinateur.
+Tout fonctionne toujours hors connexion.
 
 ## Télécharger
 
@@ -41,8 +43,8 @@ Cette version n'est pas encore signée numériquement :
 
 - Enregistrement de l'écran, d'une fenêtre ou d'une zone, de la caméra, du micro et du son de l'ordinateur, puis conversion en MP4.
 - Bibliothèque locale, page vidéo, archives et corbeille.
-- Partage sans serveur : copier, glisser, exporter en 720p, dossier synchronisé.
-- Sous-titres, montage et recherche dans ce qui est dit, avec un modèle Whisper qui tourne sur l'ordinateur. Le modèle est téléchargé une fois, avec votre accord.
+- Partage sans serveur : copier, glisser, exporter (originale, 720p, 9:16, carrée, GIF, audio), dossier synchronisé.
+- Sous-titres, montage, chapitres, tags et recherche dans ce qui est dit, avec un modèle Whisper qui tourne sur l'ordinateur. Le modèle est téléchargé une fois, avec votre accord.
 - Captures d'écran annotées.
 - Réglages, et mises à jour depuis GitHub (désactivables).
 
