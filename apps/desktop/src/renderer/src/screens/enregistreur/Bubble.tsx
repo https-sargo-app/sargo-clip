@@ -108,8 +108,9 @@ export function Bubble() {
         audio: false,
         video: {
           ...(cameraId ? { deviceId: { exact: cameraId } } : {}),
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+          // Aperçu seulement (la vidéo a sa propre caméra, plus nette) : léger pour la machine.
+          width: { ideal: 640 },
+          height: { ideal: 640 },
           frameRate: { ideal: 30 },
         },
       })
