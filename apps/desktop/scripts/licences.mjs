@@ -91,6 +91,27 @@ else
 `,
   )
 
+// MediaPipe Tasks Vision (détourage de la bulle caméra) : intégré au code de l'interface par
+// le bundler, il n'apparaît pas parmi les dépendances de production.
+const mediapipePkg = JSON.parse(
+  readFileSync(join(app, 'node_modules', '@mediapipe', 'tasks-vision', 'package.json'), 'utf8'),
+)
+writeFileSync(
+  join(out, 'MEDIAPIPE.txt'),
+  `MediaPipe Tasks Vision ${mediapipePkg.version} et modèle « Selfie Segmenter »
+Copyright The MediaPipe Authors — licence Apache 2.0 (texte : LICENSE.txt).
+
+Sargo Clip intègre le module WebAssembly de MediaPipe Tasks Vision (paquet npm
+@mediapipe/tasks-vision ${mediapipePkg.version}) et le modèle « selfie_segmenter » (float16),
+pour détourer la personne filmée dans la bulle caméra. Tout s'exécute sur l'ordinateur.
+
+Code source : https://github.com/google-ai-edge/mediapipe
+Avis des composants tiers du module WebAssembly (TensorFlow Lite, XNNPACK…) :
+  https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE
+Fiche du modèle : https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
+`,
+)
+
 // Dépendances npm de production.
 // Lancé par `pnpm …` : npm_execpath désigne pnpm (script Node). Sous Windows, « pnpm » seul
 // est un pnpm.cmd qu'execFileSync ne sait pas lancer sans shell.

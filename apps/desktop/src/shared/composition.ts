@@ -11,18 +11,20 @@ export interface Rect {
   height: number
 }
 
+import type { BubbleBackground, BubbleFilter, BubbleShape } from './bubble'
+
 /** Rectangle en fractions de l'image (0–1). */
 export type NormRect = Rect
 
-export type BubbleShape = 'circle'
-
 export interface BubbleLayout {
-  /** Rond visible de la bulle (sans l'anneau blanc). */
+  /** Visage de la bulle (sans l'anneau blanc). */
   rect: NormRect
   mirror: boolean
   shape: BubbleShape
   /** Épaisseur de l'anneau blanc, en fraction de la largeur de la bulle. */
   ring: number
+  filter: BubbleFilter
+  background: BubbleBackground
 }
 
 export interface CompositionLayout {

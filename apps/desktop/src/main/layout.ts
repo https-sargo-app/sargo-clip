@@ -9,36 +9,66 @@ export interface Rect {
 export const EDGE = 24
 /** Marge transparente autour du contenu, pour laisser passer les ombres. */
 export const SHADOW_PAD = 24
-/** Hauteur réservée au-dessus de la bulle pour le sélecteur de taille (top: -44px). */
+/** Hauteur réservée au-dessus de la bulle pour sa barre d'outils (taille, réglages, masquer). */
 export const BUBBLE_TOOLBAR = 44
+/** Largeur de la barre d'outils de la bulle : la fenêtre n'est jamais plus étroite. */
+export const BUBBLE_TOOLBAR_WIDTH = 208
 export const CONTROLS_HEIGHT = 48
 /** Écart entre la bulle et la barre de contrôle (gap: 12px). */
 export const GAP = 12
 
-export function bubbleBounds(workArea: Rect, bubblePx: number): Rect {
-  const width = bubblePx + SHADOW_PAD * 2
-  const height = bubblePx + BUBBLE_TOOLBAR + SHADOW_PAD * 2
+export interface Size {
+  width: number
+  height: number
+}
+
+/**
+ * Fenêtre de la bulle à sa création : visage en bas à gauche de la zone (marge 24 px),
+ * centré en bas de la fenêtre, sous la barre d'outils.
+ */
+export function bubbleBounds(workArea: Rect, face: Size): Rect {
+  const content = Math.max(face.width, BUBBLE_TOOLBAR_WIDTH)
+  const width = content + SHADOW_PAD * 2
+  const height = face.height + BUBBLE_TOOLBAR + SHADOW_PAD * 2
   return {
-    x: Math.round(workArea.x + EDGE - SHADOW_PAD),
-    y: Math.round(workArea.y + workArea.height - EDGE - bubblePx - BUBBLE_TOOLBAR - SHADOW_PAD),
+    x: Math.round(workArea.x + EDGE - SHADOW_PAD - (content - face.width) / 2),
+    y: Math.round(workArea.y + workArea.height - EDGE + SHADOW_PAD - height),
     width,
     height,
   }
 }
 
-/** Rond visible de la bulle dans sa fenêtre (sans la marge des ombres ni le sélecteur de taille). */
-export function bubbleFace(windowBounds: Rect): Rect {
+/** Visage de la bulle dans sa fenêtre : centré en bas, au-dessus de la marge des ombres. */
+export function bubbleFace(windowBounds: Rect, face: Size): Rect {
   return {
-    x: windowBounds.x + SHADOW_PAD,
-    y: windowBounds.y + SHADOW_PAD + BUBBLE_TOOLBAR,
-    width: windowBounds.width - SHADOW_PAD * 2,
-    height: windowBounds.height - SHADOW_PAD * 2 - BUBBLE_TOOLBAR,
+    x: windowBounds.x + (windowBounds.width - face.width) / 2,
+    y: windowBounds.y + windowBounds.height - SHADOW_PAD - face.height,
+    width: face.width,
+    height: face.height,
   }
 }
 
-/** Barre de contrôle à droite de la bulle (ou seule en bas à gauche), alignée en bas. */
-export function controlsBounds(workArea: Rect, contentWidth: number, bubble: Rect | null): Rect {
-  const left = bubble ? bubble.x + bubble.width - SHADOW_PAD + GAP : workArea.x + EDGE
+/**
+ * Nouvelle taille de la fenêtre de la bulle (panneau de réglages ouvert, autre taille) :
+ * le bas et le centre restent en place, donc le visage ne bouge pas.
+ */
+export function bubbleFitBounds(current: Rect, size: Size): Rect {
+  const width = Math.round(size.width)
+  const height = Math.round(size.height)
+  return {
+    x: Math.round(current.x + current.width / 2 - width / 2),
+    y: current.y + current.height - height,
+    width,
+    height,
+  }
+}
+
+/**
+ * Barre de contrôle à droite du visage de la bulle (ou seule en bas à gauche), alignée
+ * en bas. `face` : visage visible de la bulle (`bubbleFace`), null sans bulle.
+ */
+export function controlsBounds(workArea: Rect, contentWidth: number, face: Rect | null): Rect {
+  const left = face ? face.x + face.width + GAP : workArea.x + EDGE
   return {
     x: Math.round(left - SHADOW_PAD),
     y: Math.round(workArea.y + workArea.height - EDGE - CONTROLS_HEIGHT - SHADOW_PAD),

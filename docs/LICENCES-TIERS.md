@@ -10,6 +10,7 @@ Sargo Clip est publié sous **Apache 2.0** (fichier `LICENSE`). L'application di
 | ONNX Runtime (`onnxruntime-node`) | Exécution du modèle Whisper | MIT | Mention de copyright ; ses propres composants tiers sont listés dans `ThirdPartyNotices.txt` du paquet, à joindre. |
 | sharp / libvips (dépendance de transformers.js) | Non utilisé par Sargo Clip (images) | Apache 2.0 / LGPL v3 (libvips) | Bibliothèque chargée dynamiquement, hors de l'archive asar ; licence jointe dans `LICENCES-NPM.txt`. Ne peut pas être retirée : transformers.js la charge au démarrage. |
 | Modèle Whisper small (OpenAI, export ONNX `onnx-community/whisper-small_timestamped`) | Poids du modèle, **téléchargés par l'utilisateur**, non inclus dans l'installateur | MIT | Mention dans l'écran « À propos » et le dialogue de téléchargement. |
+| MediaPipe Tasks Vision (`@mediapipe/tasks-vision`, module WebAssembly) et modèle « Selfie Segmenter » | Détourage de la personne dans la bulle caméra (fonds flous, de couleur ou en image) | Apache 2.0 | Mention de copyright et de la licence (`MEDIAPIPE.txt`). Le moteur et le modèle (`src/renderer/src/assets/selfie_segmenter.tflite`) sont livrés avec l'application : rien n'est téléchargé. |
 | React, React Router, Zustand | Interface | MIT | Mention de copyright. |
 | Inter (`@fontsource/inter`) | Police | SIL Open Font License 1.1 | Mention de la licence. |
 | electron-updater (et builder-util-runtime) | Mises à jour depuis les GitHub Releases | MIT | Mention de copyright. |
@@ -19,7 +20,8 @@ Joint à chaque installateur (dossier `licences`, ouvert par Réglages › À pr
 - `LICENSE.txt` et `NOTICE.txt` de Sargo Clip, et ce fichier ;
 - `LICENCES-NPM.txt` : texte de licence de chaque module npm inclus (liste produite par `pnpm licenses list --prod`) ;
 - `FFMPEG-LICENSE.txt` (GPL v3), `FFMPEG-README.txt` et `FFMPEG-SOURCE.txt` : version exacte du binaire embarqué (lue sur le binaire, elle peut varier selon le système : 7.0.2 sous Linux avec ffmpeg-static 5.3.0) et emplacement du code source. Le workflow de publication dépose `ffmpeg-<version>.tar.xz` à côté des installateurs, dans la même version GitHub ;
-- `ONNXRUNTIME-ThirdPartyNotices.txt` (renvoi vers l'avis publié par le projet, le paquet npm ne le contient pas).
+- `ONNXRUNTIME-ThirdPartyNotices.txt` (renvoi vers l'avis publié par le projet, le paquet npm ne le contient pas) ;
+- `MEDIAPIPE.txt` : MediaPipe Tasks Vision et le modèle de détourage (Apache 2.0), intégrés au code de l'interface.
 
 Electron joint `LICENSE.electron.txt` et `LICENSES.chromium.html` à côté de l'exécutable.
 

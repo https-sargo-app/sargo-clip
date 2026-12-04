@@ -82,15 +82,27 @@ function compositor() {
     screen: unknown
     camera: unknown
     layouts: CompositionLayout[]
+    cameras: unknown[]
+    images: unknown[]
     track: FakeTrack
     closed: boolean
   }[] = []
   const factory: CompositorFactory = (screen, camera, layout) => {
-    const c = { screen, camera, layouts: [layout], track: new FakeTrack('video'), closed: false }
+    const c = {
+      screen,
+      camera,
+      layouts: [layout],
+      cameras: [] as unknown[],
+      images: [] as unknown[],
+      track: new FakeTrack('video'),
+      closed: false,
+    }
     made.push(c)
     return {
       track: c.track as unknown as MediaStreamTrack,
-      setLayout: (l) => c.layouts.push(l),
+      setLayout: (l) => void c.layouts.push(l),
+      setCamera: (t) => void c.cameras.push(t),
+      setImage: (i) => void c.images.push(i),
       close: () => {
         c.closed = true
       },
@@ -106,6 +118,8 @@ const LAYOUT: CompositionLayout = {
     mirror: true,
     shape: 'circle',
     ring: 0.02,
+    filter: 'none',
+    background: { kind: 'none' },
   },
 }
 

@@ -139,3 +139,21 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - **Raccourcis** : ⌥⇧1 à 4 (Mac) ou Ctrl+Maj+1 à 4 ouvrent la barre sur un mode. ⌥⇧R ouvre la barre, ou arrête l'enregistrement en cours.
 - Le lanceur ne liste plus les vidéos récentes : la bibliothèque s'en charge. « Plus d'options » mène à la bibliothèque, aux captures d'écran et aux réglages ; le lot 4 le complètera.
 - La CI lance un gestionnaire de fenêtres léger (openbox) sous Xvfb : sans lui, aucune fenêtre ne peut être choisie dans le test du mode Fenêtre.
+
+## 4 décembre 2026 — Bulle caméra réglable (lot 3 de l'enregistreur)
+
+**Réalisé :**
+- **Taille continue** : un curseur au-dessus de la bulle, de 96 à 480 px, remplace les tailles S, M et L. La taille est mémorisée.
+- **Formes** : rond, carré (coins arrondis), paysage 16:9 et portrait 9:16. Paysage et portrait ont la même surface qu'une bulle carrée de la même taille.
+- **« Masquer la caméra »** : la bulle se réduit à un bouton « Afficher la caméra » et disparaît de la vidéo. Elle revient au prochain enregistrement.
+- **Réglages de la bulle** (panneau au-dessus de la bulle, jamais filmé) :
+  - forme ;
+  - caméra, modifiable pendant l'enregistrement ;
+  - filtre : Lumineux, Chaud, Froid, Noir et blanc ;
+  - fond : flou léger ou fort, couleur proposée ou libre, image importée ;
+  - effet miroir, le même réglage qu'à l'écran 9.
+- **Même rendu** pour l'aperçu de la bulle et pour la vidéo : le même code (`capture/bubbleRender.ts`) dessine la bulle dans le worker de l'aperçu et dans celui du compositeur.
+- **Fonds** : la personne est détourée par MediaPipe (modèle « Selfie Segmenter », Apache 2.0). Le moteur WebAssembly (14 Mo) et le modèle (250 ko) sont **livrés avec l'application** : rien n'est téléchargé, tout fonctionne hors connexion.
+  - Une image importée est copiée dans le profil (`fonds/`).
+  - Sans accélération graphique (WebGL), le panneau indique que les fonds ne sont pas disponibles ; la caméra reste filmée normalement.
+- Licences : voir `docs/LICENCES-TIERS.md` (`MEDIAPIPE.txt` joint à l'installateur).

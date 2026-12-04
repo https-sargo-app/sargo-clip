@@ -1,29 +1,42 @@
 import { describe, expect, it } from 'vitest'
-import { BUBBLE_PX } from '../shared/recorder'
+import { faceSize, type BubbleShape } from '../shared/bubble'
 import {
-  BUBBLE_TOOLBAR,
+  BUBBLE_TOOLBAR_WIDTH,
   SHADOW_PAD,
   barBounds,
   bubbleBounds,
   bubbleFace,
+  bubbleFitBounds,
   defaultBarAnchor,
 } from './layout'
 
-describe('bubbleFace', () => {
-  it.each(['S', 'M', 'L'] as const)('taille %s : rond carré au bas de la fenêtre', (size) => {
-    const px = BUBBLE_PX[size]
-    const work = { x: 0, y: 25, width: 1440, height: 875 }
-    const bounds = bubbleBounds(work, px)
-    const face = bubbleFace(bounds)
-    expect(face).toEqual({
-      x: bounds.x + SHADOW_PAD,
-      y: bounds.y + SHADOW_PAD + BUBBLE_TOOLBAR,
-      width: px,
-      height: px,
-    })
-    // Marge de 24 px avec le bas et la gauche de la zone de travail (écran 2).
-    expect(face.x).toBe(24)
-    expect(face.y + face.height).toBe(work.y + work.height - 24)
+describe('fenêtre de la bulle', () => {
+  const work = { x: 0, y: 25, width: 1440, height: 875 }
+  it.each([
+    ['circle', 96],
+    ['circle', 184],
+    ['rounded', 480],
+    ['landscape', 240],
+    ['portrait', 240],
+  ] as [BubbleShape, number][])(
+    '%s %i px : visage à 24 px du bas et de la gauche',
+    (shape, size) => {
+      const face = faceSize(shape, size)
+      const bounds = bubbleBounds(work, face)
+      expect(bounds.width).toBe(Math.max(face.width, BUBBLE_TOOLBAR_WIDTH) + SHADOW_PAD * 2)
+      const placed = bubbleFace(bounds, face)
+      expect(placed.width).toBe(face.width)
+      expect(placed.x).toBeCloseTo(24, 0)
+      expect(placed.y + placed.height).toBe(work.y + work.height - 24)
+    },
+  )
+
+  it('agrandie (panneau ouvert) : le visage ne bouge pas', () => {
+    const face = faceSize('circle', 184)
+    const bounds = bubbleBounds({ x: 400, y: 0, width: 1000, height: 900 }, face)
+    const before = bubbleFace(bounds, face)
+    const open = bubbleFitBounds(bounds, { width: bounds.width + 120, height: bounds.height + 300 })
+    expect(bubbleFace(open, face)).toEqual(before)
   })
 })
 

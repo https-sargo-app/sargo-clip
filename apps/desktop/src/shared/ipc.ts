@@ -8,8 +8,8 @@ import type { ImportResult } from './library'
 import type { TranscriptionStatus } from './transcript'
 import type { ShareFile, ShareInfo, ShareQuality, ShareResult } from './share'
 import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
+import type { BubbleBackground } from './bubble'
 import type {
-  BubbleSize,
   CaptureSource,
   LocalRecording,
   RecorderState,
@@ -53,6 +53,8 @@ export type CaptureCommand =
       layout?: CompositionLayout
     }
   | { type: 'layout'; layout: CompositionLayout }
+  /** Autre caméra pour la bulle, en cours d'enregistrement. */
+  | { type: 'camera'; cameraId: string | null }
   | { type: 'start' }
   | { type: 'pause' }
   | { type: 'resume' }
@@ -65,7 +67,14 @@ export interface IpcInvokeContract {
   'recorder:getState': { args: []; result: RecorderState }
   'recorder:start': { args: [setup: RecordingSetup]; result: void }
   'recorder:command': { args: [command: RecorderCommand]; result: void }
-  'recorder:setBubbleSize': { args: [size: BubbleSize]; result: void }
+  /** « Masquer la caméra » : la bulle n'est plus dans la vidéo. */
+  'recorder:setBubbleHidden': { args: [hidden: boolean]; result: void }
+  /** Autre caméra pour la bulle (aussi pendant l'enregistrement). */
+  'recorder:setCamera': { args: [cameraId: string | null]; result: void }
+  /** Réglages de la bulle : importer une image de fond (null : annulé). */
+  'bubble:pickImage': { args: []; result: BubbleBackground | null }
+  /** Contenu d'une image de fond de la bulle (null : introuvable). */
+  'bubble:image': { args: [file: string]; result: ArrayBuffer | null }
   /** Écrans et fenêtres ; vignettes (320×180) seulement si demandées (plus lent). */
   'sources:list': { args: [thumbnails?: boolean]; result: CaptureSource[] }
   'permissions:get': { args: []; result: PermissionMap }
@@ -177,7 +186,12 @@ export interface SargoApi {
     onState(listener: (state: RecorderState) => void): Unsubscribe
     start(setup: RecordingSetup): Promise<void>
     command(command: RecorderCommand): Promise<void>
-    setBubbleSize(size: BubbleSize): Promise<void>
+    setBubbleHidden(hidden: boolean): Promise<void>
+    setCamera(cameraId: string | null): Promise<void>
+  }
+  bubble: {
+    pickImage(): Promise<BubbleBackground | null>
+    image(file: string): Promise<ArrayBuffer | null>
   }
   sources: { list(thumbnails?: boolean): Promise<CaptureSource[]> }
   permissions: {

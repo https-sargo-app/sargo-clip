@@ -49,8 +49,8 @@ function setup() {
       hideLauncher: () => log.push('hideLauncher'),
       showCountdown: () => log.push('countdown'),
       hideCountdown: () => log.push('hideCountdown'),
-      showBubble: (_d, size) => log.push(`bubble:${size}`),
-      resizeBubble: (size) => log.push(`resize:${size}`),
+      showBubble: () => log.push('bubble'),
+      bubbleChanged: () => log.push('bubbleChanged'),
       showControls: () => log.push('controls'),
       hideRecordingUi: () => log.push('hideRecordingUi'),
       showReady: () => log.push('ready'),
@@ -96,7 +96,7 @@ describe('RecorderController', () => {
     const t = setup()
     t.fx.options = async () => ({ countdown: false, maxHeight: 720 })
     await t.ctl.start(DEFAULT_SETUP)
-    expect(t.log).toEqual(['hideReady', 'hideLauncher', 'bubble:M'])
+    expect(t.log).toEqual(['hideReady', 'hideLauncher', 'bubble'])
     expect(t.captures[0]).toMatchObject({ type: 'prepare', maxHeight: 720 })
     expect(t.ctl.getState().phase).toBe('countdown')
     t.ctl.onCaptureReady()
@@ -107,7 +107,7 @@ describe('RecorderController', () => {
   it('parcours complet : compte à rebours, capture, arrêt, conversion', async () => {
     const t = setup()
     await t.ctl.start(DEFAULT_SETUP)
-    expect(t.log).toEqual(['hideReady', 'hideLauncher', 'countdown', 'bubble:M'])
+    expect(t.log).toEqual(['hideReady', 'hideLauncher', 'countdown', 'bubble'])
     expect(t.captures[0]).toEqual({
       type: 'prepare',
       setup: { ...DEFAULT_SETUP, sourceId: 'screen:1:0' },
@@ -161,7 +161,7 @@ describe('RecorderController', () => {
     const t = setup()
     // Écran sans caméra : pas de bulle.
     await t.ctl.start({ ...DEFAULT_SETUP, mode: 'screen', camera: false })
-    expect(t.log).not.toContain('bubble:M')
+    expect(t.log).not.toContain('bubble')
     t.ctl.onCaptureReady()
     await t.ctl.command('skipCountdown')
     await t.ctl.command('pause')
@@ -215,10 +215,26 @@ describe('RecorderController', () => {
     expect(t.ctl.getState().phase).toBe('finishing')
   })
 
-  it('taille de la bulle', async () => {
+  it('masquer la caméra : la bulle est mise à jour, et réapparaît au prochain enregistrement', async () => {
     const t = setup()
-    t.ctl.setBubbleSize('S')
-    expect(t.ctl.getState().bubbleSize).toBe('S')
-    expect(t.log).toEqual(['resize:S'])
+    await t.ctl.start({ ...DEFAULT_SETUP, camera: true })
+    t.log.length = 0
+    t.ctl.setBubbleHidden(true)
+    expect(t.ctl.getState().bubbleHidden).toBe(true)
+    expect(t.log).toEqual(['bubbleChanged'])
+    await t.ctl.command('cancel')
+    await t.ctl.start({ ...DEFAULT_SETUP, camera: true })
+    expect(t.ctl.getState().bubbleHidden).toBe(false)
+  })
+
+  it('autre caméra pendant l’enregistrement : la capture en change', async () => {
+    const t = setup()
+    await t.ctl.start({ ...DEFAULT_SETUP, camera: true, cameraId: 'a' })
+    t.ctl.setCamera('b')
+    t.ctl.setCamera('b')
+    expect(t.ctl.getState().setup?.cameraId).toBe('b')
+    expect(t.captures.filter((c) => c.type === 'camera')).toEqual([
+      { type: 'camera', cameraId: 'b' },
+    ])
   })
 })

@@ -194,12 +194,7 @@ test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () =>
   const bar = controls.getByRole('toolbar', { name: 'Contrôles d’enregistrement' })
   await expect(bar).toBeVisible()
   const bubble = await windowFor('/enregistreur/bulle')
-  await expect(bubble.getByRole('group', { name: 'Taille de la bulle' })).toBeAttached()
-  await bubble.getByRole('button', { name: 'Taille L' }).click({ force: true })
-  await expect(bubble.getByRole('button', { name: 'Taille L' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(bubble.getByRole('slider', { name: 'Taille de la bulle' })).toHaveValue('184')
   expect(await isWindowVisible('/lanceur')).toBe(false)
 
   await controls.waitForTimeout(3000)
@@ -274,18 +269,31 @@ function frameAt(file: string, seconds: number) {
   }
 }
 
-/** Rond de la bulle à l'écran (fenêtre moins la marge des ombres et le sélecteur de taille). */
+/** Visage de la bulle à l'écran (DIP) et écran qui la contient. */
 async function bubbleOnScreen() {
-  return app.evaluate(({ BrowserWindow, screen }) => {
-    const win = BrowserWindow.getAllWindows().find((w) =>
+  const page = await windowFor('/enregistreur/bulle')
+  const face = await page.getByRole('img', { name: 'Aperçu de la caméra' }).evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return { x: r.x, y: r.y, width: r.width, height: r.height }
+  })
+  const win = await app.evaluate(({ BrowserWindow, screen }) => {
+    const w = BrowserWindow.getAllWindows().find((w) =>
       w.webContents.getURL().endsWith('#/enregistreur/bulle'),
     )!
-    const b = win.getBounds()
-    const display = screen.getDisplayMatching(b).bounds
-    const size = b.width - 48
-    return { x: b.x + 24, y: b.y + 24 + 44, size, display }
+    const b = w.getBounds()
+    return { x: b.x, y: b.y, display: screen.getDisplayMatching(b).bounds }
   })
+  return {
+    x: win.x + face.x,
+    y: win.y + face.y,
+    size: face.width,
+    height: face.height,
+    display: win.display,
+  }
 }
+
+/** Linux filme la fenêtre de la bulle (pas de protection) : elle est rendue invisible. */
+const HIDE_BUBBLE_WINDOW = '*{visibility:hidden!important;box-shadow:none!important}'
 
 test('la caméra est incrustée par la composition, sans les boutons de la bulle', async () => {
   const launcher = await windowFor('/lanceur')
@@ -297,11 +305,8 @@ test('la caméra est incrustée par la composition, sans les boutons de la bulle
   const bubble = await windowFor('/enregistreur/bulle')
   // Sous Linux, la protection contre la capture est sans effet : la fenêtre de la bulle est
   // vidée, seule la composition peut montrer la caméra dans la vidéo.
-  await bubble.addStyleTag({
-    content:
-      '*{background:transparent!important;box-shadow:none!important} video{visibility:hidden!important}',
-  })
-  await expect(bubble.locator('video')).toHaveJSProperty('readyState', 4)
+  await bubble.addStyleTag({ content: HIDE_BUBBLE_WINDOW })
+  await expect(bubble.locator('canvas')).toHaveCount(1)
   await controls.waitForTimeout(2500)
   const before = await bubbleOnScreen()
 
@@ -427,10 +432,7 @@ test('mode Zone : seule la zone est enregistrée, avec la bulle à l’intérieu
     // Contour de la zone pendant l'enregistrement.
     await windowFor('/enregistreur/cadre')
     const page = await windowFor('/enregistreur/bulle')
-    await page.addStyleTag({
-      content:
-        '*{background:transparent!important;box-shadow:none!important} video{visibility:hidden!important}',
-    })
+    await page.addStyleTag({ content: HIDE_BUBBLE_WINDOW })
     bubble = await bubbleOnScreen()
   })
   expect(probe(file).info).toMatch(/, 800x500/)
@@ -444,6 +446,138 @@ test('mode Zone : seule la zone est enregistrée, avec la bulle à l’intérieu
   expect(Math.max(...frame.at(cx, cy))).toBeGreaterThan(40)
   rmSync(file)
   await launcher.getByRole('radio', { name: 'Écran' }).click()
+})
+
+/** Réglages de la bulle remis à leurs valeurs par défaut (tests suivants). */
+async function resetBubble() {
+  const launcher = await windowFor('/lanceur')
+  await launcher.evaluate(() =>
+    window.sargo.call('settings.update', {
+      bubble: { size: 184, shape: 'circle', filter: 'none', background: { kind: 'none' } },
+    }),
+  )
+}
+
+test('réglages de la bulle : taille, forme, fond, masquer la caméra', async () => {
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  const countdown = await windowFor('/enregistreur/compte-a-rebours')
+  await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
+  const controls = await windowFor('/enregistreur/controles')
+  const bubble = await windowFor('/enregistreur/bulle')
+  const face = bubble.getByRole('img', { name: 'Aperçu de la caméra' })
+  await expect(face).toHaveCSS('width', '184px')
+
+  // Taille au curseur : le visage grandit, la fenêtre suit (visage au même endroit en bas).
+  const tools = bubble.getByRole('toolbar', { name: 'Bulle caméra' })
+  const bottom = async () => {
+    const b = await bubbleOnScreen()
+    return b.y + b.height
+  }
+  const before = await bottom()
+  await tools.getByRole('slider', { name: 'Taille de la bulle' }).fill('300')
+  await expect(face).toHaveCSS('width', '300px')
+  await expect.poll(async () => (await bubbleOnScreen()).size).toBe(300)
+  expect(await bottom()).toBe(before)
+
+  // Panneau : forme, fond, miroir.
+  await tools.getByRole('button', { name: 'Réglages de la bulle' }).click()
+  const panel = bubble.getByRole('region', { name: 'Réglages de la bulle' })
+  await panel.getByRole('radio', { name: 'Portrait' }).click()
+  await expect(face).toHaveCSS('width', '226px')
+  await expect(face).toHaveCSS('height', '400px')
+  await panel.getByRole('button', { name: 'Flou fort' }).click()
+  await expect(panel.getByRole('button', { name: 'Flou fort' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await panel.getByRole('button', { name: 'Fond noir' }).click()
+  await expect(panel.getByRole('button', { name: 'Fond noir' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  // Détourage chargé (moteur et modèle livrés avec l'application, hors connexion).
+  await expect(panel.getByText('Préparation du détourage…')).toHaveCount(0, { timeout: 20_000 })
+  await expect(panel.getByText(/ne sont pas disponibles/)).toHaveCount(0)
+  const { violations } = await new AxeBuilder({ page: bubble }).setLegacyMode(true).analyze()
+  expect(
+    violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([])
+  const saved = await launcher.evaluate(() => window.sargo.call('settings.get'))
+  expect(saved.ok && saved.data.bubble).toEqual({
+    size: 300,
+    shape: 'portrait',
+    filter: 'none',
+    background: { kind: 'color', color: '#0A0A0A' },
+  })
+
+  // Masquer la caméra : la bulle se réduit à un bouton, puis revient.
+  await tools.getByRole('button', { name: 'Masquer la caméra' }).click()
+  const show = bubble.getByRole('button', { name: 'Afficher la caméra' })
+  await expect(show).toBeVisible()
+  await expect(face).toBeHidden()
+  await show.click()
+  await expect(face).toBeVisible()
+
+  await controls.getByRole('button', { name: 'Arrêter et terminer' }).click()
+  const ready = await windowFor('/enregistreur/pret')
+  await expect(ready.getByRole('heading', { name: 'Votre vidéo est prête' })).toBeVisible({
+    timeout: 60_000,
+  })
+  rmSync(join(videosDir, mp4Files().sort().at(-1)!))
+  await ready.getByRole('button', { name: 'Refaire un enregistrement' }).click()
+  await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
+  await resetBubble()
+})
+
+test('bulle portrait sur fond de couleur détouré, puis masquée : telle quelle dans la vidéo', async () => {
+  const launcher = await windowFor('/lanceur')
+  await launcher.evaluate(() =>
+    window.sargo.call('settings.update', {
+      bubble: {
+        size: 240,
+        shape: 'portrait',
+        filter: 'none',
+        background: { kind: 'color', color: '#FF00FF' },
+      },
+    }),
+  )
+  let b: Awaited<ReturnType<typeof bubbleOnScreen>> | null = null
+  const file = await recordFromBar(async () => {
+    const page = await windowFor('/enregistreur/bulle')
+    await page.addStyleTag({ content: HIDE_BUBBLE_WINDOW })
+    await expect.poll(async () => (await bubbleOnScreen()).height).toBe(320)
+    b = await bubbleOnScreen()
+    await page.waitForTimeout(3000)
+    await page.evaluate(() => window.sargo.recorder.setBubbleHidden(true))
+  })
+  await resetBubble()
+  const bubble = b!
+  expect(bubble.size).toBe(180)
+
+  const isMagenta = ([r, g, bl]: [number, number, number]) => r > 170 && g < 100 && bl > 170
+  const frame = frameAt(file, 2.4)
+  const sx = frame.width / bubble.display.width
+  const sy = frame.height / bubble.display.height
+  const left = (bubble.x - bubble.display.x) * sx
+  const top = (bubble.y - bubble.display.y) * sy
+  const w = bubble.size * sx
+  const h = bubble.height * sy
+  // Fond de couleur partout où le modèle ne voit personne (image factice de la caméra).
+  const points: [number, number][] = []
+  for (let i = 1; i < 5; i++) for (let j = 1; j < 5; j++) points.push([i / 5, j / 5])
+  const filled = points.filter(([fx, fy]) => isMagenta(frame.at(left + fx * w, top + fy * h)))
+  expect(filled.length).toBeGreaterThanOrEqual(12)
+  // Forme portrait : l'écran à côté du visage, à la hauteur de son centre ; anneau blanc en haut.
+  expect(isMagenta(frame.at(left - 12 * sx, top + h / 2))).toBe(false)
+  expect(isMagenta(frame.at(left + w + 12 * sx, top + h / 2))).toBe(false)
+  expect(Math.min(...frame.at(left + w / 2, top - 2 * sy))).toBeGreaterThan(200)
+
+  // Caméra masquée : plus de bulle dans la vidéo.
+  const duration = probe(file).video
+  const end = frameAt(file, duration - 0.6)
+  expect(isMagenta(end.at(left + w / 2, top + h / 2))).toBe(false)
+  rmSync(file)
 })
 
 test('mode Fenêtre : choix par vignette, seule la fenêtre est enregistrée', async () => {

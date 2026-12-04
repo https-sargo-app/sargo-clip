@@ -1,51 +1,30 @@
-import { coverCrop, toFramePx, type CompositionLayout } from '../../../shared/composition'
+import { toFramePx, type CompositionLayout } from '../../../shared/composition'
+import {
+  NO_ASSETS,
+  drawBubbleContent,
+  shapePath,
+  type BubbleAssets,
+  type Ctx,
+  type FrameSource,
+} from './bubbleRender'
 
-/** Image source dessinable (VideoFrame dans le worker, canevas dans les tests). */
-export interface FrameSource {
-  readonly displayWidth: number
-  readonly displayHeight: number
-}
-
-type Ctx = Pick<
-  OffscreenCanvasRenderingContext2D,
-  | 'save'
-  | 'restore'
-  | 'beginPath'
-  | 'arc'
-  | 'fill'
-  | 'clip'
-  | 'fillRect'
-  | 'drawImage'
-  | 'translate'
-  | 'scale'
-  | 'fillStyle'
-  | 'shadowColor'
-  | 'shadowBlur'
-  | 'shadowOffsetY'
->
+export type { FrameSource } from './bubbleRender'
 
 const INK = '#0A0A0A'
 const WHITE = '#FFFFFF'
 
-/** Disque de la bulle dans l'image : centre et rayon, en pixels. */
-export function bubbleCircle(layout: CompositionLayout, width: number, height: number) {
+/** Visage de la bulle dans l'image, en pixels, et épaisseur de son anneau blanc. */
+export function bubbleBox(layout: CompositionLayout, width: number, height: number) {
   const bubble = layout.bubble
   if (!bubble) return null
   const r = toFramePx(bubble.rect, width, height)
-  const size = Math.min(r.width, r.height)
-  if (size <= 0) return null
-  return {
-    cx: r.x + r.width / 2,
-    cy: r.y + r.height / 2,
-    radius: size / 2,
-    ring: bubble.ring * size,
-    mirror: bubble.mirror,
-  }
+  if (r.width <= 0 || r.height <= 0) return null
+  return { ...r, ring: bubble.ring * r.width }
 }
 
 /**
- * Dessine une image composée : l'écran sur toute la surface, puis la bulle caméra
- * (ombre, anneau blanc, vidéo recadrée en rond, miroir éventuel).
+ * Dessine une image composée : l'écran (ou la zone) sur toute la surface, puis la bulle
+ * caméra (ombre, anneau blanc, forme, filtre, fond, miroir).
  * `camera` absent : fond encre à la place de la vidéo (caméra pas encore prête).
  */
 export function drawComposition(
@@ -55,6 +34,7 @@ export function drawComposition(
   screen: FrameSource,
   camera: FrameSource | null,
   layout: CompositionLayout,
+  assets: BubbleAssets = NO_ASSETS,
 ) {
   if (layout.crop) {
     const c = toFramePx(layout.crop, screen.displayWidth, screen.displayHeight)
@@ -72,46 +52,28 @@ export function drawComposition(
   } else {
     ctx.drawImage(screen as unknown as CanvasImageSource, 0, 0, width, height)
   }
-  const circle = bubbleCircle(layout, width, height)
-  if (!circle) return
-  const { cx, cy, radius, ring, mirror } = circle
-  // Échelle des effets : la bulle mesure `2 * radius` pixels d'image pour 184 px d'écran (taille M).
-  const unit = (radius * 2) / 184
+  const bubble = layout.bubble
+  const box = bubbleBox(layout, width, height)
+  if (!bubble || !box) return
+  const { x, y, width: w, height: h, ring } = box
+  // Échelle des effets : 184 px d'écran pour une bulle de taille par défaut.
+  const unit = Math.sqrt(w * h) / 184
 
   ctx.save()
   ctx.shadowColor = 'rgba(10, 10, 10, 0.35)'
   ctx.shadowBlur = 24 * unit
   ctx.shadowOffsetY = 16 * unit
   ctx.fillStyle = WHITE
-  ctx.beginPath()
-  ctx.arc(cx, cy, radius + ring, 0, Math.PI * 2)
+  shapePath(ctx, bubble.shape, x, y, w, h, ring)
   ctx.fill()
   ctx.restore()
 
   ctx.save()
-  ctx.beginPath()
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+  shapePath(ctx, bubble.shape, x, y, w, h)
   ctx.clip()
   ctx.fillStyle = INK
-  ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
-  if (camera && camera.displayWidth > 0 && camera.displayHeight > 0) {
-    const crop = coverCrop(camera.displayWidth, camera.displayHeight, radius * 2, radius * 2)
-    if (mirror) {
-      ctx.translate(cx * 2, 0)
-      ctx.scale(-1, 1)
-    }
-    ctx.drawImage(
-      camera as unknown as CanvasImageSource,
-      crop.x,
-      crop.y,
-      crop.width,
-      crop.height,
-      cx - radius,
-      cy - radius,
-      radius * 2,
-      radius * 2,
-    )
-  }
+  ctx.fillRect(x, y, w, h)
+  if (camera) drawBubbleContent(ctx, x, y, w, h, camera, bubble, assets)
   ctx.restore()
 }
 

@@ -5,7 +5,7 @@ import type { CompositionLayout } from '../../../shared/composition'
  * (MediaStreamTrackProcessor) et piste produite par le code (MediaStreamTrackGenerator).
  * Exposées à la fenêtre par Chromium, mais pas par lib.dom.d.ts.
  */
-interface InsertableStreams {
+export interface InsertableStreams {
   MediaStreamTrackProcessor: new (init: { track: MediaStreamTrack }) => {
     readable: ReadableStream<VideoFrame>
   }
@@ -24,6 +24,9 @@ export type CompositorMessage =
       fps: number
     }
   | { type: 'layout'; layout: CompositionLayout }
+  | { type: 'camera'; camera: ReadableStream<VideoFrame> | null }
+  /** Image de fond de la bulle (null : aucune). */
+  | { type: 'image'; image: ImageBitmap | null }
   | { type: 'close' }
 
 export const COMPOSITION_FPS = 30
@@ -33,6 +36,9 @@ export interface Compositor {
   /** Piste vidéo composée, à donner au MediaRecorder. */
   readonly track: MediaStreamTrack
   setLayout(layout: CompositionLayout): void
+  /** Autre caméra pour la bulle (null : plus de caméra). */
+  setCamera(camera: MediaStreamTrack | null): void
+  setImage(image: ImageBitmap | null): void
   close(): void
 }
 
@@ -68,6 +74,20 @@ export const createCompositor: CompositorFactory = (screen, camera, layout) => {
     track: output,
     setLayout(next) {
       if (!closed) worker.postMessage({ type: 'layout', layout: next } satisfies CompositorMessage)
+    },
+    setCamera(track) {
+      if (closed) return
+      const frames = track ? new Processor({ track }).readable : null
+      const msg: CompositorMessage = { type: 'camera', camera: frames }
+      worker.postMessage(msg, frames ? [frames] : [])
+    },
+    setImage(image) {
+      if (closed) {
+        image?.close()
+        return
+      }
+      const msg: CompositorMessage = { type: 'image', image }
+      worker.postMessage(msg, image ? [image] : [])
     },
     close() {
       if (closed) return
