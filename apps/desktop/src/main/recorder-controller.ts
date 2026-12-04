@@ -71,6 +71,8 @@ export interface RecorderEffects {
     onProgress: (r: number) => void,
     /** Passages gardés (secondes), si la fin a été rognée. */
     keep?: [number, number][] | null,
+    /** Réduction du bruit renforcée (lot 10). */
+    denoise?: boolean,
   ): Promise<void>
   removeFile(path: string): Promise<void>
   /** `cuts` : passages rognés, en temps enregistré (pour ramener les clics à la vidéo finale). */
@@ -99,6 +101,8 @@ export class RecorderController {
   private stopTimer: ReturnType<typeof setTimeout> | null = null
   private session: Session | null = null
   private displayId: number | null = null
+  /** Lot 10 : réduction du bruit renforcée à la conversion de la prise en cours. */
+  private denoise = false
   /** Dialogue « Rogner » ouvert ; l'enregistrement reprend à sa fermeture s'il tournait. */
   private trimming: { resume: boolean } | null = null
 
@@ -118,6 +122,9 @@ export class RecorderController {
     const options = (await this.fx.options?.(setup)) ?? { countdown: true, maxHeight: 2160 }
     if (isBusyPhase(this.state.phase)) return
     const effective = { ...setup, sourceId: target.sourceId }
+    // Lot 10 : débruitage renforcé du micro seul (le son de l'ordinateur, musique comprise,
+    // n'est pas filtré).
+    this.denoise = setup.noiseSuppression && setup.micId !== 'none' && !options.systemAudio
     this.dispatch({ type: 'start', setup: effective })
     this.fx.ui.hideLauncher()
     if (options.countdown) this.fx.ui.showCountdown(target.displayId)
@@ -241,6 +248,7 @@ export class RecorderController {
         durationMs,
         (value) => this.dispatch({ type: 'progress', value }),
         keep,
+        this.denoise,
       )
       await this.fx.removeFile(s.sink.path)
       const recording: LocalRecording = {

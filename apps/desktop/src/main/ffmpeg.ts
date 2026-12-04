@@ -8,6 +8,20 @@ export function ffmpegBinary(): string {
 }
 
 /**
+ * Lot 10 — réduction du bruit renforcée, après l'enregistrement : coupe des basses (souffle,
+ * vibrations) et débruitage FFT (jusqu’à 24 dB) qui suit le bruit de fond et son résidu au fil
+ * de la prise ; la voix n’est pas touchée. S’ajoute à la réduction du navigateur quand
+ * « Réduire le bruit de fond » est actif (micro seul).
+ */
+export const DENOISE_FILTER = 'highpass=f=80,afftdn=nr=24:nf=-45:tn=1:tr=1'
+
+/**
+ * Lot 10 — volume harmonisé des fichiers partagés : −16 LUFS (niveau courant des vidéos en
+ * ligne), crêtes à −1,5 dB, puis retour à 48 kHz (loudnorm travaille à 192 kHz).
+ */
+export const LOUDNORM_FILTER = 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000'
+
+/**
  * WebM (MediaRecorder, cadence variable) → MP4 H.264/AAC lisible partout.
  * - `-fps_mode cfr -r 30` : cadence constante, images dupliquées ou retirées selon leur horodatage ;
  * - `aresample=async=1` : comble les micro-trous audio pour garder la synchronisation ;
@@ -18,10 +32,12 @@ export function transcodeArgs(
   output: string,
   /** Passages gardés, en secondes (fin de prise rognée) ; absent : tout est gardé. */
   keep?: readonly [number, number][] | null,
+  /** Réduction du bruit renforcée (lot 10). */
+  denoise = false,
 ): string[] {
   const expr = keep ? keepExpr(keep) : null
   const scale = 'scale=trunc(iw/2)*2:trunc(ih/2)*2'
-  const audio = 'aresample=async=1:first_pts=0'
+  const audio = `aresample=async=1:first_pts=0${denoise ? `,${DENOISE_FILTER}` : ''}`
   return [
     '-hide_banner',
     '-nostdin',
@@ -81,6 +97,8 @@ export interface TranscodeOptions {
   durationMs: number
   /** Passages gardés (secondes) ; absent : toute la prise. */
   keep?: readonly [number, number][] | null
+  /** Réduction du bruit renforcée (lot 10). */
+  denoise?: boolean
   onProgress?: (ratio: number) => void
   binary?: string
 }
@@ -90,11 +108,14 @@ export function transcode({
   output,
   durationMs,
   keep,
+  denoise,
   onProgress,
   binary = ffmpegBinary(),
 }: TranscodeOptions): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(binary, transcodeArgs(input, output, keep), { windowsHide: true })
+    const child = spawn(binary, transcodeArgs(input, output, keep, denoise), {
+      windowsHide: true,
+    })
     let stderr = ''
     let pending = ''
     child.stdout.setEncoding('utf8')

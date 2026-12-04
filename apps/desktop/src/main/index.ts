@@ -1224,8 +1224,8 @@ function main() {
         fileName: `${base}.mp4`,
       }
     },
-    transcode: (input, output, durationMs, onProgress, keep) =>
-      transcode({ input, output, durationMs, onProgress, keep }),
+    transcode: (input, output, durationMs, onProgress, keep, denoise) =>
+      transcode({ input, output, durationMs, onProgress, keep, denoise }),
     removeFile: (path) => rm(path, { force: true }),
     async saveRecording(rec, cuts) {
       // Repères : ramenés au temps de la vidéo finale, comme les clics.
@@ -1780,6 +1780,10 @@ function main() {
   onCapture('capture:chunk', (data) => controller.onChunk(data))
   onCapture('capture:stopped', () => void controller.onCaptureStopped())
   onCapture('capture:failed', (message) => controller.onCaptureFailed(message))
+  onCapture('capture:micLevel', (level) => {
+    if (typeof level === 'number' && Number.isFinite(level))
+      windows.send('controls', 'recorder:micLevel', Math.min(1, Math.max(0, level)))
+  })
   onCapture('capture:preview', (frame, levels, binMs) => {
     const frameUrl =
       frame instanceof ArrayBuffer || ArrayBuffer.isView(frame)

@@ -18,7 +18,7 @@ import {
   type ShareQuality,
 } from '../shared/share'
 import type { CaptionLine, CaptionStyle } from '../shared/transcript'
-import { ffmpegBinary, parseProgressMs } from './ffmpeg'
+import { ffmpegBinary, LOUDNORM_FILTER, parseProgressMs } from './ffmpeg'
 import { probeShareInput } from './media-tools'
 
 /** Images de la mention « Créé par Sargo Digital » (scripts/marque.mjs). */
@@ -160,7 +160,7 @@ export function brandedArgs(job: BrandedJob): string[] {
   ]
   if (job.hasAudio) {
     graph.push(
-      '[0:a]aformat=sample_rates=48000:channel_layouts=stereo[a0]',
+      `[0:a]${LOUDNORM_FILTER},aformat=sample_rates=48000:channel_layouts=stereo[a0]`,
       `anullsrc=r=48000:cl=stereo,atrim=duration=${seconds}[a1]`,
       '[main][a0][end][a1]concat=n=2:v=1:a=1[v][a]',
     )
@@ -259,6 +259,8 @@ export function audioArgs(job: { input: string; output: string }): string[] {
     '-vn',
     '-map',
     '0:a:0',
+    '-af',
+    LOUDNORM_FILTER,
     '-c:a',
     'aac',
     '-b:a',
@@ -438,8 +440,8 @@ export async function uniqueTarget(dir: string, fileName: string): Promise<strin
   }
 }
 
-/** À augmenter quand les images ou la mise en page de la mention changent (vide le cache). */
-export const BRAND_REVISION = 2
+/** À augmenter quand la mention ou le traitement des fichiers partagés change (vide le cache). */
+export const BRAND_REVISION = 3
 
 /**
  * Prépare les fichiers à partager, nommés d'après le titre (le destinataire voit

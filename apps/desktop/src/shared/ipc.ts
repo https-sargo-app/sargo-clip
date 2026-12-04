@@ -202,6 +202,8 @@ export interface IpcSendContract {
   'capture:stopped': []
   'capture:failed': [message: string]
   'capture:preview': [frame: ArrayBuffer | null, levels: number[], binMs: number]
+  /** Niveau du micro (lot 10), relayé à la barre de contrôle. */
+  'capture:micLevel': [level: number]
 }
 
 /** Événements de `main` vers les fenêtres (`webContents.send`). */
@@ -209,6 +211,8 @@ export interface IpcEventContract {
   'recorder:state': [state: RecorderState]
   /** Repère ajouté (numéro) : confirmation dans la barre. */
   'recorder:markerAdded': [count: number]
+  /** Niveau du micro (0–1) toutes les 200 ms pendant l'enregistrement : vu-mètre de la barre. */
+  'recorder:micLevel': [level: number]
   /** Réglages de la barre changés hors de la barre (raccourci de mode). */
   'setup:changed': [setup: RecordingSetup]
   'capture:command': [command: CaptureCommand]
@@ -257,6 +261,8 @@ export interface SargoApi {
     /** « Ajouter un repère » (lot 8). */
     marker(): Promise<number | null>
     onMarker(listener: (count: number) => void): Unsubscribe
+    /** Lot 10 : niveau du micro pendant l'enregistrement (barre de contrôle). */
+    onMicLevel(listener: (level: number) => void): Unsubscribe
     setBubbleHidden(hidden: boolean): Promise<void>
     setCamera(cameraId: string | null): Promise<void>
   }
@@ -384,5 +390,6 @@ export interface SargoApi {
     stopped(): void
     failed(message: string): void
     preview(frame: ArrayBuffer | null, levels: number[], binMs: number): void
+    micLevel(level: number): void
   }
 }

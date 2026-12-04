@@ -653,3 +653,49 @@
   text-align: center;
   pointer-events: none;
 }
+
+/* ——— Lot 10 : vu-mètre du micro et alerte « Micro muet ? » ——— */
+.micMeter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+  padding: 0 6px 0 2px;
+}
+.micOn,
+.micOff {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--sc-color-surface);
+}
+.micOff {
+  background: rgba(255, 255, 255, 0.22);
+}
+.micMeter > :nth-child(1) {
+  height: 6px;
+}
+.micMeter > :nth-child(2) {
+  height: 9px;
+}
+.micMeter > :nth-child(3) {
+  height: 12px;
+}
+.micMeter > :nth-child(4) {
+  height: 15px;
+}
+.micMeter > :nth-child(5) {
+  height: 18px;
+}
+.micAlert {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin: 0 4px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+  font: 500 12px/16px var(--sc-font-family);
+  white-space: nowrap;
+}

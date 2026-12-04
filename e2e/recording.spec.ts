@@ -1050,6 +1050,44 @@ test('repères pendant l’enregistrement : chapitres de la vidéo', async () =>
   rmSync(file)
 })
 
+test('micro pendant l’enregistrement : vu-mètre et alerte « Micro muet ? »', async () => {
+  const file = await recordFromBar(async () => {
+    const controls = await windowFor('/enregistreur/controles')
+    const meter = controls.getByRole('meter', { name: 'Niveau du micro' })
+    await expect(meter).toBeVisible()
+    // Micro factice de Chromium : un bip par seconde allume le vu-mètre.
+    await expect
+      .poll(async () => Number(await meter.getAttribute('aria-valuenow')), { timeout: 10_000 })
+      .toBeGreaterThan(0)
+    const fitted = () =>
+      controls.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    await expect.poll(fitted).toBe(true)
+    await controls.screenshot({ path: test.info().outputPath('vu-metre.png') })
+    await controls.getByRole('button', { name: 'Pause' }).click()
+    // En pause, plus aucun niveau n'arrive : 8 s de silence numérique simulées.
+    await app.evaluate(({ BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows().find((w) =>
+        w.webContents.getURL().endsWith('/enregistreur/controles'),
+      )
+      for (let i = 0; i < 41; i++) win?.webContents.send('recorder:micLevel', 0)
+    })
+    await expect(controls.getByRole('alert')).toHaveText('Micro muet ?')
+    await expect(meter).toBeHidden()
+    await expect.poll(fitted).toBe(true)
+    await controls.screenshot({ path: test.info().outputPath('micro-muet.png') })
+    const { violations } = await new AxeBuilder({ page: controls })
+      .include('[role="toolbar"]')
+      .setLegacyMode(true)
+      .analyze()
+    expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([])
+    // Le son revient : l'alerte disparaît.
+    await controls.getByRole('button', { name: 'Reprendre' }).click()
+    await expect(controls.getByRole('alert')).toBeEmpty({ timeout: 10_000 })
+    await expect(meter).toBeVisible()
+  })
+  rmSync(file)
+})
+
 test('rogner la fin pendant l’enregistrement : le passage est retiré de la vidéo', async () => {
   const launcher = await windowFor('/lanceur')
   await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()

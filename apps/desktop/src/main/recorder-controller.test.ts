@@ -158,6 +158,8 @@ describe('RecorderController', () => {
       2000,
       expect.any(Function),
       null,
+      // Réduction du bruit renforcée (lot 10) : micro seul, réglage actif.
+      true,
     )
     expect(t.fx.removeFile).toHaveBeenCalledWith('/tmp/x.webm')
     expect(t.ctl.getState()).toMatchObject({
@@ -165,6 +167,25 @@ describe('RecorderController', () => {
       result: { id: 'id-1', fileName: 'a.mp4', durationMs: 2000 },
     })
     expect(t.states.map((s) => s.phase)).toContain('processing')
+  })
+
+  it('réduction du bruit renforcée : jamais sur le son de l’ordinateur ni sans le réglage', async () => {
+    for (const [options, setupPatch] of [
+      [{ systemAudio: true }, {}],
+      [{}, { noiseSuppression: false }],
+      [{}, { micId: 'none' }],
+    ] as const) {
+      const t = setup()
+      t.fx.options = async () => ({ countdown: false, maxHeight: 1080, ...options })
+      await t.ctl.start({ ...DEFAULT_SETUP, ...setupPatch })
+      t.ctl.onCaptureReady()
+      await t.advance(2000)
+      await t.ctl.command('stop')
+      const done = t.ctl.onCaptureStopped()
+      await vi.runAllTimersAsync()
+      await done
+      expect((t.transcode.mock.calls[0] as unknown[])[5]).toBe(false)
+    }
   })
 
   it('rogner : pause pendant le dialogue, reprise à la fermeture, fin retirée à la conversion', async () => {
@@ -199,6 +220,7 @@ describe('RecorderController', () => {
         [0, 6],
         [10, 11],
       ],
+      true,
     )
     expect(t.ctl.getState().result?.durationMs).toBe(7000)
   })

@@ -7,8 +7,10 @@ import { createCompositor, type Compositor, type CompositorFactory } from './com
 import {
   LEVEL_BIN_MS,
   LevelRecorder,
+  MicMonitor,
   createLevelMeter,
   snapshot,
+  type LevelMeter,
   type LevelMeterFactory,
 } from './levels'
 
@@ -55,6 +57,8 @@ export interface CaptureBridge {
   loadImage?(file: string): Promise<ImageBitmap | null>
   /** Aperçu pour « Rogner » : image en cours (JPEG) et niveaux du son depuis le début. */
   preview?(frame: ArrayBuffer | null, levels: number[], binMs: number): void
+  /** Niveau du micro seul (lot 10), toutes les 200 ms pendant l'enregistrement. */
+  micLevel?(level: number): void
 }
 
 /** Caméra filmée dans la bulle : la plus grande des tailles de bulle reste nette. */
@@ -87,6 +91,9 @@ export class CaptureEngine {
   private mix: AudioMix | null = null
   /** Niveaux du son de la prise (forme d'onde du dialogue « Rogner »). */
   private levels: LevelRecorder | null = null
+  /** Piste du micro et suivi de son niveau (barre de contrôle). */
+  private micTrack: MediaStreamTrack | null = null
+  private mic: { monitor: MicMonitor; meter: LevelMeter; own: boolean } | null = null
 
   constructor(
     private readonly bridge: CaptureBridge,
@@ -202,6 +209,7 @@ export class CaptureEngine {
               },
             })
       if (audio) this.sources.push(audio)
+      this.micTrack = audio?.getAudioTracks()[0] ?? null
       // Son de l'ordinateur : capture d'écran du système (bouclage audio), image ignorée.
       const system =
         options.systemAudio && this.media.getDisplayMedia
@@ -266,8 +274,32 @@ export class CaptureEngine {
     } catch {
       meter = null
     }
-    this.levels = new LevelRecorder(meter, () => this.recorder?.state === 'recording')
+    const recording = () => this.recorder?.state === 'recording'
+    this.levels = new LevelRecorder(meter, recording)
     this.levels.start()
+    this.watchMic(sound ?? null, meter, recording)
+  }
+
+  /** Vu-mètre du micro : même mesure que la prise si le micro est seul, sinon la sienne. */
+  private watchMic(
+    sound: MediaStreamTrack | null,
+    meter: LevelMeter | null,
+    active: () => boolean,
+  ) {
+    const track = this.micTrack
+    const send = this.bridge.micLevel
+    if (!track || !send) return
+    let micMeter = track === sound ? meter : null
+    const own = !micMeter
+    try {
+      micMeter ??= this.meter ? this.meter(track) : null
+    } catch {
+      micMeter = null
+    }
+    if (!micMeter) return
+    const monitor = new MicMonitor(micMeter, active, (level) => send(level))
+    monitor.start()
+    this.mic = { monitor, meter: micMeter, own }
   }
 
   private async preview() {
@@ -346,6 +378,10 @@ export class CaptureEngine {
   }
 
   private release() {
+    this.mic?.monitor.close()
+    if (this.mic?.own) this.mic.meter.close()
+    this.mic = null
+    this.micTrack = null
     this.levels?.close()
     this.levels = null
     this.mix?.close()

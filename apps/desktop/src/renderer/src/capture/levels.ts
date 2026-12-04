@@ -3,6 +3,8 @@
  * (0–1) toutes les `LEVEL_BIN_MS` de temps enregistré.
  */
 
+import { MIC_LEVEL_MS } from '../../../shared/mic'
+
 export const LEVEL_BIN_MS = 100
 /** Une heure de niveaux au plus. */
 const MAX_LEVELS = 36_000
@@ -70,6 +72,34 @@ export class LevelRecorder {
   close() {
     this.stop()
     this.meter?.close()
+  }
+}
+
+/**
+ * Lot 10 — niveau du micro seul (sans le son de l'ordinateur), transmis à la barre de
+ * contrôle toutes les `MIC_LEVEL_MS` pendant l'enregistrement : vu-mètre et alerte « Micro muet ? ».
+ */
+export class MicMonitor {
+  private timer: ReturnType<typeof setInterval> | null = null
+
+  constructor(
+    private readonly meter: LevelMeter,
+    private readonly active: () => boolean,
+    private readonly send: (level: number) => void,
+  ) {}
+
+  start() {
+    this.close()
+    this.timer = setInterval(() => this.sample(), MIC_LEVEL_MS)
+  }
+
+  sample() {
+    if (this.active()) this.send(Math.round(this.meter.level() * 10_000) / 10_000)
+  }
+
+  close() {
+    if (this.timer) clearInterval(this.timer)
+    this.timer = null
   }
 }
 

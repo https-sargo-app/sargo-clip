@@ -253,8 +253,60 @@ describe('autres formats (lot 9)', () => {
     expect(gif).toContain('palettegen')
     expect(gif).toContain('-loop 0')
     const audio = audioArgs({ input: 'in.mp4', output: 'out.m4a' }).join(' ')
-    expect(audio).toContain('-vn -map 0:a:0 -c:a aac -b:a 160k')
+    expect(audio).toContain('-vn -map 0:a:0 -af loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000')
+    expect(audio).toContain('-c:a aac -b:a 160k')
   })
+
+  it('volume harmonisé (lot 10) : un son trop faible est remonté vers −16 LUFS', async () => {
+    const job = {
+      input: 'in.mp4',
+      output: 'out.mp4',
+      quality: 'original',
+      width: 1280,
+      height: 720,
+      hasAudio: true,
+      assets,
+    }
+    expect(brandedArgs(job).join(' ')).toContain(
+      '[0:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,',
+    )
+    const quiet = join(dir, 'faible.mp4')
+    const gen = spawnSync(ffmpegBinary(), [
+      '-hide_banner',
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc=size=320x180:rate=30:duration=4',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=4,volume=0.02',
+      '-c:v',
+      'libx264',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      quiet,
+    ])
+    expect(gen.status).toBe(0)
+    const mean = (file: string) => {
+      const out = spawnSync(
+        ffmpegBinary(),
+        ['-hide_banner', '-i', file, '-af', 'volumedetect', '-vn', '-f', 'null', '-'],
+        { encoding: 'utf8' },
+      ).stderr
+      return Number(/mean_volume: (-?[\d.]+) dB/.exec(out)?.[1])
+    }
+    const m4a = join(dir, 'harmonise.m4a')
+    await brandedTranscoder(assets)(
+      { input: quiet, output: m4a, quality: 'audio', durationMs: 4000 },
+      () => undefined,
+    )
+    expect(mean(quiet)).toBeLessThan(-35)
+    expect(mean(m4a)).toBeGreaterThan(-24)
+  }, 60_000)
 
   it('produit réellement GIF, audio, vidéo verticale sous-titrée (ffmpeg embarqué)', async () => {
     const input = join(dir, 'source.mp4')
