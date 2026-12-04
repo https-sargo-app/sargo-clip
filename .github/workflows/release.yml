@@ -12,6 +12,12 @@
 # puis cliquer sur « Publish release », sans le supprimer ni en créer un autre : la landing page
 # et les mises à jour automatiques pointent alors vers cette version.
 #
+# Mac de l'équipe : si les Mac de GitHub sont saturés (tâche « Installateur macOS » en attente
+# puis annulée), lancer le bouton avec « mac-mini ». L'installateur macOS est alors compilé sur le
+# Mac de l'équipe, enregistré comme machine auto-hébergée avec l'étiquette sargo-mac-mini et
+# démarré à la main (./run.sh) seulement le temps de la publication. Les étiquettes
+# v* passent toujours par les Mac de GitHub.
+#
 # Pour une nouvelle version : changer "version" dans apps/desktop/package.json, fusionner sur
 # main, puis relancer. Une version déjà publiée n'est jamais reconstruite.
 #
@@ -27,6 +33,12 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      mac:
+        description: "Machine de l'installateur macOS (mac-mini : le Mac de l'équipe, s'il est en ligne)"
+        type: choice
+        options: [github, mac-mini]
+        default: github
 
 permissions:
   contents: write
@@ -85,7 +97,8 @@ jobs:
             os: windows-latest
             target: --win
           - name: macOS
-            os: macos-latest
+            # Mac de l'équipe (étiquette sargo-mac-mini) au choix, quand les Mac de GitHub sont saturés.
+            os: ${{ inputs.mac == 'mac-mini' && 'sargo-mac-mini' || 'macos-latest' }}
             target: --mac
           - name: Linux
             os: ubuntu-latest
