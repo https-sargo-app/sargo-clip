@@ -60,6 +60,20 @@ export function cutsOf(trims: readonly Trim[]): Cut[] {
   return trims.reduce<Cut[]>((cuts, t) => trimEnd(cuts, t.atMs, t.ms), [])
 }
 
+/**
+ * Instant de la vidéo finale correspondant à `t` (temps enregistré) : null si ce passage a été
+ * rogné, sinon décalé de tout ce qui a été retiré avant.
+ */
+export function recordedToFinal(cuts: readonly Cut[], t: number): number | null {
+  let removed = 0
+  for (const c of mergeCuts(cuts)) {
+    if (t < c.fromMs) break
+    if (t < c.toMs) return null
+    removed += c.toMs - c.fromMs
+  }
+  return t - removed
+}
+
 /** Passages gardés d'une prise longue de `totalMs`, en secondes (conversion ffmpeg). */
 export function keptRanges(cuts: readonly Cut[], totalMs: number): [number, number][] {
   const out: [number, number][] = []

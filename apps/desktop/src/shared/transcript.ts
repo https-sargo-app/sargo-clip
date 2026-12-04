@@ -11,6 +11,8 @@
  *   de la vidéo finale. Les sous-titres suivent donc le montage sans être recalculés.
  */
 
+import type { Zoom } from './zoom'
+
 export interface Word {
   id: string
   text: string
@@ -232,6 +234,8 @@ export interface EditPlan {
   cutFillers: boolean
   cutSilences: boolean
   sources: Record<string, ClipSource>
+  /** Zooms (lot 7) sur la vidéo d'origine, en temps source ; absent : jamais proposés. */
+  zooms?: Zoom[]
 }
 
 export function initialPlan(durationMs: number): EditPlan {

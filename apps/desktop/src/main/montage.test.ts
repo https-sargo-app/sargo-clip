@@ -7,7 +7,7 @@ import { initialPlan, SELF, type EditPlan } from '../shared/transcript'
 import { ffmpegBinary } from './ffmpeg'
 import { Library } from './library'
 import { makeThumbnail, probeAudio, probeMedia } from './media-tools'
-import { filterGraph, frameRanges, MontageService, toRuns } from './montage'
+import { filterGraph, frameRanges, MontageService, parseZooms, toRuns } from './montage'
 import { TranscriptStore } from './transcripts'
 
 describe('graphe de filtres', () => {
@@ -44,6 +44,32 @@ describe('graphe de filtres', () => {
     expect(graph).toContain("select='between(t\\,-0.0010\\,0.9990)+between(t\\,1.9990\\,2.9990)'")
     expect(graph).toContain('anullsrc=r=48000:cl=stereo,atrim=duration=0.5000[a1]')
     expect(graph).toContain('[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]')
+    expect(graph).not.toContain('zoompan')
+  })
+
+  it('zooms : vérifiés, puis appliqués à la vidéo d’origine seulement', () => {
+    expect(parseZooms('x', 1000)).toEqual([])
+    const zooms = parseZooms(
+      [
+        { id: 'z1', start: 1000, end: 3000, x: 0.9, y: 0.5, scale: 2 },
+        { id: 'z2', start: 'a', end: 3000, x: 0.5, y: 0.5, scale: 2 },
+        null,
+      ],
+      6000,
+    )
+    expect(zooms).toEqual([{ id: 'z1', start: 1000, end: 3000, x: 0.75, y: 0.5, scale: 2 }])
+    const graph = filterGraph(
+      [
+        { path: 'self.mp4', hasAudio: true, ranges: [[0, 4000]], zooms },
+        { path: 'k1.mp4', hasAudio: true, ranges: [[0, 500]] },
+      ],
+      640,
+      360,
+    )
+    expect(graph).toMatch(
+      /^\[0:v:0\]setpts=PTS-STARTPTS,fps=30,zoompan=z='1\+.*:d=1:s=640x360:fps=30,select=/,
+    )
+    expect(graph.split('zoompan')).toHaveLength(2)
   })
 })
 
@@ -148,6 +174,48 @@ describe('montage (ffmpeg embarqué)', () => {
     expect(after.sourcePath).toBe(after.filePath)
     await expect(access(join(dir, 'originaux', 'a'))).rejects.toThrow()
     expect((await readFile(after.filePath)).length).toBeGreaterThan(1000)
+  }, 120_000)
+
+  it('zooms seuls : la vidéo est rendue, agrandie au milieu du zoom', async () => {
+    const plan: EditPlan = {
+      ...initialPlan(6000),
+      zooms: [{ id: 'z1', start: 1000, end: 4000, x: 0.75, y: 0.25, scale: 2 }],
+    }
+    const edited = await service.apply('a', plan)
+    expect(edited.edited).toBe(true)
+    expect(edited.durationMs).toBeGreaterThan(5900)
+    const info = await lib.editInfo('a')
+    expect(info.edit?.zooms).toHaveLength(1)
+    // Image à 2,5 s : quart haut droit de testsrc agrandi (bande blanche à droite de la mire).
+    const pixel = (file: string, t: number, x: number, y: number) => {
+      const r = spawnSync(ffmpegBinary(), [
+        '-v',
+        'error',
+        '-ss',
+        String(t),
+        '-i',
+        file,
+        '-frames:v',
+        '1',
+        '-vf',
+        `crop=2:2:${x}:${y},format=rgb24`,
+        '-f',
+        'rawvideo',
+        '-pix_fmt',
+        'rgb24',
+        '-',
+      ])
+      if (!r.stdout.length) throw new Error(String(r.stderr) + String(r.error))
+      return [...r.stdout.subarray(0, 3)]
+    }
+    const before = pixel(info.sourcePath, 2.5, 160, 45)
+    const after = pixel(info.filePath, 2.5, 160, 45)
+    expect(after).not.toEqual(before)
+    // Hors du zoom, l'image est la même.
+    const still = pixel(info.filePath, 0.3, 160, 45)
+    const orig = pixel(info.sourcePath, 0.3, 160, 45)
+    expect(Math.abs(still[0]! - orig[0]!)).toBeLessThan(40)
+    await service.apply('a', initialPlan(6000))
   }, 120_000)
 
   it('refuse un montage invalide', async () => {

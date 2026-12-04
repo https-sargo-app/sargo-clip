@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 
 /*
  * Parcours d'enregistrement de l'étape 1 dans la vraie application Electron.
@@ -940,6 +940,74 @@ test('clics surlignés dans la vidéo ; options absentes sous Linux', async () =
   await launcher
     .getByRole('dialog', { name: 'Réglages d’enregistrement' })
     .getByRole('switch', { name: 'Surligner les clics' })
+    .click()
+  await launcher.keyboard.press('Escape')
+  await camera.click()
+  await expect(camera).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('zoom sur les clics : désactivé par défaut, clics notés pour le montage', async () => {
+  const launcher = await openOption('Réglages d’enregistrement')
+  const panel = launcher.getByRole('dialog', { name: 'Réglages d’enregistrement' })
+  const zoomSwitch = panel.getByRole('switch', { name: 'Zoom sur les clics' })
+  await expect(zoomSwitch).toHaveAttribute('aria-checked', 'false')
+  await zoomSwitch.click()
+  await expect(zoomSwitch).toHaveAttribute('aria-checked', 'true')
+  await expect(
+    panel.getByText('Les zooms vous sont proposés au montage de la vidéo.'),
+  ).toBeVisible()
+  expect(await axeViolations(launcher)).toEqual([])
+  await launcher.keyboard.press('Escape')
+
+  const camera = launcher.getByRole('button', { name: 'Caméra', exact: true })
+  if ((await camera.getAttribute('aria-pressed')) === 'true') await camera.click()
+  const display = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().bounds)
+  const at = { x: Math.round(display.width * 0.75), y: Math.round(display.height * 0.25) }
+  const click = () =>
+    app.evaluate(
+      (_e, p) =>
+        (globalThis as { __sargoClick?: (x: number, y: number) => void }).__sargoClick?.(p.x, p.y),
+      at,
+    )
+  const file = await recordFromBar(async () => {
+    await new Promise((r) => setTimeout(r, 600))
+    await click()
+    await new Promise((r) => setTimeout(r, 300))
+    await click()
+  })
+  const videos = await launcher.evaluate(
+    async () =>
+      await window.sargo.call('videos.list', {}).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+  )
+  const video = videos.find((v) => v.fileName === basename(file))!
+  expect(video).toBeTruthy()
+  const saved = await launcher.evaluate(
+    async (id) =>
+      await window.sargo.call('montage.clicks', id).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+    video.id,
+  )
+  expect(saved.reviewed).toBe(false)
+  expect(saved.clicks).toHaveLength(2)
+  for (const c of saved.clicks) {
+    // Écran entier : position telle quelle, instant dans la vidéo.
+    expect(c.x).toBeCloseTo(0.75, 2)
+    expect(c.y).toBeCloseTo(0.25, 2)
+    expect(c.t).toBeGreaterThan(0)
+    expect(c.t).toBeLessThan(video.durationMs)
+  }
+  expect(saved.clicks[1]!.t - saved.clicks[0]!.t).toBeGreaterThan(200)
+  rmSync(file)
+
+  await openOption('Réglages d’enregistrement')
+  await launcher
+    .getByRole('dialog', { name: 'Réglages d’enregistrement' })
+    .getByRole('switch', { name: 'Zoom sur les clics' })
     .click()
   await launcher.keyboard.press('Escape')
   await camera.click()

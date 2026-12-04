@@ -5,8 +5,9 @@ import {
   type ElectronApplication,
   type Page,
 } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -235,7 +236,7 @@ test('montage : scinder, supprimer, ajouter un clip, annuler/rétablir, enregist
   await main.getByRole('tab', { name: 'Modifier' }).click()
   await main.getByRole('link', { name: /Couper et assembler/ }).click()
   await expect(main).toHaveURL(/montage$/)
-  await expect(main.getByRole('button', { name: /^Clip 1, Relance client, 0:09$/ })).toBeVisible()
+  await expect(main.getByRole('button', { name: /^Clip 1 · 0:09, Relance client$/ })).toBeVisible()
   await expect(main.getByText('0:13 → 0:09')).toBeVisible()
 
   await main.getByRole('button', { name: 'Lire' }).click()
@@ -244,10 +245,10 @@ test('montage : scinder, supprimer, ajouter un clip, annuler/rétablir, enregist
 
   await main.getByLabel('Position de lecture').fill('5000')
   await main.getByRole('button', { name: /^Scinder à 0:05$/ }).click()
-  await expect(main.getByRole('button', { name: /^Clip 2, Relance client, 0:04$/ })).toBeVisible()
-  await main.getByRole('button', { name: /^Clip 1,/ }).click()
+  await expect(main.getByRole('button', { name: /^Clip 2 · 0:04, Relance client$/ })).toBeVisible()
+  await main.getByRole('button', { name: /^Clip 1 ·/ }).click()
   await main.getByRole('button', { name: 'Supprimer le clip' }).click()
-  await expect(main.getByRole('button', { name: /^Clip 2,/ })).toHaveCount(0)
+  await expect(main.getByRole('button', { name: /^Clip 2 ·/ })).toHaveCount(0)
 
   await main.getByRole('button', { name: 'Ajouter un clip' }).click()
   const add = main.getByRole('dialog', { name: 'Ajouter un clip' })
@@ -256,13 +257,15 @@ test('montage : scinder, supprimer, ajouter un clip, annuler/rétablir, enregist
   await add.getByRole('button', { name: /Présentation produit/ }).click()
   await expect(add).toBeHidden()
   await expect(
-    main.getByRole('button', { name: /^Clip 2, Présentation produit, 0:04$/ }),
+    main.getByRole('button', { name: /^Clip 2 · 0:04, Présentation produit$/ }),
   ).toBeVisible()
 
   await main.getByRole('button', { name: 'Annuler la dernière action' }).click()
-  await expect(main.getByRole('button', { name: /^Clip 2,/ })).toHaveCount(0)
+  await expect(main.getByRole('button', { name: /^Clip 2 ·/ })).toHaveCount(0)
   await main.getByRole('button', { name: 'Rétablir' }).click()
-  await expect(main.getByRole('button', { name: /^Clip 2, Présentation produit/ })).toBeVisible()
+  await expect(
+    main.getByRole('button', { name: /^Clip 2 · .*, Présentation produit$/ }),
+  ).toBeVisible()
 
   await main.screenshot({ path: test.info().outputPath('montage-frise.png') })
   await main.getByRole('button', { name: 'Enregistrer et quitter' }).click()
@@ -289,10 +292,109 @@ test('montage par la transcription, puis retour à l’original', async () => {
 
   await main.getByRole('link', { name: /Couper et assembler/ }).click()
   await main.getByRole('button', { name: 'Revenir à l’original' }).click()
-  await expect(main.getByRole('button', { name: /^Clip 1, Relance client, 0:13$/ })).toBeVisible()
+  await expect(main.getByRole('button', { name: /^Clip 1 · 0:13, Relance client$/ })).toBeVisible()
   await main.getByRole('button', { name: 'Enregistrer et quitter' }).click()
   await expect(main).toHaveURL(/#\/video\/[^/]+$/, { timeout: 30_000 })
   await expect.poll(() => durationOf(id)).toBeGreaterThan(12_800)
+})
+
+test('zooms sur les clics : proposés au montage, modifiés, enregistrés', async () => {
+  const id = videoId()
+  // Clics notés à l'enregistrement (lot 7) : vers le haut à droite, à 2 s et 2,5 s.
+  mkdirSync(join(dataDir, 'clics'), { recursive: true })
+  writeFileSync(
+    join(dataDir, 'clics', `${id}.json`),
+    JSON.stringify({
+      version: 1,
+      clicks: [
+        { t: 2000, x: 0.8, y: 0.2 },
+        { t: 2500, x: 0.8, y: 0.2 },
+      ],
+    }),
+  )
+  await main.getByRole('link', { name: /Couper et assembler/ }).click()
+  await expect(main.getByText('1 zoom proposé à partir de vos clics')).toBeVisible()
+  const zooms = main.getByRole('group', { name: 'Zooms' })
+  const first = zooms.getByRole('button', { name: /^Zoom 1, 0:01 → 0:04, ×1,5$/ })
+  await expect(first).toBeVisible()
+
+  // Annulable comme le reste du montage.
+  await main.getByRole('button', { name: 'Annuler la dernière action' }).click()
+  await expect(zooms.getByText('Aucun zoom')).toBeVisible()
+  await main.getByRole('button', { name: 'Rétablir' }).click()
+  await expect(first).toBeVisible()
+
+  // Réglages du zoom choisi : niveau, centre placé sur l'aperçu.
+  await first.click()
+  await expect(first).toHaveAttribute('aria-pressed', 'true')
+  const panel = main.getByRole('group', { name: 'Zoom 1' })
+  await panel.getByRole('radio', { name: '×2' }).click()
+  await expect(zooms.getByRole('button', { name: /^Zoom 1, .*×2$/ })).toBeVisible()
+  await expect(panel.getByText('Cliquez sur l’aperçu pour placer le centre du zoom.')).toBeVisible()
+  // Cadre de l'image (la vidéo agrandie le dépasse).
+  const frame = main.getByLabel('Aperçu du montage').locator('..')
+  const box = (await frame.boundingBox())!
+  await frame.click({ position: { x: box.width * 0.3, y: box.height * 0.7 } })
+  const { violations } = await new AxeBuilder({ page: main }).setLegacyMode(true).analyze()
+  expect(
+    violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([])
+
+  // Zoom ajouté à la main, puis retiré.
+  await main.getByLabel('Position de lecture').fill('8000')
+  await main.getByRole('button', { name: 'Ajouter un zoom' }).click()
+  const second = zooms.getByRole('button', { name: /^Zoom 2, 0:08 → 0:10, ×1,5$/ })
+  await expect(second).toHaveAttribute('aria-pressed', 'true')
+  await main
+    .getByRole('group', { name: 'Zoom 2' })
+    .getByRole('button', { name: 'Supprimer le zoom' })
+    .click()
+  await expect(second).toHaveCount(0)
+  await main.screenshot({ path: test.info().outputPath('montage-zooms.png') })
+
+  await main.getByRole('button', { name: 'Enregistrer et quitter' }).click()
+  await expect(main).toHaveURL(/#\/video\/[^/]+$/, { timeout: 30_000 })
+  const saved = await main.evaluate(
+    async (v) =>
+      await window.sargo.call('captions.get', v).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+    id,
+  )
+  expect(saved.plan?.zooms).toHaveLength(1)
+  const z = saved.plan!.zooms![0]!
+  expect(z.scale).toBe(2)
+  // Centre placé à gauche et en bas du cadre zoomé (borné pour rester dans l'image).
+  expect(z.x).toBeLessThan(0.8)
+  expect(z.y).toBeGreaterThan(0.2)
+  expect(await durationOf(id)).toBeGreaterThan(12_800)
+  const clicks = await main.evaluate(
+    async (v) =>
+      await window.sargo.call('montage.clicks', v).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+    id,
+  )
+  expect(clicks.reviewed).toBe(true)
+
+  // Réouvert : le zoom enregistré, aucune nouvelle proposition ; retour à l'original.
+  await main.getByRole('link', { name: /Couper et assembler/ }).click()
+  await expect(zooms.getByRole('button', { name: /^Zoom 1, .*×2$/ })).toBeVisible()
+  await main.getByRole('button', { name: 'Revenir à l’original' }).click()
+  await expect(zooms.getByText('Aucun zoom')).toBeVisible()
+  await main.getByRole('button', { name: 'Enregistrer et quitter' }).click()
+  await expect(main).toHaveURL(/#\/video\/[^/]+$/, { timeout: 30_000 })
+  const reverted = await main.evaluate(
+    async (v) =>
+      await window.sargo.call('captions.get', v).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+    id,
+  )
+  expect(reverted.plan?.zooms ?? []).toEqual([])
 })
 
 test('recherche globale ⌘K dans les titres, dossiers et transcriptions', async () => {

@@ -30,6 +30,8 @@ export interface AppSettings {
   systemAudio: boolean
   /** Clics de souris surlignés dans la vidéo. */
   highlightClicks: boolean
+  /** Clics notés pendant l'enregistrement pour proposer des zooms au montage (lot 7). */
+  zoomClicks: boolean
   /** Icônes du bureau masquées pendant l'enregistrement (Windows, macOS). */
   hideDesktopIcons: boolean
   /** Effet miroir sur la bulle de la caméra. */
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   countdown: true,
   systemAudio: false,
   highlightClicks: false,
+  zoomClicks: false,
   hideDesktopIcons: false,
   mirrorCamera: false,
   bubble: DEFAULT_BUBBLE,
@@ -76,6 +79,7 @@ const BOOL_KEYS = [
   'countdown',
   'systemAudio',
   'highlightClicks',
+  'zoomClicks',
   'hideDesktopIcons',
   'mirrorCamera',
   'autoTranscribe',

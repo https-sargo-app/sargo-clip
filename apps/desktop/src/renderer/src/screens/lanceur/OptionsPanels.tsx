@@ -215,7 +215,7 @@ export function StudioPanel() {
   )
 }
 
-type SwitchKey = 'countdown' | 'systemAudio' | 'highlightClicks' | 'hideDesktopIcons'
+type SwitchKey = 'countdown' | 'systemAudio' | 'highlightClicks' | 'zoomClicks' | 'hideDesktopIcons'
 
 /** Réglages d'enregistrement : les plus utiles de l'écran 9, sous la main. */
 export function RecordingPanel({ mode }: { mode: RecordingMode }) {
@@ -233,17 +233,22 @@ export function RecordingPanel({ mode }: { mode: RecordingMode }) {
       />
     </label>
   )
-  const clicksIgnored = settings.highlightClicks && (mode === 'window' || mode === 'cam')
+  const clicksOn = settings.highlightClicks || settings.zoomClicks
+  const clicksIgnored = clicksOn && (mode === 'window' || mode === 'cam')
   return (
     <>
       <span className={s.sheetTitle}>Réglages d’enregistrement</span>
       {toggle('countdown', 'Compte à rebours de 3 s')}
       {caps?.systemAudio && toggle('systemAudio', 'Son de l’ordinateur')}
       {caps?.clicks && toggle('highlightClicks', 'Surligner les clics')}
-      {caps?.clicks && clicksIgnored && (
-        <p className={s.text}>Les clics sont surlignés en mode Écran ou Zone.</p>
+      {caps?.clicks && toggle('zoomClicks', 'Zoom sur les clics')}
+      {caps?.clicks && settings.zoomClicks && (
+        <p className={s.text}>Les zooms vous sont proposés au montage de la vidéo.</p>
       )}
-      {caps?.clicks && settings.highlightClicks && caps.platform === 'darwin' && (
+      {caps?.clicks && clicksIgnored && (
+        <p className={s.text}>Les clics sont suivis en mode Écran ou Zone.</p>
+      )}
+      {caps?.clicks && clicksOn && caps.platform === 'darwin' && (
         <p className={s.text}>
           macOS demande l’autorisation « Surveillance de l’entrée » au premier enregistrement
           (Réglages Système › Confidentialité et sécurité).

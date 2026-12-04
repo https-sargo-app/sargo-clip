@@ -20,7 +20,14 @@ import {
   IconZoomOut,
   Switch,
 } from '@sargo/ui'
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { VideoDto } from '../../../../shared/library'
 import {
@@ -36,8 +43,17 @@ import {
   trimClip,
 } from '../../../../shared/montage-edit'
 import {
+  autoZooms,
+  clampCenter,
+  normalizeZooms,
+  ZOOM_DEFAULT_SCALE,
+  type Zoom,
+} from '../../../../shared/zoom'
+import {
   findMatches,
+  fromOutput,
   initialPlan,
+  SELF,
   isFiller,
   outputWords,
   planSegments,
@@ -57,6 +73,10 @@ import e from './editor.module.css'
 import s from './Montage.module.css'
 import { useMontagePlayer } from './useMontagePlayer'
 import { clock, ticks } from './useVideoClock'
+import { pointOnPreview, useZoomPreview, ZoomPanel, ZoomRow } from './ZoomTrack'
+
+const newZoomId = () => `z${Math.random().toString(36).slice(2, 10)}`
+const zoomsOf = (p: EditPlan): Zoom[] => p.zooms ?? []
 
 type Mode = 'timeline' | 'transcript'
 
@@ -85,19 +105,41 @@ export function Montage() {
   const [extraTracks, setExtraTracks] = useState<Record<string, Track>>({})
   const [extraUrls, setExtraUrls] = useState<Record<string, string>>({})
   const [selected, setSelected] = useState<string | null>(null)
-  const [zoom, setZoom] = useState(1)
+  const [scale, setScale] = useState(1)
   const [adding, setAdding] = useState(false)
   const [help, setHelp] = useState(false)
   const [searching, setSearching] = useState(false)
   const [query, setQuery] = useState('')
   const [saving, setSaving] = useState(false)
+  const [zoomSel, setZoomSel] = useState<string | null>(null)
+  const clickInfo = useAsync(() => api('montage.clicks', id), [id])
+  const clicks = clickInfo.data?.clicks ?? []
+  const frameRef = useRef<HTMLDivElement>(null)
 
   // Plan à l'ouverture : le montage déjà appliqué, sinon la vidéo entière.
   const opened = useMemo(
     () => (dto ? (dto.plan ?? initialPlan(dto.sourceDurationMs)) : null),
     [dto],
   )
-  const plan = hist?.present ?? opened
+  // Lot 7 — zooms proposés à partir des clics, tant que le montage n'a pas été enregistré avec
+  // ses zooms : piste préremplie, annulable.
+  const proposal = useMemo(() => {
+    const info = clickInfo.data
+    if (!dto || !opened || !info || info.reviewed || dto.plan?.zooms !== undefined) return null
+    const list = autoZooms(info.clicks, dto.sourceDurationMs)
+    return list.length ? { ...opened, zooms: list } : null
+  }, [clickInfo.data, dto, opened])
+  const start: History | null = useMemo(
+    () =>
+      opened
+        ? proposal
+          ? { past: [opened], present: proposal, future: [] }
+          : { past: [], present: opened, future: [] }
+        : null,
+    [opened, proposal],
+  )
+  const shown = hist ?? start
+  const plan = shown?.present ?? null
   const sel = selected ?? plan?.clips[0]?.id ?? null
   const tracks = useMemo(() => ({ ...(dto?.tracks ?? {}), ...extraTracks }), [dto, extraTracks])
   const urls = useMemo(() => ({ ...(dto?.sourceUrls ?? {}), ...extraUrls }), [dto, extraUrls])
@@ -116,26 +158,94 @@ export function Montage() {
   const total = Math.max(1, outTotal)
   const original = dto?.sourceDurationMs ?? 0
   const at = plan ? clipAt(plan, segments, timeMs) : null
+  const zooms = plan ? zoomsOf(plan) : []
+  const zoomIndex = zooms.findIndex((z) => z.id === zoomSel)
+  const zoomView = useZoomPreview(frameRef, playerRef, zooms, segments, timeMs)
 
   const push = (next: EditPlan, sel?: string) => {
     setHist((h) => {
-      const cur = h ?? (opened ? { past: [], present: opened, future: [] } : null)
+      const cur = h ?? start
       return cur ? { past: [...cur.past, cur.present], present: next, future: [] } : null
     })
     if (sel) setSelected(sel)
   }
   const undo = () =>
-    setHist((h) =>
-      h?.past.length
+    setHist((cur) => {
+      const h = cur ?? start
+      return h?.past.length
         ? { past: h.past.slice(0, -1), present: h.past.at(-1)!, future: [h.present, ...h.future] }
-        : h,
-    )
+        : h
+    })
   const redo = () =>
-    setHist((h) =>
-      h?.future.length
+    setHist((cur) => {
+      const h = cur ?? start
+      return h?.future.length
         ? { past: [...h.past, h.present], present: h.future[0]!, future: h.future.slice(1) }
-        : h,
+        : h
+    })
+
+  // Lot 7 — toast des zooms proposés (une fois).
+  const announced = useRef(false)
+  useEffect(() => {
+    const n = proposal?.zooms?.length ?? 0
+    if (!n || announced.current) return
+    announced.current = true
+    toast(
+      n > 1 ? `${n} zooms proposés à partir de vos clics` : '1 zoom proposé à partir de vos clics',
     )
+  }, [proposal])
+
+  const setZooms = (next: Zoom[], select?: string | null) => {
+    if (!plan) return
+    push({ ...plan, zooms: normalizeZooms(next, original) })
+    if (select !== undefined) setZoomSel(select)
+  }
+  const addZoom = () => {
+    if (!plan) return
+    const src = fromOutput(segments, timeMs)
+    if (!src || src.track !== SELF) return toast('Placez la lecture sur la vidéo d’origine.')
+    const start = src.t
+    const end = Math.min(original, start + 2000)
+    if (end - start < 1000) return toast('Placez la lecture à plus d’une seconde de la fin.')
+    if (zooms.some((z) => start < z.end && end > z.start))
+      return toast('Un zoom est déjà placé à cet endroit.')
+    const z: Zoom = { id: newZoomId(), start, end, x: 0.5, y: 0.5, scale: ZOOM_DEFAULT_SCALE }
+    setZooms([...zooms, z], z.id)
+  }
+  const proposeZooms = () => {
+    const list = autoZooms(clicks, original, () => newZoomId())
+    setZooms(list, null)
+    toast(list.length ? 'Zooms proposés à partir de vos clics' : 'Aucun clic à zoomer')
+  }
+  const patchZoom = (zid: string, patch: Partial<Zoom>) =>
+    setZooms(zooms.map((z) => (z.id === zid ? { ...z, ...patch } : z)))
+  const onZoomEdge = (zid: string, side: 'start' | 'end', value: number) =>
+    setHist((h) => {
+      if (!h) return h
+      const list = zoomsOf(h.present)
+      const i = list.findIndex((z) => z.id === zid)
+      const z = list[i]
+      if (!z) return h
+      const next =
+        side === 'start'
+          ? {
+              ...z,
+              start: Math.round(Math.min(Math.max(value, list[i - 1]?.end ?? 0), z.end - 500)),
+            }
+          : {
+              ...z,
+              end: Math.round(
+                Math.max(Math.min(value, list[i + 1]?.start ?? original), z.start + 500),
+              ),
+            }
+      return { ...h, present: { ...h.present, zooms: list.map((x) => (x.id === zid ? next : x)) } }
+    })
+  const onPreviewClick = (ev: ReactMouseEvent) => {
+    const z = zooms[zoomIndex]
+    if (!z || !frameRef.current) return toggle()
+    const p = pointOnPreview(ev, frameRef.current, zoomView.current)
+    patchZoom(z.id, clampCenter(p.x, p.y, z.scale))
+  }
 
   const split = () => {
     if (!plan) return
@@ -178,7 +288,8 @@ export function Montage() {
     pause()
     setSaving(true)
     try {
-      await api('montage.apply', id, plan)
+      // Zooms vus au montage (gardés, changés ou retirés) : ils ne seront plus proposés.
+      await api('montage.apply', id, clicks.length ? { ...plan, zooms: zoomsOf(plan) } : plan)
       refreshData()
       toast('Montage enregistré')
       navigate(routes.video(id))
@@ -284,7 +395,7 @@ export function Montage() {
             iconOnly
             className={s.histBtn}
             aria-label="Annuler la dernière action"
-            disabled={!hist?.past.length}
+            disabled={!shown?.past.length}
             onClick={undo}
           >
             <IconUndo size={16} />
@@ -295,7 +406,7 @@ export function Montage() {
             iconOnly
             className={s.histBtn}
             aria-label="Rétablir"
-            disabled={!hist?.future.length}
+            disabled={!shown?.future.length}
             onClick={redo}
           >
             <IconRedo size={16} />
@@ -341,15 +452,17 @@ export function Montage() {
         <main className={s.main}>
           <div className={`${e.stage} ${s.stage}`}>
             {v && (
-              <video
-                ref={playerRef}
-                className={e.video}
-                poster={v.thumbnailUrl ?? undefined}
-                preload="auto"
-                playsInline
-                onClick={toggle}
-                aria-label="Aperçu du montage"
-              />
+              <div ref={frameRef} className={s.zoomFrame} data-placing={zoomIndex >= 0}>
+                <video
+                  ref={playerRef}
+                  className={e.video}
+                  poster={v.thumbnailUrl ?? undefined}
+                  preload="auto"
+                  playsInline
+                  onClick={onPreviewClick}
+                  aria-label="Aperçu du montage"
+                />
+              </div>
             )}
             <Badge className={`${s.clipNow} sc-num`}>
               {at ? `Clip ${at.index + 1} · ${clock(at.offset)}` : 'Fin'}
@@ -411,17 +524,17 @@ export function Montage() {
                     size="sm"
                     iconOnly
                     aria-label="Dézoomer la frise"
-                    onClick={() => setZoom((z) => Math.max(1, z / 2))}
+                    onClick={() => setScale((z) => Math.max(1, z / 2))}
                   >
                     <IconZoomOut size={16} />
                   </Button>
-                  <span className={`${s.zoomLabel} sc-num`}>{zoom}×</span>
+                  <span className={`${s.zoomLabel} sc-num`}>{scale}×</span>
                   <Button
                     variant="ghost"
                     size="sm"
                     iconOnly
                     aria-label="Zoomer la frise"
-                    onClick={() => setZoom((z) => Math.min(4, z * 2))}
+                    onClick={() => setScale((z) => Math.min(4, z * 2))}
                   >
                     <IconZoomIn size={16} />
                   </Button>
@@ -474,6 +587,16 @@ export function Montage() {
                     <IconPlus size={14} strokeWidth={2} />
                     Ajouter un clip
                   </Button>
+                  <span aria-hidden="true" className={s.toolSep} />
+                  <Button variant="secondary" size="sm" shape="pill" onClick={addZoom}>
+                    <IconZoomIn size={14} strokeWidth={2} />
+                    Ajouter un zoom
+                  </Button>
+                  {clicks.length > 0 && (
+                    <Button variant="secondary" size="sm" shape="pill" onClick={proposeZooms}>
+                      Proposer les zooms des clics
+                    </Button>
+                  )}
                 </div>
                 <span className={`${s.durations} sc-num`}>
                   <IconTimer size={15} />
@@ -482,9 +605,9 @@ export function Montage() {
                 <span />
               </div>
               <div className={e.card}>
-                <div className={s.timeline} style={{ width: `${zoom * 100}%` }}>
+                <div className={s.timeline} style={{ width: `${scale * 100}%` }}>
                   <div className={`${e.ticks} sc-num`}>
-                    {ticks(total, zoom).map((t) => (
+                    {ticks(total, scale).map((t) => (
                       <span
                         key={t}
                         className={e.tick}
@@ -507,7 +630,7 @@ export function Montage() {
                           type="button"
                           className={s.clip}
                           aria-pressed={on}
-                          aria-label={`Clip ${i + 1}, ${title}, ${len}`}
+                          aria-label={`Clip ${i + 1} · ${len}, ${title}`}
                           style={{ flex: `${Math.max(1, span?.duration ?? 0)} 1 0` }}
                           onClick={() => {
                             setSelected(c.id)
@@ -555,6 +678,19 @@ export function Montage() {
                       )
                     })}
                   </div>
+                  <ZoomRow
+                    zooms={zooms}
+                    segments={segments}
+                    total={total}
+                    selected={zoomSel}
+                    onSelect={(z, a, b) => {
+                      const off = zoomSel === z.id
+                      setZoomSel(off ? null : z.id)
+                      if (!off) seek(a + (b - a) / 2)
+                    }}
+                    onEdgeStart={() => plan && push(plan)}
+                    onEdge={onZoomEdge}
+                  />
                   <span
                     aria-hidden="true"
                     className={`${e.playhead} ${s.playhead}`}
@@ -562,6 +698,22 @@ export function Montage() {
                   />
                 </div>
               </div>
+              {zoomIndex >= 0 && (
+                <ZoomPanel
+                  zoom={zooms[zoomIndex]!}
+                  index={zoomIndex}
+                  onScale={(value) => {
+                    const z = zooms[zoomIndex]!
+                    patchZoom(z.id, { scale: value, ...clampCenter(z.x, z.y, value) })
+                  }}
+                  onRemove={() =>
+                    setZooms(
+                      zooms.filter((_, k) => k !== zoomIndex),
+                      null,
+                    )
+                  }
+                />
+              )}
               <div className={s.helpRow}>
                 <span>
                   Rognez la vidéo en faisant glisser les poignées, puis utilisez « Scinder ».

@@ -183,6 +183,13 @@ export function Reglages() {
                       ? 'En mode Écran ou Zone. macOS demande l’autorisation « Surveillance de l’entrée ».'
                       : 'En mode Écran ou Zone : un cercle rouge à chaque clic',
                   )}
+                {caps?.clicks &&
+                  toggle(
+                    'rec',
+                    'zoomClicks',
+                    'Zoom sur les clics',
+                    'En mode Écran ou Zone : des zooms vous sont proposés au montage',
+                  )}
                 {caps?.desktopIcons &&
                   toggle(
                     'rec',
@@ -294,6 +301,7 @@ type BoolKey =
   | 'countdown'
   | 'systemAudio'
   | 'highlightClicks'
+  | 'zoomClicks'
   | 'hideDesktopIcons'
   | 'mirrorCamera'
   | 'autoTranscribe'
