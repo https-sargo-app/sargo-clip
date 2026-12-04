@@ -295,7 +295,7 @@ export function Lanceur() {
             </>
           )}
           {panel === 'backdrop' && <BackdropPanel mode={current.mode} />}
-          {panel === 'recording' && <RecordingPanel />}
+          {panel === 'recording' && <RecordingPanel mode={current.mode} />}
           {panel === 'more' && (
             <div className={s.menu}>
               <button

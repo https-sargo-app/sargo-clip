@@ -14,6 +14,9 @@ files:
   - package.json
   # Transcription (étape 4) : seul ONNX Runtime pour Node sert ; la version Web n'est pas utilisée.
   - '!**/node_modules/onnxruntime-web/**'
+# Modules natifs : tous livrés précompilés (N-API, compatibles avec Electron sans recompilation).
+# Sans ce réglage, uiohook-napi serait recompilé depuis ses sources, pour chaque architecture.
+npmRebuild: false
 asarUnpack:
   - '**/node_modules/ffmpeg-static/**'
   # Bibliothèques natives d'ONNX Runtime : chargées hors de l'archive asar.
@@ -22,6 +25,9 @@ asarUnpack:
   # sinon transformers.js ne se charge pas et la transcription échoue.
   - '**/node_modules/sharp/**'
   - '**/node_modules/@img/**'
+  # Clics surlignés : module natif uiohook-napi (libuiohook, LGPL v3), chargé hors de l'archive
+  # et donc remplaçable.
+  - '**/node_modules/uiohook-napi/**'
 # Licences jointes (scripts/licences.mjs), ouvertes depuis Réglages › À propos.
 extraResources:
   - from: build/licences

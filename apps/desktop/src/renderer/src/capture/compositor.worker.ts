@@ -1,4 +1,5 @@
 import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/composition'
+import { CLICK_MS } from '../../../shared/system'
 import { BubbleFx } from './bubbleFx'
 import type { CompositorMessage } from './compositor'
 import { bubbleBox, contentRect, drawComposition, outputSize } from './draw'
@@ -28,6 +29,8 @@ const readers: ReadableStreamDefaultReader<VideoFrame>[] = []
 let cameraReader: ReadableStreamDefaultReader<VideoFrame> | null = null
 const fx = new BubbleFx(createSegmenter)
 let backdrop: ImageBitmap | null = null
+/** Clics récents (fractions de la zone filmée, instant du clic). */
+let clicks: { x: number; y: number; t: number }[] = []
 /**
  * Avec un fond, la taille de l'image est fixée à la première image : une fenêtre
  * redimensionnée se réajuste dans le cadre au lieu de changer la taille de la vidéo.
@@ -88,7 +91,10 @@ function tick() {
     box && camera && layout.bubble
       ? fx.assets(camera, layout.bubble, box.width, box.height, performance.now())
       : undefined
-  drawComposition(ctx, width, height, screen, camera, layout, assets, backdrop)
+  const now = performance.now()
+  clicks = clicks.filter((c) => now - c.t < CLICK_MS)
+  const ripples = clicks.map((c) => ({ x: c.x, y: c.y, age: now - c.t }))
+  drawComposition(ctx, width, height, screen, camera, layout, assets, backdrop, ripples)
   const frame = new VideoFrame(canvas, { timestamp: Math.round(performance.now() * 1000) })
   writing = true
   writer
@@ -142,6 +148,9 @@ scope.onmessage = (event: MessageEvent<CompositorMessage>) => {
       return
     case 'image':
       fx.setImage(msg.image)
+      return
+    case 'click':
+      clicks.push({ x: msg.x, y: msg.y, t: performance.now() })
       return
     case 'backdrop':
       backdrop?.close()

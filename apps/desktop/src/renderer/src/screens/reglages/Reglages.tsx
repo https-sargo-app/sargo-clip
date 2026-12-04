@@ -13,6 +13,7 @@ import { api, errorMessage } from '../../api'
 import { modKey } from '../../components/SearchDialog'
 import { toast } from '../../components/toast'
 import { useAsync } from '../../hooks/useAsync'
+import { useCapabilities } from '../../hooks/useCapabilities'
 import { saveSettings, useSettings } from '../../settings/useSettings'
 import { checkForUpdates, updateLabel, useUpdates } from '../../settings/useUpdates'
 import { useModel } from '../../transcription-store'
@@ -50,6 +51,7 @@ export function Reglages() {
   const [params, setParams] = useSearchParams()
   const tab = (TABS.find((t) => t.value === params.get('onglet'))?.value ?? 'general') as Tab
   const { settings } = useSettings()
+  const caps = useCapabilities()
   const [drafts, setDrafts] = useState<Drafts>({})
   const [saved, setSaved] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -165,6 +167,29 @@ export function Reglages() {
               <div className={s.toggles}>
                 {toggle('rec', 'countdown', 'Compte à rebours', 'Trois secondes avant le début')}
                 {toggle('rec', 'mirrorCamera', 'Inverser la caméra', 'Effet miroir sur la bulle')}
+                {caps?.systemAudio &&
+                  toggle(
+                    'rec',
+                    'systemAudio',
+                    'Son de l’ordinateur',
+                    'Enregistré avec le micro (vidéos, musique, notifications)',
+                  )}
+                {caps?.clicks &&
+                  toggle(
+                    'rec',
+                    'highlightClicks',
+                    'Surligner les clics',
+                    caps.platform === 'darwin'
+                      ? 'En mode Écran ou Zone. macOS demande l’autorisation « Surveillance de l’entrée ».'
+                      : 'En mode Écran ou Zone : un cercle rouge à chaque clic',
+                  )}
+                {caps?.desktopIcons &&
+                  toggle(
+                    'rec',
+                    'hideDesktopIcons',
+                    'Masquer les icônes du bureau',
+                    'Pendant l’enregistrement ; elles reviennent à l’arrêt',
+                  )}
               </div>
               {saveButtons('rec')}
             </Section>
@@ -264,7 +289,14 @@ export function Reglages() {
   )
 }
 
-type BoolKey = 'checkUpdates' | 'countdown' | 'mirrorCamera' | 'autoTranscribe'
+type BoolKey =
+  | 'checkUpdates'
+  | 'countdown'
+  | 'systemAudio'
+  | 'highlightClicks'
+  | 'hideDesktopIcons'
+  | 'mirrorCamera'
+  | 'autoTranscribe'
 
 function Section({
   id,

@@ -2,6 +2,7 @@ import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/compositio
 import type { CaptureCommand } from '../../../shared/ipc'
 import { needsComposition, needsScreen, type RecordingSetup } from '../../../shared/recorder'
 import { mediaErrorMessage } from '../format'
+import { createAudioMixer, type AudioMix, type AudioMixer } from './audioMix'
 import { createCompositor, type Compositor, type CompositorFactory } from './compositor'
 
 /** Formats essayés dans l'ordre (VP9 + Opus, sinon VP8). */
@@ -73,24 +74,34 @@ export class CaptureEngine {
   private backdropFile: string | null = null
   /** Définition de l'image capturée (débit vidéo). */
   private size = { width: 1920, height: 1080 }
+  /** Micro et son de l'ordinateur mélangés. */
+  private mix: AudioMix | null = null
 
   constructor(
     private readonly bridge: CaptureBridge,
-    private readonly media: Pick<MediaDevices, 'getUserMedia'> = navigator.mediaDevices,
+    private readonly media: Pick<MediaDevices, 'getUserMedia'> &
+      Partial<Pick<MediaDevices, 'getDisplayMedia'>> = navigator.mediaDevices,
     private readonly compose: CompositorFactory = createCompositor,
+    private readonly mixer: AudioMixer = createAudioMixer,
   ) {}
 
   async handle(command: CaptureCommand): Promise<void> {
     switch (command.type) {
       case 'prepare':
         this.layout = command.layout ?? EMPTY_LAYOUT
-        return this.prepare(command.setup, command.sourceId, command.maxHeight)
+        return this.prepare(command.setup, command.sourceId, command.maxHeight, {
+          systemAudio: command.systemAudio === true,
+          clicks: command.clicks === true,
+        })
       case 'layout':
         this.layout = command.layout
         this.compositor?.setLayout(command.layout)
         return this.syncImage()
       case 'camera':
         return this.switchCamera(command.cameraId)
+      case 'click':
+        this.compositor?.click(command.x, command.y)
+        return
       case 'start':
         return this.start()
       case 'pause':
@@ -106,7 +117,12 @@ export class CaptureEngine {
     }
   }
 
-  private async prepare(setup: RecordingSetup, sourceId: string | null, maxHeight = 2160) {
+  private async prepare(
+    setup: RecordingSetup,
+    sourceId: string | null,
+    maxHeight = 2160,
+    options: { systemAudio: boolean; clicks: boolean } = { systemAudio: false, clicks: false },
+  ) {
     this.discard()
     const generation = ++this.generation
     try {
@@ -125,8 +141,10 @@ export class CaptureEngine {
             },
           })
       this.sources.push(video)
-      // Un fond derrière la fenêtre ou la zone demande aussi une image composée.
-      const composed = needsComposition(setup) || !!this.layout.frame
+      // Un fond derrière la fenêtre ou la zone, ou les clics surlignés, demandent aussi une
+      // image composée.
+      const composed =
+        needsComposition(setup) || (setup.mode !== 'cam' && (!!this.layout.frame || options.clicks))
       // Caméra indisponible : l'écran est tout de même enregistré, sans bulle.
       const camera =
         composed && setup.camera
@@ -158,6 +176,18 @@ export class CaptureEngine {
               },
             })
       if (audio) this.sources.push(audio)
+      // Son de l'ordinateur : capture d'écran du système (bouclage audio), image ignorée.
+      const system =
+        options.systemAudio && this.media.getDisplayMedia
+          ? await this.media.getDisplayMedia({ video: true, audio: true }).catch((err: unknown) => {
+              console.warn('Son de l’ordinateur indisponible :', err)
+              return null
+            })
+          : null
+      if (system) {
+        system.getVideoTracks().forEach((t) => t.stop())
+        this.sources.push(system)
+      }
       if (generation !== this.generation) return this.release()
       const captured = video.getVideoTracks()[0]
       if (!captured) throw new Error('Aucune image à enregistrer.')
@@ -171,7 +201,9 @@ export class CaptureEngine {
         this.imageFile = this.backdropFile = null
         void this.syncImage()
       }
-      const tracks = [this.compositor?.track ?? captured, ...(audio?.getAudioTracks() ?? [])]
+      const sounds = [...(audio?.getAudioTracks() ?? []), ...(system?.getAudioTracks() ?? [])]
+      if (sounds.length > 1) this.mix = this.mixer(sounds)
+      const tracks = [this.compositor?.track ?? captured, ...(this.mix ? [this.mix.track] : sounds)]
       this.stream = new MediaStream(tracks)
       this.bridge.ready()
     } catch (err) {
@@ -273,6 +305,8 @@ export class CaptureEngine {
   }
 
   private release() {
+    this.mix?.close()
+    this.mix = null
     this.compositor?.close()
     this.compositor = null
     this.camera = null

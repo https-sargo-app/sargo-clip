@@ -46,6 +46,25 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
 | 17 | `Espaces.dc.html` | `/espaces` | Parcourir, filtrer, rejoindre/quitter/demander l'accès, créer un espace (ouvert/fermé). |
 | 18 | `Lanceur.dc.html` | fenêtre de la barre des menus / zone de notification | Mode (écran + caméra / écran / caméra), zone, caméra, micro avec vumètre, réduction du bruit, démarrer (⌥⇧R), compte à rebours 3-2-1, barre d'enregistrement, capture (⌥⇧S), dernières vidéos. |
 
+**Enregistreur, version 1.1 (lots 1 à 5, décembre 2026 ; détail dans `docs/DECISIONS.md`).** L'écran 18 est devenu une **barre de lancement flottante** :
+- **Modes** : Écran, Fenêtre (choix par vignette), Zone (tracée à la souris) ou Caméra seule. La caméra et le micro s'activent à part, avec un vumètre et la réduction du bruit. Raccourcis ⌥⇧1–4 (Mac) ou Ctrl+⇧+1–4.
+- **Bulle caméra** incrustée dans la vidéo par un compositeur :
+  - taille de 96 à 480 px ;
+  - formes : rond, carré, paysage, portrait ;
+  - filtres de couleur ;
+  - fond flou, de couleur ou en image, derrière la personne détourée (MediaPipe, hors connexion) ;
+  - miroir ;
+  - « Masquer la caméra » ;
+  - caméra modifiable pendant l'enregistrement.
+- **Menu « … »** :
+  - **notes de l'orateur** : fenêtre protégée de la capture, titres « # », défilement automatique ;
+  - **fond 16:9** derrière une fenêtre ou une zone : dégradés, couleurs, image, marge et coins arrondis ;
+  - **réglages d'enregistrement** : compte à rebours, qualité vidéo, son de l'ordinateur, clics surlignés, icônes du bureau masquées.
+- **Fonctions selon le système** :
+  - **son de l'ordinateur** mélangé au micro (Windows ; macOS 13 et plus) ;
+  - **clics surlignés** dans la vidéo (modes Écran et Zone ; macOS demande l'autorisation « Surveillance de l'entrée ») ;
+  - **icônes du bureau masquées** pendant l'enregistrement (Windows, macOS), puis rétablies, même après un plantage.
+
 ### Landing page (`design/landing/Landing.dc.html`)
 
 En-tête, accroche « Filmez. Partagez. Sous-titrez. » dans un cadre de viseur (REC + timecode), interface de l'app en onglets (Bibliothèque / Enregistreur / Sous-titres), texte dynamique « Arrêtez de payer … », 4 étapes, section téléchargement (choix Windows/Mac + formulaire : prénom, nom, e-mail pro, entreprise, téléphone facultatif, consentement), FAQ en accordéon, pied de page. Mention obligatoire : **« Développé par Sargo Digital »**.

@@ -19,6 +19,12 @@ export interface AppSettings {
   quality: VideoQuality
   /** Compte à rebours de trois secondes avant l'enregistrement. */
   countdown: boolean
+  /** Son de l'ordinateur enregistré avec le micro (Windows, macOS 13 et plus). */
+  systemAudio: boolean
+  /** Clics de souris surlignés dans la vidéo. */
+  highlightClicks: boolean
+  /** Icônes du bureau masquées pendant l'enregistrement (Windows, macOS). */
+  hideDesktopIcons: boolean
   /** Effet miroir sur la bulle de la caméra. */
   mirrorCamera: boolean
   /** Taille, forme, filtre et fond de la bulle caméra. */
@@ -38,6 +44,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   checkUpdates: true,
   quality: 'auto',
   countdown: true,
+  systemAudio: false,
+  highlightClicks: false,
+  hideDesktopIcons: false,
   mirrorCamera: false,
   bubble: DEFAULT_BUBBLE,
   backdrop: DEFAULT_BACKDROP,
@@ -49,6 +58,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
 const QUALITIES: VideoQuality[] = ['auto', '720', '1080', '4k']
 const RETENTIONS: ArchiveRetention[] = ['never', '6', '12', '24']
 
+const BOOL_KEYS = [
+  'checkUpdates',
+  'countdown',
+  'systemAudio',
+  'highlightClicks',
+  'hideDesktopIcons',
+  'mirrorCamera',
+  'autoTranscribe',
+] as const
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
 /** Garde les champs valides de `raw`, les autres prennent leur valeur de `base`. */
@@ -59,13 +78,10 @@ export function mergeSettings(base: AppSettings, raw: unknown): AppSettings {
     bubble: mergeBubble(base.bubble, raw['bubble']),
     backdrop: mergeBackdrop(base.backdrop, raw['backdrop']),
   }
-  const bool = (k: 'checkUpdates' | 'countdown' | 'mirrorCamera' | 'autoTranscribe') => {
-    if (typeof raw[k] === 'boolean') out[k] = raw[k]
+  for (const k of BOOL_KEYS) {
+    const v = raw[k]
+    if (typeof v === 'boolean') out[k] = v
   }
-  bool('checkUpdates')
-  bool('countdown')
-  bool('mirrorCamera')
-  bool('autoTranscribe')
   if (raw['shareFolder'] === null || typeof raw['shareFolder'] === 'string')
     out.shareFolder = raw['shareFolder']
   if (QUALITIES.includes(raw['quality'] as VideoQuality))

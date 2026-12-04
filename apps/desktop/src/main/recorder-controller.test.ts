@@ -104,6 +104,18 @@ describe('RecorderController', () => {
     expect(t.captures.at(-1)).toEqual({ type: 'start' })
   })
 
+  it('son de l’ordinateur et clics : demandés à la capture selon la configuration', async () => {
+    const t = setup()
+    const seen: string[] = []
+    t.fx.options = async (s) => {
+      seen.push(s.mode)
+      return { countdown: true, maxHeight: 1080, systemAudio: true, clicks: true }
+    }
+    await t.ctl.start({ ...DEFAULT_SETUP, mode: 'zone' })
+    expect(seen).toEqual(['zone'])
+    expect(t.captures[0]).toMatchObject({ type: 'prepare', systemAudio: true, clicks: true })
+  })
+
   it('parcours complet : compte à rebours, capture, arrêt, conversion', async () => {
     const t = setup()
     await t.ctl.start(DEFAULT_SETUP)

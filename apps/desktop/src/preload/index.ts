@@ -42,6 +42,7 @@ const api: SargoApi = {
     modes: modeShortcuts(process.platform),
   },
   getAppInfo: () => invoke('app:info'),
+  getCapabilities: () => invoke('app:capabilities'),
   recorder: {
     getState: () => invoke('recorder:getState'),
     onState: (listener) => on('recorder:state', listener),
