@@ -13,7 +13,7 @@ Sargo Clip est publié sous **Apache 2.0** (fichier `LICENSE`). L'application di
 | MediaPipe Tasks Vision (`@mediapipe/tasks-vision`, module WebAssembly) et modèle « Selfie Segmenter » | Détourage de la personne dans la bulle caméra (fonds flous, de couleur ou en image) | Apache 2.0 | Mention de copyright et de la licence (`MEDIAPIPE.txt`). Le moteur et le modèle (`src/renderer/src/assets/selfie_segmenter.tflite`) sont livrés avec l'application : rien n'est téléchargé. |
 | uiohook-napi et libuiohook | Clics surlignés : repérage des clics de souris pendant l'enregistrement | MIT (uiohook-napi) et **LGPL v3** (libuiohook, compilée dans le module natif) | Module natif chargé dynamiquement, hors de l'archive asar, donc remplaçable ; mention et emplacement du code source dans `UIOHOOK.txt`. |
 | React, React Router, Zustand | Interface | MIT | Mention de copyright. |
-| Inter (`@fontsource/inter`) | Police | SIL Open Font License 1.1 | Mention de la licence. |
+| Inter (`@fontsource/inter`) | Police de l'interface ; trois graisses (`resources/polices`, fichiers woff) utilisées par FFmpeg pour les sous-titres incrustés | SIL Open Font License 1.1 | Mention de la licence ; `OFL.txt` est livré avec les polices, dans le dossier `polices` de l'installateur. |
 | electron-updater (et builder-util-runtime) | Mises à jour depuis les GitHub Releases | MIT | Mention de copyright. |
 | Space Grotesk, JetBrains Mono (`@fontsource/…`) | Polices de la landing page (pas de l'application) | SIL Open Font License 1.1 | Mention de la licence ; fichiers servis par la landing, sans appel à Google Fonts. |
 

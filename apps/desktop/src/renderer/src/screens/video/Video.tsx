@@ -133,7 +133,9 @@ export function VideoPage() {
         )}
       </div>
       {dialogs}
-      {sharing && v && <ShareDialog key={v.id} video={v} onClose={() => setSharing(false)} />}
+      {sharing && v && (
+        <ShareDialog key={v.id} video={v} atMs={timeMs} onClose={() => setSharing(false)} />
+      )}
     </div>
   )
 }

@@ -141,3 +141,21 @@
   align-self: flex-start;
   margin-left: 48px;
 }
+
+/* Lot 9 — sous-titres incrustés. */
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.switchText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sc-color-ink);
+}

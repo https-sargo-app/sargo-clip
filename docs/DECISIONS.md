@@ -311,3 +311,17 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - **Recherche ⌘K (écran 10)** : elle trouve aussi les tags (« #démo » ne cherche que les tags) et les titres de chapitres. Ctrl/⌘+Entrée ouvre la vidéo au début du chapitre.
 - **Dupliquer** une vidéo montée : ses chapitres passent au temps de la copie.
 - **Copie de texte** par le processus principal (`app.copyText`) : elle marche même quand la fenêtre n'a pas le focus.
+
+## 4 décembre 2026 — Formats de partage (lot 9)
+
+**Choix retenus :**
+- les nouveaux formats sont dans la boîte **« Partager la vidéo »** (Seg « Format ») ; chaque fichier est préparé une fois, puis gardé en cache comme les versions originale et 720p ;
+- **verticale 9:16 et carrée** : recadrage à la résolution d'origine (1920 px de haut au plus), sans agrandir. Cadrage au choix : centre, gauche, droite, ou **image entière** sur un fond flou de la même vidéo ;
+- **sous-titres incrustés** : rendus par FFmpeg (libass) avec le style de l'écran 4 (préréglage, position, taille, longueur des lignes) et la police Inter livrée avec l'application. Le cache suit les modifications des sous-titres ;
+- **GIF** : 10 s à partir de la position de lecture, 480 px de large, 12 images/s, palette optimisée, avec le filigrane, sans carton de fin ni son ;
+- **audio seul** : AAC 160 kb/s en M4A, sans mention Sargo Digital (pas d'image) ;
+- les formats vidéo gardent le filigrane et le carton de fin de 3 s (décision du 3 déc.).
+
+**Limites connues :**
+- la police embarquée couvre l'alphabet latin : les sous-titres en d'autres écritures (cyrillique, arabe, CJK…) ne s'affichent pas dans le fichier incrusté ; le fichier `.srt` reste disponible ;
+- recadrer en 9:16 garde un tiers de l'image : « Image entière » convient mieux aux démonstrations d'écran.

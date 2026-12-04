@@ -5,12 +5,18 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EMAIL_LIMIT_BYTES, formatSize, shareFileName } from '../shared/share'
 import { ffmpegBinary } from './ffmpeg'
+import { DEFAULT_STYLE } from '../shared/transcript'
 import {
+  audioArgs,
   brandedArgs,
   brandedTranscoder,
   brandLayout,
   clipboardFileFormat,
+  cropRegion,
+  exportDimensions,
+  gifArgs,
   shareDimensions,
+  videoGraph,
   ShareService,
   uniqueTarget,
   type Transcoder,
@@ -19,6 +25,7 @@ import {
 const assets = {
   watermark: join(import.meta.dirname, '..', '..', 'resources', 'marque', 'filigrane.png'),
   endCard: join(import.meta.dirname, '..', '..', 'resources', 'marque', 'carton.png'),
+  fontsDir: join(import.meta.dirname, '..', '..', 'resources', 'polices'),
 }
 
 let dir: string
@@ -38,7 +45,13 @@ describe('noms et tailles', () => {
       'Démonstration du produit (720p).mp4',
     )
     expect(shareFileName('Q3 : bilan / relances ?', 'original')).toBe('Q3 - bilan - relances -.mp4')
-    expect(shareFileName('Fin.  ', 'original', '.mov')).toBe('Fin.mov')
+    expect(shareFileName('Fin.  ', 'original')).toBe('Fin.mp4')
+    // Lot 9 : autres formats.
+    expect(shareFileName('Démo', 'vertical-center')).toBe('Démo (9x16).mp4')
+    expect(shareFileName('Démo', 'square-fit+cc')).toBe('Démo (carré, sous-titres).mp4')
+    expect(shareFileName('Démo', 'optimized+cc')).toBe('Démo (720p, sous-titres).mp4')
+    expect(shareFileName('Démo', 'gif-12000')).toBe('Démo (extrait).gif')
+    expect(shareFileName('Démo', 'audio')).toBe('Démo.m4a')
     expect(shareFileName('a\u0001b', 'original')).toBe('a-b.mp4')
     expect(shareFileName('   ', 'original')).toBe('Vidéo.mp4')
   })
@@ -180,6 +193,150 @@ describe('mention Sargo Digital dans les vidéos partagées', () => {
       { encoding: 'buffer' },
     ).stdout
     expect(Math.max(...frame)).toBeLessThan(24)
+  }, 60_000)
+})
+
+describe('autres formats (lot 9)', () => {
+  const v = (shape: 'vertical' | 'square', framing: 'left' | 'center' | 'right' | 'fit') => ({
+    kind: 'video' as const,
+    quality: 'original' as const,
+    shape,
+    framing,
+    captions: false,
+  })
+
+  it('recadrage 9:16 et carré : bande gauche, centre ou droite', () => {
+    expect(cropRegion(v('vertical', 'center'), 1920, 1080)).toEqual({
+      cw: 608,
+      ch: 1080,
+      x: 656,
+      y: 0,
+    })
+    expect(cropRegion(v('vertical', 'left'), 1920, 1080).x).toBe(0)
+    expect(cropRegion(v('vertical', 'right'), 1920, 1080).x).toBe(1312)
+    expect(cropRegion(v('square', 'center'), 1440, 900)).toEqual({ cw: 900, ch: 900, x: 270, y: 0 })
+    // Image déjà plus haute que large : bande horizontale centrée.
+    expect(cropRegion(v('square', 'center'), 720, 1280)).toEqual({ cw: 720, ch: 720, x: 0, y: 280 })
+  })
+
+  it('dimensions exportées : résolution d’origine, 1920 px de haut au plus', () => {
+    expect(exportDimensions('vertical-center', 1920, 1080)).toEqual({ w: 608, h: 1080 })
+    expect(exportDimensions('vertical-fit', 1920, 1080)).toEqual({ w: 608, h: 1080 })
+    expect(exportDimensions('square-left+cc', 3840, 2160)).toEqual({ w: 1920, h: 1920 })
+    expect(exportDimensions('optimized+cc', 1920, 1080)).toEqual({ w: 1280, h: 720 })
+    expect(exportDimensions('original', 1441, 901)).toEqual({ w: 1442, h: 902 })
+  })
+
+  it('graphe de l’image : recadrage, fond flou, sous-titres', () => {
+    expect(videoGraph('original', 1920, 1080)).toEqual([
+      '[0:v]scale=1920:1080,setsar=1,fps=30,format=yuv420p[base]',
+    ])
+    expect(videoGraph('vertical-left', 1920, 1080)[0]).toContain('crop=608:1080:0:0,scale=608:1080')
+    const fit = videoGraph('square-fit+cc', 1920, 1080, { ass: 'a.ass', fontsDir: 'polices' })
+    expect(fit[0]).toBe('[0:v]split[fa][fb]')
+    expect(fit.join(';')).toContain('gblur=sigma=24')
+    expect(fit.at(-1)).toContain('subtitles=a.ass:fontsdir=polices,format=yuv420p[base]')
+  })
+
+  it('GIF : extrait de 10 s au plus, 480 px, palette ; audio : M4A sans image', () => {
+    const gif = gifArgs({
+      input: 'in.mp4',
+      output: 'out.gif',
+      startMs: 55_000,
+      width: 1920,
+      height: 1080,
+      durationMs: 60_000,
+      assets,
+    }).join(' ')
+    expect(gif).toContain('-ss 55.000 -t 5.000 -i in.mp4')
+    expect(gif).toContain('fps=12,scale=480:270:flags=lanczos')
+    expect(gif).toContain('palettegen')
+    expect(gif).toContain('-loop 0')
+    const audio = audioArgs({ input: 'in.mp4', output: 'out.m4a' }).join(' ')
+    expect(audio).toContain('-vn -map 0:a:0 -c:a aac -b:a 160k')
+  })
+
+  it('produit réellement GIF, audio, vidéo verticale sous-titrée (ffmpeg embarqué)', async () => {
+    const input = join(dir, 'source.mp4')
+    const gen = spawnSync(ffmpegBinary(), [
+      '-hide_banner',
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc=size=1280x720:rate=30:duration=2',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=duration=2',
+      '-c:v',
+      'libx264',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      input,
+    ])
+    expect(gen.status).toBe(0)
+    const transcode = brandedTranscoder(assets)
+    const info = (file: string) =>
+      spawnSync(ffmpegBinary(), ['-hide_banner', '-i', file], { encoding: 'utf8' }).stderr
+
+    const gif = join(dir, 'extrait.gif')
+    await transcode({ input, output: gif, quality: 'gif-500', durationMs: 2000 }, () => undefined)
+    expect(info(gif)).toMatch(/Video: gif.*480x270/)
+
+    const m4a = join(dir, 'son.m4a')
+    await transcode({ input, output: m4a, quality: 'audio', durationMs: 2000 }, () => undefined)
+    expect(info(m4a)).toMatch(/Audio: aac/)
+    expect(info(m4a)).not.toMatch(/Video:/)
+
+    const out = join(dir, 'verticale.mp4')
+    const style = { ...DEFAULT_STYLE, position: 'middle' as const, size: 40 }
+    const captions = { lines: [{ id: 'a', start: 0, end: 2000, text: 'Bonjour' }], style }
+    await transcode(
+      { input, output: out, quality: 'vertical-center+cc', durationMs: 2000, captions },
+      () => undefined,
+    )
+    expect(info(out)).toMatch(/Video: h264.*406x720/)
+    // Le dossier de travail est supprimé ; seule la vidéo reste.
+    expect(await readdir(dir)).toEqual(['extrait.gif', 'son.m4a', 'source.mp4', 'verticale.mp4'])
+    // Au centre de l'image : la boîte des sous-titres (encre), et non la mire de couleurs.
+    const sample = (file: string, extra: string[] = []) =>
+      spawnSync(
+        ffmpegBinary(),
+        [
+          '-hide_banner',
+          '-ss',
+          '1',
+          ...extra,
+          '-i',
+          file,
+          '-frames:v',
+          '1',
+          '-vf',
+          'crop=4:4:(iw-4)/2:(ih/2)-14,scale=1:1',
+          '-f',
+          'rawvideo',
+          '-pix_fmt',
+          'gray',
+          '-',
+        ],
+        { encoding: 'buffer' },
+      ).stdout
+    const plain = join(dir, 'sans.mp4')
+    await transcode(
+      { input, output: plain, quality: 'vertical-center', durationMs: 2000 },
+      () => undefined,
+    )
+    expect(sample(out)[0]).not.toBe(sample(plain)[0])
+
+    await expect(
+      transcode(
+        { input, output: join(dir, 'x.mp4'), quality: 'original+cc', durationMs: 2000 },
+        () => undefined,
+      ),
+    ).rejects.toThrow('pas encore de sous-titres')
   }, 60_000)
 })
 

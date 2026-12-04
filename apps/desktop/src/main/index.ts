@@ -23,7 +23,7 @@ import {
 } from 'electron'
 import { copyFile, mkdir, rm, stat, writeFile } from 'node:fs/promises'
 import { release, tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type {
   CaptureCommand,
   TrimPreview,
@@ -62,7 +62,7 @@ import { CaptureStore } from './captures'
 import { DEFAULT_BUBBLE, faceSize, type BubbleSettings } from '../shared/bubble'
 import { BubbleImages, IMAGE_EXTENSIONS } from './bubble-images'
 import type { ApiOperation } from '../shared/api-ops'
-import type { ShareQuality, ShareResult } from '../shared/share'
+import { parseFormat, type ShareFormat, type ShareResult } from '../shared/share'
 import { autoUpdater } from 'electron-updater'
 import {
   DEFAULT_BACKDROP,
@@ -95,14 +95,21 @@ import {
 } from './layout'
 import { Library, LibraryError } from './library'
 import { fileResponse, MEDIA_SCHEME } from './media-protocol'
-import { extractAudio, makeThumbnail, probeAudio, probeMedia, waveform } from './media-tools'
+import {
+  extractAudio,
+  makeThumbnail,
+  probeAudio,
+  probeMedia,
+  probeShareInput,
+  waveform,
+} from './media-tools'
 import { mediaOperations, srtFor } from './media-api'
 import { MontageService } from './montage'
 import { TranscriptionService, type ModelProvider } from './transcription'
 import { TranscriptStore } from './transcripts'
 import { FakeEngine, WorkerEngine } from './whisper/engine'
 import { manifestSize, ModelStore, WHISPER_SMALL } from './whisper/model'
-import { planSegments } from '../shared/transcript'
+import { identitySegments, outputLines, planSegments } from '../shared/transcript'
 import { getPermissions, openPermissionSettings, requestPermission } from './permissions'
 import { RecorderController } from './recorder-controller'
 import { toCaptureSources } from './sources'
@@ -251,6 +258,7 @@ function main() {
     brandedTranscoder({
       watermark: join(brandDir, 'filigrane.png'),
       endCard: join(brandDir, 'carton.png'),
+      fontsDir: join(dirname(brandDir), 'polices'),
     }),
   )
   const settings = new SettingsStore(userData)
@@ -1540,12 +1548,26 @@ function main() {
     ? process.env['SARGO_E2E_SHARE_FOLDER']
     : undefined
 
+  /** Vidéo à partager ; avec sous-titres pour les formats « +cc » (lot 9). */
+  async function shareSourceFor(id: string, format: ShareFormat) {
+    const src = await library.shareSource(id)
+    if (!format.endsWith('+cc')) return src
+    const info = await library.editInfo(id)
+    const doc = await transcripts.get(id)
+    const segments = info.edit
+      ? planSegments(info.edit, doc?.tracks ?? {})
+      : identitySegments(info.durationMs)
+    const lines = doc ? outputLines(doc.tracks, segments) : []
+    return { ...src, captions: doc && lines.length ? { lines, style: doc.style } : null }
+  }
+
   async function shareFile(
     event: IpcMainInvokeEvent | IpcMainEvent,
     id: string,
-    quality: ShareQuality,
+    quality: ShareFormat,
   ) {
-    const src = await library.shareSource(id)
+    if (!parseFormat(quality)) throw new Error('Format inconnu.')
+    const src = await shareSourceFor(id, quality)
     return shares.prepare(src, quality, (ratio) => {
       if (!event.sender.isDestroyed()) event.sender.send('share:progress', id, quality, ratio)
     })
@@ -1558,16 +1580,18 @@ function main() {
 
   handle('share:info', async (_e, id) => {
     const src = await library.shareSource(id)
-    const [original, optimized, prefs, source] = await Promise.all([
+    const [original, optimized, prefs, source, probe] = await Promise.all([
       shares.peek(src, 'original'),
       shares.peek(src, 'optimized'),
       settings.get(),
       stat(src.filePath),
+      probeShareInput(src.filePath).catch(() => ({ hasAudio: true })),
     ])
     return {
       original,
       optimized,
       sourceBytes: source.size,
+      hasAudio: probe.hasAudio,
       shareFolder: prefs.shareFolder,
       systemShare: process.platform === 'darwin',
     }
@@ -1607,10 +1631,12 @@ function main() {
       if (e2eSaveDir) target = await uniqueTarget(e2eSaveDir, file.fileName)
       else {
         const owner = BrowserWindow.fromWebContents(event.sender)
+        const ext = file.fileName.split('.').pop() ?? 'mp4'
+        const kind = ext === 'gif' ? 'Image animée' : ext === 'm4a' ? 'Audio' : 'Vidéo'
         const options: Electron.SaveDialogOptions = {
-          title: 'Exporter la vidéo',
+          title: ext === 'mp4' ? 'Exporter la vidéo' : `Exporter (${kind.toLowerCase()})`,
           defaultPath: join(app.getPath('downloads'), file.fileName),
-          filters: [{ name: 'Vidéo', extensions: [file.fileName.split('.').pop() ?? 'mp4'] }],
+          filters: [{ name: kind, extensions: [ext] }],
         }
         const res = owner
           ? await dialog.showSaveDialog(owner, options)
@@ -1682,9 +1708,9 @@ function main() {
   })
   ipcMain.on('share:drag', (event: IpcMainEvent, id: unknown, quality: unknown) => {
     if (!windows.isOwn(event.sender) || typeof id !== 'string') return
-    const q: ShareQuality = quality === 'optimized' ? 'optimized' : 'original'
+    const q: ShareFormat = parseFormat(quality) ? (quality as string) : 'original'
     void (async () => {
-      const src = await library.shareSource(id)
+      const src = await shareSourceFor(id, q)
       // Le glisser-déposer doit démarrer tout de suite : uniquement un fichier déjà prêt.
       const file = await shares.peek(src, q)
       if (!file) return
