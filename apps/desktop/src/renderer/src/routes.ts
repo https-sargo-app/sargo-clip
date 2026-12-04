@@ -23,6 +23,8 @@ export const routes = {
   /** Studio : fond de bureau et choix de la fenêtre au survol. */
   enregistreurFond: '/enregistreur/fond',
   enregistreurFenetres: '/enregistreur/fenetres',
+  /** Mode Caméra seule : grand aperçu, plein écran possible. */
+  enregistreurCamera: '/enregistreur/camera',
   /** Écran 18. */
   lanceur: '/lanceur',
   video: (id: string) => `/video/${encodeURIComponent(id)}`,

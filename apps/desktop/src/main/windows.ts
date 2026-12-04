@@ -41,6 +41,8 @@ export const ROUTES = {
   studio: '/enregistreur/fond',
   /** Choix de la fenêtre à enregistrer en la survolant. */
   windowPick: '/enregistreur/fenetres',
+  /** Grand aperçu de la caméra avant un enregistrement en mode Caméra seule. */
+  cameraStage: '/enregistreur/camera',
 } as const
 
 export type WindowKind = keyof typeof ROUTES

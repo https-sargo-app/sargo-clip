@@ -84,6 +84,7 @@ import { newId, recordingBaseName } from './files'
 import {
   barBounds,
   bubbleBounds,
+  cameraStageBounds,
   bubbleFace,
   bubbleFitBounds,
   centered,
@@ -531,12 +532,38 @@ function main() {
     const setup = await setupStore.get()
     const camera = (setup.camera || setup.mode === 'cam') && getPermissions().camera === 'granted'
     if (isBusyPhase(controller.getState().phase)) return
-    if (launcherOpen && camera) {
+    // Caméra seule : grand aperçu au centre ; sinon la bulle, à gauche.
+    const stage = launcherOpen && camera && setup.mode === 'cam'
+    if (!stage) closeCameraStage()
+    if (launcherOpen && camera && !stage) {
       if (windows.get('bubble')) return
       const face = faceSize(bubbleLook.shape, bubbleLook.size)
       const win = windows.createFloating('bubble', bubbleBounds(display.workArea, face))
       showWhenReady(win, { focus: false })
     } else windows.close('bubble')
+    if (stage && !windows.get('cameraStage')) {
+      cameraStageFull = false
+      const win = windows.createFloating('cameraStage', cameraStageBounds(display.workArea))
+      showWhenReady(win, { focus: false })
+      // La barre reste devant l'aperçu, même en plein écran.
+      win.once('show', () => windows.get('launcher')?.moveTop())
+    }
+  }
+
+  // ——— Mode Caméra seule : grand aperçu, plein écran au choix ———
+  let cameraStageFull = false
+  function closeCameraStage() {
+    cameraStageFull = false
+    windows.close('cameraStage')
+  }
+  function setCameraStageFullscreen(full: boolean): boolean {
+    const win = windows.get('cameraStage')
+    if (!win) return false
+    const display = screen.getDisplayMatching(win.getBounds())
+    cameraStageFull = full
+    win.setBounds(full ? display.bounds : cameraStageBounds(display.workArea))
+    windows.get('launcher')?.moveTop()
+    return cameraStageFull
   }
 
   function showStudioBackdrop(display: Display) {
@@ -572,12 +599,18 @@ function main() {
       skipTaskbar: true,
       hasShadow: false,
       enableLargerThanScreen: true,
-      // macOS, Linux : fenêtre de bureau, sous toutes les autres. Windows : voir plus bas.
-      ...(process.platform === 'win32' ? {} : { type: 'desktop' }),
+      // Linux : fenêtre de bureau, sous toutes les autres. macOS et Windows : voir plus bas.
+      ...(process.platform === 'linux' ? { type: 'desktop' } : {}),
     })
     win.setBounds(display.bounds)
     win.setIgnoreMouseEvents(true)
-    if (process.platform === 'darwin') win.setVisibleOnAllWorkspaces(true)
+    if (process.platform === 'darwin') {
+      // Juste sous les fenêtres des applications (niveau normal − 1), donc au-dessus des
+      // icônes et widgets du bureau, qu'il cache : le type « desktop » les laissait devant.
+      win.setAlwaysOnTop(true, 'normal', -1)
+      win.setVisibleOnAllWorkspaces(true)
+      win.setHiddenInMissionControl(true)
+    }
     win.once('ready-to-show', () => {
       if (win.isDestroyed()) return
       if (process.platform !== 'win32') return win.showInactive()
@@ -600,6 +633,8 @@ function main() {
   async function startWindowPick(): Promise<boolean> {
     const native = await listNativeWindows()
     if (!native) return false
+    if (native.length === 0)
+      console.warn('Choix de la fenêtre : aucune fenêtre listée par le système')
     const sources = (await listSources()).filter((src) => src.kind === 'window')
     const labels = new Map(sources.map((src) => [src.id, src.label.replace(/^Fenêtre · /, '')]))
     pickable = capturableWindows(native, new Set(labels.keys())).map((w) => ({
@@ -1142,6 +1177,7 @@ function main() {
       showLauncher,
       hideLauncher: () => windows.get('launcher')?.hide(),
       showCountdown(displayId) {
+        closeCameraStage()
         const display = displayById(displayId)
         showWhenReady(windows.createFloating('countdown', display.bounds))
         showZoneFrame()
@@ -1193,6 +1229,7 @@ function main() {
       hideTrim: () => windows.close('trim'),
       hideRecordingUi() {
         toggleDraw(false)
+        closeCameraStage()
         windows.close('countdown', 'controls', 'bubble', 'zoneFrame', 'blurFrame', 'trim')
         sendLayout()
       },
@@ -1374,6 +1411,10 @@ function main() {
     await setupStore.set(next)
     windows.broadcast('setup:changed', next)
     scheduleStudio()
+  })
+  handle('cameraStage:fullscreen', (event, full) => {
+    if (windows.kindOf(event.sender) !== 'cameraStage') return false
+    return setCameraStageFullscreen(full === true)
   })
   handle('windowPick:start', (event) => {
     if (windows.kindOf(event.sender) !== 'launcher') return false

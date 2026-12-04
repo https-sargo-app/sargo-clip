@@ -182,3 +182,26 @@ export function drawToolsBounds(workArea: Rect, width: number, height: number): 
     height: Math.round(height),
   }
 }
+
+/** Aperçu du mode Caméra seule : pastille au-dessus, bouton « Plein écran » en dessous. */
+export const CAMERA_STAGE_TOP = 36
+export const CAMERA_STAGE_BOTTOM = 44
+/** Hauteur gardée libre en bas pour la barre d'enregistrement. */
+const CAMERA_STAGE_BAR_SPACE = 136
+
+/**
+ * Grand aperçu de la caméra (mode Caméra seule) : image 16:9, la moitié de la largeur de
+ * l'écran (960 px au plus), centrée au-dessus de la barre.
+ */
+export function cameraStageBounds(workArea: Rect): Rect {
+  const video = Math.round(Math.min(960, workArea.width * 0.5))
+  const videoHeight = Math.round((video * 9) / 16)
+  const block = videoHeight + CAMERA_STAGE_TOP + CAMERA_STAGE_BOTTOM
+  const free = workArea.height - CAMERA_STAGE_BAR_SPACE
+  return {
+    x: Math.round(workArea.x + (workArea.width - video) / 2 - SHADOW_PAD),
+    y: Math.round(workArea.y + Math.max(EDGE, (free - block) / 2) - SHADOW_PAD),
+    width: video + SHADOW_PAD * 2,
+    height: block + SHADOW_PAD * 2,
+  }
+}

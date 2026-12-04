@@ -82,6 +82,7 @@ const api: SargoApi = {
     cameraOff: () => invoke('bubble:cameraOff'),
   },
   backdrop: { pickImage: () => invoke('backdrop:pickImage') },
+  cameraStage: { setFullscreen: (full) => invoke('cameraStage:fullscreen', full) },
   windowPick: {
     start: () => invoke('windowPick:start'),
     list: () => invoke('windowPick:list'),

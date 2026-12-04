@@ -353,3 +353,26 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 
 **Mise à jour (4 déc. 2026, retour d'essai) :** agrandies telles quelles, les images d'origine (540 à 900 px de large) étaient floues. Elles sont **reconstruites en 3840 × 2160** à partir des originaux : même cadrage, mêmes couleurs, même dessin de trame (chaque point de l'original est redessiné à bord net), grain recréé avec la même intensité. L'écran 4K et les vidéos en 4K les affichent sans perte. 10 Mo en tout.
 
+## 4 décembre 2026 — Studio : retour d'essai sur Mac (fond, fenêtres, caméra seule)
+
+**Constats de l'utilisateur, avec des captures d'un autre enregistreur comme référence de comportement :**
+- les icônes du bureau restaient visibles par-dessus le fond ;
+- le mode Fenêtre ne réagissait pas ;
+- le mode Caméra seule ne montrait que la petite bulle.
+
+**Décisions (4 déc.) :** reprendre les comportements de cet enregistreur, mais avec le design de Sargo Clip (tokens de `design/`, textes en français). On ne copie pas l'identité visuelle d'un autre produit.
+
+**Réalisé :**
+- **Fond (macOS)** : la fenêtre n'est plus de type « desktop », qui la plaçait sous les icônes. Elle est au niveau des fenêtres normales − 1 : sous toutes les applications, mais au-dessus des icônes et des widgets du bureau, qu'elle cache. Elle n'apparaît pas dans Mission Control. Rien ne change sous Windows, où le fond couvrait déjà les icônes, ni sous Linux.
+- **Choix de la fenêtre** :
+  - plus de voile sur l'écran ;
+  - la fenêtre survolée est entourée, avec au centre un bouton noir « Choisir « nom » » (point rouge d'enregistrement) ;
+  - le script macOS donne ses options en clair, car les constantes de CoreGraphics ne sont pas toujours exposées à JavaScript for Automation ;
+  - toute erreur ramène la barre et ouvre le choix par vignettes, au lieu de ne rien faire.
+- **Caméra seule** :
+  - avant l'enregistrement, un grand aperçu remplace la bulle : image 16:9 à la moitié de la largeur de l'écran (960 px au plus), centrée au-dessus de la barre, avec la pastille « Caméra seule » ;
+  - « Plein écran » l'étend à tout l'écran, la barre restant devant ; « Quitter le plein écran » ou Échap le ramène ;
+  - l'aperçu se ferme au compte à rebours ; la vidéo enregistre toujours la caméra telle quelle.
+
+**À vérifier sur un vrai Mac** (ne se teste pas sous Linux) : le niveau du fond et le choix au survol. Si le mode Fenêtre ne réagit toujours pas, il faut le journal de l'application lancée depuis le Terminal.
+

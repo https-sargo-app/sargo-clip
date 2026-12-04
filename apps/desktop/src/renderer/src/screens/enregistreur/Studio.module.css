@@ -16,19 +16,15 @@
   inset: 0;
   cursor: pointer;
 }
-.veil {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 10, 10, 0.24);
-  pointer-events: none;
-}
+/* Fenêtre survolée : contour, sans voile sur le reste de l'écran, et bouton au centre. */
 .target {
   position: absolute;
   border-radius: 10px;
-  outline: 3px solid #ffffff;
+  outline: 3px solid var(--sc-color-ink);
+  outline-offset: -1px;
   box-shadow:
-    0 0 0 4px rgba(10, 10, 10, 0.5),
-    0 0 0 9999px rgba(10, 10, 10, 0.42);
+    0 0 0 6px rgba(255, 255, 255, 0.9),
+    0 0 0 7px rgba(10, 10, 10, 0.16);
   pointer-events: none;
 }
 .label {
@@ -36,15 +32,29 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
   max-width: calc(100% - 32px);
+  height: 40px;
+  padding: 0 18px 0 14px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-ink);
+  color: #ffffff;
+  box-shadow: var(--sc-shadow-fab);
+  font: 500 14px/20px var(--sc-font-family);
+  white-space: nowrap;
+}
+.labelText {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(10, 10, 10, 0.86);
-  color: #ffffff;
-  font: 500 13px/18px var(--sc-font-family);
+}
+.labelDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sc-color-record);
 }
 .hint {
   position: absolute;
