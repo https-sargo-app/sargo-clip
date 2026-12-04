@@ -355,7 +355,11 @@ test('zooms sur les clics : proposés au montage, modifiés, enregistrés', asyn
   await main.getByRole('button', { name: 'Enregistrer et quitter' }).click()
   await expect(main).toHaveURL(/#\/video\/[^/]+$/, { timeout: 30_000 })
   const saved = await main.evaluate(
-    async (v) => (await window.sargo.call('captions.get', v)).data!,
+    async (v) =>
+      await window.sargo.call('captions.get', v).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
     id,
   )
   expect(saved.plan?.zooms).toHaveLength(1)
@@ -366,7 +370,11 @@ test('zooms sur les clics : proposés au montage, modifiés, enregistrés', asyn
   expect(z.y).toBeGreaterThan(0.2)
   expect(await durationOf(id)).toBeGreaterThan(12_800)
   const clicks = await main.evaluate(
-    async (v) => (await window.sargo.call('montage.clicks', v)).data!,
+    async (v) =>
+      await window.sargo.call('montage.clicks', v).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
     id,
   )
   expect(clicks.reviewed).toBe(true)
@@ -379,7 +387,11 @@ test('zooms sur les clics : proposés au montage, modifiés, enregistrés', asyn
   await main.getByRole('button', { name: 'Enregistrer et quitter' }).click()
   await expect(main).toHaveURL(/#\/video\/[^/]+$/, { timeout: 30_000 })
   const reverted = await main.evaluate(
-    async (v) => (await window.sargo.call('captions.get', v)).data!,
+    async (v) =>
+      await window.sargo.call('captions.get', v).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
     id,
   )
   expect(reverted.plan?.zooms ?? []).toEqual([])

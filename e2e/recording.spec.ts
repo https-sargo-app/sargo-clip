@@ -976,12 +976,20 @@ test('zoom sur les clics : désactivé par défaut, clics notés pour le montage
     await click()
   })
   const videos = await launcher.evaluate(
-    async () => (await window.sargo.call('videos.list', {})).data!,
+    async () =>
+      await window.sargo.call('videos.list', {}).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
   )
   const video = videos.find((v) => v.fileName === basename(file))!
   expect(video).toBeTruthy()
   const saved = await launcher.evaluate(
-    async (id) => (await window.sargo.call('montage.clicks', id)).data!,
+    async (id) =>
+      await window.sargo.call('montage.clicks', id).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
     video.id,
   )
   expect(saved.reviewed).toBe(false)
