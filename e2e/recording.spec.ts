@@ -187,6 +187,8 @@ test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () =>
     .getByRole('button', { name: 'Mettre en pause le compte à rebours' })
     .click({ position: { x: 40, y: 40 } })
   await expect(countdown.getByText('Cliquez n’importe où pour reprendre')).toBeVisible()
+  // Temps écoulé hors pause, mesuré au plus large : la vidéo ne peut pas être plus longue.
+  const startedAt = Date.now()
   await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
 
   // Barre de contrôle et bulle caméra.
@@ -199,12 +201,15 @@ test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () =>
 
   await controls.waitForTimeout(3000)
   await bar.getByRole('button', { name: 'Pause' }).click()
+  const pauseFrom = Date.now()
   const pausedAt = await bar.getByRole('timer').textContent()
   await controls.waitForTimeout(1500)
   await expect(bar.getByRole('timer')).toHaveText(pausedAt!)
+  const pauseTo = Date.now()
   await bar.getByRole('button', { name: 'Reprendre' }).click()
   await controls.waitForTimeout(2000)
   await bar.getByRole('button', { name: 'Arrêter et terminer' }).click()
+  const unpaused = (Date.now() - startedAt - (pauseTo - pauseFrom)) / 1000
 
   // Conversion puis « Votre vidéo est prête ».
   const ready = await windowFor('/enregistreur/pret')
@@ -221,9 +226,9 @@ test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () =>
   const { video, audio, info } = probe(join(videosDir, files[0]!))
   expect(info).toMatch(/Video: h264/)
   expect(info).toMatch(/Audio: aac/)
-  // ≈ 5 s enregistrées (3 s + 2 s), la pause de 1,5 s exclue.
+  // ≈ 5 s enregistrées (3 s + 2 s) ; la pause (au moins 1,5 s) n'est pas dans la vidéo.
   expect(video).toBeGreaterThan(4)
-  expect(video).toBeLessThan(6.5)
+  expect(video).toBeLessThan(unpaused + 0.3)
   // Synchronisation : audio et vidéo de même durée à 0,2 s près.
   expect(Math.abs(video - audio)).toBeLessThan(0.2)
 
