@@ -12,6 +12,8 @@ export const routes = {
   /** Mode Zone : choix de la zone, puis son contour pendant l'enregistrement. */
   enregistreurZone: '/enregistreur/zone',
   enregistreurCadre: '/enregistreur/cadre',
+  /** Notes de l'orateur (fenêtre flottante). */
+  enregistreurNotes: '/enregistreur/notes',
   /** Écran 18. */
   lanceur: '/lanceur',
   video: (id: string) => `/video/${encodeURIComponent(id)}`,

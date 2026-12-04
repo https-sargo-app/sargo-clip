@@ -6,6 +6,7 @@ import {
   type LocalRecording,
   type RecordingSetup,
 } from '../shared/recorder'
+import { DEFAULT_NOTES, mergeNotes, type SpeakerNotes } from '../shared/notes'
 import { DEFAULT_SETTINGS, mergeSettings, type AppSettings } from '../shared/settings'
 import { readJson, writeJson } from './files'
 
@@ -62,6 +63,21 @@ export class SetupStore {
   }
   set(setup: RecordingSetup): Promise<void> {
     return writeJson(this.path, setup)
+  }
+}
+
+/** Notes de l'orateur (texte et vitesse du défilement). */
+export class NotesStore {
+  private readonly path: string
+  constructor(userData: string) {
+    this.path = join(userData, 'notes.json')
+  }
+  async get(): Promise<SpeakerNotes> {
+    const raw = await readJson<unknown>(this.path, null, (_v): _v is unknown => true)
+    return mergeNotes(DEFAULT_NOTES, raw)
+  }
+  set(notes: unknown): Promise<void> {
+    return writeJson(this.path, mergeNotes(DEFAULT_NOTES, notes))
   }
 }
 

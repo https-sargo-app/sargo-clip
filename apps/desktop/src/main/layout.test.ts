@@ -8,6 +8,7 @@ import {
   bubbleFace,
   bubbleFitBounds,
   defaultBarAnchor,
+  notesBounds,
 } from './layout'
 
 describe('fenêtre de la bulle', () => {
@@ -54,5 +55,22 @@ describe('barre de lancement', () => {
     const bar = barBounds({ centerX: 1500, bottom: 2000 }, 600, 104, area)
     expect(bar.x).toBe(1440 + SHADOW_PAD - 600)
     expect(bar.y + bar.height).toBe(825 + SHADOW_PAD)
+  })
+})
+
+describe('fenêtre des notes', () => {
+  it('en haut à droite de l’écran, bornée à l’espace disponible', () => {
+    expect(notesBounds({ x: 0, y: 25, width: 1440, height: 875 })).toEqual({
+      x: 1036,
+      y: 49,
+      width: 380,
+      height: 460,
+    })
+    expect(notesBounds({ x: 100, y: 0, width: 300, height: 400 })).toEqual({
+      x: 124,
+      y: 24,
+      width: 252,
+      height: 352,
+    })
   })
 })

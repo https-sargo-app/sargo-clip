@@ -157,3 +157,34 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
   - Une image importée est copiée dans le profil (`fonds/`).
   - Sans accélération graphique (WebGL), le panneau indique que les fonds ne sont pas disponibles ; la caméra reste filmée normalement.
 - Licences : voir `docs/LICENCES-TIERS.md` (`MEDIAPIPE.txt` joint à l'installateur).
+
+## 4 décembre 2026 — Notes de l'orateur, fond et réglages d'enregistrement (lot 4 de l'enregistreur)
+
+**Réalisé :**
+- **Menu « … » de la barre** :
+  - Notes de l'orateur ;
+  - Fond (le choix actuel est rappelé) ;
+  - Réglages d'enregistrement ;
+  - puis Bibliothèque, Capture d'écran et Réglages, comme avant.
+- **Notes de l'orateur** :
+  - fenêtre flottante, au premier plan, redimensionnable ;
+  - **protégée de la capture**, comme la bulle (macOS, Windows 10 2004 et plus) ;
+  - on la déplace par son en-tête ;
+  - texte libre : une ligne qui commence par « # » devient un titre ;
+  - lecture en **défilement automatique**, avec une vitesse de 1 à 10 et une pause ;
+  - texte et vitesse sont gardés dans le profil (`notes.json`) ;
+  - on l'ouvre depuis « … », ou pendant l'enregistrement depuis la barre de contrôle (bouton « Notes de l'orateur »).
+- **Fond derrière une fenêtre ou une zone** :
+  - la vidéo devient une image **16:9** et la source y est posée au centre, à sa taille, sans être réduite (sauf au-delà de la qualité choisie) ;
+  - réglages : marge de 0 à 20 % et coins arrondis de 0 à 48 px, avec une ombre douce ;
+  - fonds proposés :
+    - quatre dégradés tirés des couleurs de Sargo Clip et de sa page de téléchargement (Craie, Papier, Ardoise, Braise) ;
+    - blanc, gris, noir ;
+    - couleur libre ;
+    - image importée (copiée dans le profil, `fonds/`) ;
+  - la taille de la vidéo est **fixée à la première image** : une fenêtre redimensionnée pendant l'enregistrement se réajuste dans le cadre ;
+  - la bulle caméra est placée par rapport à la source ;
+  - en mode Écran ou Caméra seule, le fond n'est pas utilisé et le panneau l'explique.
+- **Réglages d'enregistrement**, dans la barre : compte à rebours et qualité vidéo. Ce sont les réglages de l'écran 9, synchronisés dans les deux sens, avec un lien « Tous les réglages… ».
+
+**Reporté au lot 5** (ils dépendent de l'accès au système) : surligner les clics, son de l'ordinateur, masquer les icônes du bureau.

@@ -1,5 +1,5 @@
-import { IconPause, IconPlay, IconRestart, IconTrash } from '@sargo/ui'
-import { useRef } from 'react'
+import { IconNotes, IconPause, IconPlay, IconRestart, IconTrash } from '@sargo/ui'
+import { useEffect, useRef, useState } from 'react'
 import { elapsedMs, formatDuration } from '../../../../shared/recorder'
 import { useFitWindow } from '../../hooks/useFitWindow'
 import { useNow } from '../../hooks/useNow'
@@ -14,6 +14,11 @@ export function Controls() {
   useFitWindow(ref, { width: true })
   const recording = state?.phase === 'recording'
   const now = useNow(recording)
+  const [notesOpen, setNotesOpen] = useState(false)
+  useEffect(() => {
+    void api.notes.isOpen().then(setNotesOpen)
+    return api.notes.onVisible(setNotesOpen)
+  }, [api])
   if (!state) return <div ref={ref} />
   const paused = state.phase === 'paused'
   const cmd = (c: Parameters<typeof api.recorder.command>[0]) => () => void api.recorder.command(c)
@@ -41,6 +46,15 @@ export function Controls() {
           {formatDuration(elapsedMs(state, now))}
         </span>
         <span aria-hidden="true" className={s.sep} />
+        <button
+          type="button"
+          className={s.pc}
+          aria-label="Notes de l’orateur"
+          aria-pressed={notesOpen}
+          onClick={() => void api.notes.toggle()}
+        >
+          <IconNotes size={18} />
+        </button>
         <button type="button" className={s.pc} aria-label="Recommencer" onClick={cmd('restart')}>
           <IconRestart size={18} />
         </button>

@@ -63,6 +63,7 @@ export type Ctx = Pick<
   | 'clip'
   | 'fillRect'
   | 'drawImage'
+  | 'createLinearGradient'
   | 'translate'
   | 'scale'
   | 'fillStyle'

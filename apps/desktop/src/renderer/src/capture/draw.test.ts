@@ -68,12 +68,14 @@ describe('zone recadrée', () => {
   })
 })
 
+const FULL = { x: 0, y: 0, width: 1920, height: 1080 }
+
 describe('bubbleBox', () => {
   it('visage en pixels de l’image, anneau en fraction de sa largeur', () => {
-    const box = bubbleBox(layout(), 1920, 1080)
+    const box = bubbleBox(layout(), FULL)
     expect(box).toMatchObject({ x: 192, y: 540, width: 192, ring: 3.84 })
     expect(box?.height).toBeCloseTo(192)
-    expect(bubbleBox({ crop: null, bubble: null }, 1920, 1080)).toBeNull()
+    expect(bubbleBox({ crop: null, bubble: null }, FULL)).toBeNull()
   })
 
   it('forme portrait : contour arrondi, plus haut que large', () => {
@@ -97,5 +99,62 @@ describe('evenSize', () => {
   it('dimensions paires pour l’encodeur', () => {
     expect(evenSize(1281, 721)).toEqual({ width: 1280, height: 720 })
     expect(evenSize(1920, 1080)).toEqual({ width: 1920, height: 1080 })
+  })
+})
+
+describe('fond derrière la source', () => {
+  const frame = {
+    fill: { kind: 'gradient', id: 'ardoise' },
+    padding: 10,
+    radius: 16,
+    maxHeight: 2160,
+  } as const
+
+  it('image 16:9 : la source garde sa taille, marge comprise', () => {
+    // Fenêtre 1200×800 : hauteur = 800 / 0,8 = 1000 px.
+    expect(outputSize({ crop: null, bubble: null, frame }, 1200, 800)).toEqual({
+      width: 1778,
+      height: 1000,
+    })
+    // Bornée par la qualité choisie.
+    expect(
+      outputSize({ crop: null, bubble: null, frame: { ...frame, maxHeight: 720 } }, 1200, 800),
+    ).toEqual({ width: 1280, height: 720 })
+  })
+
+  it('dégradé, ombre et coins arrondis, puis la source au centre ; bulle sur la source', () => {
+    const { ctx, calls } = fakeCtx()
+    const screen = { name: 'screen', displayWidth: 1200, displayHeight: 800 }
+    const layout = {
+      crop: null,
+      frame,
+      bubble: {
+        rect: { x: 0, y: 0, width: 0.1, height: 0.15 },
+        mirror: false,
+        shape: 'rounded',
+        ring: 0,
+        filter: 'none',
+        background: { kind: 'none' },
+      },
+    } as const
+    drawComposition(ctx as never, 1778, 1000, screen, null, layout)
+    expect(calls[0]).toBe('fillRect gradient(0,0,1778,1000 #404040→#0A0A0A)')
+    // Source 1200×800 centrée : x = (1778 − 1200) / 2 = 289, y = 100.
+    expect(calls).toContain('roundRect 289,100,1200,800,14.81')
+    expect(calls).toContain('draw screen 0,0,1200,800,289,100,1200,800')
+    // Bulle : fractions de la source, pas de l'image entière.
+    expect(calls.some((c) => c.startsWith('roundRect 289,100,120,120,'))).toBe(true)
+  })
+
+  it('image de fond pas encore chargée : gris en attendant', () => {
+    const { ctx, calls } = fakeCtx()
+    const screen = { name: 'screen', displayWidth: 640, displayHeight: 360 }
+    const layout = {
+      crop: null,
+      bubble: null,
+      frame: { ...frame, fill: { kind: 'image', file: 'fond-1.png' } },
+    } as const
+    drawComposition(ctx as never, 1280, 720, screen, null, layout)
+    expect(calls[0]).toBe('fillRect #E7E7E7')
   })
 })

@@ -84,6 +84,7 @@ function compositor() {
     layouts: CompositionLayout[]
     cameras: unknown[]
     images: unknown[]
+    backdrops: unknown[]
     track: FakeTrack
     closed: boolean
   }[] = []
@@ -94,6 +95,7 @@ function compositor() {
       layouts: [layout],
       cameras: [] as unknown[],
       images: [] as unknown[],
+      backdrops: [] as unknown[],
       track: new FakeTrack('video'),
       closed: false,
     }
@@ -103,6 +105,7 @@ function compositor() {
       setLayout: (l) => void c.layouts.push(l),
       setCamera: (t) => void c.cameras.push(t),
       setImage: (i) => void c.images.push(i),
+      setBackdrop: (i) => void c.backdrops.push(i),
       close: () => {
         c.closed = true
       },
@@ -220,6 +223,49 @@ describe('CaptureEngine', () => {
     })
     expect(calls).toHaveLength(1)
     expect(comp.made[0]).toMatchObject({ camera: null, layouts: [layout] })
+  })
+
+  it('fenêtre sans caméra avec un fond : image composée, image du fond transmise', async () => {
+    const { b } = bridge()
+    const loaded: string[] = []
+    b.loadImage = async (file) => {
+      loaded.push(file)
+      return { name: file } as unknown as ImageBitmap
+    }
+    const comp = compositor()
+    const media = {
+      getUserMedia: vi.fn(
+        async () => new FakeStream([new FakeTrack('video')]) as unknown as MediaStream,
+      ),
+    }
+    const engine = new CaptureEngine(b, media, comp.factory)
+    const frame = {
+      fill: { kind: 'image', file: 'fond-1.png' },
+      padding: 8,
+      radius: 16,
+      maxHeight: 1080,
+    } as const
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, mode: 'window', camera: false, micId: 'none' },
+      sourceId: 'window:1',
+      layout: { crop: null, bubble: null, frame },
+    })
+    await flush()
+    expect(comp.made).toHaveLength(1)
+    expect(loaded).toEqual(['fond-1.png'])
+    expect(comp.made[0]!.backdrops).toEqual([{ name: 'fond-1.png' }])
+    // Fond dégradé : plus d'image.
+    await engine.handle({
+      type: 'layout',
+      layout: {
+        crop: null,
+        bubble: null,
+        frame: { ...frame, fill: { kind: 'gradient', id: 'craie' } },
+      },
+    })
+    await flush()
+    expect(comp.made[0]!.backdrops).toEqual([{ name: 'fond-1.png' }, null])
   })
 
   it('caméra indisponible en mode écran + caméra : l’écran est enregistré quand même', async () => {

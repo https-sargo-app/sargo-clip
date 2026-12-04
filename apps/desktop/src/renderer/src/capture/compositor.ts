@@ -27,6 +27,8 @@ export type CompositorMessage =
   | { type: 'camera'; camera: ReadableStream<VideoFrame> | null }
   /** Image de fond de la bulle (null : aucune). */
   | { type: 'image'; image: ImageBitmap | null }
+  /** Image du fond derrière la source (null : aucune). */
+  | { type: 'backdrop'; image: ImageBitmap | null }
   | { type: 'close' }
 
 export const COMPOSITION_FPS = 30
@@ -39,6 +41,7 @@ export interface Compositor {
   /** Autre caméra pour la bulle (null : plus de caméra). */
   setCamera(camera: MediaStreamTrack | null): void
   setImage(image: ImageBitmap | null): void
+  setBackdrop(image: ImageBitmap | null): void
   close(): void
 }
 
@@ -82,11 +85,13 @@ export const createCompositor: CompositorFactory = (screen, camera, layout) => {
       worker.postMessage(msg, frames ? [frames] : [])
     },
     setImage(image) {
-      if (closed) {
-        image?.close()
-        return
-      }
+      if (closed) return image?.close()
       const msg: CompositorMessage = { type: 'image', image }
+      worker.postMessage(msg, image ? [image] : [])
+    },
+    setBackdrop(image) {
+      if (closed) return image?.close()
+      const msg: CompositorMessage = { type: 'backdrop', image }
       worker.postMessage(msg, image ? [image] : [])
     },
     close() {

@@ -11,6 +11,7 @@ export interface Rect {
   height: number
 }
 
+import type { BackdropFill } from './backdrop'
 import type { BubbleBackground, BubbleFilter, BubbleShape } from './bubble'
 
 /** Rectangle en fractions de l'image (0–1). */
@@ -35,6 +36,21 @@ export interface CompositionLayout {
   crop: NormRect | null
   /** Bulle caméra à incruster ; null : pas de caméra dans l'image. */
   bubble: BubbleLayout | null
+  /**
+   * Fond 16:9 derrière la source (fenêtre ou zone) ; absent : la source remplit l'image.
+   * La bulle est alors placée par rapport à la source posée sur le fond.
+   */
+  frame?: FrameLayout | null
+}
+
+export interface FrameLayout {
+  fill: BackdropFill
+  /** Marge, en % de la hauteur de l'image. */
+  padding: number
+  /** Coins de la source, en pixels pour une image haute de 1080 px. */
+  radius: number
+  /** Hauteur maximale de l'image produite (qualité choisie). */
+  maxHeight: number
 }
 
 export const EMPTY_LAYOUT: CompositionLayout = { crop: null, bubble: null }

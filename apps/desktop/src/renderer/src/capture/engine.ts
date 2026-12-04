@@ -43,7 +43,7 @@ export interface CaptureBridge {
   failed(message: string): void
   /** La source a disparu (fenêtre fermée, écran débranché) : arrêt propre. */
   sourceEnded(): void
-  /** Image de fond de la bulle (fichier du profil), décodée ; null si illisible. */
+  /** Image de fond (bulle ou cadre, fichier du profil), décodée ; null si illisible. */
   loadImage?(file: string): Promise<ImageBitmap | null>
 }
 
@@ -70,6 +70,7 @@ export class CaptureEngine {
   /** Caméra de la bulle (composition) et image de fond transmise au compositeur. */
   private camera: MediaStream | null = null
   private imageFile: string | null = null
+  private backdropFile: string | null = null
   /** Définition de l'image capturée (débit vidéo). */
   private size = { width: 1920, height: 1080 }
 
@@ -124,7 +125,8 @@ export class CaptureEngine {
             },
           })
       this.sources.push(video)
-      const composed = needsComposition(setup)
+      // Un fond derrière la fenêtre ou la zone demande aussi une image composée.
+      const composed = needsComposition(setup) || !!this.layout.frame
       // Caméra indisponible : l'écran est tout de même enregistré, sans bulle.
       const camera =
         composed && setup.camera
@@ -166,7 +168,7 @@ export class CaptureEngine {
       })
       if (composed) {
         this.compositor = this.compose(captured, camera?.getVideoTracks()[0] ?? null, this.layout)
-        this.imageFile = null
+        this.imageFile = this.backdropFile = null
         void this.syncImage()
       }
       const tracks = [this.compositor?.track ?? captured, ...(audio?.getAudioTracks() ?? [])]
@@ -232,16 +234,29 @@ export class CaptureEngine {
     previous?.getTracks().forEach((t) => t.stop())
   }
 
-  /** Transmet au compositeur l'image de fond de la bulle quand elle change. */
-  private async syncImage() {
+  /** Transmet au compositeur les images de fond (bulle, cadre) quand elles changent. */
+  private syncImage() {
     const bg = this.layout.bubble?.background
-    const file = bg?.kind === 'image' ? bg.file : null
-    if (!this.compositor || file === this.imageFile) return
-    this.imageFile = file
+    const fill = this.layout.frame?.fill
+    return Promise.all([
+      this.syncFile('imageFile', bg?.kind === 'image' ? bg.file : null, (c, i) => c.setImage(i)),
+      this.syncFile('backdropFile', fill?.kind === 'image' ? fill.file : null, (c, i) =>
+        c.setBackdrop(i),
+      ),
+    ]).then(() => undefined)
+  }
+
+  private async syncFile(
+    key: 'imageFile' | 'backdropFile',
+    file: string | null,
+    apply: (compositor: Compositor, image: ImageBitmap | null) => void,
+  ) {
+    if (!this.compositor || file === this[key]) return
+    this[key] = file
     const compositor = this.compositor
     const image = file && this.bridge.loadImage ? await this.bridge.loadImage(file) : null
-    if (this.compositor !== compositor || this.imageFile !== file) return image?.close()
-    compositor.setImage(image)
+    if (this.compositor !== compositor || this[key] !== file) return image?.close()
+    apply(compositor, image)
   }
 
   /** Arrête tout sans rien transmettre (annulation, recommencer). */
@@ -261,7 +276,7 @@ export class CaptureEngine {
     this.compositor?.close()
     this.compositor = null
     this.camera = null
-    this.imageFile = null
+    this.imageFile = this.backdropFile = null
     for (const s of this.sources) s.getTracks().forEach((t) => t.stop())
     this.sources = []
     this.stream = null

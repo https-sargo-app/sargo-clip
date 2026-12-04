@@ -1,7 +1,7 @@
 import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/composition'
 import { BubbleFx } from './bubbleFx'
 import type { CompositorMessage } from './compositor'
-import { bubbleBox, drawComposition, outputSize } from './draw'
+import { bubbleBox, contentRect, drawComposition, outputSize } from './draw'
 import { createSegmenter } from './segmenter'
 
 /*
@@ -27,6 +27,19 @@ let closed = false
 const readers: ReadableStreamDefaultReader<VideoFrame>[] = []
 let cameraReader: ReadableStreamDefaultReader<VideoFrame> | null = null
 const fx = new BubbleFx(createSegmenter)
+let backdrop: ImageBitmap | null = null
+/**
+ * Avec un fond, la taille de l'image est fixée à la première image : une fenêtre
+ * redimensionnée se réajuste dans le cadre au lieu de changer la taille de la vidéo.
+ */
+let locked: { key: string; width: number; height: number } | null = null
+
+function sizeFor(frameW: number, frameH: number) {
+  if (!layout.frame) return outputSize(layout, frameW, frameH)
+  const key = JSON.stringify([layout.frame.padding, layout.frame.maxHeight, layout.crop])
+  if (locked?.key !== key) locked = { key, ...outputSize(layout, frameW, frameH) }
+  return locked
+}
 
 async function pump(
   stream: ReadableStream<VideoFrame>,
@@ -63,18 +76,19 @@ function pumpCamera(stream: ReadableStream<VideoFrame>) {
 
 function tick() {
   if (closed || writing || !screen || !writer) return
-  const { width, height } = outputSize(layout, screen.displayWidth, screen.displayHeight)
+  const { width, height } = sizeFor(screen.displayWidth, screen.displayHeight)
   if (!canvas || canvas.width !== width || canvas.height !== height) {
     canvas = new OffscreenCanvas(width, height)
     ctx = canvas.getContext('2d', { alpha: false })
   }
   if (!ctx) return
-  const box = bubbleBox(layout, width, height)
+  const area = contentRect(layout, width, height, screen.displayWidth, screen.displayHeight)
+  const box = bubbleBox(layout, area)
   const assets =
     box && camera && layout.bubble
       ? fx.assets(camera, layout.bubble, box.width, box.height, performance.now())
       : undefined
-  drawComposition(ctx, width, height, screen, camera, layout, assets)
+  drawComposition(ctx, width, height, screen, camera, layout, assets, backdrop)
   const frame = new VideoFrame(canvas, { timestamp: Math.round(performance.now() * 1000) })
   writing = true
   writer
@@ -94,6 +108,8 @@ function close() {
   camera?.close()
   screen = camera = null
   fx.close()
+  backdrop?.close()
+  backdrop = null
   void writer?.close().catch(() => undefined)
   writer = null
 }
@@ -126,6 +142,10 @@ scope.onmessage = (event: MessageEvent<CompositorMessage>) => {
       return
     case 'image':
       fx.setImage(msg.image)
+      return
+    case 'backdrop':
+      backdrop?.close()
+      backdrop = msg.image
       return
     case 'close':
       close()

@@ -8,7 +8,9 @@ import type { ImportResult } from './library'
 import type { TranscriptionStatus } from './transcript'
 import type { ShareFile, ShareInfo, ShareQuality, ShareResult } from './share'
 import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
+import type { BackdropFill } from './backdrop'
 import type { BubbleBackground } from './bubble'
+import type { SpeakerNotes } from './notes'
 import type {
   CaptureSource,
   LocalRecording,
@@ -73,8 +75,15 @@ export interface IpcInvokeContract {
   'recorder:setCamera': { args: [cameraId: string | null]; result: void }
   /** Réglages de la bulle : importer une image de fond (null : annulé). */
   'bubble:pickImage': { args: []; result: BubbleBackground | null }
-  /** Contenu d'une image de fond de la bulle (null : introuvable). */
+  /** Contenu d'une image de fond, de la bulle ou du cadre (null : introuvable). */
   'bubble:image': { args: [file: string]; result: ArrayBuffer | null }
+  /** Fond derrière la fenêtre ou la zone : importer une image (null : annulé). */
+  'backdrop:pickImage': { args: []; result: BackdropFill | null }
+  'notes:get': { args: []; result: SpeakerNotes }
+  'notes:set': { args: [notes: SpeakerNotes]; result: void }
+  /** Ouvre ou ferme la fenêtre des notes (sans argument : bascule) ; renvoie son état. */
+  'notes:toggle': { args: [open?: boolean]; result: boolean }
+  'notes:isOpen': { args: []; result: boolean }
   /** Écrans et fenêtres ; vignettes (320×180) seulement si demandées (plus lent). */
   'sources:list': { args: [thumbnails?: boolean]; result: CaptureSource[] }
   'permissions:get': { args: []; result: PermissionMap }
@@ -158,6 +167,8 @@ export interface IpcEventContract {
   /** Avancement du rendu d'un montage (null : terminé). */
   'montage:progress': [videoId: string, ratio: number | null]
   'settings:changed': [settings: AppSettings]
+  /** Fenêtre des notes ouverte ou fermée. */
+  'notes:visible': [open: boolean]
   'updates:status': [state: UpdateState]
 }
 
@@ -192,6 +203,14 @@ export interface SargoApi {
   bubble: {
     pickImage(): Promise<BubbleBackground | null>
     image(file: string): Promise<ArrayBuffer | null>
+  }
+  backdrop: { pickImage(): Promise<BackdropFill | null> }
+  notes: {
+    get(): Promise<SpeakerNotes>
+    set(notes: SpeakerNotes): Promise<void>
+    toggle(open?: boolean): Promise<boolean>
+    isOpen(): Promise<boolean>
+    onVisible(listener: (open: boolean) => void): Unsubscribe
   }
   sources: { list(thumbnails?: boolean): Promise<CaptureSource[]> }
   permissions: {

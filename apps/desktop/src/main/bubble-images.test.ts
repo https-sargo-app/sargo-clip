@@ -33,4 +33,16 @@ describe('images de fond de la bulle', () => {
     expect(await images.read('../notes.txt')).toBeNull()
     expect(await images.read('bulle-9.png')).toBeNull()
   })
+
+  it('fond derrière la source : sa propre image, gardée à côté de celle de la bulle', async () => {
+    let t = 1
+    const images = new BubbleImages(join(dir, 'fonds'), () => t++)
+    const a = join(dir, 'a.png')
+    await writeFile(a, 'aaa')
+    expect(await images.import(a)).toBe('bulle-1.png')
+    expect(await images.import(a, 'fond')).toBe('fond-2.png')
+    expect(await images.import(a, 'fond')).toBe('fond-3.png')
+    expect((await readdir(join(dir, 'fonds'))).sort()).toEqual(['bulle-1.png', 'fond-3.png'])
+    expect(Buffer.from((await images.read('fond-3.png'))!).toString()).toBe('aaa')
+  })
 })
