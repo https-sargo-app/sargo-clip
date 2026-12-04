@@ -27,6 +27,16 @@ export const ROUTES = {
   zoneFrame: '/enregistreur/cadre',
   /** Notes de l'orateur (protégées de la capture, comme la bulle). */
   notes: '/enregistreur/notes',
+  /** « Rogner la fin de l'enregistrement » (voile + dialogue, protégés de la capture). */
+  trim: '/enregistreur/rogner',
+  /** Calque de dessin : filmé avec l'écran (non protégé). */
+  draw: '/enregistreur/dessin',
+  /** Outils de dessin (protégés de la capture). */
+  drawTools: '/enregistreur/outils',
+  /** Choix des zones à flouter (écran en direct, voile transparent). */
+  blurPick: '/enregistreur/flou',
+  /** Contour des zones floutées pendant l'enregistrement (ne reçoit pas la souris). */
+  blurFrame: '/enregistreur/zones-floutees',
 } as const
 
 export type WindowKind = keyof typeof ROUTES

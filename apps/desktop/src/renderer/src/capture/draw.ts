@@ -1,4 +1,5 @@
 import { backdropFrame, fitContent, gradientOf, type BackdropFill } from '../../../shared/backdrop'
+import { ARROW_HEAD, STROKE_WIDTH, arrowHead, type DrawingLayout } from '../../../shared/drawing'
 import { clickRipple } from '../../../shared/system'
 import {
   coverCrop,
@@ -124,6 +125,29 @@ export function drawComposition(
   } else {
     ctx.drawImage(source, 0, 0, width, height)
   }
+  if (layout.blurs?.length) {
+    ctx.save()
+    if (frame) {
+      const radius = Math.min(frame.radius * (height / 1080), area.width / 2, area.height / 2)
+      ctx.beginPath()
+      ctx.roundRect(area.x, area.y, area.width, area.height, radius)
+      ctx.clip()
+    }
+    drawBlurs(ctx, source, screen.displayWidth, screen.displayHeight, c, area, layout.blurs)
+    ctx.restore()
+  }
+  if (layout.drawing?.strokes.length) {
+    ctx.save()
+    // Le dessin reste dans la source (zone recadrée, ou fenêtre posée sur le fond).
+    ctx.beginPath()
+    if (frame) {
+      const radius = Math.min(frame.radius * (height / 1080), area.width / 2, area.height / 2)
+      ctx.roundRect(area.x, area.y, area.width, area.height, radius)
+    } else ctx.roundRect(area.x, area.y, area.width, area.height, 0)
+    ctx.clip()
+    drawStrokes(ctx, screen.displayWidth, screen.displayHeight, c, area, layout.drawing)
+    ctx.restore()
+  }
   drawClicks(ctx, area, clicks)
   const bubble = layout.bubble
   const box = bubbleBox(layout, area)
@@ -148,6 +172,119 @@ export function drawComposition(
   ctx.fillRect(x, y, w, h)
   if (camera) drawBubbleContent(ctx, x, y, w, h, camera, bubble, assets)
   ctx.restore()
+}
+
+/** Voile des zones floutées (maquette : flou 10 px, gris rgba(229,229,229,0.75), rayon 12 px). */
+export const BLUR_TINT = 'rgba(229, 229, 229, 0.75)'
+
+/**
+ * Zones floutées : la partie de la source sous chaque zone est redessinée floue, puis voilée.
+ * `blurs` est en fractions de l'image capturée (`frameW`×`frameH`) ; `crop` est la partie de
+ * cette image dessinée dans `area`.
+ */
+export function drawBlurs(
+  ctx: Ctx,
+  source: CanvasImageSource,
+  frameW: number,
+  frameH: number,
+  crop: Rect,
+  area: Rect,
+  blurs: readonly Rect[],
+) {
+  if (crop.width <= 0 || crop.height <= 0) return
+  const sx = area.width / crop.width
+  const sy = area.height / crop.height
+  // Échelle de l'écran : les 10 px de la maquette sont des pixels d'un écran haut de 1080 px.
+  const u = area.height / 1080
+  const blur = Math.max(2, 10 * u)
+  for (const b of blurs) {
+    const src = toFramePx(b, frameW, frameH)
+    const x = area.x + (src.x - crop.x) * sx
+    const y = area.y + (src.y - crop.y) * sy
+    const w = src.width * sx
+    const h = src.height * sy
+    if (w <= 0 || h <= 0) continue
+    // Source un peu plus grande que la zone : le flou ne mélange pas les bords avec du vide.
+    const pad = blur * 2
+    const left = Math.max(crop.x, src.x - pad / sx)
+    const top = Math.max(crop.y, src.y - pad / sy)
+    const right = Math.min(crop.x + crop.width, src.x + src.width + pad / sx)
+    const bottom = Math.min(crop.y + crop.height, src.y + src.height + pad / sy)
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, h, Math.min(12 * u, w / 2, h / 2))
+    ctx.clip()
+    ctx.filter = `blur(${blur.toFixed(1)}px)`
+    ctx.drawImage(
+      source,
+      left,
+      top,
+      right - left,
+      bottom - top,
+      area.x + (left - crop.x) * sx,
+      area.y + (top - crop.y) * sy,
+      (right - left) * sx,
+      (bottom - top) * sy,
+    )
+    ctx.filter = 'none'
+    ctx.fillStyle = BLUR_TINT
+    ctx.fillRect(x, y, w, h)
+    ctx.restore()
+  }
+}
+
+/**
+ * Dessin à l'écran : les tracés (fractions de l'image capturée `frameW`×`frameH`) sont
+ * reportés dans `area` selon le recadrage `crop`, comme les zones floutées.
+ */
+export function drawStrokes(
+  ctx: Ctx,
+  frameW: number,
+  frameH: number,
+  crop: Rect,
+  area: Rect,
+  drawing: DrawingLayout,
+) {
+  if (crop.width <= 0 || crop.height <= 0) return
+  const sx = area.width / crop.width
+  const sy = area.height / crop.height
+  const at = (p: { x: number; y: number }) => ({
+    x: area.x + (p.x * frameW - crop.x) * sx,
+    y: area.y + (p.y * frameH - crop.y) * sy,
+  })
+  const width = Math.max(1, drawing.width * frameH * sy)
+  const head = (width * ARROW_HEAD) / STROKE_WIDTH
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = width
+  for (const stroke of drawing.strokes) {
+    const pts = stroke.points.map(at)
+    if (pts.length === 0) continue
+    // Trait blanc : liseré sombre pour rester visible sur fond clair (comme le calque).
+    const white = stroke.color === '#FFFFFF'
+    ctx.shadowColor = white ? 'rgba(10, 10, 10, 0.45)' : 'transparent'
+    ctx.shadowBlur = white ? 2 * (width / STROKE_WIDTH) : 0
+    ctx.strokeStyle = stroke.color
+    ctx.fillStyle = stroke.color
+    ctx.beginPath()
+    if (pts.length === 1) {
+      ctx.ellipse(pts[0]!.x, pts[0]!.y, width / 2, width / 2, 0, 0, Math.PI * 2)
+      ctx.fill()
+      continue
+    }
+    ctx.moveTo(pts[0]!.x, pts[0]!.y)
+    for (const p of pts.slice(1)) ctx.lineTo(p.x, p.y)
+    if (stroke.tool === 'arrow') {
+      const to = pts.at(-1)!
+      const [a, b] = arrowHead(pts[0]!, to, head)
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(to.x, to.y)
+      ctx.lineTo(b.x, b.y)
+    }
+    ctx.stroke()
+  }
+  ctx.shadowColor = 'transparent'
+  ctx.shadowBlur = 0
 }
 
 /** Ondes des clics récents, en fractions de la zone filmée (`area`). */

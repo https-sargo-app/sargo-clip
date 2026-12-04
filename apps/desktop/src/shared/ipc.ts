@@ -23,6 +23,17 @@ import type {
 import type { Shortcut } from './shortcuts'
 import type { AppSettings, UpdateState } from './settings'
 import type { ZoneRect } from './capture'
+import type { BlurZone } from './blur'
+import type { DrawState, Stroke } from './drawing'
+
+/** Aperçu du dialogue « Rogner » : image en cours et niveaux du son de la prise. */
+export interface TrimPreview {
+  /** Image JPEG (data URL) ; null si indisponible. */
+  frame: string | null
+  /** Niveaux (0–1), un par `binMs` de temps enregistré. */
+  levels: number[]
+  binMs: number
+}
 
 export interface AppInfo {
   name: string
@@ -58,6 +69,8 @@ export type CaptureCommand =
       systemAudio?: boolean
       /** Surligner les clics : l'image est alors composée. */
       clicks?: boolean
+      /** Dessin à l'écran possible : l'image est composée pour y ajouter les tracés. */
+      drawing?: boolean
     }
   | { type: 'layout'; layout: CompositionLayout }
   /** Clic de souris, en fractions de la zone filmée. */
@@ -65,6 +78,8 @@ export type CaptureCommand =
   /** Autre caméra pour la bulle, en cours d'enregistrement. */
   | { type: 'camera'; cameraId: string | null }
   | { type: 'start' }
+  /** Aperçu du dialogue « Rogner » (réponse : `capture:preview`). */
+  | { type: 'preview' }
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'stop' }
@@ -83,6 +98,19 @@ export interface IpcInvokeContract {
   /** Autre caméra pour la bulle (aussi pendant l'enregistrement). */
   'recorder:setCamera': { args: [cameraId: string | null]; result: void }
   /** Réglages de la bulle : importer une image de fond (null : annulé). */
+  'trim:open': { args: []; result: void }
+  'trim:close': { args: []; result: void }
+  'trim:apply': { args: [ms: number]; result: void }
+  'trim:undo': { args: []; result: void }
+  'trim:preview': { args: []; result: TrimPreview }
+  'draw:toggle': { args: [on?: boolean]; result: boolean }
+  'draw:get': { args: []; result: DrawState }
+  'draw:set': { args: [patch: Partial<Pick<DrawState, 'tool' | 'color'>>]; result: void }
+  'draw:strokes': { args: [strokes: Stroke[]]; result: void }
+  'blur:get': { args: []; result: BlurZone[] }
+  'blur:pick': { args: []; result: void }
+  'blur:select': { args: [rects: ZoneRect[] | null]; result: void }
+  'blur:clear': { args: []; result: void }
   'bubble:pickImage': { args: []; result: BubbleBackground | null }
   /** Contenu d'une image de fond, de la bulle ou du cadre (null : introuvable). */
   'bubble:image': { args: [file: string]; result: ArrayBuffer | null }
@@ -160,6 +188,7 @@ export interface IpcSendContract {
   'capture:chunk': [data: ArrayBuffer]
   'capture:stopped': []
   'capture:failed': [message: string]
+  'capture:preview': [frame: ArrayBuffer | null, levels: number[], binMs: number]
 }
 
 /** Événements de `main` vers les fenêtres (`webContents.send`). */
@@ -178,6 +207,8 @@ export interface IpcEventContract {
   'settings:changed': [settings: AppSettings]
   /** Fenêtre des notes ouverte ou fermée. */
   'notes:visible': [open: boolean]
+  'draw:state': [state: DrawState]
+  'blur:changed': [zones: BlurZone[]]
   'updates:status': [state: UpdateState]
 }
 
@@ -209,6 +240,31 @@ export interface SargoApi {
     command(command: RecorderCommand): Promise<void>
     setBubbleHidden(hidden: boolean): Promise<void>
     setCamera(cameraId: string | null): Promise<void>
+  }
+  /** « Revenir en arrière et rogner » (écran 2). */
+  trim: {
+    open(): Promise<void>
+    close(): Promise<void>
+    apply(ms: number): Promise<void>
+    undo(): Promise<void>
+    preview(): Promise<TrimPreview>
+  }
+  /** « Dessiner à l'écran » (écran 2). */
+  draw: {
+    toggle(on?: boolean): Promise<boolean>
+    get(): Promise<DrawState>
+    set(patch: Partial<Pick<DrawState, 'tool' | 'color'>>): Promise<void>
+    /** Tracés du calque (pixels de la fenêtre), transmis au compositeur. */
+    strokes(strokes: Stroke[]): Promise<void>
+    onState(listener: (state: DrawState) => void): Unsubscribe
+  }
+  /** Zones floutées (écran 2, « Flou »). */
+  blur: {
+    get(): Promise<BlurZone[]>
+    pick(): Promise<void>
+    select(rects: ZoneRect[] | null): Promise<void>
+    clear(): Promise<void>
+    onChange(listener: (zones: BlurZone[]) => void): Unsubscribe
   }
   bubble: {
     pickImage(): Promise<BubbleBackground | null>
@@ -301,5 +357,6 @@ export interface SargoApi {
     chunk(data: ArrayBuffer): void
     stopped(): void
     failed(message: string): void
+    preview(frame: ArrayBuffer | null, levels: number[], binMs: number): void
   }
 }

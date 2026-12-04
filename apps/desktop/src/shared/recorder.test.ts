@@ -9,6 +9,7 @@ import {
   needsComposition,
   needsScreen,
   parseRecordingSetup,
+  recordedMs,
   recorderReducer,
   type RecorderAction,
   type RecorderState,
@@ -83,6 +84,33 @@ describe('recorderReducer', () => {
     const stopped = recorderReducer(s, { type: 'stop', now: 6500 })
     expect(stopped.phase).toBe('finishing')
     expect(stopped.timing).toEqual({ accumulatedMs: 5000, resumedAt: null })
+  })
+
+  it('rogner la fin en pause, puis rétablir', () => {
+    const paused = run(
+      [
+        { type: 'captureReady', now: 0 },
+        { type: 'skipCountdown', now: 0 },
+        { type: 'pause', now: 10_000 },
+      ],
+      started,
+    )
+    // Pas de rognage pendant l'enregistrement (le dialogue met en pause).
+    expect(
+      recorderReducer(run([{ type: 'resume', now: 0 }], paused), { type: 'trim', ms: 1 }).trims,
+    ).toEqual([])
+    const trimmed = recorderReducer(paused, { type: 'trim', ms: 3000 })
+    expect(trimmed.trims).toEqual([{ atMs: 10_000, ms: 3000 }])
+    expect(recordedMs(trimmed, 99_999)).toBe(7000)
+    // Pas plus que ce qui reste.
+    const all = recorderReducer(trimmed, { type: 'trim', ms: 60_000 })
+    expect(recordedMs(all, 0)).toBe(0)
+    expect(recorderReducer(all, { type: 'trim', ms: 1000 })).toBe(all)
+    // Reprise : 2 s de plus ; « Rétablir » rend les 7 s rognées en dernier.
+    const resumed = run([{ type: 'resume', now: 20_000 }], all)
+    expect(recordedMs(resumed, 22_000)).toBe(2000)
+    expect(recordedMs(recorderReducer(resumed, { type: 'untrim' }), 22_000)).toBe(9000)
+    expect(recorderReducer(started, { type: 'untrim' })).toBe(started)
   })
 
   it('arrêt → conversion → prête, avancement croissant', () => {

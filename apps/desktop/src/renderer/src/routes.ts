@@ -14,6 +14,12 @@ export const routes = {
   enregistreurCadre: '/enregistreur/cadre',
   /** Notes de l'orateur (fenêtre flottante). */
   enregistreurNotes: '/enregistreur/notes',
+  /** Rogner la fin, dessiner à l'écran, zones floutées. */
+  enregistreurRogner: '/enregistreur/rogner',
+  enregistreurDessin: '/enregistreur/dessin',
+  enregistreurOutils: '/enregistreur/outils',
+  enregistreurFlou: '/enregistreur/flou',
+  enregistreurZonesFloutees: '/enregistreur/zones-floutees',
   /** Écran 18. */
   lanceur: '/lanceur',
   video: (id: string) => `/video/${encodeURIComponent(id)}`,

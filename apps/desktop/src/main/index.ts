@@ -26,6 +26,7 @@ import { release, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type {
   CaptureCommand,
+  TrimPreview,
   IpcChannel,
   IpcInvokeContract,
   IpcSendChannel,
@@ -43,7 +44,7 @@ import {
   type RecordingZone,
 } from '../shared/recorder'
 import { captureShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
-import { captureTitle, cropRect } from '../shared/capture'
+import { captureTitle, cropRect, isZoneRect } from '../shared/capture'
 import {
   clampNorm,
   EMPTY_LAYOUT,
@@ -72,6 +73,7 @@ import {
   centered,
   controlsBounds,
   defaultBarAnchor,
+  drawToolsBounds,
   notesBounds,
   SHADOW_PAD,
   type BarAnchor,
@@ -101,6 +103,15 @@ import { ClickTracker, type HookLike } from './click-tracker'
 import { DesktopIcons, runCommand } from './desktop-icons'
 import { normalizePoint } from '../shared/composition'
 import { systemCapabilities } from '../shared/system'
+import { blurRects, zonesFromWindow, type BlurZone } from '../shared/blur'
+import {
+  DEFAULT_DRAW,
+  parseDrawPatch,
+  type DrawState,
+  normalizeStrokes,
+  parseStrokes,
+  type DrawingLayout,
+} from '../shared/drawing'
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
 import { showWhenReady, WindowManager } from './windows'
@@ -548,15 +559,26 @@ function main() {
       (setup?.mode === 'window' || setup?.mode === 'zone') && backdrop.fill.kind !== 'none'
         ? { ...backdrop, maxHeight: qualityMaxHeight(quality) }
         : null
+    // Zones floutées : écran entier ou zone (une fenêtre bouge, ses pixels aussi).
+    const blurList =
+      setup?.mode === 'screen' || setup?.mode === 'zone'
+        ? blurRects(blurZones, display.id, display.bounds)
+        : []
+    const blurs = {
+      ...(blurList.length ? { blurs: blurList } : {}),
+      // Dessin à l'écran : ajouté par le compositeur (le calque, lui, n'est pas filmé).
+      ...(drawing && (setup?.mode === 'screen' || setup?.mode === 'zone') ? { drawing } : {}),
+    }
     const bubble = bubbleRect()
     const { bubbleHidden } = controller.getState()
-    if (!bubble || !setup?.camera || bubbleHidden) return { ...EMPTY_LAYOUT, crop, frame }
+    if (!bubble || !setup?.camera || bubbleHidden) return { ...EMPTY_LAYOUT, crop, frame, ...blurs }
     const face = bubbleFaceRect() ?? bubbleFace(bubble, faceSize(bubbleLook.shape, bubbleLook.size))
     const rect = normalizeRect(face, area)
-    if (!rect) return { ...EMPTY_LAYOUT, crop, frame }
+    if (!rect) return { ...EMPTY_LAYOUT, crop, frame, ...blurs }
     return {
       crop,
       frame,
+      ...blurs,
       bubble: {
         rect,
         mirror: mirrorCamera,
@@ -624,6 +646,115 @@ function main() {
     win.setIgnoreMouseEvents(true)
     win.setFocusable(false)
     showWhenReady(win, { focus: false })
+  }
+
+  // ——— Zones floutées ———
+  let blurZones: BlurZone[] = []
+  let blurPick: Display | null = null
+
+  function pickBlur() {
+    const launcher = windows.get('launcher')
+    const display = launcher
+      ? screen.getDisplayMatching(launcher.getBounds())
+      : screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+    blurPick = display
+    launcher?.hide()
+    windows.close('blurPick')
+    const win = windows.createFloating('blurPick', display.bounds)
+    showWhenReady(win)
+  }
+
+  function endBlurPick(rects: { x: number; y: number; width: number; height: number }[] | null) {
+    const display = blurPick
+    blurPick = null
+    windows.close('blurPick')
+    if (display && rects) {
+      // Les zones des autres écrans sont gardées.
+      blurZones = [
+        ...blurZones.filter((z) => z.displayId !== display.id),
+        ...zonesFromWindow(rects, display.id, display.bounds),
+      ]
+      windows.broadcast('blur:changed', blurZones)
+    }
+    showLauncher()
+  }
+
+  /** Contour des zones floutées de l'écran enregistré (écran ou zone), pendant la prise. */
+  function showBlurFrame() {
+    const setup = controller.getState().setup
+    if (setup?.mode !== 'screen' && setup?.mode !== 'zone') return
+    const display = displayById(controller.targetDisplayId)
+    if (!blurZones.some((z) => z.displayId === display.id) || windows.get('blurFrame')) return
+    const win = windows.createFloating('blurFrame', display.bounds)
+    win.setIgnoreMouseEvents(true)
+    win.setFocusable(false)
+    showWhenReady(win, { focus: false })
+  }
+
+  // ——— Dessiner à l'écran ———
+  let drawState: DrawState = DEFAULT_DRAW
+  /** Tracés du calque, en fractions de l'écran enregistré. */
+  let drawing: DrawingLayout | null = null
+
+  function setDrawState(next: DrawState) {
+    drawState = next
+    windows.broadcast('draw:state', drawState)
+  }
+
+  /** Calque de dessin (filmé) et outils (protégés), en modes Écran et Zone. */
+  function toggleDraw(open?: boolean): boolean {
+    const state = controller.getState()
+    const mode = state.setup?.mode
+    const allowed = isRecordingPhase(state.phase) && (mode === 'screen' || mode === 'zone')
+    const on = allowed && (open ?? !drawState.on)
+    if (!on) {
+      windows.close('drawTools', 'draw')
+      if (drawing) {
+        drawing = null
+        scheduleLayout()
+      }
+      if (drawState.on) setDrawState({ ...drawState, on: false })
+      return false
+    }
+    if (drawState.on && windows.get('draw')) return true
+    const display = displayById(controller.targetDisplayId)
+    // Calque protégé de la capture comme les autres outils : ses tracés sont transmis au
+    // compositeur, qui les dessine dans la vidéo.
+    const layer = windows.createFloating('draw', display.bounds)
+    showWhenReady(layer)
+    const tools = windows.createFloating(
+      'drawTools',
+      drawToolsBounds(display.workArea, 360 + SHADOW_PAD * 2, 48 + SHADOW_PAD * 2),
+    )
+    const raise = () => {
+      for (const kind of ['bubble', 'controls', 'notes', 'drawTools'] as const)
+        windows.get(kind)?.moveTop()
+    }
+    layer.once('show', raise)
+    tools.once('show', raise)
+    showWhenReady(tools, { focus: false })
+    setDrawState({ ...drawState, on: true })
+    return true
+  }
+
+  // ——— Rogner la fin ———
+  let previewWaiter: ((preview: TrimPreview) => void) | null = null
+
+  function trimPreview(): Promise<TrimPreview> {
+    const empty: TrimPreview = { frame: null, levels: [], binMs: 100 }
+    if (!windows.get('capture') || !isRecordingPhase(controller.getState().phase))
+      return Promise.resolve(empty)
+    previewWaiter?.(empty)
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => done(empty), 3000)
+      const done = (p: TrimPreview) => {
+        clearTimeout(timer)
+        if (previewWaiter === done) previewWaiter = null
+        resolve(p)
+      }
+      previewWaiter = done
+      sendToCapture({ type: 'preview' })
+    })
   }
 
   function sendLayout() {
@@ -782,6 +913,8 @@ function main() {
           s.highlightClicks &&
           capabilities.clicks &&
           (setup.mode === 'screen' || setup.mode === 'zone'),
+        // Dessin à l'écran : les tracés sont ajoutés par le compositeur.
+        drawing: setup.mode === 'screen' || setup.mode === 'zone',
       }
     },
     capture: sendToCapture,
@@ -792,6 +925,7 @@ function main() {
         const display = displayById(displayId)
         showWhenReady(windows.createFloating('countdown', display.bounds))
         showZoneFrame()
+        showBlurFrame()
       },
       hideCountdown: () => windows.close('countdown'),
       showBubble(displayId) {
@@ -807,6 +941,7 @@ function main() {
       bubbleChanged: () => sendLayout(),
       showControls() {
         if (!windows.get('zoneFrame')) showZoneFrame()
+        showBlurFrame()
         const display = displayById(controller.targetDisplayId)
         const win = windows.createFloating(
           'controls',
@@ -814,8 +949,14 @@ function main() {
         )
         showWhenReady(win, { focus: false })
       },
+      showTrim() {
+        const display = displayById(controller.targetDisplayId)
+        showWhenReady(windows.createFloating('trim', display.bounds))
+      },
+      hideTrim: () => windows.close('trim'),
       hideRecordingUi() {
-        windows.close('countdown', 'controls', 'bubble', 'zoneFrame')
+        toggleDraw(false)
+        windows.close('countdown', 'controls', 'bubble', 'zoneFrame', 'blurFrame', 'trim')
         sendLayout()
       },
       showReady() {
@@ -849,8 +990,8 @@ function main() {
         fileName: `${base}.mp4`,
       }
     },
-    transcode: (input, output, durationMs, onProgress) =>
-      transcode({ input, output, durationMs, onProgress }),
+    transcode: (input, output, durationMs, onProgress, keep) =>
+      transcode({ input, output, durationMs, onProgress, keep }),
     removeFile: (path) => rm(path, { force: true }),
     async saveRecording(rec) {
       await library.addRecording(rec)
@@ -914,6 +1055,43 @@ function main() {
       await setupStore.set(next)
       windows.broadcast('setup:changed', next)
     }
+  })
+  handle('trim:open', () => controller.openTrim())
+  handle('trim:close', () => controller.closeTrim())
+  handle('trim:apply', (event, ms) => {
+    if (windows.kindOf(event.sender) !== 'trim' || typeof ms !== 'number') return
+    controller.trim(ms)
+  })
+  handle('trim:undo', (event) => {
+    if (windows.kindOf(event.sender) !== 'trim') return
+    controller.untrim()
+  })
+  handle('trim:preview', () => trimPreview())
+  handle('draw:toggle', (_e, open) => toggleDraw(typeof open === 'boolean' ? open : undefined))
+  handle('draw:get', () => drawState)
+  handle('draw:set', (_e, patch) => {
+    const valid = parseDrawPatch(patch)
+    if (Object.keys(valid).length) setDrawState({ ...drawState, ...valid })
+  })
+  handle('draw:strokes', (event, strokes) => {
+    const layer = windows.get('draw')
+    if (!layer || windows.kindOf(event.sender) !== 'draw') return
+    const { width, height } = layer.getContentBounds()
+    drawing = normalizeStrokes(parseStrokes(strokes), width, height)
+    scheduleLayout()
+  })
+  handle('blur:get', () => blurZones)
+  handle('blur:pick', (event) => {
+    if (windows.kindOf(event.sender) !== 'launcher') return
+    pickBlur()
+  })
+  handle('blur:select', (event, rects) => {
+    if (windows.kindOf(event.sender) !== 'blurPick') return
+    endBlurPick(Array.isArray(rects) ? rects.filter(isZoneRect) : null)
+  })
+  handle('blur:clear', () => {
+    blurZones = []
+    windows.broadcast('blur:changed', blurZones)
   })
   handle('bubble:pickImage', async (event) => {
     if (windows.kindOf(event.sender) !== 'bubble') return null
@@ -1267,6 +1445,9 @@ function main() {
       const display = displayById(controller.targetDisplayId)
       const content = Math.ceil(size.width) - SHADOW_PAD * 2
       win.setBounds(controlsBounds(display.workArea, content, bubbleFaceRect()))
+    } else if (kind === 'drawTools' && size.width) {
+      const display = displayById(controller.targetDisplayId)
+      win.setBounds(drawToolsBounds(display.workArea, Math.ceil(size.width), height))
     } else if (kind === 'ready') {
       const display = displayById(controller.targetDisplayId)
       win.setBounds(centered(display.workArea, win.getBounds().width, height))
@@ -1303,6 +1484,17 @@ function main() {
   onCapture('capture:chunk', (data) => controller.onChunk(data))
   onCapture('capture:stopped', () => void controller.onCaptureStopped())
   onCapture('capture:failed', (message) => controller.onCaptureFailed(message))
+  onCapture('capture:preview', (frame, levels, binMs) => {
+    const frameUrl =
+      frame instanceof ArrayBuffer || ArrayBuffer.isView(frame)
+        ? `data:image/jpeg;base64,${Buffer.from(frame as ArrayBuffer).toString('base64')}`
+        : null
+    previewWaiter?.({
+      frame: frameUrl,
+      levels: Array.isArray(levels) ? levels.filter((n) => typeof n === 'number') : [],
+      binMs: typeof binMs === 'number' && binMs > 0 ? binMs : 100,
+    })
+  })
 
   // ——— Barre des menus / zone de notification ———
   function trayImage(recording: boolean) {

@@ -30,6 +30,9 @@ import { Ready } from './screens/enregistreur/Ready'
 import { Lanceur } from './screens/lanceur/Lanceur'
 import { Notes } from './screens/enregistreur/Notes'
 import { RecordZone, ZoneFrame } from './screens/enregistreur/RecordZone'
+import { Trim } from './screens/enregistreur/Trim'
+import { DrawLayer, DrawTools } from './screens/enregistreur/Draw'
+import { BlurFrame, BlurPick } from './screens/enregistreur/Blur'
 
 /** Fenêtres sans cadre : fond transparent (seul leur contenu est visible). */
 const TRANSPARENT_ROUTES = new Set<string>([
@@ -99,6 +102,11 @@ const router = createHashRouter([
       { path: routes.enregistreurZone, element: <RecordZone /> },
       { path: routes.enregistreurCadre, element: <ZoneFrame /> },
       { path: routes.enregistreurNotes, element: <Notes /> },
+      { path: routes.enregistreurRogner, element: <Trim /> },
+      { path: routes.enregistreurDessin, element: <DrawLayer /> },
+      { path: routes.enregistreurOutils, element: <DrawTools /> },
+      { path: routes.enregistreurFlou, element: <BlurPick /> },
+      { path: routes.enregistreurZonesFloutees, element: <BlurFrame /> },
       { path: '*', element: <Navigate to={routes.bibliotheque} replace /> },
     ],
   },

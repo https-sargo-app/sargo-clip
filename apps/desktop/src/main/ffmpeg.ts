@@ -13,7 +13,15 @@ export function ffmpegBinary(): string {
  * - `aresample=async=1` : comble les micro-trous audio pour garder la synchronisation ;
  * - `+faststart` : lecture possible avant la fin du téléchargement (partage, étape 3).
  */
-export function transcodeArgs(input: string, output: string): string[] {
+export function transcodeArgs(
+  input: string,
+  output: string,
+  /** Passages gardés, en secondes (fin de prise rognée) ; absent : tout est gardé. */
+  keep?: readonly [number, number][] | null,
+): string[] {
+  const expr = keep ? keepExpr(keep) : null
+  const scale = 'scale=trunc(iw/2)*2:trunc(ih/2)*2'
+  const audio = 'aresample=async=1:first_pts=0'
   return [
     '-hide_banner',
     '-nostdin',
@@ -34,7 +42,7 @@ export function transcodeArgs(input: string, output: string): string[] {
     'yuv420p',
     // Dimensions paires, exigées par H.264 (une fenêtre peut faire 1013 px de large).
     '-vf',
-    'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+    expr ? `setpts=PTS-STARTPTS,fps=30,select='${expr}',setpts=N/30/TB,${scale}` : scale,
     '-fps_mode',
     'cfr',
     '-r',
@@ -44,7 +52,7 @@ export function transcodeArgs(input: string, output: string): string[] {
     '-b:a',
     '160k',
     '-af',
-    'aresample=async=1:first_pts=0',
+    expr ? `${audio},aselect='${expr}',asetpts=N/SR/TB` : audio,
     '-movflags',
     '+faststart',
     '-progress',
@@ -52,6 +60,12 @@ export function transcodeArgs(input: string, output: string): string[] {
     '-nostats',
     output,
   ]
+}
+
+/** Expression ffmpeg vraie pendant les passages gardés (`select`, `aselect`). */
+export function keepExpr(keep: readonly [number, number][]): string {
+  if (keep.length === 0) return '0'
+  return keep.map(([a, b]) => `gte(t,${a.toFixed(3)})*lt(t,${b.toFixed(3)})`).join('+')
 }
 
 /** Lit `out_time_us=…` (ou `out_time_ms`, exprimé lui aussi en µs) dans la sortie `-progress`. */
@@ -65,6 +79,8 @@ export interface TranscodeOptions {
   output: string
   /** Durée attendue, pour calculer l'avancement. */
   durationMs: number
+  /** Passages gardés (secondes) ; absent : toute la prise. */
+  keep?: readonly [number, number][] | null
   onProgress?: (ratio: number) => void
   binary?: string
 }
@@ -73,11 +89,12 @@ export function transcode({
   input,
   output,
   durationMs,
+  keep,
   onProgress,
   binary = ffmpegBinary(),
 }: TranscodeOptions): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(binary, transcodeArgs(input, output), { windowsHide: true })
+    const child = spawn(binary, transcodeArgs(input, output, keep), { windowsHide: true })
     let stderr = ''
     let pending = ''
     child.stdout.setEncoding('utf8')

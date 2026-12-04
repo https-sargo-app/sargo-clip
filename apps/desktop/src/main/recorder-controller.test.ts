@@ -52,6 +52,8 @@ function setup() {
       showBubble: () => log.push('bubble'),
       bubbleChanged: () => log.push('bubbleChanged'),
       showControls: () => log.push('controls'),
+      showTrim: () => log.push('trim'),
+      hideTrim: () => log.push('hideTrim'),
       hideRecordingUi: () => log.push('hideRecordingUi'),
       showReady: () => log.push('ready'),
       hideReady: () => log.push('hideReady'),
@@ -109,11 +111,16 @@ describe('RecorderController', () => {
     const seen: string[] = []
     t.fx.options = async (s) => {
       seen.push(s.mode)
-      return { countdown: true, maxHeight: 1080, systemAudio: true, clicks: true }
+      return { countdown: true, maxHeight: 1080, systemAudio: true, clicks: true, drawing: true }
     }
     await t.ctl.start({ ...DEFAULT_SETUP, mode: 'zone' })
     expect(seen).toEqual(['zone'])
-    expect(t.captures[0]).toMatchObject({ type: 'prepare', systemAudio: true, clicks: true })
+    expect(t.captures[0]).toMatchObject({
+      type: 'prepare',
+      systemAudio: true,
+      clicks: true,
+      drawing: true,
+    })
   })
 
   it('parcours complet : compte à rebours, capture, arrêt, conversion', async () => {
@@ -145,13 +152,71 @@ describe('RecorderController', () => {
     await done
     expect(t.sinks[0]!.chunks).toEqual([1, 2, 3, 4, 5])
     expect(t.sinks[0]!.closed).toBe(true)
-    expect(t.transcode).toHaveBeenCalledWith('/tmp/x.webm', '/v/a.mp4', 2000, expect.any(Function))
+    expect(t.transcode).toHaveBeenCalledWith(
+      '/tmp/x.webm',
+      '/v/a.mp4',
+      2000,
+      expect.any(Function),
+      null,
+    )
     expect(t.fx.removeFile).toHaveBeenCalledWith('/tmp/x.webm')
     expect(t.ctl.getState()).toMatchObject({
       phase: 'done',
       result: { id: 'id-1', fileName: 'a.mp4', durationMs: 2000 },
     })
     expect(t.states.map((s) => s.phase)).toContain('processing')
+  })
+
+  it('rogner : pause pendant le dialogue, reprise à la fermeture, fin retirée à la conversion', async () => {
+    const t = setup()
+    t.fx.options = async () => ({ countdown: false, maxHeight: 1080 })
+    await t.ctl.start(DEFAULT_SETUP)
+    t.ctl.onCaptureReady()
+    await t.advance(10_000)
+    t.ctl.openTrim()
+    expect(t.ctl.getState().phase).toBe('paused')
+    expect(t.captures.at(-1)).toEqual({ type: 'pause' })
+    expect(t.log.at(-1)).toBe('trim')
+    t.ctl.trim(4000)
+    t.ctl.trim(2000)
+    t.ctl.untrim()
+    expect(t.ctl.getState().trims).toEqual([{ atMs: 10_000, ms: 4000 }])
+    t.ctl.closeTrim()
+    expect(t.log.at(-1)).toBe('hideTrim')
+    expect(t.ctl.getState().phase).toBe('recording')
+    await t.advance(1000)
+    await t.ctl.command('stop')
+    const done = t.ctl.onCaptureStopped()
+    await vi.runAllTimersAsync()
+    await done
+    // 11 s enregistrées, 6–10 s retirées.
+    expect(t.transcode).toHaveBeenCalledWith(
+      '/tmp/x.webm',
+      '/v/a.mp4',
+      7000,
+      expect.any(Function),
+      [
+        [0, 6],
+        [10, 11],
+      ],
+    )
+    expect(t.ctl.getState().result?.durationMs).toBe(7000)
+  })
+
+  it('rogner en pause : la pause continue à la fermeture ; arrêt : le dialogue se ferme', async () => {
+    const t = setup()
+    t.fx.options = async () => ({ countdown: false, maxHeight: 1080 })
+    await t.ctl.start(DEFAULT_SETUP)
+    t.ctl.onCaptureReady()
+    await t.ctl.command('pause')
+    t.ctl.openTrim()
+    t.ctl.closeTrim()
+    expect(t.ctl.getState().phase).toBe('paused')
+    t.ctl.openTrim()
+    await t.ctl.command('stop')
+    expect(t.log).toContain('hideTrim')
+    t.ctl.openTrim()
+    expect(t.log.filter((l) => l === 'trim')).toHaveLength(2)
   })
 
   it('« Annuler et supprimer » jette la prise et rouvre le lanceur', async () => {

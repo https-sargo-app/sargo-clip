@@ -184,3 +184,79 @@ describe('clics surlignés', () => {
     expect(calls.filter((c) => c.startsWith('ellipse'))).toHaveLength(1)
   })
 })
+
+describe('zones floutées', () => {
+  it('écran entier : la zone est redessinée floue puis voilée', () => {
+    const { ctx, calls } = fakeCtx()
+    drawComposition(ctx as never, 1920, 1080, screen, null, {
+      crop: null,
+      bubble: null,
+      blurs: [{ x: 0.5, y: 0.5, width: 0.25, height: 0.25 }],
+    })
+    expect(calls[0]).toBe('draw screen 0,0,1920,1080')
+    // Zone 480 × 270 en (960, 540), rayon 12 px ; source agrandie de 20 px (flou 10 px).
+    expect(calls).toContain('roundRect 960,540,480,270,12')
+    expect(calls).toContain('draw screen 940,520,520,310,940,520,520,310 [blur(10.0px)]')
+    expect(calls).toContain('fillRect rgba(229, 229, 229, 0.75)')
+  })
+
+  it('mode zone : la zone floutée suit le recadrage', () => {
+    const { ctx, calls } = fakeCtx()
+    const crop = { x: 0.25, y: 0.5, width: 0.5, height: 0.25 }
+    drawComposition(ctx as never, 960, 270, screen, null, {
+      crop,
+      bubble: null,
+      // Moitié gauche de la zone, débordant à gauche de celle-ci.
+      blurs: [{ x: 0.2, y: 0.5, width: 0.3, height: 0.25 }],
+    })
+    // Source 384..960 × 540..810 → à partir de -96 dans l'image (rognée par celle-ci).
+    expect(calls).toContain('roundRect -96,0,576,270,3')
+    expect(calls.find((c) => c.includes('[blur('))).toBe(
+      'draw screen 480,540,485,270,0,0,485,270 [blur(2.5px)]',
+    )
+  })
+})
+
+describe('dessin à l’écran', () => {
+  const drawing = {
+    width: 4 / 1080,
+    strokes: [
+      {
+        tool: 'pen' as const,
+        color: '#DC2626',
+        points: [
+          { x: 0.5, y: 0.5 },
+          { x: 0.75, y: 0.5 },
+        ],
+      },
+    ],
+  }
+
+  it('écran entier : le tracé est reporté en pixels de l’image', () => {
+    const { ctx, calls } = fakeCtx()
+    drawComposition(ctx as never, 1920, 1080, screen, null, { crop: null, bubble: null, drawing })
+    expect(calls).toContain('moveTo 960,540')
+    expect(calls).toContain('lineTo 1440,540')
+    expect(calls).toContain('stroke #DC2626 4')
+  })
+
+  it('mode zone : le tracé suit le recadrage, épaisseur à l’échelle', () => {
+    const { ctx, calls } = fakeCtx()
+    const crop = { x: 0.25, y: 0.5, width: 0.5, height: 0.25 }
+    drawComposition(ctx as never, 480, 135, screen, null, { crop, bubble: null, drawing })
+    // Zone de 960 × 270 px réduite de moitié : (960, 540) → (240, 0).
+    expect(calls).toContain('moveTo 240,0')
+    expect(calls).toContain('lineTo 480,0')
+    expect(calls).toContain('stroke #DC2626 2')
+  })
+
+  it('flèche : pointe ajoutée au bout du tracé', () => {
+    const { ctx, calls } = fakeCtx()
+    drawComposition(ctx as never, 1920, 1080, screen, null, {
+      crop: null,
+      bubble: null,
+      drawing: { ...drawing, strokes: [{ ...drawing.strokes[0]!, tool: 'arrow' }] },
+    })
+    expect(calls.filter((c) => c === 'lineTo 1440,540')).toHaveLength(2)
+  })
+})

@@ -4,6 +4,8 @@
  * définition choisie et du facteur d'échelle de l'écran.
  */
 
+import type { DrawingLayout } from './drawing'
+
 export interface Rect {
   x: number
   y: number
@@ -41,6 +43,16 @@ export interface CompositionLayout {
    * La bulle est alors placée par rapport à la source posée sur le fond.
    */
   frame?: FrameLayout | null
+  /**
+   * Zones floutées (modes écran et zone), en fractions de l'image capturée entière (avant
+   * recadrage) : elles restent sur les mêmes pixels de l'écran.
+   */
+  blurs?: NormRect[]
+  /**
+   * Dessin à l'écran (modes écran et zone), en fractions de l'image capturée entière,
+   * comme les zones floutées.
+   */
+  drawing?: DrawingLayout
 }
 
 export interface FrameLayout {

@@ -445,3 +445,69 @@ describe('format et débit', () => {
     expect(videoBitrate(5120, 2880)).toBe(16_000_000)
   })
 })
+
+describe('aperçu et zones floutées', () => {
+  it('« Rogner » : image en cours et niveaux relevés pendant l’enregistrement seulement', async () => {
+    vi.useFakeTimers()
+    const previews: [ArrayBuffer | null, number[], number][] = []
+    const { b } = bridge()
+    b.preview = (frame, levels, bin) => previews.push([frame, levels, bin])
+    const media = {
+      getUserMedia: vi.fn(
+        async (c: MediaStreamConstraints) =>
+          new FakeStream([new FakeTrack(c.video ? 'video' : 'audio')]) as unknown as MediaStream,
+      ),
+    }
+    const frame = new Uint8Array([7]).buffer
+    const grabbed: unknown[] = []
+    const engine = new CaptureEngine(
+      b,
+      media,
+      compositor().factory,
+      undefined,
+      () => ({ level: () => 0.5, close: () => undefined }),
+      async (track) => {
+        grabbed.push(track)
+        return frame
+      },
+    )
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, camera: false },
+      sourceId: 's',
+    })
+    await engine.handle({ type: 'start' })
+    await vi.advanceTimersByTimeAsync(300)
+    await engine.handle({ type: 'pause' })
+    await vi.advanceTimersByTimeAsync(500)
+    await engine.handle({ type: 'preview' })
+    expect(grabbed[0]).toBe(FakeRecorder.last.stream.getVideoTracks()[0])
+    expect(previews).toEqual([[frame, [0.5, 0.5, 0.5], 100]])
+    vi.useRealTimers()
+  })
+
+  it('zones floutées : l’écran passe par le compositeur', async () => {
+    const { b } = bridge()
+    const comp = compositor()
+    const media = {
+      getUserMedia: vi.fn(
+        async (c: MediaStreamConstraints) =>
+          new FakeStream([new FakeTrack(c.video ? 'video' : 'audio')]) as unknown as MediaStream,
+      ),
+    }
+    const engine = new CaptureEngine(b, media, comp.factory)
+    const layout: CompositionLayout = {
+      crop: null,
+      bubble: null,
+      blurs: [{ x: 0, y: 0, width: 0.5, height: 0.5 }],
+    }
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, camera: false },
+      sourceId: 's',
+      layout,
+    })
+    expect(comp.made).toHaveLength(1)
+    expect(comp.made[0]!.layouts).toEqual([layout])
+  })
+})

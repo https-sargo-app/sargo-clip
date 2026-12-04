@@ -46,7 +46,7 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
 | 17 | `Espaces.dc.html` | `/espaces` | Parcourir, filtrer, rejoindre/quitter/demander l'accès, créer un espace (ouvert/fermé). |
 | 18 | `Lanceur.dc.html` | fenêtre de la barre des menus / zone de notification | Mode (écran + caméra / écran / caméra), zone, caméra, micro avec vumètre, réduction du bruit, démarrer (⌥⇧R), compte à rebours 3-2-1, barre d'enregistrement, capture (⌥⇧S), dernières vidéos. |
 
-**Enregistreur, version 1.1 (lots 1 à 5, décembre 2026 ; détail dans `docs/DECISIONS.md`).** L'écran 18 est devenu une **barre de lancement flottante** :
+**Enregistreur, version 1.1 (lots 1 à 6, décembre 2026 ; détail dans `docs/DECISIONS.md`).** L'écran 18 est devenu une **barre de lancement flottante** :
 - **Modes** : Écran, Fenêtre (choix par vignette), Zone (tracée à la souris) ou Caméra seule. La caméra et le micro s'activent à part, avec un vumètre et la réduction du bruit. Raccourcis ⌥⇧1–4 (Mac) ou Ctrl+⇧+1–4.
 - **Bulle caméra** incrustée dans la vidéo par un compositeur :
   - taille de 96 à 480 px ;
@@ -64,6 +64,10 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
   - **son de l'ordinateur** mélangé au micro (Windows ; macOS 13 et plus) ;
   - **clics surlignés** dans la vidéo (modes Écran et Zone ; macOS demande l'autorisation « Surveillance de l'entrée ») ;
   - **icônes du bureau masquées** pendant l'enregistrement (Windows, macOS), puis rétablies, même après un plantage.
+- **Pendant l'enregistrement** (lot 6, maquette de l'écran 2) :
+  - **dessiner à l'écran** (modes Écran et Zone) : stylo, flèche, gomme, trois couleurs, ⌘/Ctrl+Z ; les tracés sont dans la vidéo ;
+  - **zones floutées** (modes Écran et Zone), choisies depuis « … › Flou » ;
+  - **rogner la fin** : retirer les dernières secondes (aperçu de l'image et forme d'onde), récupérables avec « Rétablir » jusqu'à l'arrêt.
 
 ### Landing page (`design/landing/Landing.dc.html`)
 
