@@ -13,6 +13,7 @@ import {
 } from '../shared/transcript'
 import { LibraryError, type Library } from './library'
 import type { MontageService } from './montage'
+import type { Click } from '../shared/zoom'
 import type { TranscriptionService } from './transcription'
 import { emptyDoc, isStyle, isTracks, type TranscriptStore } from './transcripts'
 
@@ -21,6 +22,10 @@ export interface MediaApiDeps {
   transcripts: TranscriptStore
   transcription: TranscriptionService
   montage: MontageService
+  clicks: {
+    get(id: string): Promise<{ clicks: Click[]; reviewed: boolean }>
+    markReviewed(id: string): Promise<void>
+  }
   waveform(path: string, buckets: number): Promise<number[]>
   now?: () => Date
 }
@@ -119,8 +124,18 @@ export function mediaOperations(deps: MediaApiDeps): {
         url: sourceUrl(id, res.track),
       }
     },
-    'montage.apply': (id, plan) => montage.apply(id, plan),
+    'montage.apply': async (id, plan) => {
+      const dto = await montage.apply(id, plan)
+      // Zooms vus au montage : ils ne sont plus proposés d'office.
+      if (Array.isArray((plan as { zooms?: unknown } | null)?.zooms))
+        await deps.clicks.markReviewed(id).catch(() => undefined)
+      return dto
+    },
     'montage.revert': (id) => library.revertEdit(id),
+    'montage.clicks': async (id) => {
+      await library.editInfo(id)
+      return deps.clicks.get(id)
+    },
     'search.query': async (query) => {
       const q = query.trim()
       if (!q) return { videos: [], folders: [] }

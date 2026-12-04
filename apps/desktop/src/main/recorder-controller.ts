@@ -11,7 +11,7 @@ import {
   type RecorderState,
   type RecordingSetup,
 } from '../shared/recorder'
-import { cutsOf, keptRanges } from '../shared/trim'
+import { cutsOf, keptRanges, type Cut } from '../shared/trim'
 
 /** Écriture des morceaux WebM (voir ChunkWriter). */
 export interface ChunkSink {
@@ -73,7 +73,8 @@ export interface RecorderEffects {
     keep?: [number, number][] | null,
   ): Promise<void>
   removeFile(path: string): Promise<void>
-  saveRecording(recording: LocalRecording): Promise<void>
+  /** `cuts` : passages rognés, en temps enregistré (pour ramener les clics à la vidéo finale). */
+  saveRecording(recording: LocalRecording, cuts: Cut[]): Promise<void>
 }
 
 /** Délai maximal entre « Arrêter » et la remise du dernier morceau par la fenêtre de capture. */
@@ -249,7 +250,7 @@ export class RecorderController {
         createdAt: s.createdAt.toISOString(),
         durationMs,
       }
-      await this.fx.saveRecording(recording)
+      await this.fx.saveRecording(recording, cutsOf(trims))
       this.session = null
       this.dispatch({ type: 'done', result: { ...recording } })
     } catch (err) {

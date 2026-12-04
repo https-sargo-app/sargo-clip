@@ -42,7 +42,11 @@ import {
   type RecordingSetup,
   type RecorderState,
   type RecordingZone,
+  elapsedMs,
 } from '../shared/recorder'
+import { recordedToFinal } from '../shared/trim'
+import { toVideoPoint, type Click } from '../shared/zoom'
+import { ClickStore } from './clicks'
 import { captureShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
 import { captureTitle, cropRect, isZoneRect } from '../shared/capture'
 import {
@@ -51,6 +55,7 @@ import {
   normalizeRect,
   ringFraction,
   type CompositionLayout,
+  type Rect,
 } from '../shared/composition'
 import { CaptureStore } from './captures'
 import { DEFAULT_BUBBLE, faceSize, type BubbleSettings } from '../shared/bubble'
@@ -61,6 +66,8 @@ import { autoUpdater } from 'electron-updater'
 import {
   DEFAULT_BACKDROP,
   DEFAULT_STUDIO_FILL,
+  BACKDROP_RATIO,
+  fitContent,
   gradientOf,
   type BackdropFill,
   type BackdropSettings,
@@ -176,8 +183,10 @@ function main() {
     onErased: (id) => {
       void shares.remove(id)
       void transcripts.remove(id)
+      void clickStore.remove(id)
     },
     onDuplicated: async (from, to) => {
+      await clickStore.copy(from, to)
       const info = await library.editInfo(from)
       const doc = await transcripts.get(from)
       await transcripts.copy(
@@ -188,6 +197,7 @@ function main() {
     },
   })
   const transcripts = new TranscriptStore(join(userData, 'transcriptions'))
+  const clickStore = new ClickStore(join(userData, 'clics'))
 
   // ——— Transcription locale (Whisper, modèle téléchargé une seule fois) ———
   const e2eTranscript = process.env['SARGO_E2E'] ? process.env['SARGO_E2E_TRANSCRIPT'] : undefined
@@ -222,7 +232,14 @@ function main() {
     probe: probeAudio,
     onProgress: (id, ratio) => windows.broadcast('montage:progress', id, ratio),
   })
-  const mediaOps = mediaOperations({ library, transcripts, transcription, montage, waveform })
+  const mediaOps = mediaOperations({
+    library,
+    transcripts,
+    transcription,
+    montage,
+    clicks: clickStore,
+    waveform,
+  })
   // Mention « Créé par Sargo Digital » incrustée dans les vidéos partagées (scripts/marque.mjs).
   const brandDir = app.isPackaged
     ? join(process.resourcesPath, 'marque')
@@ -985,7 +1002,20 @@ function main() {
     return { x: point.x / scale, y: point.y / scale }
   }
 
-  /** Clic pendant l'enregistrement : surligné s'il tombe dans l'écran ou la zone filmés. */
+  /** Clics notés pour les zooms du montage (lot 7), en temps enregistré, fractions de l'image. */
+  let clickLog: Click[] = []
+  let clickFlags = { highlight: false, zoom: false }
+  /** Place de l'écran filmé dans l'image de la vidéo (fond 16:9 derrière une zone). */
+  let clickContent: Rect | null = null
+
+  /** Zone devant un fond 16:9 : sa place dans l'image, en fractions ; sans fond : null. */
+  function zoneContent(rect: Rect): Rect | null {
+    if (backdrop.fill.kind === 'none') return null
+    const c = fitContent(BACKDROP_RATIO, 1, rect.width, rect.height, backdrop.padding)
+    return { x: c.x / BACKDROP_RATIO, y: c.y, width: c.width / BACKDROP_RATIO, height: c.height }
+  }
+
+  /** Clic pendant l'enregistrement : surligné et/ou noté s'il tombe dans l'écran ou la zone filmés. */
   function onSystemClick(point: { x: number; y: number }) {
     const state = controller.getState()
     if (state.phase !== 'recording') return
@@ -997,7 +1027,10 @@ function main() {
           ? displayById(controller.targetDisplayId).bounds
           : null
     const at = area ? normalizePoint(point, area) : null
-    if (at) sendToCapture({ type: 'click', ...at })
+    if (!at) return
+    if (clickFlags.highlight) sendToCapture({ type: 'click', ...at })
+    if (clickFlags.zoom && clickLog.length < 10_000)
+      clickLog.push({ t: elapsedMs(state, Date.now()), ...toVideoPoint(at, clickContent) })
   }
   // Tests : clic simulé (les tests ne peuvent pas cliquer hors de l'application).
   if (process.env['SARGO_E2E']) {
@@ -1019,9 +1052,14 @@ function main() {
       }
       return
     }
+    clickLog = []
     void settings.get().then(async (s) => {
       const mode = state.setup?.mode
-      if (s.highlightClicks && capabilities.clicks && (mode === 'screen' || mode === 'zone')) {
+      const filmed = capabilities.clicks && (mode === 'screen' || mode === 'zone')
+      clickFlags = { highlight: filmed && s.highlightClicks, zoom: filmed && s.zoomClicks }
+      clickContent =
+        mode === 'zone' && state.setup?.zone ? zoneContent(state.setup.zone.rect) : null
+      if (clickFlags.highlight || clickFlags.zoom) {
         // Tests : pas d'écoute réelle de la souris (clics simulés).
         if (!process.env['SARGO_E2E']) clicks.start()
       }
@@ -1156,8 +1194,16 @@ function main() {
     transcode: (input, output, durationMs, onProgress, keep) =>
       transcode({ input, output, durationMs, onProgress, keep }),
     removeFile: (path) => rm(path, { force: true }),
-    async saveRecording(rec) {
+    async saveRecording(rec, cuts) {
       await library.addRecording(rec)
+      // Clics notés : ramenés au temps de la vidéo finale (passages rognés retirés).
+      const logged = clickLog
+      clickLog = []
+      const kept = logged.flatMap((c) => {
+        const t = recordedToFinal(cuts, c.t)
+        return t === null || t > rec.durationMs ? [] : [{ ...c, t }]
+      })
+      await clickStore.save(rec.id, kept).catch((err: unknown) => console.error(err))
       // Sous-titres automatiques dès que le modèle est installé (désactivables dans les Réglages).
       const prefs = await settings.get()
       if (prefs.autoTranscribe && (await transcription.modelReady()))

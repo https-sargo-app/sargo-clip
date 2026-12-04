@@ -16,6 +16,7 @@ import {
   type Segment,
   type Track,
 } from '../shared/transcript'
+import { normalizeZooms, zoomExpr, type Zoom } from '../shared/zoom'
 import { ffmpegBinary, parseProgressMs } from './ffmpeg'
 import { newId } from './files'
 import { LibraryError, type Library } from './library'
@@ -30,6 +31,8 @@ export interface RenderRun {
   path: string
   hasAudio: boolean
   ranges: [number, number][]
+  /** Zooms (lot 7), en temps source : vidéo d'origine seulement. */
+  zooms?: Zoom[]
 }
 
 /** Bornes alignées sur les images (1/30 s) : le son et l'image gardent la même durée. */
@@ -42,7 +45,7 @@ export function frameRanges(ranges: [number, number][]): [number, number][] {
 /** Regroupe les segments consécutifs d'un même clip. */
 export function toRuns(
   segments: Segment[],
-  files: (track: string) => { path: string; hasAudio: boolean },
+  files: (track: string) => { path: string; hasAudio: boolean; zooms?: Zoom[] },
 ): RenderRun[] {
   const runs: (RenderRun & { clipId: string })[] = []
   for (const s of segments) {
@@ -51,6 +54,25 @@ export function toRuns(
     else runs.push({ ...files(s.track), clipId: s.clipId, ranges: [[s.start, s.end]] })
   }
   return runs.map(({ clipId: _c, ...r }) => r)
+}
+
+/** Zooms reçus d'une fenêtre : champs vérifiés, triés, bornés (voir shared/zoom). */
+export function parseZooms(raw: unknown, durationMs: number): Zoom[] {
+  if (!Array.isArray(raw)) return []
+  const zooms: Zoom[] = []
+  for (const z of raw.slice(0, 500)) {
+    if (!isObject(z)) continue
+    const zoom = {
+      id: String(z['id'] ?? '').slice(0, 64),
+      start: Number(z['start']),
+      end: Number(z['end']),
+      x: Number(z['x']),
+      y: Number(z['y']),
+      scale: Number(z['scale']),
+    }
+    if ([zoom.start, zoom.end, zoom.x, zoom.y, zoom.scale].every(Number.isFinite)) zooms.push(zoom)
+  }
+  return normalizeZooms(zooms, durationMs)
 }
 
 /** Graphe de filtres ffmpeg : sélection des plages de chaque entrée puis concaténation. */
@@ -66,8 +88,14 @@ export function filterGraph(runs: RenderRun[], width: number, height: number): s
       )
       .join('+')
     const seconds = frames.reduce((n, [a, b]) => n + (b - a) / FPS, 0)
+    // Zooms en temps source, avant la sélection des plages.
+    let zoom = ''
+    if (run.zooms?.length) {
+      const e = zoomExpr(run.zooms)
+      zoom = `zoompan=z='${e.z}':x='${e.x}':y='${e.y}':d=1:s=${width}x${height}:fps=${FPS},`
+    }
     parts.push(
-      `[${k}:v:0]setpts=PTS-STARTPTS,fps=${FPS},select='${expr}',setpts=N/${FPS}/TB,` +
+      `[${k}:v:0]setpts=PTS-STARTPTS,fps=${FPS},${zoom}select='${expr}',setpts=N/${FPS}/TB,` +
         `scale=${width}:${height}:force_original_aspect_ratio=decrease,` +
         `pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p[v${k}]`,
     )
@@ -173,6 +201,8 @@ export class MontageService {
       cutSilences: plan['cutSilences'] === true,
       sources: {},
     }
+    const zooms = parseZooms(plan['zooms'], durations[SELF] ?? 0)
+    if (zooms.length) out.zooms = zooms
     const sources = isObject(plan['sources']) ? plan['sources'] : {}
     for (const c of out.clips) {
       if (c.track === SELF || out.sources[c.track]) continue
@@ -230,14 +260,19 @@ export class MontageService {
         segments.length === 1 &&
         segments[0]!.track === SELF &&
         segments[0]!.start <= 1 &&
-        segments[0]!.end >= info.sourceDurationMs - 50
+        segments[0]!.end >= info.sourceDurationMs - 50 &&
+        !plan.zooms?.length
       if (identity) return await this.deps.library.revertEdit(videoId)
 
       const files = new Map<string, { path: string; hasAudio: boolean }>()
       for (const track of new Set(segments.map((s) => s.track))) {
         const path = track === SELF ? info.sourcePath : info.clipFiles[track]
         if (!path) throw bad('Un clip du montage est introuvable.')
-        files.set(track, { path, hasAudio: (await this.deps.probe(path)).hasAudio })
+        files.set(track, {
+          path,
+          hasAudio: (await this.deps.probe(path)).hasAudio,
+          ...(track === SELF && plan.zooms?.length ? { zooms: plan.zooms } : {}),
+        })
       }
       const runs = toRuns(segments, (t) => files.get(t)!)
       const width = even(info.width ?? 1280)

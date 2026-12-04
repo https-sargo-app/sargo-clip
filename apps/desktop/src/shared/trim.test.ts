@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cutMs, cutsOf, keptRanges, mergeCuts, trimEnd, waveBars } from './trim'
+import { cutMs, cutsOf, keptRanges, mergeCuts, recordedToFinal, trimEnd, waveBars } from './trim'
 
 describe('rognage de la fin', () => {
   it('fusionne les coupes qui se touchent', () => {
@@ -61,5 +61,19 @@ describe('rognage de la fin', () => {
     expect(waveBars(levels, 1000, [{ fromMs: 2000, toMs: 4000 }], 2)).toEqual([20, 50])
     expect(waveBars([], 100, [], 3)).toEqual([0, 0, 0])
     expect(waveBars([0.3], 100, [], 2)).toEqual([30, 30])
+  })
+})
+
+describe('temps de la vidéo finale', () => {
+  it('retire les instants rognés et décale les suivants', () => {
+    const cuts = [
+      { fromMs: 1000, toMs: 2000 },
+      { fromMs: 5000, toMs: 5500 },
+    ]
+    expect(recordedToFinal(cuts, 500)).toBe(500)
+    expect(recordedToFinal(cuts, 1500)).toBeNull()
+    expect(recordedToFinal(cuts, 2000)).toBe(1000)
+    expect(recordedToFinal(cuts, 6000)).toBe(4500)
+    expect(recordedToFinal([], 6000)).toBe(6000)
   })
 })

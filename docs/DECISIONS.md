@@ -262,3 +262,28 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 **Limites connues :**
 - le fond et le choix au survol couvrent l'écran de la barre (un seul écran pour l'instant) ;
 - le choix au survol est à vérifier sur un vrai Mac et un vrai PC (il ne se teste pas sous Linux).
+
+## 4 décembre 2026 — Zoom sur les clics (lot 7 de l'enregistreur)
+
+**Décidé par Sargo Digital :**
+- les zooms sont **proposés au montage** : la vidéo enregistrée reste telle quelle ; ils s'appliquent par « Enregistrer et quitter » et restent réversibles (« Revenir à l'original ») ;
+- le réglage **« Zoom sur les clics » est désactivé par défaut** : rien n'est noté et aucune autorisation n'est demandée tant qu'il n'est pas activé.
+
+**Réalisé :**
+- **Pendant l'enregistrement** (modes Écran et Zone, réglage activé) :
+  - chaque clic est noté avec son instant (pauses exclues) et sa place dans l'image, fond 16:9 compris en mode Zone ;
+  - les clics des passages rognés sont retirés, les suivants décalés ;
+  - fichier `clics/<id>.json` dans le profil de l'application, supprimé et dupliqué avec la vidéo ;
+  - sous macOS, l'autorisation « Surveillance de l'entrée » est la même que pour « Surligner les clics ».
+- **Au montage** (« Couper et assembler », écran 5) :
+  - à la première ouverture, une piste **« Zooms »** sous les clips est préremplie : clics à moins de 1,5 s regroupés, zoom de 0,5 s avant le premier clic à 1,5 s après le dernier, ×1,5, centré sur les clics et borné à l'image ;
+  - chaque zoom se choisit, se rallonge ou se raccourcit par ses poignées, change de niveau (×1,25, ×1,5, ×2), se supprime ; un clic sur l'aperçu place son centre ;
+  - « Ajouter un zoom » (à la tête de lecture, 2 s) et « Proposer les zooms des clics » ;
+  - annuler et rétablir couvrent les zooms ; une fois le montage enregistré, les zooms ne sont plus proposés d'office ;
+  - aperçu sans rendu, avec la même courbe que le rendu (montée et descente de 0,4 s).
+- **Rendu** : filtre `zoompan` de ffmpeg sur la vidéo d'origine, en temps source, avant le découpage ; les clips ajoutés ne sont pas zoomés.
+- Accessibilité : le nom des boutons de clip commence par leur texte visible (« Clip 1 · 0:13, … »).
+
+**Limites connues :**
+- la bulle caméra fait partie de l'image enregistrée : elle est agrandie avec le reste pendant un zoom ;
+- pas de zoom sur les clics en mode Fenêtre (la fenêtre peut bouger) ni en Caméra seule.

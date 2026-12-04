@@ -138,6 +138,7 @@ export function samePlan(a: EditPlan, b: EditPlan): boolean {
       cutWords: [...p.cutWords].sort(),
       cutFillers: p.cutFillers,
       cutSilences: p.cutSilences,
+      zooms: (p.zooms ?? []).map((z) => [z.start, z.end, z.x, z.y, z.scale]),
     })
   return norm(a) === norm(b)
 }

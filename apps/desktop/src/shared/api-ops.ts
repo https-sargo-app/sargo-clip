@@ -12,6 +12,7 @@ import type {
   WatchLaterEntryDto,
 } from './library'
 import type { CaptureDto, CaptureSaveBody } from './capture'
+import type { Click } from './zoom'
 import type { AboutInfo, AppSettings, StorageInfo, UpdateState } from './settings'
 import type { CaptionStyle, ClipSource, EditPlan, Track, TranscriptionStatus } from './transcript'
 
@@ -101,6 +102,8 @@ export interface MediaOperations {
   /** Applique le montage (rendu ffmpeg, avec événements « montage:progress »). */
   'montage.apply': { args: [videoId: string, plan: EditPlan]; result: VideoDto }
   'montage.revert': { args: [videoId: string]; result: VideoDto }
+  /** Clics notés à l'enregistrement (lot 7), pour proposer les zooms. */
+  'montage.clicks': { args: [videoId: string]; result: { clicks: Click[]; reviewed: boolean } }
   /** Recherche dans les titres, les dossiers et les transcriptions. */
   'search.query': { args: [query: string]; result: SearchResults }
 }

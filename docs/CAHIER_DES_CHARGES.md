@@ -46,7 +46,7 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
 | 17 | `Espaces.dc.html` | `/espaces` | Parcourir, filtrer, rejoindre/quitter/demander l'accès, créer un espace (ouvert/fermé). |
 | 18 | `Lanceur.dc.html` | fenêtre de la barre des menus / zone de notification | Mode (écran + caméra / écran / caméra), zone, caméra, micro avec vumètre, réduction du bruit, démarrer (⌥⇧R), compte à rebours 3-2-1, barre d'enregistrement, capture (⌥⇧S), dernières vidéos. |
 
-**Enregistreur, version 1.1 (lots 1 à 6 et Studio, décembre 2026 ; détail dans `docs/DECISIONS.md`).** L'écran 18 est devenu une **barre de lancement flottante**, en icônes seules (infobulle au survol et au focus) :
+**Enregistreur, version 1.1 (lots 1 à 7 et Studio, décembre 2026 ; détail dans `docs/DECISIONS.md`).** L'écran 18 est devenu une **barre de lancement flottante**, en icônes seules (infobulle au survol et au focus) :
 - **Studio** : dès l'ouverture, un fond de couleur (dégradé Braise par défaut) couvre le bureau sous les fenêtres, et la bulle caméra filme en direct, sans enregistrer. Le fond est filmé en mode Écran.
 - **Modes** : Écran, Fenêtre (choisie en la survolant, ou par vignette sous Linux), Zone (tracée à la souris) ou Caméra seule. La caméra et le micro s'activent à part, avec un vumètre et la réduction du bruit. Raccourcis ⌥⇧1–4 (Mac) ou Ctrl+⇧+1–4.
 - **Bulle caméra** incrustée dans la vidéo par un compositeur :
@@ -69,6 +69,7 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
   - **dessiner à l'écran** (modes Écran et Zone) : stylo, flèche, gomme, trois couleurs, ⌘/Ctrl+Z ; les tracés sont dans la vidéo ;
   - **zones floutées** (modes Écran et Zone), choisies depuis « … › Flou » ;
   - **rogner la fin** : retirer les dernières secondes (aperçu de l'image et forme d'onde), récupérables avec « Rétablir » jusqu'à l'arrêt.
+- **Zoom sur les clics** (lot 7, réglage désactivé par défaut) : les clics des modes Écran et Zone sont notés ; au montage (écran 5), une piste « Zooms » est proposée, modifiable (durée, niveau ×1,25 à ×2, centre), puis rendue par ffmpeg.
 
 ### Landing page (`design/landing/Landing.dc.html`)
 
