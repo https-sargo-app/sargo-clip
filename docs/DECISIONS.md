@@ -287,3 +287,27 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 **Limites connues :**
 - la bulle caméra fait partie de l'image enregistrée : elle est agrandie avec le reste pendant un zoom ;
 - pas de zoom sur les clics en mode Fenêtre (la fenêtre peut bouger) ni en Caméra seule.
+
+## 4 décembre 2026 — Chapitres, tags et repères (lot 8)
+
+**Choix retenus :**
+- les chapitres sont **saisis à la main** ou viennent des **repères** posés pendant l'enregistrement. Leur génération automatique (comme le résumé) dépend toujours de la décision sur l'IA (`docs/QUESTIONS_OUVERTES.md`) : rien n'est généré ;
+- un chapitre est placé sur la **vidéo d'origine** (comme les zooms du lot 7) : un montage le déplace ou le masque s'il tombe dans un passage coupé, « Revenir à l'original » le retrouve ;
+- chapitres et tags sont rangés dans l'index de la bibliothèque. Les modifier ne change pas la date de la vidéo ni ne recharge le lecteur.
+
+**Réalisé :**
+- **Pendant l'enregistrement** :
+  - bouton **« Ajouter un repère »** dans la barre de contrôle (compteur et annonce « Repère N ajouté ») ;
+  - raccourci **⌥⇧M** (Mac) ou **Ctrl+Maj+M**, pris seulement pendant l'enregistrement, puis rendu aux autres applications ;
+  - pauses exclues, repères des passages rognés retirés. Les repères deviennent les chapitres « Repère 1 », « Repère 2 »… de la vidéo.
+- **Page vidéo (écran 3)**, section « Chapitres » de la maquette :
+  - un clic sur un temps y amène la lecture ; le chapitre en cours est en gras ;
+  - « Ajouter un chapitre à m:ss » (position de lecture), « Modifier » (titres, suppression), « Copier les chapitres ». La copie donne « 0:00 Titre », un chapitre par ligne, avec « 0:00 Introduction » ajouté si besoin, prêt pour une description de vidéo ;
+  - lecteur : frise découpée en chapitres et titre du chapitre en cours, comme la maquette.
+- **Tags** :
+  - « # ajouter un tag » sous les chapitres, avec les tags existants proposés ;
+  - forme enregistrée : sans « # », en minuscules, espaces remplacés par des tirets, 32 caractères et 20 tags au plus ;
+  - un tag mène à la bibliothèque filtrée (`?tag=`). La bibliothèque affiche des puces « Filtrer par tag ».
+- **Recherche ⌘K (écran 10)** : elle trouve aussi les tags (« #démo » ne cherche que les tags) et les titres de chapitres. Ctrl/⌘+Entrée ouvre la vidéo au début du chapitre.
+- **Dupliquer** une vidéo montée : ses chapitres passent au temps de la copie.
+- **Copie de texte** par le processus principal (`app.copyText`) : elle marche même quand la fenêtre n'a pas le focus.

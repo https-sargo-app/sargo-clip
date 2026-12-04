@@ -65,13 +65,15 @@ SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav
   - ⌥⇧R (macOS) / Ctrl+Maj+R (Windows) : enregistrer ;
   - ⌥⇧1–4 / Ctrl+Maj+1–4 : ouvrir la barre sur un mode (Écran, Fenêtre, Zone, Caméra seule) ;
   - ⌥⇧S / Ctrl+Maj+S : capture d'écran ;
+  - ⌥⇧M / Ctrl+Maj+M : ajouter un repère (pendant l'enregistrement seulement) ;
   - ⌘K / Ctrl+K : recherche.
 - Enregistreur (version 1.1) :
   - barre de lancement flottante, avec les modes Écran, Fenêtre, Zone et Caméra seule ;
   - bulle caméra réglable (taille, forme, filtres, fonds détourés), incrustée dans la vidéo ;
   - notes de l'orateur ;
   - fond 16:9 derrière une fenêtre ou une zone ;
-  - son de l'ordinateur, clics surlignés et icônes du bureau masquées, selon le système.
+  - son de l'ordinateur, clics surlignés et icônes du bureau masquées, selon le système ;
+  - zooms sur les clics proposés au montage, repères devenant des chapitres.
 
   Détail dans `docs/CAHIER_DES_CHARGES.md` (écran 18) et `docs/DECISIONS.md`.
 

@@ -100,6 +100,8 @@ export interface IpcInvokeContract {
   'recorder:getState': { args: []; result: RecorderState }
   'recorder:start': { args: [setup: RecordingSetup]; result: void }
   'recorder:command': { args: [command: RecorderCommand]; result: void }
+  /** Lot 8 : repère à l'instant présent ; numéro du repère, null hors enregistrement. */
+  'recorder:marker': { args: []; result: number | null }
   /** « Masquer la caméra » : la bulle n'est plus dans la vidéo. */
   'recorder:setBubbleHidden': { args: [hidden: boolean]; result: void }
   /** Autre caméra pour la bulle (aussi pendant l'enregistrement). */
@@ -205,6 +207,8 @@ export interface IpcSendContract {
 /** Événements de `main` vers les fenêtres (`webContents.send`). */
 export interface IpcEventContract {
   'recorder:state': [state: RecorderState]
+  /** Repère ajouté (numéro) : confirmation dans la barre. */
+  'recorder:markerAdded': [count: number]
   /** Réglages de la barre changés hors de la barre (raccourci de mode). */
   'setup:changed': [setup: RecordingSetup]
   'capture:command': [command: CaptureCommand]
@@ -240,6 +244,7 @@ export interface SargoApi {
   shortcuts: {
     record: Shortcut
     capture: Shortcut
+    marker: Shortcut
     modes: ReadonlyArray<Shortcut & { mode: RecordingMode }>
   }
   getAppInfo(): Promise<AppInfo>
@@ -249,6 +254,9 @@ export interface SargoApi {
     onState(listener: (state: RecorderState) => void): Unsubscribe
     start(setup: RecordingSetup): Promise<void>
     command(command: RecorderCommand): Promise<void>
+    /** « Ajouter un repère » (lot 8). */
+    marker(): Promise<number | null>
+    onMarker(listener: (count: number) => void): Unsubscribe
     setBubbleHidden(hidden: boolean): Promise<void>
     setCamera(cameraId: string | null): Promise<void>
   }

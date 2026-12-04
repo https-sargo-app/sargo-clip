@@ -385,3 +385,186 @@
   line-height: 16px;
   color: var(--sc-color-text-subtle);
 }
+
+/* Lot 8 — chapitres et tags sous le lecteur (Video.dc.html, section « Chapitres ») */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 8px 0 0;
+}
+.chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.detailsHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.detailsHelp {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sc-color-text-subtle);
+}
+.chapList {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chapRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 26px;
+  padding: 3px 0;
+}
+.chapRow:has(input) {
+  align-items: center;
+}
+.ts {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--sc-color-ink);
+  font: 500 14px/20px var(--sc-font-family);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ts:hover {
+  text-decoration-thickness: 2px;
+}
+.chapLabel {
+  color: var(--sc-color-text-strong);
+}
+.chapCur {
+  font-weight: 500;
+}
+.chapInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--sc-height-btn-sm);
+  padding: 0 10px;
+  border: 1px solid var(--sc-color-border);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+  font: 400 14px/20px var(--sc-font-family);
+}
+.chapInput:hover {
+  border-color: var(--sc-color-border-strong);
+}
+.detailsAdd {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-surface-chip);
+}
+.tagLink {
+  padding: 0 4px 0 12px;
+  color: var(--sc-color-text-strong);
+  font: 500 12px/28px var(--sc-font-family);
+  text-decoration: none;
+  border-radius: var(--sc-radius-pill);
+}
+.tagLink:hover {
+  text-decoration: underline;
+  color: var(--sc-color-ink);
+}
+.tagRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sc-color-text-muted);
+  cursor: pointer;
+}
+.tagRemove:hover {
+  background: var(--sc-color-border);
+  color: var(--sc-color-ink);
+}
+.tagAdd {
+  color: var(--sc-color-text-muted);
+}
+.tagInput {
+  width: 180px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--sc-color-border-strong);
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+  font: 500 12px/16px var(--sc-font-family);
+}
+
+/* Lecteur : frise découpée en chapitres, chapitre en cours */
+.bars {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+}
+.range:focus-visible + .bars {
+  outline: 2px solid var(--sc-color-surface);
+  outline-offset: 4px;
+}
+.bar {
+  height: 4px;
+  min-width: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--sc-color-surface);
+}
+.chapterNow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sc-color-border-strong);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.chapterDot {
+  color: var(--sc-color-text-subtle);
+}
+.chapterNowText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -236,6 +236,84 @@ describe('Library', () => {
   })
 })
 
+describe('chapitres et tags (lot 8)', () => {
+  it('repères de l’enregistrement, mise à jour sans changer la date, tags normalisés', async () => {
+    const { lib, ops } = makeLibrary()
+    const filePath = join(videosDir, 'm.mp4')
+    await writeFile(filePath, 'vidéo')
+    const v = await lib.addRecording(
+      { id: 'm', filePath, fileName: 'm.mp4', createdAt: now.toISOString(), durationMs: 5000 },
+      [
+        { id: 'm1', t: 1200, title: 'Repère 1' },
+        { id: 'm2', t: 9000, title: 'Repère 2' },
+      ],
+    )
+    expect(v.chapters).toEqual([
+      { id: 'm1', t: 1200, title: 'Repère 1' },
+      { id: 'm2', t: 5000, title: 'Repère 2' },
+    ])
+    expect(v.tags).toEqual([])
+    now = new Date('2026-12-03T09:00:00Z')
+    const up = await ops['videos.update']('m', {
+      chapters: [{ id: 'a', t: 3000, title: '  Démo ' }],
+      tags: ['#Démo client', 'démo-client', 'Vente'],
+    })
+    expect(up.chapters).toEqual([{ id: 'a', t: 3000, title: 'Démo' }])
+    expect(up.tags).toEqual(['démo-client', 'vente'])
+    // Chapitres et tags seuls : la vidéo n'est pas considérée comme modifiée.
+    expect(up.updatedAt).toBe(v.updatedAt)
+    await expect(
+      ops['videos.update']('m', { tags: 'x' as unknown as string[] }),
+    ).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('filtre par tag, liste des tags des vidéos actives', async () => {
+    const { lib, ops } = makeLibrary()
+    await recording(lib, 'a', '2026-12-01T10:00:00Z')
+    await recording(lib, 'b', '2026-12-02T10:00:00Z')
+    await recording(lib, 'c', '2026-12-03T10:00:00Z')
+    await ops['videos.update']('a', { tags: ['démo', 'vente'] })
+    await ops['videos.update']('b', { tags: ['démo'] })
+    await ops['videos.update']('c', { tags: ['interne'] })
+    await ops['videos.action']('c', 'archive')
+    expect((await ops['videos.list']({ tag: '#Démo' })).map((v) => v.id)).toEqual(['b', 'a'])
+    expect((await ops['videos.list']({ tag: 'inconnu' })).map((v) => v.id)).toEqual([])
+    expect((await ops['videos.list']({ tag: '' })).map((v) => v.id)).toEqual([])
+    expect(await ops['tags.list']()).toEqual([
+      { tag: 'démo', videoCount: 2 },
+      { tag: 'vente', videoCount: 1 },
+    ])
+  })
+
+  it('dupliquer une vidéo montée : chapitres ramenés au temps de la vidéo montée', async () => {
+    const { lib, ops } = makeLibrary()
+    await recording(lib, 'e')
+    await ops['videos.update']('e', {
+      chapters: [
+        { id: 'x', t: 1000, title: 'Coupé' },
+        { id: 'y', t: 3000, title: 'Gardé' },
+      ],
+      tags: ['démo'],
+    })
+    const rendered = join(videosDir, 'rendu.mp4')
+    await writeFile(rendered, 'montage')
+    const plan = {
+      clips: [{ id: 'c0', track: 'self', start: 2000, end: 5000 }],
+      cutWords: [],
+      cutFillers: false,
+      cutSilences: false,
+      sources: {},
+    }
+    const edited = await lib.applyEdit('e', plan, rendered)
+    // Sur la vidéo montée, les chapitres restent en temps d'origine.
+    expect(edited.chapters.map((c) => c.t)).toEqual([1000, 3000])
+    const copy = await ops['videos.duplicate']('e')
+    expect(copy.edited).toBe(false)
+    expect(copy.chapters).toEqual([{ id: 'y', t: 1000, title: 'Gardé' }])
+    expect(copy.tags).toEqual(['démo'])
+  })
+})
+
 describe('protocole sargo-media', () => {
   it('interprète les plages d’octets', () => {
     expect(parseRange('bytes=0-99', 1000)).toEqual({ start: 0, end: 99 })

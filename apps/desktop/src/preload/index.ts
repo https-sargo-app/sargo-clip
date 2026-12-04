@@ -9,7 +9,7 @@ import type {
   SargoApi,
 } from '../shared/ipc'
 import type { ImportResult } from '../shared/library'
-import { captureShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
+import { captureShortcut, markerShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
 
 function invoke<C extends IpcChannel>(
   channel: C,
@@ -39,6 +39,7 @@ const api: SargoApi = {
   shortcuts: {
     record: recordShortcut(process.platform),
     capture: captureShortcut(process.platform),
+    marker: markerShortcut(process.platform),
     modes: modeShortcuts(process.platform),
   },
   getAppInfo: () => invoke('app:info'),
@@ -48,6 +49,8 @@ const api: SargoApi = {
     onState: (listener) => on('recorder:state', listener),
     start: (setup) => invoke('recorder:start', setup),
     command: (command) => invoke('recorder:command', command),
+    marker: () => invoke('recorder:marker'),
+    onMarker: (listener) => on('recorder:markerAdded', listener),
     setBubbleHidden: (hidden) => invoke('recorder:setBubbleHidden', hidden),
     setCamera: (cameraId) => invoke('recorder:setCamera', cameraId),
   },

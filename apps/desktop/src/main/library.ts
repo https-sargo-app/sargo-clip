@@ -5,7 +5,8 @@ import type { FolderDto, ImportResult, VideoDto, VideoListQuery } from '../share
 import { IMPORT_TYPES } from '../shared/library'
 import type { LocalRecording } from '../shared/recorder'
 import { recordingTitle } from '../shared/titles'
-import type { EditPlan } from '../shared/transcript'
+import { normalizeChapters, normalizeTags, shownChapters, type Chapter } from '../shared/chapters'
+import { planSegments, type EditPlan, type Segment } from '../shared/transcript'
 import { newId, readJson, writeJson } from './files'
 
 /** Durée de conservation dans la corbeille (CAHIER_DES_CHARGES.md §3). */
@@ -35,6 +36,10 @@ export interface VideoRecord {
   originalDurationMs?: number | null
   /** Copies internes des vidéos ajoutées au montage, par piste. */
   clipFiles?: Record<string, string>
+  /** Chapitres (lot 8), en temps de la vidéo d'origine. */
+  chapters?: Chapter[]
+  /** Tags (lot 8), forme normalisée sans « # ». */
+  tags?: string[]
 }
 
 interface FolderRecord {
@@ -92,6 +97,8 @@ export interface LibraryDeps {
   onErased?: (id: string) => void
   /** Appelé après « Dupliquer » (copie de la transcription). */
   onDuplicated?: (fromId: string, toId: string) => Promise<void>
+  /** Passages du montage appliqué (avec la transcription, pour les mots coupés). */
+  editSegments?: (id: string, plan: EditPlan) => Promise<Segment[]>
 }
 
 /**
@@ -151,6 +158,8 @@ export class Library {
       thumbnailUrl: v.thumbPath ? `sargo-media://thumb/${v.id}?v=${version}` : null,
       hasCaptions: !!v.hasCaptions,
       edited: !!v.edit,
+      chapters: v.chapters ?? [],
+      tags: v.tags ?? [],
     }
   }
 
@@ -343,13 +352,16 @@ export class Library {
   // ——— Ajout ———
 
   /** Ajoute un enregistrement terminé (étape 1) ; l'identifiant est conservé. */
-  async addRecording(rec: LocalRecording): Promise<VideoDto> {
+  /** Nouvel enregistrement ; `chapters` : repères posés pendant l'enregistrement (lot 8). */
+  async addRecording(rec: LocalRecording, chapters: Chapter[] = []): Promise<VideoDto> {
     const record = await this.describe(rec.filePath, {
       id: rec.id,
       title: recordingTitle(rec.createdAt),
       createdAt: rec.createdAt,
       durationMs: rec.durationMs,
     })
+    const marks = normalizeChapters(chapters, record.durationMs)
+    if (marks.length) record.chapters = marks
     await this.mutate((d) => {
       d.videos = [record, ...d.videos.filter((v) => v.id !== record.id)]
     })
@@ -513,12 +525,14 @@ export class Library {
       await this.ready
       const state = query.state ?? 'active'
       const q = query.q?.trim().toLocaleLowerCase('fr-FR')
+      const tag = query.tag ? normalizeTags([query.tag])[0] : undefined
       const list = this.data.videos.filter((v) => {
         if (state === 'active' && (v.archivedAt || v.trashedAt)) return false
         if (state === 'archived' && (!v.archivedAt || v.trashedAt)) return false
         if (state === 'trashed' && !v.trashedAt) return false
         if (query.folderId && v.folderId !== query.folderId) return false
         if (q && !v.title.toLocaleLowerCase('fr-FR').includes(q)) return false
+        if (query.tag !== undefined && !(tag && v.tags?.includes(tag))) return false
         return true
       })
       const sorted =
@@ -547,7 +561,17 @@ export class Library {
           }
           v.folderId = body.folderId
         }
-        v.updatedAt = this.now().toISOString()
+        if (body.chapters !== undefined) {
+          if (!Array.isArray(body.chapters)) throw bad('Chapitres invalides.')
+          v.chapters = normalizeChapters(body.chapters, v.originalDurationMs ?? v.durationMs)
+        }
+        if (body.tags !== undefined) {
+          if (!Array.isArray(body.tags)) throw bad('Tags invalides.')
+          v.tags = normalizeTags(body.tags)
+        }
+        // Chapitres et tags seuls : la vidéo ne change pas (le lecteur ouvert n'est pas rechargé).
+        if (body.title !== undefined || body.folderId !== undefined)
+          v.updatedAt = this.now().toISOString()
         return this.toDto(v)
       }),
     'videos.action': (id, action) =>
@@ -588,6 +612,14 @@ export class Library {
         await copyFile(v.thumbPath, thumbPath).catch(() => (thumbPath = null))
       }
       const now = this.now().toISOString()
+      // Copie d'une vidéo montée : ses chapitres passent au temps de la vidéo montée.
+      let chapters = v.chapters
+      if (v.edit && chapters?.length) {
+        const segments = this.deps.editSegments
+          ? await this.deps.editSegments(v.id, v.edit)
+          : planSegments(v.edit, {})
+        chapters = shownChapters(chapters, segments).map(({ out, ...c }) => ({ ...c, t: out }))
+      }
       const copy: VideoRecord = {
         ...v,
         id: copyId,
@@ -603,6 +635,7 @@ export class Library {
         originalPath: null,
         originalDurationMs: null,
         clipFiles: {},
+        chapters,
       }
       await this.deps.onDuplicated?.(v.id, copyId)
       await this.mutate((d) => {
@@ -623,6 +656,17 @@ export class Library {
     'videos.reveal': async (id) => {
       await this.ready
       this.deps.reveal(this.find(id).filePath)
+    },
+    'tags.list': async () => {
+      await this.ready
+      const counts = new Map<string, number>()
+      for (const v of this.data.videos) {
+        if (v.archivedAt || v.trashedAt) continue
+        for (const t of v.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1)
+      }
+      return [...counts]
+        .map(([tag, videoCount]) => ({ tag, videoCount }))
+        .sort((a, b) => b.videoCount - a.videoCount || a.tag.localeCompare(b.tag, 'fr'))
     },
     'folders.list': async () => {
       await this.ready

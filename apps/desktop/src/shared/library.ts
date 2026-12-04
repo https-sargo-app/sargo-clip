@@ -1,3 +1,5 @@
+import type { Chapter } from './chapters'
+
 /**
  * Bibliothèque locale (décision du 2 déc. 2026 : application 100 % locale, sans serveur).
  * Les vidéos restent sur l'ordinateur ; ces types décrivent ce que voient les fenêtres.
@@ -26,17 +28,30 @@ export interface VideoDto {
   hasCaptions: boolean
   /** Vidéo montée (écran 5) : « Revenir à l'original » est possible. */
   edited: boolean
+  /** Chapitres (lot 8), en temps de la vidéo d'origine (voir `shared/chapters.ts`). */
+  chapters: Chapter[]
+  /** Tags (lot 8), sans « # ». */
+  tags: string[]
 }
 
 export interface VideoListQuery {
   state?: VideoState
   folderId?: string
   q?: string
+  /** Vidéos portant ce tag. */
+  tag?: string
 }
 
 export interface UpdateVideoBody {
   title?: string
   folderId?: string | null
+  chapters?: Chapter[]
+  tags?: string[]
+}
+
+export interface TagDto {
+  tag: string
+  videoCount: number
 }
 
 export interface FolderDto {

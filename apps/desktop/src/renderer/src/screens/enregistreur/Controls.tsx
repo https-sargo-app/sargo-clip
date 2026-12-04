@@ -1,4 +1,5 @@
 import {
+  IconFlag,
   IconNotes,
   IconPause,
   IconPen,
@@ -24,17 +25,23 @@ export function Controls() {
   const now = useNow(recording)
   const [notesOpen, setNotesOpen] = useState(false)
   const [drawing, setDrawing] = useState(false)
+  const [markers, setMarkers] = useState(0)
   useEffect(() => {
     void api.notes.isOpen().then(setNotesOpen)
     void api.draw.get().then((d) => setDrawing(d.on))
     const offNotes = api.notes.onVisible(setNotesOpen)
     const offDraw = api.draw.onState((d) => setDrawing(d.on))
+    const offMarker = api.recorder.onMarker(setMarkers)
     return () => {
       offNotes()
       offDraw()
+      offMarker()
     }
   }, [api])
   if (!state) return <div ref={ref} />
+  const markerCount = markers
+  const mac = api.platform === 'darwin'
+  const markerKeys = api.shortcuts.marker.keys.join(mac ? '' : '+')
   const paused = state.phase === 'paused'
   const cmd = (c: Parameters<typeof api.recorder.command>[0]) => () => void api.recorder.command(c)
   // Le dessin est filmé avec l'écran : modes Écran et Zone seulement.
@@ -71,6 +78,25 @@ export function Controls() {
           {formatDuration(recordedMs(state, now))}
         </span>
         <span aria-hidden="true" className={s.sep} />
+        <span className={s.marked}>
+          <button
+            type="button"
+            className={s.pc}
+            aria-label="Ajouter un repère"
+            title={`Ajouter un repère (${markerKeys})`}
+            onClick={() => void api.recorder.marker()}
+          >
+            <IconFlag size={18} />
+          </button>
+          {markerCount > 0 && (
+            <span aria-hidden="true" className={`${s.markerCount} sc-num`}>
+              {markerCount}
+            </span>
+          )}
+        </span>
+        <span role="status" className={s.visuallyHidden}>
+          {markerCount > 0 ? `Repère ${markerCount} ajouté` : ''}
+        </span>
         {canDraw && (
           <button
             type="button"

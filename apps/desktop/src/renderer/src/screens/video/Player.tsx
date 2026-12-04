@@ -7,6 +7,7 @@ import {
   IconRestart,
 } from '@sargo/ui'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { chapterAt, type ShownChapter } from '../../../../shared/chapters'
 import type { CaptionLine, CaptionStyle } from '../../../../shared/transcript'
 import { CaptionOverlay, lineAt } from '../../components/CaptionOverlay'
 import { useCaptionScale } from '../editeur/useVideoClock'
@@ -28,6 +29,8 @@ export interface PlayerProps {
   captions?: { lines: CaptionLine[]; style: CaptionStyle } | null
   /** Position courante, à chaque image (panneau Transcription). */
   onTime?: (positionMs: number) => void
+  /** Chapitres (lot 8) : frise découpée, titre du chapitre en cours. */
+  chapters?: ShownChapter[]
 }
 
 export interface PlayerHandle {
@@ -36,7 +39,7 @@ export interface PlayerHandle {
 
 /** Lecteur de l'écran 3 : lecture, ±5 s, vitesse, plein écran, raccourcis clavier. */
 export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
-  { src, poster, durationMs, startMs = 0, onProgress, captions, onTime },
+  { src, poster, durationMs, startMs = 0, onProgress, captions, onTime, chapters = [] },
   handle,
 ) {
   const video = useRef<HTMLVideoElement>(null)
@@ -120,6 +123,14 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
   }
 
   const pct = duration > 0 ? Math.min(100, (time / duration) * 100) : 0
+  const current = chapterAt(chapters, time * 1000)
+  // Frise des chapitres (Video.dc.html) : une barre par partie, remplie jusqu'à la lecture.
+  const bounds = [
+    0,
+    ...chapters.map((c) => c.out / 1000).filter((t) => t > 0.5 && t < duration - 0.5),
+    duration,
+  ]
+  const bars = bounds.slice(1).map((end, i) => ({ start: bounds[i]!, end }))
 
   return (
     <div
@@ -169,16 +180,31 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
             step={0.1}
             value={time}
             aria-label="Position de lecture"
-            aria-valuetext={`${formatDuration(time * 1000)} sur ${formatDuration(duration * 1000)}`}
+            aria-valuetext={`${formatDuration(time * 1000)} sur ${formatDuration(duration * 1000)}${current ? `, ${current.title}` : ''}`}
             onChange={(e) => {
               const v = video.current
               if (v) v.currentTime = Number(e.target.value)
               setTime(Number(e.target.value))
             }}
           />
-          <span className={s.track} aria-hidden="true">
-            <span className={s.fill} style={{ display: 'block', width: `${pct}%` }} />
-          </span>
+          {bars.length > 1 ? (
+            <span className={s.bars} aria-hidden="true">
+              {bars.map((b) => (
+                <span key={b.start} className={s.bar} style={{ flex: `${b.end - b.start} 1 0` }}>
+                  <span
+                    className={s.barFill}
+                    style={{
+                      width: `${Math.min(100, Math.max(0, ((time - b.start) / (b.end - b.start)) * 100))}%`,
+                    }}
+                  />
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span className={s.track} aria-hidden="true">
+              <span className={s.fill} style={{ display: 'block', width: `${pct}%` }} />
+            </span>
+          )}
           <span className={s.knob} aria-hidden="true" style={{ left: `${pct}%` }} />
         </div>
         <div className={s.buttons}>
@@ -210,7 +236,16 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
             {formatDuration(time * 1000)}{' '}
             <span className={s.total}>/ {formatDuration(duration * 1000)}</span>
           </span>
-          <span className={s.spacer} />
+          {current ? (
+            <span className={s.chapterNow}>
+              <span aria-hidden="true" className={s.chapterDot}>
+                •
+              </span>
+              <span className={s.chapterNowText}>{current.title || 'Sans titre'}</span>
+            </span>
+          ) : (
+            <span className={s.spacer} />
+          )}
           <button
             type="button"
             className={`${s.pc} ${s.speed} sc-num`}

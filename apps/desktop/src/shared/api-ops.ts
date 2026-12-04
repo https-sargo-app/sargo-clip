@@ -6,6 +6,7 @@ import type {
   FolderDto,
   HistoryEntryDto,
   ImportResult,
+  TagDto,
   UpdateVideoBody,
   VideoDto,
   VideoListQuery,
@@ -31,6 +32,8 @@ export interface LibraryOperations {
   'videos.progress': { args: [id: string, positionMs: number]; result: void }
   /** Affiche le fichier dans l'explorateur (Finder, Explorateur Windows). */
   'videos.reveal': { args: [id: string]; result: void }
+  /** Lot 8 : tags des vidéos actives, les plus utilisés d'abord. */
+  'tags.list': { args: []; result: TagDto[] }
   'folders.list': { args: []; result: FolderDto[] }
   'folders.create': { args: [name: string]; result: FolderDto }
   'folders.rename': { args: [id: string, name: string]; result: FolderDto }
@@ -75,6 +78,10 @@ export interface VideoHit {
   inTitle: boolean
   /** Passages de la transcription (au plus 3), avec le moment où ils sont prononcés. */
   lines: { start: number; text: string; highlight: [number, number] }[]
+  /** Tags qui correspondent (lot 8). */
+  tags: string[]
+  /** Premier chapitre dont le titre correspond, placé dans la vidéo finale (lot 8). */
+  chapter: { start: number; text: string; highlight: [number, number] } | null
 }
 
 export interface MediaOperations {
@@ -119,6 +126,8 @@ export interface AppOperations {
   'app.openLicenses': { args: []; result: void }
   /** Ouvre le dépôt du code source dans le navigateur. */
   'app.openSource': { args: []; result: void }
+  /** Copie un texte dans le presse-papiers (fiable même si la fenêtre n'a pas le focus). */
+  'app.copyText': { args: [text: string]; result: void }
   'updates.status': { args: []; result: UpdateState }
   'updates.check': { args: []; result: UpdateState }
   /** Redémarre l'application pour installer la mise à jour téléchargée. */

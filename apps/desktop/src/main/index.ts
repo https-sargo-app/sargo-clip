@@ -47,7 +47,8 @@ import {
 import { recordedToFinal } from '../shared/trim'
 import { toVideoPoint, type Click } from '../shared/zoom'
 import { ClickStore } from './clicks'
-import { captureShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
+import { captureShortcut, markerShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
+import { CHAPTER_MIN_GAP_MS, CHAPTERS_MAX, markerTitle } from '../shared/chapters'
 import { captureTitle, cropRect, isZoneRect } from '../shared/capture'
 import {
   clampNorm,
@@ -185,6 +186,7 @@ function main() {
       void transcripts.remove(id)
       void clickStore.remove(id)
     },
+    editSegments: async (id, plan) => planSegments(plan, (await transcripts.get(id))?.tracks ?? {}),
     onDuplicated: async (from, to) => {
       await clickStore.copy(from, to)
       const info = await library.editInfo(from)
@@ -316,6 +318,7 @@ function main() {
       : join(app.getAppPath(), '..', '..'),
     openPath: (path) => shell.openPath(path),
     openExternal: (url) => shell.openExternal(url),
+    copyText: (text) => clipboard.writeText(text),
   })
   protocol.handle(MEDIA_SCHEME, async (req) => {
     const url = new URL(req.url)
@@ -1002,6 +1005,22 @@ function main() {
     return { x: point.x / scale, y: point.y / scale }
   }
 
+  /** Repères posés pendant l'enregistrement (lot 8), en temps enregistré. */
+  let markerLog: number[] = []
+  const markerKey = markerShortcut(process.platform).accelerator
+
+  /** « Ajouter un repère » (barre ou raccourci) : numéro du repère, null hors enregistrement. */
+  function addMarker(): number | null {
+    const state = controller.getState()
+    if (!isRecordingPhase(state.phase) || markerLog.length >= CHAPTERS_MAX) return null
+    const t = elapsedMs(state, Date.now())
+    // Double appui : un seul repère.
+    if (markerLog.length && t - markerLog.at(-1)! < CHAPTER_MIN_GAP_MS) return markerLog.length
+    markerLog.push(t)
+    windows.broadcast('recorder:markerAdded', markerLog.length)
+    return markerLog.length
+  }
+
   /** Clics notés pour les zooms du montage (lot 7), en temps enregistré, fractions de l'image. */
   let clickLog: Click[] = []
   let clickFlags = { highlight: false, zoom: false }
@@ -1045,6 +1064,7 @@ function main() {
     if (busy === systemBusy) return
     systemBusy = busy
     if (!busy) {
+      globalShortcut.unregister(markerKey)
       clicks.stop()
       if (iconsHidden) {
         iconsHidden = false
@@ -1053,6 +1073,11 @@ function main() {
       return
     }
     clickLog = []
+    markerLog = []
+    windows.broadcast('recorder:markerAdded', 0)
+    // Raccourci des repères : pris seulement pendant l'enregistrement.
+    if (!globalShortcut.register(markerKey, () => void addMarker()))
+      console.warn(`Raccourci ${markerKey} indisponible.`)
     void settings.get().then(async (s) => {
       const mode = state.setup?.mode
       const filmed = capabilities.clicks && (mode === 'screen' || mode === 'zone')
@@ -1195,7 +1220,16 @@ function main() {
       transcode({ input, output, durationMs, onProgress, keep }),
     removeFile: (path) => rm(path, { force: true }),
     async saveRecording(rec, cuts) {
-      await library.addRecording(rec)
+      // Repères : ramenés au temps de la vidéo finale, comme les clics.
+      const marks = markerLog.flatMap((t) => {
+        const at = recordedToFinal(cuts, t)
+        return at === null || at > rec.durationMs ? [] : [at]
+      })
+      markerLog = []
+      await library.addRecording(
+        rec,
+        marks.map((t, i) => ({ id: `m${i + 1}`, t, title: markerTitle(i + 1) })),
+      )
       // Clics notés : ramenés au temps de la vidéo finale (passages rognés retirés).
       const logged = clickLog
       clickLog = []
@@ -1249,6 +1283,7 @@ function main() {
     }
   })
   handle('recorder:command', (_e, command) => controller.command(command))
+  handle('recorder:marker', () => addMarker())
   handle('recorder:setBubbleHidden', (event, hidden) => {
     if (windows.kindOf(event.sender) !== 'bubble') return
     controller.setBubbleHidden(hidden === true)
