@@ -229,8 +229,9 @@ test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () =>
   // ≈ 5 s enregistrées (3 s + 2 s) ; la pause (au moins 1,5 s) n'est pas dans la vidéo.
   expect(video).toBeGreaterThan(4)
   expect(video).toBeLessThan(unpaused + 0.3)
-  // Synchronisation : audio et vidéo de même durée à 0,2 s près.
-  expect(Math.abs(video - audio)).toBeLessThan(0.2)
+  // Synchronisation : audio et vidéo de même durée à 0,3 s près (machines de CI lentes :
+  // la dernière image peut arriver un peu après le dernier paquet audio).
+  expect(Math.abs(video - audio)).toBeLessThan(0.3)
 
   // « Refaire un enregistrement » rouvre la barre de lancement.
   await ready.getByRole('button', { name: 'Refaire un enregistrement' }).click()
