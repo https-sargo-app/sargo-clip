@@ -448,6 +448,7 @@ test('recherche globale ⌘K dans les titres, dossiers et transcriptions', async
 })
 
 test('chapitres et tags : page vidéo, bibliothèque, ⌘K', async () => {
+  test.setTimeout(60_000)
   const videos = await main.evaluate(
     async () =>
       await window.sargo.call('videos.list', {}).then((r) => {
@@ -463,8 +464,12 @@ test('chapitres et tags : page vidéo, bibliothèque, ⌘K', async () => {
 
   // Deux chapitres placés à la position de lecture, titrés au clavier.
   const addAt = async (seconds: number, title: string) => {
-    await slider.fill(String(seconds))
     const add = details.getByRole('button', { name: `Ajouter un chapitre à 0:0${seconds}` })
+    // La position ne tient qu'une fois la vidéo chargée (machines de CI lentes) : on réessaie.
+    await expect(async () => {
+      await slider.fill(String(seconds))
+      await expect(add).toBeVisible({ timeout: 1000 })
+    }).toPass({ timeout: 20_000 })
     await add.click()
     const input = details.getByRole('textbox', { name: `Titre du chapitre à 0:0${seconds}` })
     await expect(input).toBeFocused()
@@ -567,7 +572,11 @@ test('exports : vidéo 9:16 sous-titrée, GIF et audio (lot 9)', async () => {
   )
   const video = videos.find((v) => v.title === 'Relance client')!
   await main.goto(main.url().replace(/#.*$/, `#/video/${video.id}`))
-  await main.getByRole('slider', { name: 'Position de lecture' }).fill('2')
+  const slider = main.getByRole('slider', { name: 'Position de lecture' })
+  await expect(async () => {
+    await slider.fill('2')
+    await expect(slider).toHaveAttribute('aria-valuetext', /^0:02/, { timeout: 1000 })
+  }).toPass({ timeout: 20_000 })
   await main.getByRole('button', { name: 'Partager', exact: true }).click()
   const dialog = main.getByRole('dialog', { name: 'Partager la vidéo' })
   const exportBtn = dialog.getByRole('button', { name: /^Exporter…/ })
