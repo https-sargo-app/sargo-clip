@@ -52,9 +52,21 @@ type Item = { kind: 'video'; hit: VideoHit } | { kind: 'folder'; folder: FolderD
 const EMPTY: SearchResults = { videos: [], folders: [] }
 const DEBOUNCE_MS = 120
 
+/** Où la recherche a trouvé la vidéo : « Titre et transcription », « Tag », « Chapitre »… */
+function whereLabel(hit: VideoHit): string {
+  const parts = [
+    hit.inTitle && 'titre',
+    hit.tags.length > 0 && 'tag',
+    hit.chapter && 'chapitre',
+    hit.lines.length > 0 && 'transcription',
+  ].filter((p): p is string => !!p)
+  const text = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} et ${parts.at(-1)}` : parts[0]!
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 function itemHref(item: Item, atMoment: boolean): string {
   if (item.kind === 'folder') return `#${routes.bibliotheque}?dossier=${item.folder.id}`
-  const line = item.hit.lines[0]
+  const line = item.hit.lines[0] ?? item.hit.chapter
   return `#${routes.video(item.hit.video.id)}${atMoment && line ? `?t=${line.start}` : ''}`
 }
 
@@ -83,7 +95,13 @@ function SearchDialog() {
   useEffect(() => {
     let alive = true
     void api('videos.recent', 5)
-      .then((vs) => alive && setRecent(vs.map((video) => ({ video, inTitle: false, lines: [] }))))
+      .then(
+        (vs) =>
+          alive &&
+          setRecent(
+            vs.map((video) => ({ video, inTitle: false, lines: [], tags: [], chapter: null })),
+          ),
+      )
       .catch(() => undefined)
     return () => {
       alive = false
@@ -246,7 +264,7 @@ function SearchDialog() {
               </div>
               {videos.map((hit, vi) => {
                 const item: Item = { kind: 'video', hit }
-                const line = hit.lines[0]
+                const line = hit.lines[0] ?? hit.chapter
                 const v = hit.video
                 return (
                   <a key={v.id} {...optionProps(item, vi)}>
@@ -258,6 +276,7 @@ function SearchDialog() {
                       <span className={s.title}>{v.title}</span>
                       <span className={`${s.meta} sc-num`}>
                         {timeAgo(v.createdAt)} · {formatDuration(v.durationMs)}
+                        {hit.tags.map((t) => ` · #${t}`).join('')}
                       </span>
                       {line && (
                         <span className={s.snippet}>
@@ -274,11 +293,7 @@ function SearchDialog() {
                     </span>
                     {q && (
                       <Pill className={s.where} data-spoken={hit.lines.length > 0}>
-                        {hit.inTitle && hit.lines.length
-                          ? 'Titre et transcription'
-                          : hit.lines.length
-                            ? 'Transcription'
-                            : 'Titre'}
+                        {whereLabel(hit)}
                       </Pill>
                     )}
                   </a>
@@ -314,8 +329,8 @@ function SearchDialog() {
               </span>
               <span className={s.emptyTitle}>Aucun résultat pour « {q} »</span>
               <span className={s.emptyText}>
-                La recherche porte sur les titres, les dossiers et le texte prononcé dans les
-                vidéos.
+                La recherche porte sur les titres, les dossiers, les chapitres, les #tags et le
+                texte prononcé dans les vidéos.
               </span>
             </div>
           )}

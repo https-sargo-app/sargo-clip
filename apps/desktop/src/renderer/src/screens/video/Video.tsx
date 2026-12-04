@@ -16,6 +16,7 @@ import {
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { VideoDto } from '../../../../shared/library'
+import { shownChapters } from '../../../../shared/chapters'
 import { identitySegments, outputLines, planSegments } from '../../../../shared/transcript'
 import { api, errorMessage } from '../../api'
 import { ShareDialog } from '../../components/ShareDialog'
@@ -25,6 +26,7 @@ import { timeAgo } from '../../format'
 import { refreshData, useAsync } from '../../hooks/useAsync'
 import { routes } from '../../routes'
 import { Player, type PlayerHandle } from './Player'
+import { VideoDetails } from './VideoDetails'
 import { VideoPanel } from './VideoPanel'
 import s from './Video.module.css'
 
@@ -41,15 +43,15 @@ export function VideoPage() {
   const folders = useAsync(() => api('folders.list'), [])
   const captions = useAsync(() => api('captions.get', id), [id])
   const c = captions.data
-  const lines = useMemo(
-    () =>
-      c
-        ? outputLines(
-            c.tracks,
-            c.plan ? planSegments(c.plan, c.tracks) : identitySegments(c.durationMs),
-          )
-        : [],
+  // Passages de la vidéo finale (montage appliqué) : sous-titres et chapitres y sont placés.
+  const segments = useMemo(
+    () => (c ? (c.plan ? planSegments(c.plan, c.tracks) : identitySegments(c.durationMs)) : null),
     [c],
+  )
+  const lines = useMemo(() => (c && segments ? outputLines(c.tracks, segments) : []), [c, segments])
+  const chapters = useMemo(
+    () => (v && segments ? shownChapters(v.chapters, segments) : []),
+    [v, segments],
   )
   const player = useRef<PlayerHandle>(null)
   const [timeMs, setTimeMs] = useState(startMs)
@@ -101,12 +103,22 @@ export function VideoPage() {
               ref={player}
               key={`${v.id}:${v.updatedAt}`}
               captions={c ? { lines, style: c.style } : null}
+              chapters={chapters}
               onTime={setTimeMs}
               src={v.videoUrl}
               poster={v.thumbnailUrl}
               durationMs={v.durationMs}
               startMs={startMs}
               onProgress={(ms) => void api('videos.progress', v.id, ms).catch(() => undefined)}
+            />
+          )}
+          {v && (
+            <VideoDetails
+              video={v}
+              chapters={chapters}
+              segments={segments}
+              timeMs={timeMs}
+              onSeek={(ms) => player.current?.seek(ms)}
             />
           )}
         </main>

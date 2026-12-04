@@ -633,3 +633,23 @@
   line-height: 16px;
   color: var(--sc-color-danger);
 }
+
+/* Lot 8 : repères posés pendant l'enregistrement */
+.marked {
+  position: relative;
+  display: inline-flex;
+}
+.markerCount {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+  font: 500 10px/14px var(--sc-font-family);
+  text-align: center;
+  pointer-events: none;
+}

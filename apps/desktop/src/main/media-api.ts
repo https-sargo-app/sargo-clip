@@ -14,6 +14,7 @@ import {
 import { LibraryError, type Library } from './library'
 import type { MontageService } from './montage'
 import type { Click } from '../shared/zoom'
+import { normalizeTag, shownChapters } from '../shared/chapters'
 import type { TranscriptionService } from './transcription'
 import { emptyDoc, isStyle, isTracks, type TranscriptStore } from './transcripts'
 
@@ -139,10 +140,34 @@ export function mediaOperations(deps: MediaApiDeps): {
     'search.query': async (query) => {
       const q = query.trim()
       if (!q) return { videos: [], folders: [] }
+      // « #démo » : tags seulement ; sinon tags, titres, chapitres et transcription.
+      const tagQuery = normalizeTag(q)
+      const onlyTags = q.startsWith('#')
       const videos: VideoHit[] = []
       for (const video of await library.activeVideos()) {
-        const hit: VideoHit = { video, inTitle: findMatches(video.title, q).length > 0, lines: [] }
+        const tags = tagQuery ? video.tags.filter((t) => t.includes(tagQuery)) : []
+        const hit: VideoHit = {
+          video,
+          inTitle: !onlyTags && findMatches(video.title, q).length > 0,
+          lines: [],
+          tags,
+          chapter: null,
+        }
+        if (onlyTags) {
+          if (tags.length) videos.push(hit)
+          if (videos.length >= MAX_RESULTS) break
+          continue
+        }
         const doc = video.hasCaptions ? await transcripts.get(video.id) : null
+        if (video.chapters.length) {
+          const segments = await segmentsOf(video.id, doc)
+          for (const c of shownChapters(video.chapters, segments)) {
+            const [m] = findMatches(c.title, q)
+            if (!m) continue
+            hit.chapter = { start: c.out, ...excerpt(c.title, m) }
+            break
+          }
+        }
         if (doc) {
           for (const l of outputLines(doc.tracks, await segmentsOf(video.id, doc))) {
             const [m] = findMatches(l.text, q)
@@ -151,7 +176,7 @@ export function mediaOperations(deps: MediaApiDeps): {
             if (hit.lines.length >= 3) break
           }
         }
-        if (hit.inTitle || hit.lines.length) videos.push(hit)
+        if (hit.inTitle || hit.lines.length || hit.tags.length || hit.chapter) videos.push(hit)
         if (videos.length >= MAX_RESULTS) break
       }
       const folders = (await library.operations['folders.list']()).filter(

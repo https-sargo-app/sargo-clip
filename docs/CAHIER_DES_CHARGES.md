@@ -46,7 +46,7 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
 | 17 | `Espaces.dc.html` | `/espaces` | Parcourir, filtrer, rejoindre/quitter/demander l'accès, créer un espace (ouvert/fermé). |
 | 18 | `Lanceur.dc.html` | fenêtre de la barre des menus / zone de notification | Mode (écran + caméra / écran / caméra), zone, caméra, micro avec vumètre, réduction du bruit, démarrer (⌥⇧R), compte à rebours 3-2-1, barre d'enregistrement, capture (⌥⇧S), dernières vidéos. |
 
-**Enregistreur, version 1.1 (lots 1 à 7 et Studio, décembre 2026 ; détail dans `docs/DECISIONS.md`).** L'écran 18 est devenu une **barre de lancement flottante**, en icônes seules (infobulle au survol et au focus) :
+**Enregistreur, version 1.1 (lots 1 à 8 et Studio, décembre 2026 ; détail dans `docs/DECISIONS.md`).** L'écran 18 est devenu une **barre de lancement flottante**, en icônes seules (infobulle au survol et au focus) :
 - **Studio** : dès l'ouverture, un fond de couleur (dégradé Braise par défaut) couvre le bureau sous les fenêtres, et la bulle caméra filme en direct, sans enregistrer. Le fond est filmé en mode Écran.
 - **Modes** : Écran, Fenêtre (choisie en la survolant, ou par vignette sous Linux), Zone (tracée à la souris) ou Caméra seule. La caméra et le micro s'activent à part, avec un vumètre et la réduction du bruit. Raccourcis ⌥⇧1–4 (Mac) ou Ctrl+⇧+1–4.
 - **Bulle caméra** incrustée dans la vidéo par un compositeur :
@@ -70,6 +70,11 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
   - **zones floutées** (modes Écran et Zone), choisies depuis « … › Flou » ;
   - **rogner la fin** : retirer les dernières secondes (aperçu de l'image et forme d'onde), récupérables avec « Rétablir » jusqu'à l'arrêt.
 - **Zoom sur les clics** (lot 7, réglage désactivé par défaut) : les clics des modes Écran et Zone sont notés ; au montage (écran 5), une piste « Zooms » est proposée, modifiable (durée, niveau ×1,25 à ×2, centre), puis rendue par ffmpeg.
+- **Chapitres, tags et repères** (lot 8) :
+  - « Ajouter un repère » (barre, ⌥⇧M ou Ctrl+Maj+M) pendant l'enregistrement : chaque repère devient un chapitre ;
+  - page vidéo : chapitres modifiables et copiables, frise du lecteur découpée ;
+  - tags filtrant la bibliothèque ;
+  - recherche ⌘K dans les tags et les titres de chapitres.
 
 ### Landing page (`design/landing/Landing.dc.html`)
 
@@ -77,7 +82,7 @@ En-tête, accroche « Filmez. Partagez. Sous-titrez. » dans un cadre de viseur 
 
 ## 3. Fonctions transverses
 
-- **Raccourcis globaux** : démarrer/arrêter l'enregistrement (⌥⇧R / Ctrl+Shift+R), capture (⌥⇧S / Ctrl+Shift+S), recherche (⌘K / Ctrl+K) — configurables (écran 9).
+- **Raccourcis globaux** : démarrer/arrêter l'enregistrement (⌥⇧R / Ctrl+Shift+R), capture (⌥⇧S / Ctrl+Shift+S), repère pendant l'enregistrement (⌥⇧M / Ctrl+Shift+M), recherche (⌘K / Ctrl+K) — configurables (écran 9).
 - **Traitement** : envoi par morceaux pendant l'enregistrement ; le lien est utilisable avant la fin du traitement (barre de progression écran 1).
 - **IA** : transcription → sous-titres, titre, résumé, chapitres, mots parasites, silences, rédaction (procédure, e-mail, tâche). Fournisseur à choisir (voir questions ouvertes).
 - **Partage** : lien public / espace / personnes ; mot de passe ; page client (écran 6) ; bouton d'action.

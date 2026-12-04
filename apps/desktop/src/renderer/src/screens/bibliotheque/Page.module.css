@@ -156,3 +156,10 @@
 .bulkClose:hover {
   background: rgba(255, 255, 255, 0.12);
 }
+
+/* Lot 8 : filtre par tag */
+.tagFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

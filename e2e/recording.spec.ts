@@ -1014,6 +1014,42 @@ test('zoom sur les clics : désactivé par défaut, clics notés pour le montage
   await expect(camera).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('repères pendant l’enregistrement : chapitres de la vidéo', async () => {
+  const file = await recordFromBar(async () => {
+    const controls = await windowFor('/enregistreur/controles')
+    await controls.waitForTimeout(500)
+    await controls.getByRole('button', { name: 'Ajouter un repère' }).click()
+    await expect(controls.getByRole('status')).toHaveText('Repère 1 ajouté')
+    await controls.waitForTimeout(1200)
+    // Même chemin que le raccourci ⌥⇧M / Ctrl+Maj+M (les tests ne pressent pas de touches globales).
+    expect(await controls.evaluate(() => window.sargo.recorder.marker())).toBe(2)
+    await expect(controls.getByRole('status')).toHaveText('Repère 2 ajouté')
+    // Barre flottante : la règle des repères de page ne s'applique pas, seule la barre est vérifiée.
+    const { violations } = await new AxeBuilder({ page: controls })
+      .include('[role="toolbar"]')
+      .setLegacyMode(true)
+      .analyze()
+    expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([])
+  })
+  const launcher = await windowFor('/lanceur')
+  const videos = await launcher.evaluate(
+    async () =>
+      await window.sargo.call('videos.list', {}).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+  )
+  const video = videos.find((v) => v.fileName === basename(file))!
+  expect(video.chapters.map((c) => c.title)).toEqual(['Repère 1', 'Repère 2'])
+  const [a, b] = video.chapters
+  expect(a!.t).toBeGreaterThan(0)
+  expect(b!.t - a!.t).toBeGreaterThan(1000)
+  expect(b!.t).toBeLessThanOrEqual(video.durationMs)
+  // Hors enregistrement : pas de repère.
+  expect(await launcher.evaluate(() => window.sargo.recorder.marker())).toBeNull()
+  rmSync(file)
+})
+
 test('rogner la fin pendant l’enregistrement : le passage est retiré de la vidéo', async () => {
   const launcher = await windowFor('/lanceur')
   await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()

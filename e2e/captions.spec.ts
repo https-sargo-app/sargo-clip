@@ -438,3 +438,113 @@ test('recherche globale ⌘K dans les titres, dossiers et transcriptions', async
   await expect(main).toHaveURL(/#\/video\/[^/?]+\?t=\d+$/)
   await expect(dialog).toBeHidden()
 })
+
+test('chapitres et tags : page vidéo, bibliothèque, ⌘K', async () => {
+  const videos = await main.evaluate(
+    async () =>
+      await window.sargo.call('videos.list', {}).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+  )
+  const video = videos.find((v) => v.title === 'Relance client')!
+  await main.goto(main.url().replace(/#.*$/, `#/video/${video.id}`))
+  const details = main.getByRole('region', { name: 'Chapitres' })
+  await expect(details.getByText(/Découpez la vidéo en parties/)).toBeVisible()
+  const slider = main.getByRole('slider', { name: 'Position de lecture' })
+
+  // Deux chapitres placés à la position de lecture, titrés au clavier.
+  const addAt = async (seconds: number, title: string) => {
+    await slider.fill(String(seconds))
+    const add = details.getByRole('button', { name: `Ajouter un chapitre à 0:0${seconds}` })
+    await add.click()
+    const input = details.getByRole('textbox', { name: `Titre du chapitre à 0:0${seconds}` })
+    await expect(input).toBeFocused()
+    await input.fill(title)
+    await input.press('Enter')
+    await expect(input).toHaveValue(title)
+  }
+  await addAt(2, 'Relancer la facture')
+  await addAt(8, 'Vérifier l’échéance')
+  await details.getByRole('button', { name: 'Modifier' }).click()
+  await expect(details.getByRole('listitem')).toHaveCount(2)
+  await expect(
+    details.getByRole('button', { name: 'Aller à 0:02 : Relancer la facture' }),
+  ).toBeVisible()
+
+  // Lecteur : frise découpée, chapitre en cours ; un clic sur un temps y amène.
+  await details.getByRole('button', { name: 'Aller à 0:08 : Vérifier l’échéance' }).click()
+  await expect(slider).toHaveAttribute('aria-valuetext', /, Vérifier l’échéance$/)
+  await expect(details.getByRole('listitem').nth(1)).toHaveAttribute('aria-current', 'true')
+
+  await details.getByRole('button', { name: 'Copier les chapitres' }).click()
+  await expect
+    .poll(() => app.evaluate(({ clipboard }) => clipboard.readText()))
+    .toBe('0:00 Introduction\n0:02 Relancer la facture\n0:08 Vérifier l’échéance')
+
+  // Tags : « # ajouter un tag », forme normalisée, retrait.
+  const tags = main.getByRole('group', { name: 'Tags' })
+  for (const tag of ['Démo Client', '#vente']) {
+    await tags.getByRole('button', { name: '# ajouter un tag' }).click()
+    await tags.getByRole('combobox', { name: 'Nouveau tag' }).fill(tag)
+    await tags.getByRole('combobox', { name: 'Nouveau tag' }).press('Enter')
+  }
+  await expect(tags.getByRole('link')).toHaveText(['#démo-client', '#vente'])
+  await tags.getByRole('button', { name: 'Retirer le tag « vente »' }).click()
+  await expect(tags.getByRole('link')).toHaveText(['#démo-client'])
+  await main.screenshot({ path: test.info().outputPath('chapitres-tags.png') })
+  const { violations } = await new AxeBuilder({ page: main }).setLegacyMode(true).analyze()
+  expect(
+    violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([])
+
+  // Le tag mène à la bibliothèque filtrée.
+  await tags.getByRole('link', { name: /#démo-client/ }).click()
+  await expect(main).toHaveURL(/#\/bibliotheque\?tag=d%C3%A9mo-client$/)
+  const filter = main.getByRole('group', { name: 'Filtrer par tag' })
+  await expect(filter.getByRole('button', { name: '#démo-client' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(
+    main.getByRole('link', { name: 'Relance client', exact: true }).first(),
+  ).toBeVisible()
+  await expect(
+    main.getByRole('link', { name: 'Présentation produit', exact: true }).first(),
+  ).toBeHidden()
+  await main.screenshot({ path: test.info().outputPath('bibliotheque-tag.png') })
+  await filter.getByRole('button', { name: '#démo-client' }).click()
+  await expect(main).toHaveURL(/#\/bibliotheque$/)
+  await expect(
+    main.getByRole('link', { name: 'Présentation produit', exact: true }).first(),
+  ).toBeVisible()
+
+  // ⌘K : « #démo » cherche les tags ; un titre de chapitre est trouvé avec son moment.
+  await main.keyboard.press('Control+K')
+  const dialog = main.getByRole('dialog', { name: 'Rechercher' })
+  const input = dialog.getByRole('combobox', { name: 'Rechercher' })
+  await input.fill('#démo')
+  await expect(dialog.getByRole('option')).toHaveCount(1)
+  await expect(dialog.getByRole('option', { name: /Relance client/ })).toContainText('Tag')
+  await input.fill('Relancer la')
+  const hit = dialog.getByRole('option', { name: /Relance client/ })
+  await expect(hit).toContainText('Chapitre')
+  await expect(hit.locator('mark')).toHaveText('Relancer la')
+  await main.keyboard.press('Control+Enter')
+  await expect(main).toHaveURL(/#\/video\/[^/?]+\?t=2\d{3}$/)
+
+  // Suppression d'un chapitre.
+  await details.getByRole('button', { name: 'Modifier' }).click()
+  await details.getByRole('button', { name: 'Supprimer le chapitre à 0:02' }).click()
+  await expect(details.getByRole('listitem')).toHaveCount(1)
+  const saved = await main.evaluate(
+    async (id) =>
+      await window.sargo.call('videos.get', id).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+    video.id,
+  )
+  expect(saved.chapters.map((c) => c.title)).toEqual(['Vérifier l’échéance'])
+  expect(saved.tags).toEqual(['démo-client'])
+})

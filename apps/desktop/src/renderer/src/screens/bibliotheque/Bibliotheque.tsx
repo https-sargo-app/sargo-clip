@@ -1,4 +1,4 @@
-import { Button, CardLink, IconClose, IconFolder, Tabs } from '@sargo/ui'
+import { Button, CardLink, Chip, IconClose, IconFolder, Tabs } from '@sargo/ui'
 import { useState, type DragEvent } from 'react'
 import type { VideoDto } from '../../../../shared/library'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -21,16 +21,30 @@ export function Bibliotheque() {
   const [params] = useSearchParams()
   const q = params.get('q')?.trim() ?? ''
   const folderId = params.get('dossier')
+  const tag = params.get('tag') ?? undefined
   const [tab, setTab] = useState<Tab>(params.get('onglet') === 'captures' ? 'captures' : 'videos')
   const [selected, setSelected] = useState<string[]>([])
 
   const [dropping, setDropping] = useState(false)
 
   const active = useAsync(
-    () => api('videos.list', { state: 'active', q, folderId: folderId ?? undefined }),
-    [q, folderId],
+    () => api('videos.list', { state: 'active', q, folderId: folderId ?? undefined, tag }),
+    [q, folderId, tag],
   )
-  const archived = useAsync(() => api('videos.list', { state: 'archived', q }), [q])
+  const archived = useAsync(() => api('videos.list', { state: 'archived', q, tag }), [q, tag])
+  const tags = useAsync(() => api('tags.list'), [])
+  /** Filtre par tag (lot 8) : `?tag=` dans l'adresse, cumulable avec le dossier. */
+  const filterTag = (next: string | null) => {
+    const p = new URLSearchParams(params)
+    if (next) p.set('tag', next)
+    else p.delete('tag')
+    const qs = p.toString()
+    navigate(`${routes.bibliotheque}${qs ? `?${qs}` : ''}`)
+  }
+  const tagList = [
+    ...(tag && !tags.data?.some((t) => t.tag === tag) ? [tag] : []),
+    ...(tags.data ?? []).slice(0, 15).map((t) => t.tag),
+  ]
   const folders = useAsync(() => api('folders.list'), [])
   const shots = useAsync(() => api('captures.list'), [])
 
@@ -76,13 +90,13 @@ export function Bibliotheque() {
   const emptyTitle =
     tab === 'archive'
       ? 'Aucune vidéo archivée'
-      : q || folder
+      : q || folder || tag
         ? 'Aucune vidéo trouvée'
         : 'Aucune vidéo pour l’instant'
   const emptyText =
     tab === 'archive'
       ? 'Les vidéos archivées restent accessibles par leur lien, sans encombrer la bibliothèque.'
-      : q || folder
+      : q || folder || tag
         ? 'Essayez un autre filtre ou une autre recherche.'
         : 'Vos enregistrements apparaissent ici dès qu’ils sont terminés. Vous pouvez aussi glisser un fichier vidéo sur cette page.'
 
@@ -148,7 +162,7 @@ export function Bibliotheque() {
                 {current.error}
               </div>
             )}
-            {tab === 'videos' && !q && !folder && (folders.data?.length ?? 0) > 0 && (
+            {tab === 'videos' && !q && !folder && !tag && (folders.data?.length ?? 0) > 0 && (
               <section aria-labelledby="h-dossiers" className={s.section}>
                 <h2 id="h-dossiers" className={s.h2}>
                   Dossiers
@@ -174,9 +188,23 @@ export function Bibliotheque() {
               <h2 id="h-videos" className={s.h2}>
                 Vidéos
               </h2>
+              {tagList.length > 0 && (
+                <div role="group" aria-label="Filtrer par tag" className={s.tagFilter}>
+                  {tagList.map((t) => (
+                    <Chip
+                      key={t}
+                      size="sm"
+                      pressed={t === tag}
+                      onClick={() => filterTag(t === tag ? null : t)}
+                    >
+                      #{t}
+                    </Chip>
+                  ))}
+                </div>
+              )}
               {!current.loading && videos.length === 0 ? (
                 <EmptyState title={emptyTitle} text={emptyText}>
-                  {folder && (
+                  {(folder || tag) && (
                     <Button variant="ghost" size="sm" onClick={() => navigate(routes.bibliotheque)}>
                       Toutes mes vidéos
                     </Button>

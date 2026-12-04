@@ -21,6 +21,13 @@ export function recordShortcut(platform: Platform): Shortcut {
     : { accelerator: 'Ctrl+Shift+R', keys: ['Ctrl', '⇧', 'R'] }
 }
 
+/** ⌥⇧M (Ctrl+Maj+M hors macOS) : ajouter un repère, pendant l'enregistrement seulement. */
+export function markerShortcut(platform: Platform): Shortcut {
+  return platform === 'darwin'
+    ? { accelerator: 'Alt+Shift+M', keys: ['⌥', '⇧', 'M'] }
+    : { accelerator: 'Ctrl+Shift+M', keys: ['Ctrl', '⇧', 'M'] }
+}
+
 /** ⌥⇧1 à ⌥⇧4 (Ctrl+Maj+1 à 4 hors macOS) : ouvrir la barre de lancement sur un mode. */
 export function modeShortcuts(
   platform: Platform,

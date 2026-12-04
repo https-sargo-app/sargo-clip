@@ -63,6 +63,7 @@ export const IconBookmark = makeIcon(
   'Bookmark',
   <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />,
 )
+export const IconFlag = makeIcon('Flag', <path d="M5 21V4M5 4h11l-2 4 2 4H5" />)
 export const IconClock = makeIcon(
   'Clock',
   <>

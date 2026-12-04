@@ -1,7 +1,7 @@
 /** Opérations de l'écran 9 (Réglages, À propos, mises à jour) exposées aux fenêtres. */
 import type { AppOperations } from '../shared/api-ops'
 import { SOURCE_URL, type AppSettings } from '../shared/settings'
-import type { Library } from './library'
+import { LibraryError, type Library } from './library'
 import type { SettingsStore } from './stores'
 import type { UpdateService } from './updates'
 
@@ -14,6 +14,7 @@ export interface AppApiDeps {
   licensesDir: string | null
   openPath(path: string): Promise<unknown>
   openExternal(url: string): Promise<unknown>
+  copyText(text: string): void
 }
 
 export function appOperations(deps: AppApiDeps): {
@@ -41,6 +42,11 @@ export function appOperations(deps: AppApiDeps): {
     },
     'app.openSource': async () => {
       await deps.openExternal(SOURCE_URL)
+    },
+    'app.copyText': async (text) => {
+      if (typeof text !== 'string' || text.length > 100_000)
+        throw new LibraryError(400, 'bad_request', 'Texte invalide.')
+      deps.copyText(text)
     },
     'updates.status': async () => updates.status(),
     'updates.check': () => updates.check(),
