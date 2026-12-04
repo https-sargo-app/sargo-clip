@@ -6,7 +6,7 @@ import type { CompositionLayout } from './composition'
 import type { ApiOperation, ApiOperations, ApiResult } from './api-ops'
 import type { ImportResult } from './library'
 import type { TranscriptionStatus } from './transcript'
-import type { ShareFile, ShareInfo, ShareQuality, ShareResult } from './share'
+import type { ShareFile, ShareFormat, ShareInfo, ShareResult } from './share'
 import type { PermissionKind, PermissionMap, PermissionStatus } from './permissions'
 import type { BackdropFill } from './backdrop'
 import type { BubbleBackground } from './bubble'
@@ -161,12 +161,12 @@ export interface IpcInvokeContract {
   /** Partage local (étape 3). */
   'share:info': { args: [videoId: string]; result: ShareInfo }
   /** Prépare le fichier (720p : conversion, avec événements « share:progress »). */
-  'share:prepare': { args: [videoId: string, quality: ShareQuality]; result: ShareFile }
-  'share:copy': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
+  'share:prepare': { args: [videoId: string, format: ShareFormat]; result: ShareFile }
+  'share:copy': { args: [videoId: string, format: ShareFormat]; result: ShareResult }
   /** Feuille de partage de macOS (AirDrop, Mail…) ; ailleurs, affiche le fichier dans l'explorateur. */
-  'share:system': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
-  'share:export': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
-  'share:toFolder': { args: [videoId: string, quality: ShareQuality]; result: ShareResult }
+  'share:system': { args: [videoId: string, format: ShareFormat]; result: ShareResult }
+  'share:export': { args: [videoId: string, format: ShareFormat]; result: ShareResult }
+  'share:toFolder': { args: [videoId: string, format: ShareFormat]; result: ShareResult }
   'share:chooseFolder': { args: []; result: string | null }
   /** Écran 4 : « Exporter .srt » (boîte d'enregistrement du système). */
   'captions:exportSrt': { args: [videoId: string]; result: ShareResult }
@@ -194,7 +194,7 @@ export interface IpcInvokeContract {
 /** Messages sans réponse des fenêtres vers `main` (`ipcRenderer.send`). */
 export interface IpcSendContract {
   /** Début d'un glisser-déposer de la vidéo hors de l'application. */
-  'share:drag': [videoId: string, quality: ShareQuality]
+  'share:drag': [videoId: string, format: ShareFormat]
   /** La fenêtre de capture écoute les ordres (ceux envoyés avant lui sont mis en attente). */
   'capture:listening': []
   'capture:ready': []
@@ -214,7 +214,7 @@ export interface IpcEventContract {
   'capture:command': [command: CaptureCommand]
   /** La bibliothèque a changé (ajout, renommage, corbeille…) : les listes se rechargent. */
   'library:changed': []
-  'share:progress': [videoId: string, quality: ShareQuality, ratio: number]
+  'share:progress': [videoId: string, format: ShareFormat, ratio: number]
   'app:navigate': [route: string]
   'transcription:status': [status: TranscriptionStatus]
   /** Avancement du rendu d'un montage (null : terminé). */
@@ -340,16 +340,14 @@ export interface SargoApi {
   }
   share: {
     info(videoId: string): Promise<ShareInfo>
-    prepare(videoId: string, quality: ShareQuality): Promise<ShareFile>
-    onProgress(
-      listener: (videoId: string, quality: ShareQuality, ratio: number) => void,
-    ): Unsubscribe
-    copy(videoId: string, quality: ShareQuality): Promise<ShareResult>
-    system(videoId: string, quality: ShareQuality): Promise<ShareResult>
-    exportFile(videoId: string, quality: ShareQuality): Promise<ShareResult>
-    toFolder(videoId: string, quality: ShareQuality): Promise<ShareResult>
+    prepare(videoId: string, format: ShareFormat): Promise<ShareFile>
+    onProgress(listener: (videoId: string, format: ShareFormat, ratio: number) => void): Unsubscribe
+    copy(videoId: string, format: ShareFormat): Promise<ShareResult>
+    system(videoId: string, format: ShareFormat): Promise<ShareResult>
+    exportFile(videoId: string, format: ShareFormat): Promise<ShareResult>
+    toFolder(videoId: string, format: ShareFormat): Promise<ShareResult>
     chooseFolder(): Promise<string | null>
-    startDrag(videoId: string, quality: ShareQuality): void
+    startDrag(videoId: string, format: ShareFormat): void
   }
   media: {
     onTranscription(listener: (status: TranscriptionStatus) => void): Unsubscribe

@@ -75,6 +75,11 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
   - page vidéo : chapitres modifiables et copiables, frise du lecteur découpée ;
   - tags filtrant la bibliothèque ;
   - recherche ⌘K dans les tags et les titres de chapitres.
+- **Formats de partage** (lot 9), dans « Partager la vidéo » :
+  - Vidéo (originale ou optimisée 720p), Verticale 9:16, Carrée, GIF, Audio ;
+  - 9:16 et carrée : cadrage Centre, Gauche, Droite ou Image entière (sur un fond flou) ;
+  - sous-titres incrustés, avec le style de l'écran 4, pour les formats vidéo ;
+  - GIF de 10 s à partir de la position de lecture ; audio seul en M4A.
 
 ### Landing page (`design/landing/Landing.dc.html`)
 

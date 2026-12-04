@@ -35,6 +35,9 @@ extraResources:
   # Mention « Créé par Sargo Digital » des vidéos partagées (scripts/marque.mjs), lue par ffmpeg.
   - from: resources/marque
     to: marque
+  # Police Inter (OFL 1.1) des sous-titres incrustés à l'export, lue par ffmpeg (libass).
+  - from: resources/polices
+    to: polices
 win:
   target:
     - target: nsis

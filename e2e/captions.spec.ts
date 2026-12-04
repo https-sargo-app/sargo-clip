@@ -7,7 +7,15 @@ import {
 } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -547,4 +555,65 @@ test('chapitres et tags : page vidéo, bibliothèque, ⌘K', async () => {
   )
   expect(saved.chapters.map((c) => c.title)).toEqual(['Vérifier l’échéance'])
   expect(saved.tags).toEqual(['démo-client'])
+})
+
+test('exports : vidéo 9:16 sous-titrée, GIF et audio (lot 9)', async () => {
+  const videos = await main.evaluate(
+    async () =>
+      await window.sargo.call('videos.list', {}).then((r) => {
+        if (!r.ok) throw new Error(r.error.message)
+        return r.data
+      }),
+  )
+  const video = videos.find((v) => v.title === 'Relance client')!
+  await main.goto(main.url().replace(/#.*$/, `#/video/${video.id}`))
+  await main.getByRole('slider', { name: 'Position de lecture' }).fill('2')
+  await main.getByRole('button', { name: 'Partager', exact: true }).click()
+  const dialog = main.getByRole('dialog', { name: 'Partager la vidéo' })
+  const exportBtn = dialog.getByRole('button', { name: /^Exporter…/ })
+  const probe = (name: string) => {
+    const file = join(exportDir, name)
+    expect(existsSync(file)).toBe(true)
+    return spawnSync(ffmpeg, ['-hide_banner', '-i', file], { encoding: 'utf8' }).stderr
+  }
+
+  // Verticale 9:16, image entière sur fond flou, sous-titres incrustés.
+  await dialog.getByRole('radio', { name: 'Verticale 9:16' }).click()
+  await dialog.getByRole('radio', { name: 'Image entière' }).click()
+  await dialog.getByRole('switch', { name: 'Sous-titres incrustés' }).click()
+  await expect(dialog.getByText('Relance client (9x16, sous-titres).mp4')).toBeVisible({
+    timeout: 60_000,
+  })
+  await main.screenshot({ path: test.info().outputPath('partage-formats.png') })
+  const { violations } = await new AxeBuilder({ page: main })
+    .include('[role="dialog"]')
+    .setLegacyMode(true)
+    .analyze()
+  expect(
+    violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([])
+  await exportBtn.click()
+  await expect(main.getByRole('status').filter({ hasText: 'Vidéo exportée dans' })).toBeVisible()
+  expect(probe('Relance client (9x16, sous-titres).mp4')).toMatch(/Video: h264.*202x360/)
+
+  // GIF : 10 s à partir de la position de lecture, sans son.
+  await dialog.getByRole('radio', { name: 'GIF' }).click()
+  await expect(dialog.getByText(/Extrait de 10 s à partir de 0:02/)).toBeVisible()
+  await expect(dialog.getByRole('switch')).toBeHidden()
+  await expect(dialog.getByText('Relance client (extrait).gif')).toBeVisible({ timeout: 60_000 })
+  await exportBtn.click()
+  await expect(main.getByRole('status').filter({ hasText: 'GIF exporté dans' })).toBeVisible()
+  const gif = probe('Relance client (extrait).gif')
+  expect(gif).toMatch(/Video: gif.*480x270/)
+  expect(gif).not.toMatch(/Audio:/)
+
+  // Audio seul, en M4A.
+  await dialog.getByRole('radio', { name: 'Audio' }).click()
+  await expect(dialog.getByText('Relance client.m4a')).toBeVisible({ timeout: 60_000 })
+  await exportBtn.click()
+  await expect(main.getByRole('status').filter({ hasText: 'Fichier audio exporté' })).toBeVisible()
+  const m4a = probe('Relance client.m4a')
+  expect(m4a).toMatch(/Audio: aac/)
+  expect(m4a).not.toMatch(/Video:/)
+  await dialog.getByRole('button', { name: 'Fermer' }).click()
 })
