@@ -2,7 +2,11 @@
 
 Sargo Clip : enregistrez votre écran et votre caméra, retrouvez vos vidéos dans une bibliothèque locale. Gratuit, open source (Apache 2.0), tout reste sur votre ordinateur.
 
-## Nouveautés de la version 1.2.0
+## Nouveautés de la version 1.2.1
+
+- **Cinq images de fond** : Trame, Ciel, Acier, Pêche et Nuit, au format horizontal (1920 × 1080). Choisissez-les dans « Fond », derrière une fenêtre ou une zone, ou dans « Fond d’écran », affiché sous vos fenêtres tant que Sargo Clip est ouvert. Elles sont incluses dans l'application et fonctionnent hors connexion.
+
+## Rappel : nouveautés de la version 1.2.0
 
 Plus de confort pour enregistrer, et de nouveaux formats pour partager :
 
