@@ -351,3 +351,5 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 
 **Réalisé :** remplissage `preset` dans `shared/backdrop.ts` (validé à la lecture des réglages), dessin par le compositeur, fond CSS du studio, tests unitaires et de bout en bout (image décodée en 1920 × 1080, pixels de l'image « Nuit » dans la vidéo).
 
+**Mise à jour (4 déc. 2026, retour d'essai) :** agrandies telles quelles, les images d'origine (540 à 900 px de large) étaient floues. Elles sont **reconstruites en 3840 × 2160** à partir des originaux : même cadrage, mêmes couleurs, même dessin de trame (chaque point de l'original est redessiné à bord net), grain recréé avec la même intensité. L'écran 4K et les vidéos en 4K les affichent sans perte. 10 Mo en tout.
+

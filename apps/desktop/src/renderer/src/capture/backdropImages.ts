@@ -10,7 +10,7 @@ import nuit from '../assets/fonds/nuit.jpg'
 import peche from '../assets/fonds/peche.jpg'
 import trame from '../assets/fonds/trame.jpg'
 
-/** Images de fond livrées avec l'application (hors connexion), au format 1920 × 1080. */
+/** Images de fond livrées avec l'application (hors connexion), au format 3840 × 2160. */
 export const BACKDROP_IMAGE_URLS: Record<BackdropImage, string> = {
   trame,
   ciel,
