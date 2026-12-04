@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CompositionLayout } from '../../../shared/composition'
 import { DEFAULT_SETUP } from '../../../shared/recorder'
+import type { CompositorFactory } from './compositor'
 import { CaptureEngine, pickMimeType, videoBitrate, type CaptureBridge } from './engine'
 
 class FakeTrack {
@@ -74,6 +76,38 @@ function bridge() {
   return { b, events }
 }
 
+/** Compositeur factice : piste « composée » et historique des mises en page. */
+function compositor() {
+  const made: {
+    screen: unknown
+    camera: unknown
+    layouts: CompositionLayout[]
+    track: FakeTrack
+    closed: boolean
+  }[] = []
+  const factory: CompositorFactory = (screen, camera, layout) => {
+    const c = { screen, camera, layouts: [layout], track: new FakeTrack('video'), closed: false }
+    made.push(c)
+    return {
+      track: c.track as unknown as MediaStreamTrack,
+      setLayout: (l) => c.layouts.push(l),
+      close: () => {
+        c.closed = true
+      },
+    }
+  }
+  return { factory, made }
+}
+
+const LAYOUT: CompositionLayout = {
+  bubble: {
+    rect: { x: 0.1, y: 0.7, width: 0.1, height: 0.18 },
+    mirror: true,
+    shape: 'circle',
+    ring: 0.02,
+  },
+}
+
 const flush = () => new Promise((r) => setTimeout(r, 10))
 
 beforeEach(() => {
@@ -83,8 +117,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('CaptureEngine', () => {
-  it('écran + micro : morceaux transmis dans l’ordre, « stopped » après le dernier', async () => {
+  it('écran + caméra + micro : image composée, morceaux dans l’ordre, « stopped » après le dernier', async () => {
     const { b, events } = bridge()
+    const comp = compositor()
     const calls: MediaStreamConstraints[] = []
     const media = {
       getUserMedia: vi.fn(async (c: MediaStreamConstraints) => {
@@ -94,15 +129,30 @@ describe('CaptureEngine', () => {
         ]) as unknown as MediaStream
       }),
     }
-    const engine = new CaptureEngine(b, media)
-    await engine.handle({ type: 'prepare', setup: DEFAULT_SETUP, sourceId: 'screen:1:0' })
+    const engine = new CaptureEngine(b, media, comp.factory)
+    await engine.handle({
+      type: 'prepare',
+      setup: DEFAULT_SETUP,
+      sourceId: 'screen:1:0',
+      layout: LAYOUT,
+    })
     expect(events).toEqual(['ready'])
     expect(JSON.stringify(calls[0]!.video)).toContain('"chromeMediaSourceId":"screen:1:0"')
-    expect(calls[1]!.audio).toMatchObject({ noiseSuppression: true, echoCancellation: true })
+    expect(calls[1]!.video).toMatchObject({ width: { ideal: 1280 }, height: { ideal: 720 } })
+    expect(calls[2]!.audio).toMatchObject({ noiseSuppression: true, echoCancellation: true })
+    expect(comp.made).toHaveLength(1)
+    expect(comp.made[0]!.layouts).toEqual([LAYOUT])
+    expect(comp.made[0]!.camera).toBeTruthy()
+
+    // La bulle se déplace : nouvelle mise en page transmise au compositeur.
+    await engine.handle({ type: 'layout', layout: { bubble: null } })
+    expect(comp.made[0]!.layouts.at(-1)).toEqual({ bubble: null })
 
     await engine.handle({ type: 'start' })
     const rec = FakeRecorder.last
     expect(rec.options.mimeType).toBe('video/webm;codecs=vp9,opus')
+    // Piste vidéo enregistrée : celle du compositeur, pas l'écran brut.
+    expect(rec.stream.getTracks()[0]).toBe(comp.made[0]!.track)
     expect(rec.stream.getTracks().map((t) => t.kind)).toEqual(['video', 'audio'])
     rec.emit([1])
     rec.emit([2])
@@ -112,7 +162,48 @@ describe('CaptureEngine', () => {
     await engine.handle({ type: 'stop' })
     await flush()
     expect(events).toEqual(['ready', 'chunk:1', 'chunk:2', 'chunk:99', 'stopped'])
-    expect(rec.stream.getTracks().every((t) => t.stopped)).toBe(true)
+    expect(comp.made[0]!.closed).toBe(true)
+  })
+
+  it('écran seul : flux brut, sans compositeur ni caméra', async () => {
+    const { b } = bridge()
+    const comp = compositor()
+    const calls: MediaStreamConstraints[] = []
+    const media = {
+      getUserMedia: vi.fn(async (c: MediaStreamConstraints) => {
+        calls.push(c)
+        return new FakeStream([new FakeTrack('video')]) as unknown as MediaStream
+      }),
+    }
+    const engine = new CaptureEngine(b, media, comp.factory)
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, mode: 'screen', micId: 'none' },
+      sourceId: 's',
+    })
+    expect(calls).toHaveLength(1)
+    expect(comp.made).toHaveLength(0)
+  })
+
+  it('caméra indisponible en mode écran + caméra : l’écran est enregistré quand même', async () => {
+    const { b, events } = bridge()
+    const comp = compositor()
+    const media = {
+      getUserMedia: vi.fn(async (c: MediaStreamConstraints) => {
+        const video = c.video as { mandatory?: unknown } | undefined
+        if (video && !video.mandatory) throw new DOMException('no', 'NotFoundError')
+        return new FakeStream([new FakeTrack('video')]) as unknown as MediaStream
+      }),
+    }
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const engine = new CaptureEngine(b, media, comp.factory)
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, micId: 'none' },
+      sourceId: 's',
+    })
+    expect(events).toEqual(['ready'])
+    expect(comp.made[0]!.camera).toBeNull()
   })
 
   it('caméra seule sans micro', async () => {
@@ -139,7 +230,8 @@ describe('CaptureEngine', () => {
     const media = {
       getUserMedia: async () => new FakeStream([new FakeTrack('video')]) as unknown as MediaStream,
     }
-    const engine = new CaptureEngine(b, media)
+    const comp = compositor()
+    const engine = new CaptureEngine(b, media, comp.factory)
     await engine.handle({
       type: 'prepare',
       setup: { ...DEFAULT_SETUP, micId: 'none' },
@@ -147,6 +239,7 @@ describe('CaptureEngine', () => {
     })
     await engine.handle({ type: 'start' })
     await engine.handle({ type: 'discard' })
+    expect(comp.made[0]!.closed).toBe(true)
     await flush()
     expect(events).toEqual(['ready'])
   })
@@ -172,7 +265,7 @@ describe('CaptureEngine', () => {
     const { b, events } = bridge()
     const track = new FakeTrack('video')
     const media = { getUserMedia: async () => new FakeStream([track]) as unknown as MediaStream }
-    const engine = new CaptureEngine(b, media)
+    const engine = new CaptureEngine(b, media, compositor().factory)
     await engine.handle({
       type: 'prepare',
       setup: { ...DEFAULT_SETUP, micId: 'none' },

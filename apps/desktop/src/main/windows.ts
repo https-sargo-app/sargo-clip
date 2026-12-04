@@ -116,21 +116,17 @@ export class WindowManager {
   createFloating(
     kind: WindowKind,
     bounds: Electron.Rectangle,
-    options: BrowserWindowConstructorOptions & {
-      captureVisible?: boolean
-      backgroundThrottling?: boolean
-    } = {},
+    options: BrowserWindowConstructorOptions & { backgroundThrottling?: boolean } = {},
   ): BrowserWindow {
-    const { captureVisible = false, ...rest } = options
-    const win = this.create(kind, { ...FLOATING, ...bounds, ...rest })
+    const win = this.create(kind, { ...FLOATING, ...bounds, ...options })
     win.setBounds(bounds)
     win.setAlwaysOnTop(true, 'screen-saver')
     if (process.platform !== 'win32') {
       win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
     }
-    // Les contrôles n'apparaissent pas dans la vidéo (macOS, Windows 10 2004+).
-    // La bulle caméra, elle, doit être filmée avec l'écran.
-    win.setContentProtection(!captureVisible)
+    // Aucune fenêtre flottante n'apparaît dans la vidéo (macOS, Windows 10 2004+) : la bulle
+    // caméra y est incrustée par le compositeur de la fenêtre de capture.
+    win.setContentProtection(true)
     return win
   }
 }

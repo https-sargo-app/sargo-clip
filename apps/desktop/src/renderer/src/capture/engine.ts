@@ -1,6 +1,8 @@
+import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/composition'
 import type { CaptureCommand } from '../../../shared/ipc'
-import { needsScreen, type RecordingSetup } from '../../../shared/recorder'
+import { needsCamera, needsScreen, type RecordingSetup } from '../../../shared/recorder'
 import { mediaErrorMessage } from '../format'
+import { createCompositor, type Compositor, type CompositorFactory } from './compositor'
 
 /** Formats essayés dans l'ordre (VP9 + Opus, sinon VP8). */
 const MIME_TYPES = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
@@ -43,8 +45,16 @@ export interface CaptureBridge {
   sourceEnded(): void
 }
 
+/** Caméra filmée dans la bulle : la plus grande des tailles de bulle reste nette. */
+export const BUBBLE_CAMERA: MediaTrackConstraints = {
+  width: { ideal: 1280 },
+  height: { ideal: 720 },
+  frameRate: { ideal: 30 },
+}
+
 /**
- * Détient les flux et le MediaRecorder. Les morceaux sont transmis au processus
+ * Détient les flux et le MediaRecorder. Écran + caméra : la bulle caméra est incrustée
+ * dans l'image par le compositeur (la fenêtre de la bulle, elle, n'est pas filmée). Les morceaux sont transmis au processus
  * principal dans l'ordre, puis « stopped » après le dernier.
  */
 export class CaptureEngine {
@@ -53,16 +63,26 @@ export class CaptureEngine {
   private recorder: MediaRecorder | null = null
   private sending: Promise<void> = Promise.resolve()
   private generation = 0
+  private compositor: Compositor | null = null
+  private layout: CompositionLayout = EMPTY_LAYOUT
+  /** Définition de l'image capturée (débit vidéo). */
+  private size = { width: 1920, height: 1080 }
 
   constructor(
     private readonly bridge: CaptureBridge,
     private readonly media: Pick<MediaDevices, 'getUserMedia'> = navigator.mediaDevices,
+    private readonly compose: CompositorFactory = createCompositor,
   ) {}
 
   async handle(command: CaptureCommand): Promise<void> {
     switch (command.type) {
       case 'prepare':
+        this.layout = command.layout ?? EMPTY_LAYOUT
         return this.prepare(command.setup, command.sourceId, command.maxHeight)
+      case 'layout':
+        this.layout = command.layout
+        this.compositor?.setLayout(command.layout)
+        return
       case 'start':
         return this.start()
       case 'pause':
@@ -97,6 +117,23 @@ export class CaptureEngine {
             },
           })
       this.sources.push(video)
+      const composed = needsScreen(setup.mode) && needsCamera(setup.mode)
+      // Caméra indisponible : l'écran est tout de même enregistré, sans bulle.
+      const camera = composed
+        ? await this.media
+            .getUserMedia({
+              audio: false,
+              video: {
+                ...(setup.cameraId ? { deviceId: { exact: setup.cameraId } } : {}),
+                ...BUBBLE_CAMERA,
+              },
+            })
+            .catch((err: unknown) => {
+              console.warn(mediaErrorMessage(err))
+              return null
+            })
+        : null
+      if (camera) this.sources.push(camera)
       const audio =
         setup.micId === 'none'
           ? null
@@ -111,10 +148,17 @@ export class CaptureEngine {
             })
       if (audio) this.sources.push(audio)
       if (generation !== this.generation) return this.release()
-      const tracks = [...video.getVideoTracks(), ...(audio?.getAudioTracks() ?? [])]
-      video.getVideoTracks()[0]?.addEventListener('ended', () => {
+      const captured = video.getVideoTracks()[0]
+      if (!captured) throw new Error('Aucune image à enregistrer.')
+      const settings = captured.getSettings()
+      this.size = { width: settings.width ?? 1920, height: settings.height ?? 1080 }
+      captured.addEventListener('ended', () => {
         if (this.recorder && this.recorder.state !== 'inactive') this.bridge.sourceEnded()
       })
+      if (composed) {
+        this.compositor = this.compose(captured, camera?.getVideoTracks()[0] ?? null, this.layout)
+      }
+      const tracks = [this.compositor?.track ?? captured, ...(audio?.getAudioTracks() ?? [])]
       this.stream = new MediaStream(tracks)
       this.bridge.ready()
     } catch (err) {
@@ -127,10 +171,9 @@ export class CaptureEngine {
     const stream = this.stream
     if (!stream) return this.bridge.failed('L’enregistrement n’a pas pu démarrer.')
     const mimeType = pickMimeType((t) => MediaRecorder.isTypeSupported(t))
-    const settings = stream.getVideoTracks()[0]?.getSettings() ?? {}
     const recorder = new MediaRecorder(stream, {
       ...(mimeType ? { mimeType } : {}),
-      videoBitsPerSecond: videoBitrate(settings.width ?? 1920, settings.height ?? 1080),
+      videoBitsPerSecond: videoBitrate(this.size.width, this.size.height),
       audioBitsPerSecond: 128_000,
     })
     this.sending = Promise.resolve()
@@ -167,6 +210,8 @@ export class CaptureEngine {
   }
 
   private release() {
+    this.compositor?.close()
+    this.compositor = null
     for (const s of this.sources) s.getTracks().forEach((t) => t.stop())
     this.sources = []
     this.stream = null

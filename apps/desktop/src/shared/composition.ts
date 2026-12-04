@@ -1,0 +1,84 @@
+/**
+ * Composition de l'image enregistrée (écran + bulle caméra), calculs purs.
+ * Les rectangles sont exprimés en fractions (0–1) de l'image : indépendants de la
+ * définition choisie et du facteur d'échelle de l'écran.
+ */
+
+export interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Rectangle en fractions de l'image (0–1). */
+export type NormRect = Rect
+
+export type BubbleShape = 'circle'
+
+export interface BubbleLayout {
+  /** Rond visible de la bulle (sans l'anneau blanc). */
+  rect: NormRect
+  mirror: boolean
+  shape: BubbleShape
+  /** Épaisseur de l'anneau blanc, en fraction de la largeur de la bulle. */
+  ring: number
+}
+
+export interface CompositionLayout {
+  /** Bulle caméra à incruster ; null : pas de caméra dans l'image. */
+  bubble: BubbleLayout | null
+}
+
+export const EMPTY_LAYOUT: CompositionLayout = { bubble: null }
+
+/** Épaisseur de l'anneau blanc autour de la bulle, en pixels d'écran (box-shadow 0 0 0 4px). */
+export const RING_PX = 4
+
+/**
+ * Rectangle d'écran (DIP) → fractions de la zone filmée. Null si la bulle est entièrement
+ * hors de la zone ; sinon, les fractions peuvent sortir de 0–1 (bulle à cheval sur le bord),
+ * le dessin est alors rogné par l'image.
+ */
+export function normalizeRect(rect: Rect, area: Rect): NormRect | null {
+  if (area.width <= 0 || area.height <= 0) return null
+  const outside =
+    rect.x + rect.width <= area.x ||
+    rect.y + rect.height <= area.y ||
+    rect.x >= area.x + area.width ||
+    rect.y >= area.y + area.height
+  if (outside) return null
+  return {
+    x: (rect.x - area.x) / area.width,
+    y: (rect.y - area.y) / area.height,
+    width: rect.width / area.width,
+    height: rect.height / area.height,
+  }
+}
+
+/** Fractions → pixels d'une image `frameW`×`frameH`. */
+export function toFramePx(norm: NormRect, frameW: number, frameH: number): Rect {
+  return {
+    x: norm.x * frameW,
+    y: norm.y * frameH,
+    width: norm.width * frameW,
+    height: norm.height * frameH,
+  }
+}
+
+/**
+ * Partie de l'image source à dessiner pour remplir `dstW`×`dstH` sans déformation
+ * (équivalent d'`object-fit: cover`, centré).
+ */
+export function coverCrop(srcW: number, srcH: number, dstW: number, dstH: number): Rect {
+  if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) return { x: 0, y: 0, width: 0, height: 0 }
+  const scale = Math.max(dstW / srcW, dstH / srcH)
+  const width = dstW / scale
+  const height = dstH / scale
+  return { x: (srcW - width) / 2, y: (srcH - height) / 2, width, height }
+}
+
+/** Anneau blanc (`RING_PX` pixels d'écran) en fraction d'une bulle large de `faceDip` pixels. */
+export function ringFraction(faceDip: number): number {
+  return faceDip > 0 ? RING_PX / faceDip : 0
+}

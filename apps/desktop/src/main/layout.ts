@@ -26,6 +26,16 @@ export function bubbleBounds(workArea: Rect, bubblePx: number): Rect {
   }
 }
 
+/** Rond visible de la bulle dans sa fenêtre (sans la marge des ombres ni le sélecteur de taille). */
+export function bubbleFace(windowBounds: Rect): Rect {
+  return {
+    x: windowBounds.x + SHADOW_PAD,
+    y: windowBounds.y + SHADOW_PAD + BUBBLE_TOOLBAR,
+    width: windowBounds.width - SHADOW_PAD * 2,
+    height: windowBounds.height - SHADOW_PAD * 2 - BUBBLE_TOOLBAR,
+  }
+}
+
 /** Barre de contrôle à droite de la bulle (ou seule en bas à gauche), alignée en bas. */
 export function controlsBounds(workArea: Rect, contentWidth: number, bubble: Rect | null): Rect {
   const left = bubble ? bubble.x + bubble.width - SHADOW_PAD + GAP : workArea.x + EDGE
