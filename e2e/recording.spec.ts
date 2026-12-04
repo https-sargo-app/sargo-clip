@@ -272,7 +272,8 @@ function frameAt(file: string, seconds: number) {
 /** Visage de la bulle à l'écran (DIP) et écran qui la contient. */
 async function bubbleOnScreen() {
   const page = await windowFor('/enregistreur/bulle')
-  const face = await page.getByRole('img', { name: 'Aperçu de la caméra' }).evaluate((el) => {
+  // Sélecteur CSS : la fenêtre peut être rendue invisible (absente de l'arbre accessible).
+  const face = await page.locator('[aria-label="Aperçu de la caméra"]').evaluate((el) => {
     const r = el.getBoundingClientRect()
     return { x: r.x, y: r.y, width: r.width, height: r.height }
   })
@@ -293,7 +294,8 @@ async function bubbleOnScreen() {
 }
 
 /** Linux filme la fenêtre de la bulle (pas de protection) : elle est rendue invisible. */
-const HIDE_BUBBLE_WINDOW = '*{visibility:hidden!important;box-shadow:none!important}'
+const HIDE_BUBBLE_WINDOW =
+  '*{visibility:hidden!important;background:transparent!important;box-shadow:none!important}'
 
 test('la caméra est incrustée par la composition, sans les boutons de la bulle', async () => {
   const launcher = await windowFor('/lanceur')
