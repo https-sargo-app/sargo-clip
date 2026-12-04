@@ -268,7 +268,7 @@ test('studio : fond de bureau, caméra en direct dès l’ouverture, barre en ic
       await img.decode()
       return [img.naturalWidth, img.naturalHeight]
     }),
-  ).toEqual([1920, 1080])
+  ).toEqual([3840, 2160])
   await reopened.screenshot({ path: test.info().outputPath('studio-ciel.png') })
   await launcher.screenshot({ path: test.info().outputPath('panneau-fond-ecran.png') })
   await panel.getByRole('button', { name: 'Dégradé braise' }).click()
