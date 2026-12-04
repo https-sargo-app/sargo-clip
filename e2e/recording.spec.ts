@@ -299,6 +299,8 @@ async function bubbleOnScreen() {
  */
 async function hideBubbleWindow() {
   await windowFor('/enregistreur/bulle')
+  // Attendre son premier affichage : la fenêtre est montrée dès qu'elle est prête.
+  await expect.poll(() => isWindowVisible('/enregistreur/bulle')).toBe(true)
   await app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()
       .find((w) => w.webContents.getURL().endsWith('#/enregistreur/bulle'))
