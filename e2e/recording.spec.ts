@@ -7,7 +7,7 @@ import {
 } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -151,11 +151,18 @@ test('barre de lancement : modes, caméra, micro, vumètre et options', async ()
   await expect(bar.getByRole('radio', { name: 'Écran' })).toHaveAttribute('aria-checked', 'true')
   await expect(launcher.getByRole('dialog', { name: 'Choisir ce qui est enregistré' })).toBeHidden()
 
-  // « … » : bibliothèque, capture d'écran, réglages.
+  // « … » : notes, fond, réglages d'enregistrement, bibliothèque, capture d'écran, réglages.
   await bar.getByRole('button', { name: 'Plus d’options' }).click()
   const more = launcher.getByRole('dialog', { name: 'Plus d’options' })
-  for (const name of ['Bibliothèque', /Capture d’écran/, 'Réglages']) {
-    await expect(more.getByRole('button', { name })).toBeVisible()
+  for (const name of [
+    'Notes de l’orateur',
+    /^Fond/,
+    'Réglages d’enregistrement',
+    'Bibliothèque',
+    /Capture d’écran/,
+    'Réglages',
+  ]) {
+    await expect(more.getByRole('button', { name, exact: typeof name === 'string' })).toBeVisible()
   }
   await launcher.keyboard.press('Escape')
 
@@ -652,6 +659,140 @@ test('mode Fenêtre : choix par vignette, seule la fenêtre est enregistrée', a
     'aria-pressed',
     'true',
   )
+})
+
+async function openOption(name: string) {
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Plus d’options' }).click()
+  await launcher
+    .getByRole('dialog', { name: 'Plus d’options' })
+    .getByRole('button', { name })
+    .click()
+  return launcher
+}
+
+const axeViolations = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page }).setLegacyMode(true).analyze()
+  return violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+}
+
+test('notes de l’orateur : sections, défilement automatique, enregistrées', async () => {
+  await openOption('Notes de l’orateur')
+  const notes = await windowFor('/enregistreur/notes')
+  // Aucune note : la fenêtre s'ouvre sur l'éditeur.
+  const editor = notes.getByRole('textbox', { name: 'Texte des notes' })
+  await expect(editor).toBeVisible()
+  const long = Array.from({ length: 40 }, (_, i) => `Phrase ${i + 1} à dire calmement.`).join('\n')
+  await editor.fill(`# Introduction\nBonjour à tous.\n\n# Démonstration\n${long}`)
+  await notes.getByRole('button', { name: 'Terminer' }).click()
+  await expect(notes.getByRole('heading', { name: 'Introduction', level: 2 })).toBeVisible()
+  await expect(notes.getByRole('heading', { name: 'Démonstration', level: 2 })).toBeVisible()
+  await expect(notes.getByText('Bonjour à tous.')).toBeVisible()
+  expect(await axeViolations(notes)).toEqual([])
+
+  // Défilement automatique à la vitesse maximale, puis pause.
+  await notes.getByRole('slider', { name: 'Vitesse du défilement' }).fill('10')
+  const reader = notes.getByLabel('Texte des notes')
+  await notes.getByRole('button', { name: 'Lancer le défilement' }).click()
+  await expect
+    .poll(() => reader.evaluate((el) => el.scrollTop), { timeout: 5000 })
+    .toBeGreaterThan(60)
+  await notes.getByRole('button', { name: 'Mettre le défilement en pause' }).click()
+  const stopped = await reader.evaluate((el) => el.scrollTop)
+  await notes.waitForTimeout(400)
+  expect(await reader.evaluate((el) => el.scrollTop)).toBe(stopped)
+
+  // Notes et vitesse gardées dans le profil.
+  await expect
+    .poll(() => notes.evaluate(() => window.sargo.notes.get()))
+    .toMatchObject({ speed: 10, text: expect.stringContaining('# Démonstration') })
+  // Fenêtre flottante au premier plan, protégée de la capture comme la bulle (la protection
+  // n'existe pas sous Linux).
+  const state = await app.evaluate(({ BrowserWindow }) => {
+    const w = BrowserWindow.getAllWindows().find((x) =>
+      x.webContents.getURL().endsWith('#/enregistreur/notes'),
+    )
+    return { onTop: w?.isAlwaysOnTop(), protectedFromCapture: w?.isContentProtected() }
+  })
+  expect(state.onTop).toBe(true)
+  if (process.platform !== 'linux') expect(state.protectedFromCapture).toBe(true)
+  await notes.getByRole('button', { name: 'Fermer les notes' }).click()
+  await expect.poll(() => isWindowVisible('/enregistreur/notes')).toBe(false)
+})
+
+test('réglages d’enregistrement depuis la barre : ceux de l’écran 9', async () => {
+  const launcher = await openOption('Réglages d’enregistrement')
+  const panel = launcher.getByRole('dialog', { name: 'Réglages d’enregistrement' })
+  const read = () =>
+    JSON.parse(readFileSync(join(dataDir, 'reglages.json'), 'utf8')) as {
+      countdown: boolean
+      quality: string
+    }
+  await panel.getByRole('switch', { name: 'Compte à rebours de 3 s' }).click()
+  await expect.poll(() => read().countdown).toBe(false)
+  await panel.getByRole('radio', { name: '720p' }).click()
+  await expect.poll(() => read().quality).toBe('720')
+  expect(await axeViolations(launcher)).toEqual([])
+  await panel.getByRole('switch', { name: 'Compte à rebours de 3 s' }).click()
+  await panel.getByRole('radio', { name: 'Auto' }).click()
+  await expect.poll(() => read()).toMatchObject({ countdown: true, quality: 'auto' })
+  await launcher.keyboard.press('Escape')
+})
+
+test('fond dégradé derrière une zone : image 16:9, zone au centre', async () => {
+  const launcher = await openOption('Fond')
+  const panel = launcher.getByRole('dialog', { name: 'Fond' })
+  await panel.getByRole('button', { name: 'Dégradé braise' }).click()
+  await panel.getByRole('slider', { name: 'Marge' }).fill('10')
+  await expect(panel.getByRole('button', { name: 'Dégradé braise' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(await axeViolations(launcher)).toEqual([])
+  await launcher.keyboard.press('Escape')
+
+  // Zone gardée du test précédent (800 × 500), sans caméra.
+  const camera = launcher.getByRole('button', { name: 'Caméra', exact: true })
+  if ((await camera.getAttribute('aria-pressed')) === 'true') await camera.click()
+  await launcher.getByRole('radio', { name: 'Zone' }).click()
+  await expect(launcher.getByRole('button', { name: 'Zone : 800 × 500' })).toBeVisible()
+
+  const file = await recordFromBar(async () => {
+    // Notes ouvertes pendant l'enregistrement, depuis les contrôles.
+    const controls = await windowFor('/enregistreur/controles')
+    const button = controls.getByRole('button', { name: 'Notes de l’orateur' })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await windowFor('/enregistreur/notes')
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'false')
+  })
+  // 500 px de haut + 10 % de marge en haut et en bas : 626 px, au format 16:9.
+  expect(probe(file).info).toMatch(/, 1112x626/)
+  const frame = frameAt(file, 1.5)
+  for (const [x, y] of [
+    [6, 6],
+    [556, 20],
+    [1100, 600],
+    [40, 313],
+  ] as const) {
+    const [r, g, b] = frame.at(x, y)
+    expect(r, `rouge en ${x},${y}`).toBeGreaterThan(120)
+    expect(g, `vert en ${x},${y}`).toBeLessThan(90)
+    expect(b, `bleu en ${x},${y}`).toBeLessThan(90)
+  }
+  rmSync(file)
+
+  // Remise à zéro : pas de fond, mode Écran, caméra allumée.
+  await openOption('Fond')
+  await launcher
+    .getByRole('dialog', { name: 'Fond' })
+    .getByRole('button', { name: 'Aucun' })
+    .click()
+  await launcher.keyboard.press('Escape')
+  await launcher.getByRole('radio', { name: 'Écran' }).click()
+  await camera.click()
+  await expect(camera).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('caméra seule, sans micro', async () => {

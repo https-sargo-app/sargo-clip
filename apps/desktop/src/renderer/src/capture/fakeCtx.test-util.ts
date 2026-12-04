@@ -3,7 +3,7 @@ export function fakeCtx(name = 'ctx') {
   const calls: string[] = []
   const ctx = {
     name,
-    fillStyle: '',
+    fillStyle: '' as unknown,
     filter: 'none',
     globalCompositeOperation: 'source-over',
     shadowColor: '',
@@ -16,12 +16,19 @@ export function fakeCtx(name = 'ctx') {
       calls.push(`ellipse ${round(x)},${round(y)},${round(rx)},${round(ry)}`),
     roundRect: (x: number, y: number, w: number, h: number, r: number) =>
       calls.push(`roundRect ${[x, y, w, h, r].map(round).join(',')}`),
-    fill: () => calls.push(`fill ${ctx.fillStyle}`),
+    fill: () => calls.push(`fill ${String(ctx.fillStyle)}`),
     clip: () => calls.push('clip'),
+    createLinearGradient: (x0: number, y0: number, x1: number, y1: number) => {
+      const stops: string[] = []
+      return {
+        addColorStop: (_at: number, color: string) => stops.push(color),
+        toString: () => `gradient(${[x0, y0, x1, y1].map(round).join(',')} ${stops.join('→')})`,
+      }
+    },
     clearRect: () => calls.push('clearRect'),
     fillRect: () =>
       calls.push(
-        `fillRect ${ctx.fillStyle}${ctx.globalCompositeOperation === 'source-over' ? '' : ` ${ctx.globalCompositeOperation}`}`,
+        `fillRect ${String(ctx.fillStyle)}${ctx.globalCompositeOperation === 'source-over' ? '' : ` ${ctx.globalCompositeOperation}`}`,
       ),
     translate: (x: number) => calls.push(`translate ${round(x)}`),
     scale: (x: number) => calls.push(`scale ${x}`),

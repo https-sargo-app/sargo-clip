@@ -4,6 +4,7 @@
  * sa valeur par défaut.
  */
 
+import { DEFAULT_BACKDROP, mergeBackdrop, type BackdropSettings } from './backdrop'
 import { DEFAULT_BUBBLE, mergeBubble, type BubbleSettings } from './bubble'
 
 export type VideoQuality = 'auto' | '720' | '1080' | '4k'
@@ -22,6 +23,8 @@ export interface AppSettings {
   mirrorCamera: boolean
   /** Taille, forme, filtre et fond de la bulle caméra. */
   bubble: BubbleSettings
+  /** Fond derrière une fenêtre ou une zone enregistrée (image 16:9). */
+  backdrop: BackdropSettings
   /** Transcrire chaque nouvel enregistrement (une fois le modèle installé). */
   autoTranscribe: boolean
   /** Langue de la transcription automatique (null : détectée). */
@@ -37,6 +40,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   countdown: true,
   mirrorCamera: false,
   bubble: DEFAULT_BUBBLE,
+  backdrop: DEFAULT_BACKDROP,
   autoTranscribe: true,
   transcriptionLanguage: null,
   archiveRetention: 'never',
@@ -50,7 +54,11 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /** Garde les champs valides de `raw`, les autres prennent leur valeur de `base`. */
 export function mergeSettings(base: AppSettings, raw: unknown): AppSettings {
   if (!isObject(raw)) return { ...base }
-  const out = { ...base, bubble: mergeBubble(base.bubble, raw['bubble']) }
+  const out = {
+    ...base,
+    bubble: mergeBubble(base.bubble, raw['bubble']),
+    backdrop: mergeBackdrop(base.backdrop, raw['backdrop']),
+  }
   const bool = (k: 'checkUpdates' | 'countdown' | 'mirrorCamera' | 'autoTranscribe') => {
     if (typeof raw[k] === 'boolean') out[k] = raw[k]
   }

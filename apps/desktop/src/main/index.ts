@@ -55,7 +55,8 @@ import { BubbleImages, IMAGE_EXTENSIONS } from './bubble-images'
 import type { ApiOperation } from '../shared/api-ops'
 import type { ShareQuality, ShareResult } from '../shared/share'
 import { autoUpdater } from 'electron-updater'
-import { qualityMaxHeight } from '../shared/settings'
+import { DEFAULT_BACKDROP, type BackdropSettings } from '../shared/backdrop'
+import { DEFAULT_SETTINGS, qualityMaxHeight, type VideoQuality } from '../shared/settings'
 import { buildAppInfo } from './app-info'
 import { appOperations } from './app-api'
 import { ChunkWriter } from './chunk-writer'
@@ -69,6 +70,7 @@ import {
   centered,
   controlsBounds,
   defaultBarAnchor,
+  notesBounds,
   SHADOW_PAD,
   type BarAnchor,
 } from './layout'
@@ -92,7 +94,7 @@ import {
   ShareService,
   uniqueTarget,
 } from './share'
-import { isRecordingSetup, RecordingsStore, SettingsStore, SetupStore } from './stores'
+import { isRecordingSetup, NotesStore, RecordingsStore, SettingsStore, SetupStore } from './stores'
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
 import { showWhenReady, WindowManager } from './windows'
@@ -124,6 +126,7 @@ function main() {
     process.env['SARGO_RECORDINGS_DIR'] ?? join(app.getPath('videos'), 'Sargo Clip')
   const windows = new WindowManager(join(__dirname, '../preload/index.cjs'))
   const setupStore = new SetupStore(userData)
+  const notesStore = new NotesStore(userData)
   const recordings = new RecordingsStore(userData)
   const shortcut = recordShortcut(process.platform)
   let tray: Tray | null = null
@@ -212,20 +215,27 @@ function main() {
   /** Miroir et réglages de la bulle, appliqués aussi à la bulle composée dans la vidéo. */
   let mirrorCamera = false
   let bubbleLook: BubbleSettings = DEFAULT_BUBBLE
+  /** Fond derrière la fenêtre ou la zone, et qualité (hauteur maximale de l'image). */
+  let backdrop: BackdropSettings = DEFAULT_BACKDROP
+  let quality: VideoQuality = DEFAULT_SETTINGS.quality
   void settings.get().then((s) => {
     mirrorCamera = s.mirrorCamera
     bubbleLook = s.bubble
+    backdrop = s.backdrop
+    quality = s.quality
   })
   settings.onChange((next) => {
     windows.broadcast('settings:changed', next)
-    if (
+    const changed =
       next.mirrorCamera !== mirrorCamera ||
-      JSON.stringify(next.bubble) !== JSON.stringify(bubbleLook)
-    ) {
-      mirrorCamera = next.mirrorCamera
-      bubbleLook = next.bubble
-      sendLayout()
-    }
+      JSON.stringify(next.bubble) !== JSON.stringify(bubbleLook) ||
+      JSON.stringify(next.backdrop) !== JSON.stringify(backdrop) ||
+      next.quality !== quality
+    mirrorCamera = next.mirrorCamera
+    bubbleLook = next.bubble
+    backdrop = next.backdrop
+    quality = next.quality
+    if (changed) sendLayout()
   })
   const bubbleImages = new BubbleImages(join(userData, 'fonds'))
 
@@ -414,6 +424,43 @@ function main() {
     win.setBounds(barBounds(anchor, width, height, display.workArea))
   }
 
+  // ——— Notes de l'orateur ———
+  function showNotes() {
+    const existing = windows.get('notes')
+    if (existing) {
+      existing.show()
+      existing.focus()
+      return
+    }
+    const busy = isBusyPhase(controller.getState().phase)
+    const launcher = windows.get('launcher')
+    const display = busy
+      ? displayById(controller.targetDisplayId)
+      : launcher
+        ? screen.getDisplayMatching(launcher.getBounds())
+        : screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+    const win = windows.createFloating('notes', notesBounds(display.workArea), {
+      // Fenêtre opaque et redimensionnable (une fenêtre transparente ne l'est pas partout).
+      transparent: false,
+      backgroundColor: '#FFFFFF',
+      hasShadow: true,
+      resizable: true,
+      minWidth: 280,
+      minHeight: 240,
+    })
+    win.on('closed', () => windows.broadcast('notes:visible', false))
+    showWhenReady(win)
+    windows.broadcast('notes:visible', true)
+  }
+
+  function toggleNotes(open?: boolean): boolean {
+    const isOpen = !!windows.get('notes')
+    const next = open ?? !isOpen
+    if (next) showNotes()
+    else if (isOpen) windows.close('notes')
+    return next
+  }
+
   function showLibrary(route?: string) {
     const existing = windows.get('main')
     if (existing && route) existing.webContents.send('app:navigate', route)
@@ -483,14 +530,20 @@ function main() {
     const zone = setup?.mode === 'zone' ? setup.zone : null
     const crop = zone ? clampNorm(normalizeRect(zone.rect, display.bounds) ?? zone.rect) : null
     const area = zone ? zone.rect : display.bounds
+    // Fond 16:9 derrière une fenêtre ou une zone.
+    const frame =
+      (setup?.mode === 'window' || setup?.mode === 'zone') && backdrop.fill.kind !== 'none'
+        ? { ...backdrop, maxHeight: qualityMaxHeight(quality) }
+        : null
     const bubble = bubbleRect()
     const { bubbleHidden } = controller.getState()
-    if (!bubble || !setup?.camera || bubbleHidden) return { ...EMPTY_LAYOUT, crop }
+    if (!bubble || !setup?.camera || bubbleHidden) return { ...EMPTY_LAYOUT, crop, frame }
     const face = bubbleFaceRect() ?? bubbleFace(bubble, faceSize(bubbleLook.shape, bubbleLook.size))
     const rect = normalizeRect(face, area)
-    if (!rect) return { ...EMPTY_LAYOUT, crop }
+    if (!rect) return { ...EMPTY_LAYOUT, crop, frame }
     return {
       crop,
+      frame,
       bubble: {
         rect,
         mirror: mirrorCamera,
@@ -763,6 +816,30 @@ function main() {
     return background
   })
   handle('bubble:image', (_e, file) => (typeof file === 'string' ? bubbleImages.read(file) : null))
+  handle('backdrop:pickImage', async (event) => {
+    if (windows.kindOf(event.sender) !== 'launcher') return null
+    const options: Electron.OpenDialogOptions = {
+      title: 'Choisir une image de fond',
+      properties: ['openFile'],
+      filters: [{ name: 'Images', extensions: IMAGE_EXTENSIONS }],
+    }
+    const e2ePath = process.env['SARGO_E2E'] ? process.env['SARGO_E2E_BUBBLE_IMAGE'] : undefined
+    const picked = e2ePath ?? (await dialog.showOpenDialog(options)).filePaths[0]
+    if (!picked) return null
+    const file = await bubbleImages.import(picked, 'fond')
+    if (!file) return null
+    const current = await settings.get()
+    const fill = { kind: 'image', file } as const
+    await settings.update({ backdrop: { ...current.backdrop, fill } })
+    return fill
+  })
+  handle('notes:get', () => notesStore.get())
+  handle('notes:set', (event, notes) => {
+    if (windows.kindOf(event.sender) !== 'notes') return
+    return notesStore.set(notes)
+  })
+  handle('notes:toggle', (_e, open) => toggleNotes(typeof open === 'boolean' ? open : undefined))
+  handle('notes:isOpen', () => !!windows.get('notes'))
   handle('sources:list', (_e, thumbnails) => listSources(thumbnails === true))
   handle('permissions:get', () => getPermissions())
   handle('permissions:request', (_e, kind) => requestPermission(kind))

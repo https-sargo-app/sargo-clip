@@ -25,6 +25,8 @@ export const ROUTES = {
   recordZone: '/enregistreur/zone',
   /** Contour de la zone pendant l'enregistrement (ne reçoit pas la souris). */
   zoneFrame: '/enregistreur/cadre',
+  /** Notes de l'orateur (protégées de la capture, comme la bulle). */
+  notes: '/enregistreur/notes',
 } as const
 
 export type WindowKind = keyof typeof ROUTES

@@ -148,3 +148,17 @@ export function barBounds(anchor: BarAnchor, width: number, height: number, area
     height: h,
   }
 }
+
+/** Fenêtre des notes de l'orateur : en haut à droite, près de la caméra de l'ordinateur. */
+export const NOTES_SIZE: Size = { width: 380, height: 460 }
+
+export function notesBounds(workArea: Rect, size: Size = NOTES_SIZE): Rect {
+  const width = Math.min(size.width, workArea.width - EDGE * 2)
+  const height = Math.min(size.height, workArea.height - EDGE * 2)
+  return {
+    x: Math.round(workArea.x + workArea.width - width - EDGE),
+    y: Math.round(workArea.y + EDGE),
+    width,
+    height,
+  }
+}

@@ -1,0 +1,141 @@
+/**
+ * Fond derrière une fenêtre ou une zone enregistrée (menu « … » de la barre) : la source
+ * est posée au centre d'une image 16:9, avec une marge et des coins arrondis, sur un
+ * dégradé, une couleur ou une image. Calculs purs, partagés par la barre et le compositeur.
+ */
+
+import type { Rect } from './composition'
+
+export type BackdropGradient = 'craie' | 'papier' | 'ardoise' | 'braise'
+
+export type BackdropFill =
+  | { kind: 'none' }
+  | { kind: 'gradient'; id: BackdropGradient }
+  | { kind: 'color'; color: string }
+  /** Image importée, copiée dans le profil (`fonds/`) sous ce nom. */
+  | { kind: 'image'; file: string }
+
+export interface BackdropSettings {
+  fill: BackdropFill
+  /** Marge autour de la source, en % de la hauteur de l'image. */
+  padding: number
+  /** Rayon des coins de la source, en pixels pour une image haute de 1080 px. */
+  radius: number
+}
+
+export const PADDING_MAX = 20
+export const RADIUS_MAX = 48
+
+export const DEFAULT_BACKDROP: BackdropSettings = {
+  fill: { kind: 'none' },
+  padding: 8,
+  radius: 16,
+}
+
+/** Dégradés proposés (couleurs de Sargo Clip et de sa page de téléchargement). */
+export const BACKDROP_GRADIENTS: {
+  value: BackdropGradient
+  label: string
+  from: string
+  to: string
+}[] = [
+  { value: 'craie', label: 'Craie', from: '#FFFFFF', to: '#D4D4D4' },
+  { value: 'papier', label: 'Papier', from: '#F4F1EA', to: '#D9D4C7' },
+  { value: 'ardoise', label: 'Ardoise', from: '#404040', to: '#0A0A0A' },
+  { value: 'braise', label: 'Braise', from: '#E5352B', to: '#991B1B' },
+]
+
+export const BACKDROP_COLORS: { value: string; label: string }[] = [
+  { value: '#FFFFFF', label: 'Blanc' },
+  { value: '#E7E7E7', label: 'Gris' },
+  { value: '#0A0A0A', label: 'Noir' },
+]
+
+/** Nom d'une image de fond copiée dans le profil (voir `main/bubble-images.ts`). */
+export const BACKDROP_FILE = /^fond-\d+\.(png|jpe?g|webp)$/
+
+/** Format de l'image produite avec un fond. */
+export const BACKDROP_RATIO = 16 / 9
+
+const GRADIENTS = BACKDROP_GRADIENTS.map((g) => g.value)
+const COLOR = /^#[0-9A-Fa-f]{6}$/
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+const clamp = (n: number, max: number) => Math.min(max, Math.max(0, Math.round(n)))
+
+export function parseBackdropFill(v: unknown): BackdropFill | null {
+  if (!isObject(v)) return null
+  switch (v['kind']) {
+    case 'none':
+      return { kind: 'none' }
+    case 'gradient':
+      return GRADIENTS.includes(v['id'] as BackdropGradient)
+        ? { kind: 'gradient', id: v['id'] as BackdropGradient }
+        : null
+    case 'color':
+      return typeof v['color'] === 'string' && COLOR.test(v['color'])
+        ? { kind: 'color', color: v['color'].toUpperCase() }
+        : null
+    case 'image':
+      return typeof v['file'] === 'string' && BACKDROP_FILE.test(v['file'])
+        ? { kind: 'image', file: v['file'] }
+        : null
+    default:
+      return null
+  }
+}
+
+/** Garde les champs valides de `raw`, les autres prennent leur valeur de `base`. */
+export function mergeBackdrop(base: BackdropSettings, raw: unknown): BackdropSettings {
+  if (!isObject(raw)) return { ...base }
+  const out = { ...base }
+  const fill = parseBackdropFill(raw['fill'])
+  if (fill) out.fill = fill
+  if (typeof raw['padding'] === 'number' && Number.isFinite(raw['padding']))
+    out.padding = clamp(raw['padding'], PADDING_MAX)
+  if (typeof raw['radius'] === 'number' && Number.isFinite(raw['radius']))
+    out.radius = clamp(raw['radius'], RADIUS_MAX)
+  return out
+}
+
+export function gradientOf(id: BackdropGradient) {
+  return BACKDROP_GRADIENTS.find((g) => g.value === id) ?? BACKDROP_GRADIENTS[0]!
+}
+
+const even = (n: number) => Math.max(2, Math.round(n / 2) * 2)
+
+/**
+ * Image 16:9 qui contient la source (`srcW`×`srcH`) à sa taille, plus la marge, sans
+ * dépasser `maxHeight` ; `content` : place de la source, centrée, sans déformation.
+ */
+export function backdropFrame(
+  srcW: number,
+  srcH: number,
+  padding: number,
+  maxHeight: number,
+): { width: number; height: number; content: Rect } {
+  const p = Math.min(PADDING_MAX, Math.max(0, padding)) / 100
+  const w = Math.max(1, srcW)
+  const h = Math.max(1, srcH)
+  // Hauteur telle que la source tienne entière, marge comprise, sans être réduite.
+  const needed = Math.max(h / (1 - 2 * p), w / (BACKDROP_RATIO - 2 * p))
+  const height = even(Math.min(maxHeight, needed))
+  const width = even(height * BACKDROP_RATIO)
+  return { width, height, content: fitContent(width, height, w, h, padding) }
+}
+
+/** Place de la source (`srcW`×`srcH`) dans une image `width`×`height` : centrée, marge comprise. */
+export function fitContent(
+  width: number,
+  height: number,
+  srcW: number,
+  srcH: number,
+  padding: number,
+): Rect {
+  const pad = (Math.min(PADDING_MAX, Math.max(0, padding)) / 100) * height
+  const w = Math.max(1, srcW)
+  const h = Math.max(1, srcH)
+  const scale = Math.max(0, Math.min((width - pad * 2) / w, (height - pad * 2) / h))
+  const cw = w * scale
+  const ch = h * scale
+  return { x: (width - cw) / 2, y: (height - ch) / 2, width: cw, height: ch }
+}

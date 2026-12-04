@@ -36,8 +36,10 @@ import {
 import { useFitWindow } from '../../hooks/useFitWindow'
 import { deviceOptions, useMediaDevices } from '../../hooks/useMediaDevices'
 import { useMicLevel } from '../../hooks/useMicLevel'
+import { useSettings } from '../../settings/useSettings'
 import { useRecorder } from '../../store'
 import s from './Lanceur.module.css'
+import { BackdropPanel, backdropSummary, RecordingPanel } from './OptionsPanels'
 
 /** Modes de la barre et pictogrammes (traits 24 × 24). */
 const MODES: Record<RecordingMode, { label: string; d: string }> = {
@@ -55,7 +57,7 @@ const PERMISSION_LABEL: Record<PermissionKind, string> = {
 
 const METER_BARS = 20
 
-type Panel = 'source' | 'camera' | 'mic' | 'more'
+type Panel = 'source' | 'camera' | 'mic' | 'more' | 'backdrop' | 'recording'
 
 /**
  * Écran 18 — barre de lancement flottante, centrée en bas de l'écran (décision du 4 déc.
@@ -92,6 +94,7 @@ export function Lanceur() {
     void api.permissions.get().then(setPermissions)
   }, [api, focusTick, recorder?.phase])
 
+  const { settings } = useSettings()
   const devices = useMediaDevices(permissions)
   const cameras = deviceOptions(devices, 'videoinput', 'Caméra')
   const mics = deviceOptions(devices, 'audioinput', 'Micro')
@@ -291,8 +294,30 @@ export function Lanceur() {
               </label>
             </>
           )}
+          {panel === 'backdrop' && <BackdropPanel mode={current.mode} />}
+          {panel === 'recording' && <RecordingPanel />}
           {panel === 'more' && (
             <div className={s.menu}>
+              <button
+                type="button"
+                className={s.menuRow}
+                onClick={() => {
+                  setPanel(null)
+                  void api.notes.toggle(true)
+                }}
+              >
+                Notes de l’orateur
+              </button>
+              <button type="button" className={s.menuRow} onClick={() => setPanel('backdrop')}>
+                Fond
+                <span className={s.menuValue}>
+                  {settings ? backdropSummary(settings.backdrop.fill) : ''}
+                </span>
+              </button>
+              <button type="button" className={s.menuRow} onClick={() => setPanel('recording')}>
+                Réglages d’enregistrement
+              </button>
+              <span className={s.menuSep} aria-hidden="true" />
               <button
                 type="button"
                 className={s.menuRow}
@@ -514,6 +539,8 @@ const PANEL_LABEL: Record<Panel, string> = {
   camera: 'Caméra',
   mic: 'Micro',
   more: 'Plus d’options',
+  backdrop: 'Fond',
+  recording: 'Réglages d’enregistrement',
 }
 
 function ModeIcon({ d }: { d: string }) {

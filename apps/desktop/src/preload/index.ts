@@ -54,6 +54,14 @@ const api: SargoApi = {
     pickImage: () => invoke('bubble:pickImage'),
     image: (file) => invoke('bubble:image', file),
   },
+  backdrop: { pickImage: () => invoke('backdrop:pickImage') },
+  notes: {
+    get: () => invoke('notes:get'),
+    set: (notes) => invoke('notes:set', notes),
+    toggle: (open) => invoke('notes:toggle', open),
+    isOpen: () => invoke('notes:isOpen'),
+    onVisible: (listener) => on('notes:visible', listener),
+  },
   sources: { list: (thumbnails) => invoke('sources:list', thumbnails) },
   permissions: {
     get: () => invoke('permissions:get'),

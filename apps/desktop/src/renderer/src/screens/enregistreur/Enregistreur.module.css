@@ -119,6 +119,9 @@
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
+.pc[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.16);
+}
 .pc:hover {
   background: rgba(255, 255, 255, 0.12);
 }
