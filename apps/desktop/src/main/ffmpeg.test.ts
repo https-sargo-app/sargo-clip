@@ -4,7 +4,14 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { ffmpegBinary, keepExpr, parseProgressMs, transcode, transcodeArgs } from './ffmpeg'
+import {
+  DENOISE_FILTER,
+  ffmpegBinary,
+  keepExpr,
+  parseProgressMs,
+  transcode,
+  transcodeArgs,
+} from './ffmpeg'
 
 describe('arguments ffmpeg', () => {
   it('H.264/AAC, cadence constante, synchronisation audio, lecture progressive', () => {
@@ -33,6 +40,14 @@ describe('arguments ffmpeg', () => {
     expect(args[args.indexOf('-af') + 1]).toBe(
       "aresample=async=1:first_pts=0,aselect='gte(t,0.000)*lt(t,1.000)+gte(t,2.000)*lt(t,3.000)'," +
         'asetpts=N/SR/TB',
+    )
+  })
+
+  it('réduction du bruit renforcée (lot 10) : filtre ajouté au son, avant le rognage', () => {
+    expect(transcodeArgs('in.webm', 'out.mp4').join(' ')).not.toContain('afftdn')
+    const args = transcodeArgs('in.webm', 'out.mp4', [[0, 2]], true)
+    expect(args[args.indexOf('-af') + 1]).toBe(
+      `aresample=async=1:first_pts=0,${DENOISE_FILTER},aselect='gte(t,0.000)*lt(t,2.000)',asetpts=N/SR/TB`,
     )
   })
 
@@ -85,6 +100,45 @@ describe('transcode (ffmpeg embarqué)', () => {
     }).stderr
     expect(info).toMatch(/Video: h264.*1012x600/)
     expect(info).toMatch(/Audio: aac/)
+  }, 30_000)
+
+  it('réduction du bruit renforcée : le souffle constant baisse nettement', async () => {
+    const input = join(dir, 'souffle.webm')
+    const gen = spawnSync(ffmpegBinary(), [
+      '-hide_banner',
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'color=c=black:size=320x180:rate=25:duration=4',
+      '-f',
+      'lavfi',
+      '-i',
+      'anoisesrc=color=pink:amplitude=0.02:duration=4',
+      '-c:v',
+      'libvpx-vp9',
+      '-deadline',
+      'realtime',
+      '-c:a',
+      'libopus',
+      input,
+    ])
+    expect(gen.status).toBe(0)
+    const mean = (file: string) =>
+      Number(
+        /mean_volume: (-?[\d.]+) dB/.exec(
+          spawnSync(
+            ffmpegBinary(),
+            ['-hide_banner', '-i', file, '-af', 'volumedetect', '-vn', '-f', 'null', '-'],
+            { encoding: 'utf8' },
+          ).stderr,
+        )?.[1],
+      )
+    const plain = join(dir, 'souffle.mp4')
+    const clean = join(dir, 'souffle-reduit.mp4')
+    await transcode({ input, output: plain, durationMs: 4000 })
+    await transcode({ input, output: clean, durationMs: 4000, denoise: true })
+    expect(mean(clean)).toBeLessThan(mean(plain) - 6)
   }, 30_000)
 
   it('rogne la fin : 1,2 s gardées sur 2 s', async () => {

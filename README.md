@@ -74,6 +74,7 @@ SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav
   - fond 16:9 derrière une fenêtre ou une zone ;
   - son de l'ordinateur, clics surlignés et icônes du bureau masquées, selon le système ;
   - zooms sur les clics proposés au montage, repères devenant des chapitres.
+- Son (version 1.2) : vu-mètre et alerte « Micro muet ? » pendant l'enregistrement, réduction du bruit renforcée, volume harmonisé des fichiers partagés.
 - Partage (version 1.2) : vidéo originale ou 720p, verticale 9:16, carrée, GIF de 10 s, audio seul (M4A), avec sous-titres incrustés au choix.
 
   Détail dans `docs/CAHIER_DES_CHARGES.md` (écran 18) et `docs/DECISIONS.md`.

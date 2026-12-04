@@ -14,6 +14,7 @@ export function Capture() {
       sourceEnded: () => void api.recorder.command('stop'),
       loadImage: loadBubbleImage,
       preview: api.capture.preview,
+      micLevel: api.capture.micLevel,
     })
     const off = api.capture.onCommand((command) => void engine.handle(command))
     api.capture.listening()

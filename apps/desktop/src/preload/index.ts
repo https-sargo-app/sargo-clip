@@ -51,6 +51,7 @@ const api: SargoApi = {
     command: (command) => invoke('recorder:command', command),
     marker: () => invoke('recorder:marker'),
     onMarker: (listener) => on('recorder:markerAdded', listener),
+    onMicLevel: (listener) => on('recorder:micLevel', listener),
     setBubbleHidden: (hidden) => invoke('recorder:setBubbleHidden', hidden),
     setCamera: (cameraId) => invoke('recorder:setCamera', cameraId),
   },
@@ -170,6 +171,7 @@ const api: SargoApi = {
     stopped: () => send('capture:stopped'),
     failed: (message) => send('capture:failed', message),
     preview: (frame, levels, binMs) => send('capture:preview', frame, levels, binMs),
+    micLevel: (level) => send('capture:micLevel', level),
   },
 }
 

@@ -1,5 +1,6 @@
 import {
   IconFlag,
+  IconMic,
   IconNotes,
   IconPause,
   IconPen,
@@ -9,6 +10,7 @@ import {
   IconTrash,
 } from '@sargo/ui'
 import { useEffect, useRef, useState } from 'react'
+import { MIC_BARS, micBars, MUTE_AFTER_MS, nextSilence } from '../../../../shared/mic'
 import { formatDuration, recordedMs } from '../../../../shared/recorder'
 import { useFitWindow } from '../../hooks/useFitWindow'
 import { useNow } from '../../hooks/useNow'
@@ -26,13 +28,19 @@ export function Controls() {
   const [notesOpen, setNotesOpen] = useState(false)
   const [drawing, setDrawing] = useState(false)
   const [markers, setMarkers] = useState(0)
+  // Lot 10 : niveau du micro et silence cumulé (alerte « Micro muet ? »).
+  const [mic, setMic] = useState({ level: 0, silentMs: 0 })
   useEffect(() => {
     void api.notes.isOpen().then(setNotesOpen)
     void api.draw.get().then((d) => setDrawing(d.on))
     const offNotes = api.notes.onVisible(setNotesOpen)
     const offDraw = api.draw.onState((d) => setDrawing(d.on))
     const offMarker = api.recorder.onMarker(setMarkers)
+    const offMic = api.recorder.onMicLevel((level) =>
+      setMic((m) => ({ level, silentMs: nextSilence(m.silentMs, level) })),
+    )
     return () => {
+      offMic()
       offNotes()
       offDraw()
       offMarker()
@@ -46,6 +54,9 @@ export function Controls() {
   const cmd = (c: Parameters<typeof api.recorder.command>[0]) => () => void api.recorder.command(c)
   // Le dessin est filmé avec l'écran : modes Écran et Zone seulement.
   const canDraw = state.setup?.mode === 'screen' || state.setup?.mode === 'zone'
+  const hasMic = state.setup?.micId !== 'none'
+  const muted = hasMic && mic.silentMs >= MUTE_AFTER_MS
+  const bars = micBars(mic.level)
 
   return (
     <div ref={ref} className={s.controlsFrame}>
@@ -76,6 +87,30 @@ export function Controls() {
         </button>
         <span className={`${s.time} sc-num`} role="timer" aria-label="Durée enregistrée">
           {formatDuration(recordedMs(state, now))}
+        </span>
+        {hasMic && !muted && (
+          <span
+            role="meter"
+            aria-label="Niveau du micro"
+            aria-valuemin={0}
+            aria-valuemax={MIC_BARS}
+            aria-valuenow={bars}
+            className={s.micMeter}
+          >
+            {Array.from({ length: MIC_BARS }, (_, i) => (
+              <span key={i} className={i < bars ? s.micOn : s.micOff} />
+            ))}
+          </span>
+        )}
+        <span role="alert" className={muted ? s.micAlert : s.visuallyHidden}>
+          {muted && (
+            <>
+              <IconMic size={14} />
+              <span title="Aucun son capté : vérifiez que le micro n’est pas coupé ou débranché.">
+                Micro muet ?
+              </span>
+            </>
+          )}
         </span>
         <span aria-hidden="true" className={s.sep} />
         <span className={s.marked}>

@@ -325,3 +325,16 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 **Limites connues :**
 - la police embarquée couvre l'alphabet latin : les sous-titres en d'autres écritures (cyrillique, arabe, CJK…) ne s'affichent pas dans le fichier incrusté ; le fichier `.srt` reste disponible ;
 - recadrer en 9:16 garde un tiers de l'image : « Image entière » convient mieux aux démonstrations d'écran.
+
+## 4 décembre 2026 — Qualité du son (lot 10)
+
+**Choix retenus :**
+- **pas de nouveau composant** : la réduction du bruit renforcée et le volume harmonisé utilisent des filtres de FFmpeg, déjà livré (`afftdn`, `loudnorm`). RNNoise, envisagé, demandait un module WebAssembly et un modèle de plus à livrer ; les filtres de FFmpeg donnent déjà les résultats mesurés ci-dessous ;
+- **réduction du bruit renforcée** : appliquée à la conversion de la prise quand « Réduire le bruit de fond » est actif, en plus de la réduction du navigateur : coupe sous 80 Hz, puis débruitage FFT qui suit le bruit de fond (jusqu'à 24 dB). Mesures : un souffle à −48 dB descend sous −65 dB, la voix garde son niveau. Elle n'est **pas** appliquée quand le son de l'ordinateur est enregistré (la musique serait abîmée), ni sans micro ;
+- **volume harmonisé** des fichiers partagés (vidéos de tous formats et audio M4A) : −16 LUFS, crêtes à −1,5 dB. La vidéo de la bibliothèque n'est pas modifiée ;
+- **alerte « Micro muet ? »** : après 8 s de silence numérique (sous −70 dBFS environ), seuil choisi pour ne pas se déclencher quand la personne se tait dans une pièce calme. L'alerte ne bloque rien et disparaît dès que le son revient.
+
+**Réalisé :**
+- barre de contrôle : vu-mètre du micro (5 barres, `role="meter"`) et alerte annoncée (`role="alert"`) ;
+- le niveau du micro seul (sans le son de l'ordinateur) est transmis par la fenêtre de capture toutes les 200 ms ;
+- les fichiers déjà préparés pour le partage sont refaits une fois (révision de la mention : 3).

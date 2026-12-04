@@ -75,6 +75,10 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
   - page vidéo : chapitres modifiables et copiables, frise du lecteur découpée ;
   - tags filtrant la bibliothèque ;
   - recherche ⌘K dans les tags et les titres de chapitres.
+- **Qualité du son** (lot 10) :
+  - barre de contrôle : vu-mètre du micro et alerte « Micro muet ? » après 8 s de silence numérique (micro coupé, débranché ou mauvais micro) ;
+  - « Réduire le bruit de fond » renforcé après l'enregistrement (FFmpeg : coupe des basses et débruitage), pour le micro seul ;
+  - volume harmonisé (−16 LUFS) des vidéos et du son partagés.
 - **Formats de partage** (lot 9), dans « Partager la vidéo » :
   - Vidéo (originale ou optimisée 720p), Verticale 9:16, Carrée, GIF, Audio ;
   - 9:16 et carrée : cadrage Centre, Gauche, Droite ou Image entière (sur un fond flou) ;
