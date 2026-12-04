@@ -34,7 +34,7 @@ const SAVE_DELAY_MS = 150
 export function Bubble() {
   const state = useRecorder()
   const api = window.sargo
-  const frameRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
   const previewRef = useRef<BubblePreview | null>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
@@ -165,12 +165,14 @@ export function Bubble() {
     bubble.shape === 'circle' ? '50%' : `${shapeRadius(bubble.shape, face.width, face.height)}px`
 
   return (
-    <div
+    <main
       ref={frameRef}
+      aria-label="Caméra"
       className={cx(s.bubbleFrame, panel && s.bubbleOpen)}
       data-hidden={hidden}
       onKeyDown={onKeyDown}
     >
+      <h1 className={s.visuallyHidden}>Bulle caméra</h1>
       {panel && !hidden && (
         <BubblePanel
           bubble={bubble}
@@ -235,7 +237,7 @@ export function Bubble() {
           onPointerCancel={endDrag}
         />
       </div>
-    </div>
+    </main>
   )
 }
 
