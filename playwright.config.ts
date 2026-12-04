@@ -42,7 +42,15 @@ export default defineConfig({
     {
       // Application Electron construite (apps/desktop/out). Sous Linux sans écran : xvfb-run.
       name: 'desktop',
-      testMatch: /(desktop|recording|library|captions|settings|captures)\.spec\.ts/,
+      testMatch: /(desktop|library|captions|settings|captures)\.spec\.ts/,
+    },
+    {
+      // Enregistrements vérifiés au pixel près : l'écran filmé ne doit montrer aucune autre
+      // fenêtre de test, donc ces tests passent seuls, après le projet « desktop ».
+      // En local, un seul fichier : --project=desktop-ecran --no-deps.
+      name: 'desktop-ecran',
+      testMatch: /recording\.spec\.ts/,
+      dependencies: ['desktop'],
     },
     {
       // Vrai moteur Whisper (lent, à la demande) : voir e2e/whisper-reel.spec.ts.

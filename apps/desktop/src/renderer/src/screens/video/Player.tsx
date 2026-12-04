@@ -183,8 +183,11 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
             aria-valuetext={`${formatDuration(time * 1000)} sur ${formatDuration(duration * 1000)}${current ? `, ${current.title}` : ''}`}
             onChange={(e) => {
               const v = video.current
-              if (v) v.currentTime = Number(e.target.value)
-              setTime(Number(e.target.value))
+              const t = Number(e.target.value)
+              if (v) v.currentTime = t
+              setTime(t)
+              // La page (chapitres, partage) suit aussitôt, sans attendre « timeupdate ».
+              timeRef.current?.(t * 1000)
             }}
           />
           {bars.length > 1 ? (
