@@ -31,7 +31,6 @@ import type {
   IpcSendContract,
 } from '../shared/ipc'
 import {
-  BUBBLE_PX,
   isBusyPhase,
   isRecordingPhase,
   MIN_ZONE_PX,
@@ -51,6 +50,8 @@ import {
   type CompositionLayout,
 } from '../shared/composition'
 import { CaptureStore } from './captures'
+import { DEFAULT_BUBBLE, faceSize, type BubbleSettings } from '../shared/bubble'
+import { BubbleImages, IMAGE_EXTENSIONS } from './bubble-images'
 import type { ApiOperation } from '../shared/api-ops'
 import type { ShareQuality, ShareResult } from '../shared/share'
 import { autoUpdater } from 'electron-updater'
@@ -64,6 +65,7 @@ import {
   barBounds,
   bubbleBounds,
   bubbleFace,
+  bubbleFitBounds,
   centered,
   controlsBounds,
   defaultBarAnchor,
@@ -99,6 +101,8 @@ app.setName('Sargo Clip')
 
 // Tests : profil et dossier d'enregistrement isolés.
 if (process.env['SARGO_USER_DATA']) app.setPath('userData', process.env['SARGO_USER_DATA'])
+// Tests sous Xvfb : WebGL logiciel, requis par le détourage de la bulle (fonds).
+if (process.env['SARGO_E2E']) app.commandLine.appendSwitch('ignore-gpu-blocklist')
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -205,16 +209,25 @@ function main() {
     trash: (path) => shell.trashItem(path),
     onChange: () => windows.broadcast('library:changed'),
   })
-  /** Effet miroir de la bulle, appliqué aussi à la bulle composée dans la vidéo. */
+  /** Miroir et réglages de la bulle, appliqués aussi à la bulle composée dans la vidéo. */
   let mirrorCamera = false
-  void settings.get().then((s) => (mirrorCamera = s.mirrorCamera))
+  let bubbleLook: BubbleSettings = DEFAULT_BUBBLE
+  void settings.get().then((s) => {
+    mirrorCamera = s.mirrorCamera
+    bubbleLook = s.bubble
+  })
   settings.onChange((next) => {
     windows.broadcast('settings:changed', next)
-    if (next.mirrorCamera !== mirrorCamera) {
+    if (
+      next.mirrorCamera !== mirrorCamera ||
+      JSON.stringify(next.bubble) !== JSON.stringify(bubbleLook)
+    ) {
       mirrorCamera = next.mirrorCamera
+      bubbleLook = next.bubble
       sendLayout()
     }
   })
+  const bubbleImages = new BubbleImages(join(userData, 'fonds'))
 
   // ——— Mises à jour (GitHub Releases) : application installée seulement ———
   const updatable =
@@ -442,6 +455,11 @@ function main() {
     const win = windows.get('bubble')
     return win ? win.getBounds() : null
   }
+  /** Visage visible de la bulle, en DIP (null : pas de bulle). */
+  const bubbleFaceRect = () => {
+    const bounds = bubbleRect()
+    return bounds ? bubbleFace(bounds, faceSize(bubbleLook.shape, bubbleLook.size)) : null
+  }
 
   /** Ordre à la fenêtre de capture (mis en file tant qu'elle n'écoute pas encore). */
   function sendToCapture(command: CaptureCommand) {
@@ -466,13 +484,21 @@ function main() {
     const crop = zone ? clampNorm(normalizeRect(zone.rect, display.bounds) ?? zone.rect) : null
     const area = zone ? zone.rect : display.bounds
     const bubble = bubbleRect()
-    if (!bubble || !setup?.camera) return { ...EMPTY_LAYOUT, crop }
-    const face = bubbleFace(bubble)
+    const { bubbleHidden } = controller.getState()
+    if (!bubble || !setup?.camera || bubbleHidden) return { ...EMPTY_LAYOUT, crop }
+    const face = bubbleFaceRect() ?? bubbleFace(bubble, faceSize(bubbleLook.shape, bubbleLook.size))
     const rect = normalizeRect(face, area)
     if (!rect) return { ...EMPTY_LAYOUT, crop }
     return {
       crop,
-      bubble: { rect, mirror: mirrorCamera, shape: 'circle', ring: ringFraction(face.width) },
+      bubble: {
+        rect,
+        mirror: mirrorCamera,
+        shape: bubbleLook.shape,
+        ring: ringFraction(face.width),
+        filter: bubbleLook.filter,
+        background: bubbleLook.background,
+      },
     }
   }
 
@@ -599,42 +625,23 @@ function main() {
         showZoneFrame()
       },
       hideCountdown: () => windows.close('countdown'),
-      showBubble(displayId, size) {
+      showBubble(displayId) {
         const display = displayById(displayId)
         // Mode zone : la bulle commence dans la zone, en bas à gauche.
         const setup = controller.getState().setup
         const area = setup?.mode === 'zone' && setup.zone ? setup.zone.rect : display.workArea
-        const win = windows.createFloating('bubble', bubbleBounds(area, BUBBLE_PX[size]))
+        const face = faceSize(bubbleLook.shape, bubbleLook.size)
+        const win = windows.createFloating('bubble', bubbleBounds(area, face))
         showWhenReady(win, { focus: false })
         sendLayout()
       },
-      resizeBubble(size) {
-        const win = windows.get('bubble')
-        if (!win) return
-        const { x, y, height } = win.getBounds()
-        const px = BUBBLE_PX[size]
-        const next = bubbleBounds({ x: 0, y: 0, width: 0, height: 0 }, px)
-        // Garde le coin inférieur gauche en place (la bulle a pu être déplacée).
-        win.setBounds({ x, y: y + height - next.height, width: next.width, height: next.height })
-        sendLayout()
-        const controls = windows.get('controls')
-        if (controls) {
-          const display = displayById(controller.targetDisplayId)
-          controls.setBounds(
-            controlsBounds(
-              display.workArea,
-              controls.getBounds().width - SHADOW_PAD * 2,
-              bubbleRect(),
-            ),
-          )
-        }
-      },
+      bubbleChanged: () => sendLayout(),
       showControls() {
         if (!windows.get('zoneFrame')) showZoneFrame()
         const display = displayById(controller.targetDisplayId)
         const win = windows.createFloating(
           'controls',
-          controlsBounds(display.workArea, 232, bubbleRect()),
+          controlsBounds(display.workArea, 232, bubbleFaceRect()),
         )
         showWhenReady(win, { focus: false })
       },
@@ -722,7 +729,40 @@ function main() {
     }
   })
   handle('recorder:command', (_e, command) => controller.command(command))
-  handle('recorder:setBubbleSize', (_e, size) => controller.setBubbleSize(size))
+  handle('recorder:setBubbleHidden', (event, hidden) => {
+    if (windows.kindOf(event.sender) !== 'bubble') return
+    controller.setBubbleHidden(hidden === true)
+  })
+  handle('recorder:setCamera', async (event, cameraId) => {
+    if (windows.kindOf(event.sender) !== 'bubble') return
+    if (cameraId !== null && typeof cameraId !== 'string') return
+    controller.setCamera(cameraId)
+    // La caméra choisie reste celle de la barre au prochain enregistrement.
+    const saved = await setupStore.get()
+    if (saved.cameraId !== cameraId) {
+      const next = { ...saved, cameraId }
+      await setupStore.set(next)
+      windows.broadcast('setup:changed', next)
+    }
+  })
+  handle('bubble:pickImage', async (event) => {
+    if (windows.kindOf(event.sender) !== 'bubble') return null
+    const options: Electron.OpenDialogOptions = {
+      title: 'Choisir une image de fond',
+      properties: ['openFile'],
+      filters: [{ name: 'Images', extensions: IMAGE_EXTENSIONS }],
+    }
+    const e2ePath = process.env['SARGO_E2E'] ? process.env['SARGO_E2E_BUBBLE_IMAGE'] : undefined
+    const picked = e2ePath ?? (await dialog.showOpenDialog(options)).filePaths[0]
+    if (!picked) return null
+    const file = await bubbleImages.import(picked)
+    if (!file) return null
+    const current = await settings.get()
+    const background = { kind: 'image', file } as const
+    await settings.update({ bubble: { ...current.bubble, background } })
+    return background
+  })
+  handle('bubble:image', (_e, file) => (typeof file === 'string' ? bubbleImages.read(file) : null))
   handle('sources:list', (_e, thumbnails) => listSources(thumbnails === true))
   handle('permissions:get', () => getPermissions())
   handle('permissions:request', (_e, kind) => requestPermission(kind))
@@ -1032,10 +1072,14 @@ function main() {
     } else if (kind === 'controls' && size.width) {
       const display = displayById(controller.targetDisplayId)
       const content = Math.ceil(size.width) - SHADOW_PAD * 2
-      win.setBounds(controlsBounds(display.workArea, content, bubbleRect()))
+      win.setBounds(controlsBounds(display.workArea, content, bubbleFaceRect()))
     } else if (kind === 'ready') {
       const display = displayById(controller.targetDisplayId)
       win.setBounds(centered(display.workArea, win.getBounds().width, height))
+    } else if (kind === 'bubble' && size.width) {
+      // Le visage reste en place : la fenêtre grandit vers le haut, de part et d'autre.
+      win.setBounds(bubbleFitBounds(win.getBounds(), { width: Math.ceil(size.width), height }))
+      scheduleLayout()
     }
   })
 

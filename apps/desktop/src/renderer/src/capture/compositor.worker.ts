@@ -1,6 +1,8 @@
 import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/composition'
-import { drawComposition, outputSize } from './draw'
+import { BubbleFx } from './bubbleFx'
 import type { CompositorMessage } from './compositor'
+import { bubbleBox, drawComposition, outputSize } from './draw'
+import { createSegmenter } from './segmenter'
 
 /*
  * Compositeur (worker de la fenêtre cachée de capture). Garde la dernière image de chaque
@@ -23,14 +25,21 @@ let timer: ReturnType<typeof setInterval> | null = null
 let writing = false
 let closed = false
 const readers: ReadableStreamDefaultReader<VideoFrame>[] = []
+let cameraReader: ReadableStreamDefaultReader<VideoFrame> | null = null
+const fx = new BubbleFx(createSegmenter)
 
-async function pump(stream: ReadableStream<VideoFrame>, keep: (frame: VideoFrame) => void) {
+async function pump(
+  stream: ReadableStream<VideoFrame>,
+  keep: (frame: VideoFrame) => void,
+  onReader?: (reader: ReadableStreamDefaultReader<VideoFrame>) => void,
+) {
   const reader = stream.getReader()
   readers.push(reader)
+  onReader?.(reader)
   try {
     for (;;) {
       const { value, done } = await reader.read()
-      if (done || closed) {
+      if (done || closed || (onReader && reader !== cameraReader)) {
         value?.close()
         return
       }
@@ -41,6 +50,17 @@ async function pump(stream: ReadableStream<VideoFrame>, keep: (frame: VideoFrame
   }
 }
 
+function pumpCamera(stream: ReadableStream<VideoFrame>) {
+  void pump(
+    stream,
+    (f) => {
+      camera?.close()
+      camera = f
+    },
+    (reader) => (cameraReader = reader),
+  )
+}
+
 function tick() {
   if (closed || writing || !screen || !writer) return
   const { width, height } = outputSize(layout, screen.displayWidth, screen.displayHeight)
@@ -49,7 +69,12 @@ function tick() {
     ctx = canvas.getContext('2d', { alpha: false })
   }
   if (!ctx) return
-  drawComposition(ctx, width, height, screen, camera, layout)
+  const box = bubbleBox(layout, width, height)
+  const assets =
+    box && camera && layout.bubble
+      ? fx.assets(camera, layout.bubble, box.width, box.height, performance.now())
+      : undefined
+  drawComposition(ctx, width, height, screen, camera, layout, assets)
   const frame = new VideoFrame(canvas, { timestamp: Math.round(performance.now() * 1000) })
   writing = true
   writer
@@ -68,6 +93,7 @@ function close() {
   screen?.close()
   camera?.close()
   screen = camera = null
+  fx.close()
   void writer?.close().catch(() => undefined)
   writer = null
 }
@@ -82,16 +108,24 @@ scope.onmessage = (event: MessageEvent<CompositorMessage>) => {
         screen?.close()
         screen = f
       })
-      if (msg.camera) {
-        void pump(msg.camera, (f) => {
-          camera?.close()
-          camera = f
-        })
-      }
+      if (msg.camera) pumpCamera(msg.camera)
       timer = setInterval(tick, 1000 / msg.fps)
       return
     case 'layout':
       layout = msg.layout
+      return
+    case 'camera':
+      // Autre caméra choisie pendant l'enregistrement : l'ancienne lecture s'arrête.
+      void cameraReader?.cancel().catch(() => undefined)
+      cameraReader = null
+      if (msg.camera) pumpCamera(msg.camera)
+      else {
+        camera?.close()
+        camera = null
+      }
+      return
+    case 'image':
+      fx.setImage(msg.image)
       return
     case 'close':
       close()

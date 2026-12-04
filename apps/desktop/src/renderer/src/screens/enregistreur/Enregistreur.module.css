@@ -155,23 +155,27 @@
   margin: 0 6px;
 }
 
-/* ——— Bulle caméra ——— */
+/* ——— Bulle caméra ———
+ * La fenêtre épouse son contenu (useFitWindow) : panneau éventuel, barre d'outils
+ * (36 px + 8 px), visage. Le visage est centré en bas (main/layout.ts, bubbleFace). */
 .bubbleFrame {
-  position: fixed;
-  inset: 0;
-  padding: 24px;
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
-  justify-content: flex-end;
+  align-items: center;
+  padding: 24px;
 }
 .bubble {
   position: relative;
+  flex: none;
   touch-action: none;
+}
+.bubble[hidden],
+.bubbleTools[hidden] {
+  display: none;
 }
 .bubbleFace {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
   background: var(--sc-color-text);
   box-shadow:
     0 0 0 4px var(--sc-color-surface),
@@ -182,53 +186,201 @@
 .bubbleFace:active {
   cursor: grabbing;
 }
-.bubbleVideo {
+.bubbleCanvas {
   width: 100%;
   height: 100%;
-  object-fit: cover;
   display: block;
 }
-/* Réglages → « Inverser la caméra ». */
-.bubbleVideo[data-mirror='true'] {
-  transform: scaleX(-1);
-}
-.sizes {
-  position: absolute;
-  top: -44px;
-  left: 50%;
+.bubbleTools {
+  flex: none;
+  box-sizing: border-box;
+  width: 208px;
+  height: 36px;
+  margin-bottom: 8px;
   display: flex;
+  align-items: center;
   gap: 2px;
-  padding: 4px;
+  padding: 0 4px 0 12px;
   border-radius: var(--sc-radius-pill);
   background: var(--sc-color-ink);
   box-shadow: 0 4px 12px rgba(10, 10, 10, 0.24);
   opacity: 0;
-  transform: translate(-50%, 4px);
+  transform: translateY(4px);
   transition:
     opacity 0.15s ease,
     transform 0.15s ease;
 }
-.bubble:hover .sizes,
-.bubble:focus-within .sizes {
+.bubbleFrame:hover .bubbleTools,
+.bubbleFrame:focus-within .bubbleTools,
+.bubbleOpen .bubbleTools {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: none;
 }
-.size {
-  width: 24px;
-  height: 24px;
+.bubbleRange {
+  flex: 1;
+  min-width: 0;
+  margin: 0 6px 0 0;
+  accent-color: var(--sc-color-surface);
+  cursor: pointer;
+}
+.bubbleTool {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
   border: 0;
   border-radius: var(--sc-radius-pill);
   background: transparent;
   color: var(--sc-color-border-strong);
-  font: 500 11px/1 var(--sc-font-family);
   cursor: pointer;
 }
-.size:hover {
+.bubbleTool:hover,
+.bubbleTool[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.14);
   color: var(--sc-color-surface);
 }
-.size[aria-pressed='true'] {
+.bubbleTools :focus-visible {
+  outline: 2px solid var(--sc-color-surface);
+  outline-offset: 1px;
+}
+.bubbleShow {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  box-shadow:
+    0 0 0 4px var(--sc-color-surface),
+    0 8px 20px -6px rgba(10, 10, 10, 0.4);
+  cursor: pointer;
+}
+
+/* Panneau « Réglages de la bulle » (au-dessus de la barre d'outils). */
+.bubblePanel {
+  box-sizing: border-box;
+  width: 288px;
+  margin-bottom: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--sc-color-border);
+  border-radius: var(--sc-radius-dialog);
   background: var(--sc-color-surface);
+  box-shadow: 0 12px 32px -8px rgba(10, 10, 10, 0.28);
+  color: var(--sc-color-text-strong);
+  font: 400 13px/18px var(--sc-font-family);
+}
+.panelTitle {
+  margin: 0;
+  font: 500 14px/20px var(--sc-font-family);
+  letter-spacing: -0.006em;
   color: var(--sc-color-ink);
+}
+.panelGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.panelLabel {
+  font: 500 12px/16px var(--sc-font-family);
+  color: var(--sc-color-text-muted);
+}
+.panelChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.panelList {
+  display: flex;
+  flex-direction: column;
+}
+.panelRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--sc-radius-md);
+  background: transparent;
+  color: var(--sc-color-text-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.panelRow:hover {
+  background: var(--sc-color-surface-muted);
+}
+.panelCheck {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1.5px solid var(--sc-color-border-strong);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.panelRow[aria-checked='true'] .panelCheck {
+  border: 4px solid var(--sc-color-ink);
+}
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch,
+.swatchCustom {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--sc-color-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.swatch[aria-pressed='true'],
+.swatchCustom[data-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--sc-color-surface),
+    0 0 0 4px var(--sc-color-ink);
+}
+.swatchCustom {
+  overflow: hidden;
+  background: conic-gradient(#dc2626, #eab308, #16a34a, #2563eb, #9333ea, #dc2626);
+}
+.swatchCustom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.swatchCustom:focus-within {
+  outline: 2px solid var(--sc-color-ink);
+  outline-offset: 2px;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.panelNote {
+  margin: 0;
+  font: 400 12px/16px var(--sc-font-family);
+  color: var(--sc-color-text-muted);
+}
+.panelSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 /* ——— Vidéo prête ——— */

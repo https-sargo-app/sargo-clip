@@ -112,9 +112,18 @@ describe('recorderReducer', () => {
     expect(recorderReducer(started, { type: 'stop', now: 0 })).toBe(started)
   })
 
-  it('« reset » conserve la taille de la bulle', () => {
-    const s = run([{ type: 'setBubbleSize', size: 'L' }, { type: 'reset' }], started)
-    expect(s).toEqual({ ...initialRecorderState, bubbleSize: 'L' })
+  it('« reset » et un nouveau départ font réapparaître la bulle masquée', () => {
+    const hidden = run([{ type: 'setBubbleHidden', hidden: true }], started)
+    expect(hidden.bubbleHidden).toBe(true)
+    expect(run([{ type: 'reset' }], hidden)).toEqual(initialRecorderState)
+  })
+
+  it('autre caméra : la configuration en cours suit', () => {
+    const s = run([{ type: 'setCamera', cameraId: 'cam-2' }], started)
+    expect(s.setup?.cameraId).toBe('cam-2')
+    expect(recorderReducer(initialRecorderState, { type: 'setCamera', cameraId: 'x' })).toBe(
+      initialRecorderState,
+    )
   })
 
   it('erreur depuis n’importe quelle phase', () => {

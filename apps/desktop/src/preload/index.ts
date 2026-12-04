@@ -47,7 +47,12 @@ const api: SargoApi = {
     onState: (listener) => on('recorder:state', listener),
     start: (setup) => invoke('recorder:start', setup),
     command: (command) => invoke('recorder:command', command),
-    setBubbleSize: (size) => invoke('recorder:setBubbleSize', size),
+    setBubbleHidden: (hidden) => invoke('recorder:setBubbleHidden', hidden),
+    setCamera: (cameraId) => invoke('recorder:setCamera', cameraId),
+  },
+  bubble: {
+    pickImage: () => invoke('bubble:pickImage'),
+    image: (file) => invoke('bubble:image', file),
   },
   sources: { list: (thumbnails) => invoke('sources:list', thumbnails) },
   permissions: {

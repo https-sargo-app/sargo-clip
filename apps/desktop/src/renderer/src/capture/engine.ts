@@ -43,6 +43,8 @@ export interface CaptureBridge {
   failed(message: string): void
   /** La source a disparu (fenêtre fermée, écran débranché) : arrêt propre. */
   sourceEnded(): void
+  /** Image de fond de la bulle (fichier du profil), décodée ; null si illisible. */
+  loadImage?(file: string): Promise<ImageBitmap | null>
 }
 
 /** Caméra filmée dans la bulle : la plus grande des tailles de bulle reste nette. */
@@ -65,6 +67,9 @@ export class CaptureEngine {
   private generation = 0
   private compositor: Compositor | null = null
   private layout: CompositionLayout = EMPTY_LAYOUT
+  /** Caméra de la bulle (composition) et image de fond transmise au compositeur. */
+  private camera: MediaStream | null = null
+  private imageFile: string | null = null
   /** Définition de l'image capturée (débit vidéo). */
   private size = { width: 1920, height: 1080 }
 
@@ -82,7 +87,9 @@ export class CaptureEngine {
       case 'layout':
         this.layout = command.layout
         this.compositor?.setLayout(command.layout)
-        return
+        return this.syncImage()
+      case 'camera':
+        return this.switchCamera(command.cameraId)
       case 'start':
         return this.start()
       case 'pause':
@@ -135,6 +142,7 @@ export class CaptureEngine {
               })
           : null
       if (camera) this.sources.push(camera)
+      this.camera = camera
       const audio =
         setup.micId === 'none'
           ? null
@@ -158,6 +166,8 @@ export class CaptureEngine {
       })
       if (composed) {
         this.compositor = this.compose(captured, camera?.getVideoTracks()[0] ?? null, this.layout)
+        this.imageFile = null
+        void this.syncImage()
       }
       const tracks = [this.compositor?.track ?? captured, ...(audio?.getAudioTracks() ?? [])]
       this.stream = new MediaStream(tracks)
@@ -197,6 +207,43 @@ export class CaptureEngine {
     recorder.stop()
   }
 
+  /** Autre caméra choisie dans les réglages de la bulle pendant l'enregistrement. */
+  private async switchCamera(cameraId: string | null) {
+    if (!this.compositor) return
+    const generation = this.generation
+    const next = await this.media
+      .getUserMedia({
+        audio: false,
+        video: { ...(cameraId ? { deviceId: { exact: cameraId } } : {}), ...BUBBLE_CAMERA },
+      })
+      .catch((err: unknown) => {
+        console.warn(mediaErrorMessage(err))
+        return null
+      })
+    if (!next) return
+    if (generation !== this.generation || !this.compositor) {
+      next.getTracks().forEach((t) => t.stop())
+      return
+    }
+    const previous = this.camera
+    this.camera = next
+    this.sources = [...this.sources.filter((s) => s !== previous), next]
+    this.compositor.setCamera(next.getVideoTracks()[0] ?? null)
+    previous?.getTracks().forEach((t) => t.stop())
+  }
+
+  /** Transmet au compositeur l'image de fond de la bulle quand elle change. */
+  private async syncImage() {
+    const bg = this.layout.bubble?.background
+    const file = bg?.kind === 'image' ? bg.file : null
+    if (!this.compositor || file === this.imageFile) return
+    this.imageFile = file
+    const compositor = this.compositor
+    const image = file && this.bridge.loadImage ? await this.bridge.loadImage(file) : null
+    if (this.compositor !== compositor || this.imageFile !== file) return image?.close()
+    compositor.setImage(image)
+  }
+
   /** Arrête tout sans rien transmettre (annulation, recommencer). */
   private discard() {
     this.generation++
@@ -213,6 +260,8 @@ export class CaptureEngine {
   private release() {
     this.compositor?.close()
     this.compositor = null
+    this.camera = null
+    this.imageFile = null
     for (const s of this.sources) s.getTracks().forEach((t) => t.stop())
     this.sources = []
     this.stream = null

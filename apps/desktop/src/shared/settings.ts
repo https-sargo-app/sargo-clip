@@ -4,6 +4,8 @@
  * sa valeur par défaut.
  */
 
+import { DEFAULT_BUBBLE, mergeBubble, type BubbleSettings } from './bubble'
+
 export type VideoQuality = 'auto' | '720' | '1080' | '4k'
 export type ArchiveRetention = 'never' | '6' | '12' | '24'
 
@@ -18,6 +20,8 @@ export interface AppSettings {
   countdown: boolean
   /** Effet miroir sur la bulle de la caméra. */
   mirrorCamera: boolean
+  /** Taille, forme, filtre et fond de la bulle caméra. */
+  bubble: BubbleSettings
   /** Transcrire chaque nouvel enregistrement (une fois le modèle installé). */
   autoTranscribe: boolean
   /** Langue de la transcription automatique (null : détectée). */
@@ -32,6 +36,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   quality: 'auto',
   countdown: true,
   mirrorCamera: false,
+  bubble: DEFAULT_BUBBLE,
   autoTranscribe: true,
   transcriptionLanguage: null,
   archiveRetention: 'never',
@@ -45,7 +50,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /** Garde les champs valides de `raw`, les autres prennent leur valeur de `base`. */
 export function mergeSettings(base: AppSettings, raw: unknown): AppSettings {
   if (!isObject(raw)) return { ...base }
-  const out = { ...base }
+  const out = { ...base, bubble: mergeBubble(base.bubble, raw['bubble']) }
   const bool = (k: 'checkUpdates' | 'countdown' | 'mirrorCamera' | 'autoTranscribe') => {
     if (typeof raw[k] === 'boolean') out[k] = raw[k]
   }

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_SETUP } from '../shared/recorder'
 import { ChunkWriter } from './chunk-writer'
 import { recordingBaseName } from './files'
-import { bubbleBounds, controlsBounds, launcherBounds } from './layout'
+import { bubbleBounds, bubbleFace, controlsBounds, launcherBounds } from './layout'
 import { toCaptureSources } from './sources'
 import { RecordingsStore, SetupStore } from './stores'
 import { renderLogoBitmap } from './tray-icon'
@@ -114,12 +114,15 @@ describe('toCaptureSources', () => {
 describe('placement des fenêtres', () => {
   const wa = { x: 0, y: 25, width: 1440, height: 875 }
   it('bulle et barre de contrôle en bas à gauche, marge 24 px', () => {
-    const bubble = bubbleBounds(wa, 184)
+    const bubble = bubbleFace(bubbleBounds(wa, { width: 240, height: 240 }), {
+      width: 240,
+      height: 240,
+    })
     // Bord visible de la bulle : 24 px du bord gauche et du bas de la zone de travail.
-    expect(bubble.x + 24).toBe(24)
-    expect(bubble.y + bubble.height - 24).toBe(wa.y + wa.height - 24)
+    expect(bubble.x).toBe(24)
+    expect(bubble.y + bubble.height).toBe(wa.y + wa.height - 24)
     const controls = controlsBounds(wa, 230, bubble)
-    expect(controls.x + 24).toBe(24 + 184 + 12)
+    expect(controls.x + 24).toBe(24 + 240 + 12)
     expect(controls.y + controls.height - 24).toBe(wa.y + wa.height - 24)
     expect(controlsBounds(wa, 230, null).x + 24).toBe(24)
   })

@@ -1,29 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CompositionLayout } from '../../../shared/composition'
-import { bubbleCircle, drawComposition, evenSize, outputSize } from './draw'
-
-/** Contexte 2D factice : journal des appels de dessin. */
-function fakeCtx() {
-  const calls: string[] = []
-  const ctx = {
-    fillStyle: '',
-    shadowColor: '',
-    shadowBlur: 0,
-    shadowOffsetY: 0,
-    save: () => calls.push('save'),
-    restore: () => calls.push('restore'),
-    beginPath: () => undefined,
-    arc: (x: number, y: number, r: number) => calls.push(`arc ${x},${y},${r}`),
-    fill: () => calls.push(`fill ${ctx.fillStyle}`),
-    clip: () => calls.push('clip'),
-    fillRect: () => calls.push(`fillRect ${ctx.fillStyle}`),
-    translate: (x: number) => calls.push(`translate ${x}`),
-    scale: (x: number) => calls.push(`scale ${x}`),
-    drawImage: (src: { name: string }, ...args: number[]) =>
-      calls.push(`draw ${src.name} ${args.map((n) => Math.round(n)).join(',')}`),
-  }
-  return { ctx, calls }
-}
+import { bubbleBox, drawComposition, evenSize, outputSize } from './draw'
+import { fakeCtx } from './fakeCtx.test-util'
 
 const screen = { name: 'screen', displayWidth: 1920, displayHeight: 1080 }
 const camera = { name: 'camera', displayWidth: 1280, displayHeight: 720 }
@@ -34,6 +12,8 @@ const layout = (mirror = false): CompositionLayout => ({
     mirror,
     shape: 'circle',
     ring: 0.02,
+    filter: 'none',
+    background: { kind: 'none' },
   },
 })
 
@@ -49,11 +29,11 @@ describe('drawComposition', () => {
     drawComposition(ctx as never, 1920, 1080, screen, camera, layout())
     expect(calls[0]).toBe('draw screen 0,0,1920,1080')
     // Bulle de 192 px centrée en (288, 636) ; anneau de 0,02 × 192 px.
-    expect(calls).toContain('arc 288,636,99.84')
+    expect(calls).toContain('ellipse 288,636,99.84,99.84')
     expect(calls).toContain('fill #FFFFFF')
-    expect(calls).toContain('arc 288,636,96')
+    expect(calls).toContain('ellipse 288,636,96,96')
     expect(calls).toContain('clip')
-    expect(calls.at(-2)).toBe('draw camera 280,0,720,720,192,540,192,192')
+    expect(calls).toContain('draw camera 280,0,720,720,192,540,192,192')
     expect(calls).not.toContain('scale -1')
   })
 
@@ -88,10 +68,28 @@ describe('zone recadrée', () => {
   })
 })
 
-describe('bubbleCircle', () => {
-  it('image d’une autre forme (fenêtre) : rond, plus petit côté', () => {
-    const c = bubbleCircle(layout(), 800, 1000)
-    expect(c?.radius).toBe(40)
+describe('bubbleBox', () => {
+  it('visage en pixels de l’image, anneau en fraction de sa largeur', () => {
+    const box = bubbleBox(layout(), 1920, 1080)
+    expect(box).toMatchObject({ x: 192, y: 540, width: 192, ring: 3.84 })
+    expect(box?.height).toBeCloseTo(192)
+    expect(bubbleBox({ crop: null, bubble: null }, 1920, 1080)).toBeNull()
+  })
+
+  it('forme portrait : contour arrondi, plus haut que large', () => {
+    const { ctx, calls } = fakeCtx()
+    const portrait: CompositionLayout = {
+      crop: null,
+      bubble: {
+        ...layout().bubble!,
+        shape: 'portrait',
+        rect: { x: 0.1, y: 0.2, width: 0.1, height: 0.4 },
+      },
+    }
+    drawComposition(ctx as never, 1000, 1000, screen, camera, portrait)
+    // 100 × 400 px, coins de 14 % du petit côté.
+    expect(calls).toContain('roundRect 100,200,100,400,14')
+    expect(calls).toContain('draw camera 550,0,180,720,100,200,100,400')
   })
 })
 

@@ -5,7 +5,6 @@ import {
   isRecordingPhase,
   needsCamera,
   recorderReducer,
-  type BubbleSize,
   type LocalRecording,
   type RecorderAction,
   type RecorderState,
@@ -37,8 +36,9 @@ export interface RecorderEffects {
     hideLauncher(): void
     showCountdown(displayId: number | null): void
     hideCountdown(): void
-    showBubble(displayId: number | null, size: BubbleSize): void
-    resizeBubble(size: BubbleSize): void
+    showBubble(displayId: number | null): void
+    /** La bulle a changé (masquée, autre caméra) : mise à jour de la composition. */
+    bubbleChanged(): void
     showControls(): void
     hideRecordingUi(): void
     showReady(): void
@@ -99,7 +99,7 @@ export class RecorderController {
     this.dispatch({ type: 'start', setup: effective })
     this.fx.ui.hideLauncher()
     if (options.countdown) this.fx.ui.showCountdown(target.displayId)
-    if (needsCamera(setup)) this.fx.ui.showBubble(target.displayId, this.state.bubbleSize)
+    if (needsCamera(setup)) this.fx.ui.showBubble(target.displayId)
     this.fx.capture({
       type: 'prepare',
       setup: effective,
@@ -150,9 +150,16 @@ export class RecorderController {
     }
   }
 
-  setBubbleSize(size: BubbleSize) {
-    this.dispatch({ type: 'setBubbleSize', size })
-    this.fx.ui.resizeBubble(size)
+  setBubbleHidden(hidden: boolean) {
+    this.dispatch({ type: 'setBubbleHidden', hidden })
+    this.fx.ui.bubbleChanged()
+  }
+
+  /** Autre caméra pour la bulle ; pendant un enregistrement, la capture en change aussi. */
+  setCamera(cameraId: string | null) {
+    if (!this.state.setup || this.state.setup.cameraId === cameraId) return
+    this.dispatch({ type: 'setCamera', cameraId })
+    if (isBusyPhase(this.state.phase)) this.fx.capture({ type: 'camera', cameraId })
   }
 
   onCaptureReady() {

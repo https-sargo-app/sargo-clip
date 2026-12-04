@@ -10,10 +10,6 @@
 export type RecordingMode = 'screen' | 'window' | 'zone' | 'cam'
 export const RECORDING_MODES: readonly RecordingMode[] = ['screen', 'window', 'zone', 'cam']
 
-/** Tailles de la bulle caméra (écran 2) : 128, 184, 240 px. */
-export type BubbleSize = 'S' | 'M' | 'L'
-
-export const BUBBLE_PX: Record<BubbleSize, number> = { S: 128, M: 184, L: 240 }
 export const COUNTDOWN_SECONDS = 3
 
 /** Zone de l'écran à enregistrer, en pixels d'écran (DIP, coordonnées globales). */
@@ -127,7 +123,8 @@ export interface RecorderState {
   captureReady: boolean
   /** Durée enregistrée avant la dernière reprise, et instant de cette reprise. */
   timing: { accumulatedMs: number; resumedAt: number | null }
-  bubbleSize: BubbleSize
+  /** « Masquer la caméra » : la bulle est réduite et absente de la vidéo. */
+  bubbleHidden: boolean
   /** Avancement de la conversion MP4, de 0 à 1. */
   progress: number
   result: RecordingResult | null
@@ -140,7 +137,7 @@ export const initialRecorderState: RecorderState = {
   countdown: { remaining: COUNTDOWN_SECONDS, paused: false },
   captureReady: false,
   timing: { accumulatedMs: 0, resumedAt: null },
-  bubbleSize: 'M',
+  bubbleHidden: false,
   progress: 0,
   result: null,
   error: null,
@@ -160,7 +157,8 @@ export type RecorderAction =
   | { type: 'done'; result: RecordingResult }
   | { type: 'fail'; error: string }
   | { type: 'reset' }
-  | { type: 'setBubbleSize'; size: BubbleSize }
+  | { type: 'setBubbleHidden'; hidden: boolean }
+  | { type: 'setCamera'; cameraId: string | null }
 
 export const isRecordingPhase = (p: RecorderPhase) => p === 'recording' || p === 'paused'
 export const isBusyPhase = (p: RecorderPhase) =>
@@ -183,7 +181,6 @@ export function recorderReducer(state: RecorderState, action: RecorderAction): R
       if (isBusyPhase(state.phase)) return state
       return {
         ...initialRecorderState,
-        bubbleSize: state.bubbleSize,
         phase: 'countdown',
         setup: action.setup,
       }
@@ -222,9 +219,13 @@ export function recorderReducer(state: RecorderState, action: RecorderAction): R
     case 'fail':
       return { ...state, phase: 'error', error: action.error, captureReady: false }
     case 'reset':
-      return { ...initialRecorderState, bubbleSize: state.bubbleSize }
-    case 'setBubbleSize':
-      return { ...state, bubbleSize: action.size }
+      return initialRecorderState
+    case 'setBubbleHidden':
+      return { ...state, bubbleHidden: action.hidden }
+    case 'setCamera':
+      return state.setup
+        ? { ...state, setup: { ...state.setup, cameraId: action.cameraId } }
+        : state
   }
 }
 
