@@ -444,7 +444,6 @@ test('mode Zone : seule la zone est enregistrée, avec la bulle à l’intérieu
   const file = await recordFromBar(async () => {
     // Contour de la zone pendant l'enregistrement.
     await windowFor('/enregistreur/cadre')
-    const page = await windowFor('/enregistreur/bulle')
     await hideBubbleWindow()
     bubble = await bubbleOnScreen()
   })
