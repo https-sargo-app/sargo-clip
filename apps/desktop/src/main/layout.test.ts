@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { faceSize, type BubbleShape } from '../shared/bubble'
 import {
+  EDGE,
+  BUBBLE_TOOLBAR,
   BUBBLE_TOOLBAR_WIDTH,
   SHADOW_PAD,
   barBounds,
@@ -20,7 +22,7 @@ describe('fenêtre de la bulle', () => {
     ['landscape', 240],
     ['portrait', 240],
   ] as [BubbleShape, number][])(
-    '%s %i px : visage à 24 px du bas et de la gauche',
+    '%s %i px : visage à 24 px de la gauche, centré en hauteur avec son panneau',
     (shape, size) => {
       const face = faceSize(shape, size)
       const bounds = bubbleBounds(work, face)
@@ -28,7 +30,10 @@ describe('fenêtre de la bulle', () => {
       const placed = bubbleFace(bounds, face)
       expect(placed.width).toBe(face.width)
       expect(placed.x).toBeCloseTo(24, 0)
-      expect(placed.y + placed.height).toBe(work.y + work.height - 24)
+      const block = face.height + BUBBLE_TOOLBAR
+      expect(
+        Math.abs(placed.y - (work.y + Math.max(24, (work.height - block) / 2))),
+      ).toBeLessThanOrEqual(1)
     },
   )
 
@@ -38,6 +43,14 @@ describe('fenêtre de la bulle', () => {
     const before = bubbleFace(bounds, face)
     const open = bubbleFitBounds(bounds, { width: bounds.width + 120, height: bounds.height + 300 })
     expect(bubbleFace(open, face)).toEqual(before)
+  })
+
+  it('agrandie près du bord : reste dans l’écran', () => {
+    const area = { x: 0, y: 0, width: 1000, height: 800 }
+    const bounds = { x: -12, y: 300, width: 256, height: 326 }
+    const wide = bubbleFitBounds(bounds, { width: 368, height: 600 }, area)
+    expect(wide.x).toBe(EDGE - SHADOW_PAD)
+    expect(wide.y + wide.height).toBe(800 - EDGE + SHADOW_PAD)
   })
 })
 

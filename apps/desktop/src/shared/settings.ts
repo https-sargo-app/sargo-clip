@@ -4,7 +4,14 @@
  * sa valeur par défaut.
  */
 
-import { DEFAULT_BACKDROP, mergeBackdrop, type BackdropSettings } from './backdrop'
+import {
+  DEFAULT_BACKDROP,
+  DEFAULT_STUDIO_FILL,
+  mergeBackdrop,
+  parseBackdropFill,
+  type BackdropFill,
+  type BackdropSettings,
+} from './backdrop'
 import { DEFAULT_BUBBLE, mergeBubble, type BubbleSettings } from './bubble'
 
 export type VideoQuality = 'auto' | '720' | '1080' | '4k'
@@ -31,6 +38,11 @@ export interface AppSettings {
   bubble: BubbleSettings
   /** Fond derrière une fenêtre ou une zone enregistrée (image 16:9). */
   backdrop: BackdropSettings
+  /**
+   * Fond de bureau du studio : couvre l'écran sous les fenêtres tant que la barre de
+   * lancement est ouverte et pendant l'enregistrement (filmé en mode Écran).
+   */
+  studio: BackdropFill
   /** Transcrire chaque nouvel enregistrement (une fois le modèle installé). */
   autoTranscribe: boolean
   /** Langue de la transcription automatique (null : détectée). */
@@ -50,6 +62,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   mirrorCamera: false,
   bubble: DEFAULT_BUBBLE,
   backdrop: DEFAULT_BACKDROP,
+  studio: DEFAULT_STUDIO_FILL,
   autoTranscribe: true,
   transcriptionLanguage: null,
   archiveRetention: 'never',
@@ -70,6 +83,12 @@ const BOOL_KEYS = [
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
+/** Fond du studio : dégradé, couleur ou aucun (pas d'image). */
+function studioFill(v: unknown): BackdropFill | null {
+  const fill = parseBackdropFill(v)
+  return fill && fill.kind !== 'image' ? fill : null
+}
+
 /** Garde les champs valides de `raw`, les autres prennent leur valeur de `base`. */
 export function mergeSettings(base: AppSettings, raw: unknown): AppSettings {
   if (!isObject(raw)) return { ...base }
@@ -77,6 +96,7 @@ export function mergeSettings(base: AppSettings, raw: unknown): AppSettings {
     ...base,
     bubble: mergeBubble(base.bubble, raw['bubble']),
     backdrop: mergeBackdrop(base.backdrop, raw['backdrop']),
+    studio: studioFill(raw['studio']) ?? base.studio,
   }
   for (const k of BOOL_KEYS) {
     const v = raw[k]

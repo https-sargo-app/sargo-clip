@@ -5,6 +5,7 @@ import {
   IconChevronDown,
   IconClose,
   IconMic,
+  IconMonitor,
   IconMore,
   KbdCombo,
   nextIndexFromKey,
@@ -27,7 +28,6 @@ import {
 import {
   DEFAULT_SETUP,
   isBusyPhase,
-  needsScreen,
   RECORDING_MODES,
   type CaptureSource,
   type RecordingMode,
@@ -40,7 +40,8 @@ import { useSettings } from '../../settings/useSettings'
 import { blurSummary } from '../../../../shared/blur'
 import { useRecorder } from '../../store'
 import s from './Lanceur.module.css'
-import { BackdropPanel, backdropSummary, RecordingPanel } from './OptionsPanels'
+import { BackdropPanel, backdropSummary, RecordingPanel, StudioPanel } from './OptionsPanels'
+import { fillCss } from '../../../../shared/backdrop'
 
 /** Modes de la barre et pictogrammes (traits 24 × 24). */
 const MODES: Record<RecordingMode, { label: string; d: string }> = {
@@ -58,12 +59,13 @@ const PERMISSION_LABEL: Record<PermissionKind, string> = {
 
 const METER_BARS = 20
 
-type Panel = 'source' | 'camera' | 'mic' | 'more' | 'backdrop' | 'recording'
+type Panel = 'source' | 'camera' | 'mic' | 'more' | 'backdrop' | 'recording' | 'studio'
 
 /**
  * Écran 18 — barre de lancement flottante, centrée en bas de l'écran (décision du 4 déc.
- * 2026) : mode, source, caméra, micro, options, puis « Enregistrer ». Les panneaux
- * s'ouvrent au-dessus de la barre ; la fenêtre suit la taille du contenu.
+ * 2026) : mode, caméra, micro, fond d'écran, options, puis « Enregistrer ». Icônes seules,
+ * nom au survol (lot Studio). Les panneaux s'ouvrent au-dessus de la barre ; la fenêtre
+ * suit la taille du contenu.
  */
 export function Lanceur() {
   const api = window.sargo
@@ -93,7 +95,7 @@ export function Lanceur() {
   useEffect(() => {
     void api.sources.list().then(setSources)
     void api.permissions.get().then(setPermissions)
-  }, [api, focusTick, recorder?.phase])
+  }, [api, focusTick, recorder?.phase, setup?.sourceId])
 
   const { settings } = useSettings()
   const [blurCount, setBlurCount] = useState(0)
@@ -144,16 +146,26 @@ export function Lanceur() {
     return zone
   }
 
+  /** Fenêtre : survol puis clic sur la fenêtre (vignettes si le système ne le permet pas). */
+  const pickWindow = async () => {
+    setPanel(null)
+    setPicking(true)
+    const live = await api.windowPick.start()
+    setPicking(false)
+    if (!live) setPanel('source')
+  }
+
   const chooseMode = (mode: RecordingMode) => {
+    const again = mode === current.mode
     update({ mode })
-    if (mode === 'zone' && !current.zone) void pickZone()
-    else if (mode === 'window' && !windowSource) setPanel('source')
+    if (mode === 'zone' && (again || !current.zone)) void pickZone()
+    else if (mode === 'window') void pickWindow()
     else if (panel === 'source') setPanel(null)
   }
 
   const start = async () => {
     if (busy || missing.length > 0) return
-    if (current.mode === 'window' && !windowSource) return setPanel('source')
+    if (current.mode === 'window' && !windowSource) return pickWindow()
     let zone = current.zone
     if (current.mode === 'zone' && !zone) {
       zone = await pickZone()
@@ -230,7 +242,16 @@ export function Lanceur() {
       : current.mode === 'window'
         ? (windowSource?.label.replace(/^Fenêtre · /, '') ?? 'Choisir une fenêtre')
         : (screenSource?.label.replace(/^Plein écran · /, '') ?? 'Écran principal')
-  const showSource = needsScreen(current) && (current.mode !== 'screen' || screens.length > 1)
+  // Plusieurs écrans : choix de l'écran (Fenêtre et Zone se choisissent depuis leur mode).
+  const showSource = current.mode === 'screen' && screens.length > 1
+  const modeDetail = (mode: RecordingMode) =>
+    mode !== current.mode
+      ? undefined
+      : mode === 'zone' && current.zone
+        ? sourceLabel
+        : mode === 'window' && windowSource
+          ? sourceLabel
+          : undefined
 
   return (
     <main ref={rootRef} className={s.frame} aria-label="Nouvel enregistrement">
@@ -301,6 +322,7 @@ export function Lanceur() {
             </>
           )}
           {panel === 'backdrop' && <BackdropPanel mode={current.mode} />}
+          {panel === 'studio' && <StudioPanel />}
           {panel === 'recording' && <RecordingPanel mode={current.mode} />}
           {panel === 'more' && (
             <div className={s.menu}>
@@ -428,8 +450,16 @@ export function Lanceur() {
 
         <div role="radiogroup" aria-label="Mode" className={s.modes}>
           {RECORDING_MODES.map((mode, i) => (
-            <Tip key={mode} label={MODES[mode].label} keys={shortcutOf(mode)}>
+            <Tip
+              key={mode}
+              label={
+                modeDetail(mode) ? `${MODES[mode].label} · ${modeDetail(mode)}` : MODES[mode].label
+              }
+              keys={shortcutOf(mode)}
+            >
               <button
+                aria-label={MODES[mode].label}
+                aria-describedby={modeDetail(mode) ? `${panelId}-${mode}` : undefined}
                 ref={(el) => {
                   modeRefs.current[i] = el
                 }}
@@ -448,25 +478,29 @@ export function Lanceur() {
                 }}
               >
                 <ModeIcon d={MODES[mode].d} />
-                <span>{MODES[mode].label}</span>
               </button>
+              {modeDetail(mode) && (
+                <span id={`${panelId}-${mode}`} className="sc-sr">
+                  {modeDetail(mode)}
+                </span>
+              )}
             </Tip>
           ))}
         </div>
 
         {showSource && (
-          <button
-            type="button"
-            className={s.source}
-            aria-label={`${current.mode === 'zone' ? 'Zone' : current.mode === 'window' ? 'Fenêtre' : 'Écran'} : ${sourceLabel}`}
-            disabled={picking}
-            {...(current.mode === 'zone'
-              ? { onClick: () => void pickZone() }
-              : panelProps('source'))}
-          >
-            <span className={cx(s.sourceText, 'sc-num')}>{sourceLabel}</span>
-            <IconChevronDown size={14} />
-          </button>
+          <Tip label={`Écran · ${sourceLabel}`}>
+            <button
+              type="button"
+              className={s.caret}
+              aria-label={`Écran : ${sourceLabel}`}
+              disabled={picking}
+              {...panelProps('source')}
+            >
+              <IconMonitor size={18} />
+              <IconChevronDown size={12} />
+            </button>
+          </Tip>
         )}
 
         <span className={s.divider} aria-hidden="true" />
@@ -526,6 +560,23 @@ export function Lanceur() {
             <IconChevronDown size={12} />
           </button>
         </div>
+        {settings && (
+          <Tip label="Fond d’écran">
+            <button
+              type="button"
+              className={s.icon}
+              aria-label="Fond d’écran"
+              {...panelProps('studio')}
+            >
+              <span
+                className={s.studioSwatch}
+                style={{ background: fillCss(settings.studio, 'transparent') }}
+                data-none={settings.studio.kind === 'none'}
+                aria-hidden="true"
+              />
+            </button>
+          </Tip>
+        )}
         <Tip label="Plus d’options">
           <button
             type="button"
@@ -537,15 +588,18 @@ export function Lanceur() {
           </button>
         </Tip>
 
-        <Tip label="Enregistrer" keys={api.shortcuts.record.keys}>
+        <Tip
+          label={busy ? 'Enregistrement en cours' : 'Enregistrer'}
+          keys={api.shortcuts.record.keys}
+        >
           <button
             type="button"
             className={s.record}
+            aria-label={busy ? 'Enregistrement en cours' : 'Enregistrer'}
             onClick={() => void start()}
             disabled={busy || missing.length > 0 || setup === null || picking}
           >
             <span className={s.recordDot} aria-hidden="true" />
-            {busy ? 'Enregistrement en cours' : 'Enregistrer'}
           </button>
         </Tip>
       </div>
@@ -560,6 +614,7 @@ const PANEL_LABEL: Record<Panel, string> = {
   more: 'Plus d’options',
   backdrop: 'Fond',
   recording: 'Réglages d’enregistrement',
+  studio: 'Fond d’écran',
 }
 
 function ModeIcon({ d }: { d: string }) {

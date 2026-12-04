@@ -34,4 +34,17 @@ describe('réglages', () => {
     expect(formatBytes(512e6)).toBe('512 Mo')
     expect(formatBytes(2048)).toBe('2 ko')
   })
+
+  it('fond du studio : dégradé Braise par défaut, image refusée', () => {
+    expect(DEFAULT_SETTINGS.studio).toEqual({ kind: 'gradient', id: 'braise' })
+    expect(mergeSettings(DEFAULT_SETTINGS, { studio: { kind: 'none' } }).studio).toEqual({
+      kind: 'none',
+    })
+    expect(
+      mergeSettings(DEFAULT_SETTINGS, { studio: { kind: 'color', color: '#0a0a0a' } }).studio,
+    ).toEqual({ kind: 'color', color: '#0A0A0A' })
+    expect(
+      mergeSettings(DEFAULT_SETTINGS, { studio: { kind: 'image', file: 'fond-1.png' } }).studio,
+    ).toEqual(DEFAULT_SETTINGS.studio)
+  })
 })

@@ -75,8 +75,14 @@ const api: SargoApi = {
   bubble: {
     pickImage: () => invoke('bubble:pickImage'),
     image: (file) => invoke('bubble:image', file),
+    cameraOff: () => invoke('bubble:cameraOff'),
   },
   backdrop: { pickImage: () => invoke('backdrop:pickImage') },
+  windowPick: {
+    start: () => invoke('windowPick:start'),
+    list: () => invoke('windowPick:list'),
+    select: (id) => invoke('windowPick:select', id),
+  },
   notes: {
     get: () => invoke('notes:get'),
     set: (notes) => invoke('notes:set', notes),

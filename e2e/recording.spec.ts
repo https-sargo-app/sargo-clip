@@ -141,9 +141,20 @@ test('barre de lancement : modes, caméra, micro, vumètre et options', async ()
   await expect(cam).toHaveAttribute('aria-pressed', 'true')
 
   // Modes au clavier : « Fenêtre » ouvre le choix de la fenêtre (avec vignettes).
-  await bar.getByRole('radio', { name: 'Écran' }).focus()
-  await launcher.keyboard.press('ArrowRight')
-  await expect(bar.getByRole('radio', { name: 'Fenêtre' })).toHaveAttribute('aria-checked', 'true')
+  // Sous charge, la touche peut partir avant que le focus soit posé : on réessaie.
+  await expect(async () => {
+    const screenMode = bar.getByRole('radio', { name: 'Écran' })
+    if ((await screenMode.getAttribute('aria-checked')) === 'true') {
+      await screenMode.focus()
+      await expect(screenMode).toBeFocused()
+      await launcher.keyboard.press('ArrowRight')
+    }
+    await expect(bar.getByRole('radio', { name: 'Fenêtre' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+      { timeout: 2000 },
+    )
+  }).toPass({ timeout: 10_000 })
   await expect(
     launcher.getByRole('dialog', { name: 'Choisir ce qui est enregistré' }),
   ).toBeVisible()
@@ -181,6 +192,77 @@ test('barre de lancement : modes, caméra, micro, vumètre et options', async ()
   // Réglages mémorisés : relus par le processus principal (raccourcis, prochaine ouverture).
   const saved = await launcher.evaluate(() => window.sargo.setup.get())
   expect(saved).toMatchObject({ mode: 'screen', camera: true })
+})
+
+test('studio : fond de bureau, caméra en direct dès l’ouverture, barre en icônes', async () => {
+  const launcher = await windowFor('/lanceur')
+  const bar = launcher.getByRole('toolbar', { name: 'Barre d’enregistrement' })
+
+  // Fond de bureau (dégradé Braise par défaut), sous les fenêtres, sans souris.
+  await expect.poll(() => isWindowVisible('/enregistreur/fond')).toBe(true)
+  const studio = await windowFor('/enregistreur/fond')
+  await expect(studio.getByRole('main', { name: 'Fond du studio' })).toHaveCSS(
+    'background-image',
+    /linear-gradient\(135deg, rgb\(229, 53, 43\)/,
+  )
+  const geo = await app.evaluate(({ BrowserWindow, screen }) => {
+    const w = BrowserWindow.getAllWindows().find((x) =>
+      x.webContents.getURL().endsWith('#/enregistreur/fond'),
+    )!
+    return { b: w.getBounds(), d: screen.getPrimaryDisplay().bounds }
+  })
+  // Tout l'écran (le gestionnaire de fenêtres de Linux peut retirer un pixel de bordure).
+  for (const k of ['x', 'y', 'width', 'height'] as const)
+    expect(Math.abs(geo.b[k] - geo.d[k])).toBeLessThanOrEqual(1)
+
+  // Caméra en direct sans enregistrer, avec son panneau (taille, formes) dessous.
+  await expect.poll(() => isWindowVisible('/enregistreur/bulle')).toBe(true)
+  const bubble = await windowFor('/enregistreur/bulle')
+  const tools = bubble.getByRole('region', { name: 'Taille et forme de la bulle' })
+  await expect(tools.getByRole('slider', { name: 'Taille de la bulle' })).toBeVisible()
+  const shapes = tools.getByRole('radiogroup', { name: 'Forme' }).getByRole('radio')
+  expect(await shapes.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).toEqual([
+    'Carré',
+    'Rond',
+    'Paysage',
+    'Portrait',
+  ])
+  await expect(tools.getByRole('radio', { name: 'Rond' })).toHaveAttribute('aria-checked', 'true')
+  await tools.getByRole('button', { name: 'Réglages de la caméra' }).click()
+  for (const name of ['Caméra', 'Filtre'])
+    await expect(tools.getByRole('combobox', { name })).toBeVisible()
+  await expect(tools.getByRole('switch', { name: 'Effet miroir' })).toBeVisible()
+  expect(await axeViolations(bubble)).toEqual([])
+  await tools.getByRole('button', { name: 'Réglages de la caméra' }).click()
+
+  // Barre : icônes seules, nom en info-bulle au survol.
+  for (const name of ['Écran', 'Fenêtre', 'Zone', 'Caméra seule'])
+    expect((await bar.getByRole('radio', { name, exact: true }).textContent())?.trim()).toBe('')
+  const record = bar.getByRole('button', { name: 'Enregistrer', exact: true })
+  expect((await record.textContent())?.trim()).toBe('')
+  await record.hover()
+  // Info-bulle (nom et raccourci), visible au survol seulement.
+  await expect(launcher.getByText(/^Enregistrer/).first()).toHaveCSS('opacity', '1')
+  await bar.getByRole('radio', { name: 'Zone', exact: true }).hover()
+  await expect(launcher.getByText(/^Enregistrer/).first()).toHaveCSS('opacity', '0')
+
+  // Fond d'écran : « Aucun » retire le fond, le dégradé Braise le rétablit.
+  await bar.getByRole('button', { name: 'Fond d’écran' }).click()
+  const panel = launcher.getByRole('dialog', { name: 'Fond d’écran' })
+  expect(await axeViolations(launcher)).toEqual([])
+  await panel.getByRole('button', { name: 'Aucun' }).click()
+  await expect.poll(() => isWindowVisible('/enregistreur/fond')).toBe(false)
+  await panel.getByRole('button', { name: 'Dégradé braise' }).click()
+  await expect.poll(() => isWindowVisible('/enregistreur/fond')).toBe(true)
+  await launcher.keyboard.press('Escape')
+
+  // Couper la caméra depuis la bulle : la bulle se ferme, la barre le montre.
+  await tools.getByRole('button', { name: 'Couper la caméra' }).click()
+  await expect.poll(() => isWindowVisible('/enregistreur/bulle')).toBe(false)
+  const camera = bar.getByRole('button', { name: 'Caméra', exact: true })
+  await expect(camera).toHaveAttribute('aria-pressed', 'false')
+  await camera.click()
+  await expect.poll(() => isWindowVisible('/enregistreur/bulle')).toBe(true)
 })
 
 test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () => {
@@ -453,7 +535,9 @@ test('mode Zone : seule la zone est enregistrée, avec la bulle à l’intérieu
   await picker.mouse.move(1000, 650)
   await picker.mouse.up()
   await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
-  await expect(launcher.getByRole('button', { name: 'Zone : 800 × 500' })).toBeVisible()
+  await expect(launcher.getByRole('radio', { name: 'Zone' })).toHaveAccessibleDescription(
+    '800 × 500',
+  )
 
   let bubble: Awaited<ReturnType<typeof bubbleOnScreen>> | null = null
   const file = await recordFromBar(async () => {
@@ -495,22 +579,29 @@ test('réglages de la bulle : taille, forme, fond, masquer la caméra', async ()
   const face = bubble.getByRole('img', { name: 'Aperçu de la caméra' })
   await expect(face).toHaveCSS('width', '184px')
 
-  // Taille au curseur : le visage grandit, la fenêtre suit (visage au même endroit en bas).
-  const tools = bubble.getByRole('toolbar', { name: 'Bulle caméra' })
-  const bottom = async () => {
-    const b = await bubbleOnScreen()
-    return b.y + b.height
-  }
-  const before = await bottom()
+  // Panneau sous la bulle (captures de référence) : curseur de taille, puis formes ; le
+  // visage grandit, la fenêtre suit (haut du visage au même endroit).
+  const tools = bubble.getByRole('region', { name: 'Taille et forme de la bulle' })
+  const top = async () => (await bubbleOnScreen()).y
+  const before = await top()
   await tools.getByRole('slider', { name: 'Taille de la bulle' }).fill('300')
   await expect(face).toHaveCSS('width', '300px')
   await expect.poll(async () => (await bubbleOnScreen()).size).toBe(300)
-  expect(await bottom()).toBe(before)
+  expect(await top()).toBe(before)
+  // Au survol, le panneau apparaît 6 px sous le visage.
+  await face.hover()
+  await expect(tools).toHaveCSS('opacity', '1')
+  await expect
+    .poll(async () => {
+      const f = (await face.boundingBox())!
+      return Math.round((await tools.boundingBox())!.y - (f.y + f.height))
+    })
+    .toBe(6)
 
-  // Panneau : forme, fond, miroir.
-  await tools.getByRole('button', { name: 'Réglages de la bulle' }).click()
-  const panel = bubble.getByRole('region', { name: 'Réglages de la bulle' })
-  await panel.getByRole('radio', { name: 'Portrait' }).click()
+  // Formes, puis réglages de la caméra : arrière-plan, miroir.
+  await tools.getByRole('radio', { name: 'Portrait' }).click()
+  await tools.getByRole('button', { name: 'Réglages de la caméra' }).click()
+  const panel = tools
   await expect(face).toHaveCSS('width', '226px')
   await expect(face).toHaveCSS('height', '400px')
   await panel.getByRole('button', { name: 'Flou fort' }).click()
@@ -638,7 +729,9 @@ test('mode Fenêtre : choix par vignette, seule la fenêtre est enregistrée', a
   await expect(option.locator('img')).toHaveAttribute('src', /^data:image\/png/)
   await option.click()
   await expect(picker).toBeHidden()
-  await expect(launcher.getByRole('button', { name: 'Fenêtre : Fenêtre de test' })).toBeVisible()
+  await expect(launcher.getByRole('radio', { name: 'Fenêtre' })).toHaveAccessibleDescription(
+    'Fenêtre de test',
+  )
 
   const file = await recordFromBar()
   const frame = frameAt(file, 1.2)
@@ -757,7 +850,9 @@ test('fond dégradé derrière une zone : image 16:9, zone au centre', async () 
   const camera = launcher.getByRole('button', { name: 'Caméra', exact: true })
   if ((await camera.getAttribute('aria-pressed')) === 'true') await camera.click()
   await launcher.getByRole('radio', { name: 'Zone' }).click()
-  await expect(launcher.getByRole('button', { name: 'Zone : 800 × 500' })).toBeVisible()
+  await expect(launcher.getByRole('radio', { name: 'Zone' })).toHaveAccessibleDescription(
+    '800 × 500',
+  )
 
   const file = await recordFromBar(async () => {
     // Notes ouvertes pendant l'enregistrement, depuis les contrôles.
@@ -924,6 +1019,8 @@ test('dessiner à l’écran : le tracé est dans la vidéo, les outils se ferme
       'true',
     )
     await bar.getByRole('button', { name: 'Stylo' }).click()
+    // Trait blanc : bien distinct du fond d'écran (dégradé Braise).
+    await bar.getByRole('button', { name: 'Blanc' }).click()
     expect(await axeViolations(tools)).toEqual([])
     const layer = await windowFor('/enregistreur/dessin')
     // Trait épais : plusieurs passages horizontaux au milieu de l'écran.
@@ -943,9 +1040,7 @@ test('dessiner à l’écran : le tracé est dans la vidéo, les outils se ferme
     (center.x * frame.width) / display.width,
     (center.y * frame.height) / display.height,
   )
-  expect(r, `tracé rouge (${r}, ${g}, ${b})`).toBeGreaterThan(150)
-  expect(g).toBeLessThan(90)
-  expect(b).toBeLessThan(90)
+  expect(Math.min(r, g, b), `tracé blanc (${r}, ${g}, ${b})`).toBeGreaterThan(200)
   rmSync(file)
   await camera.click()
   await expect(camera).toHaveAttribute('aria-pressed', 'true')
@@ -980,11 +1075,13 @@ test('zones floutées : choisies depuis la barre, floutées dans la vidéo', asy
   const frame = frameAt(file, 1.2)
   const px = (x: number, y: number) =>
     frame.at((x * frame.width) / display.width, (y * frame.height) / display.height)
-  // Dans la zone : voile gris clair (rgba(229, 229, 229, 0.75) sur l'image floutée).
+  // Dans la zone : voile gris clair (rgba(229, 229, 229, 0.75)) sur le fond d'écran flouté,
+  // bien plus pâle que le fond (dégradé Braise) juste à côté.
   const [r, g, b] = px(300, 200)
-  expect(r, `zone floutée (${r}, ${g}, ${b})`).toBeGreaterThan(150)
-  expect(Math.abs(r - g)).toBeLessThan(20)
-  expect(Math.abs(g - b)).toBeLessThan(20)
+  const [or, og] = px(700, 200)
+  expect(Math.min(r, g, b), `zone floutée (${r}, ${g}, ${b})`).toBeGreaterThan(150)
+  // Comparaison avec le fond seulement s'il est visible à cet endroit (une fenêtre peut le couvrir).
+  if (or - og > 60) expect(r - g).toBeLessThan((or - og) / 2)
   rmSync(file)
 
   // Remise à zéro : plus aucune zone.

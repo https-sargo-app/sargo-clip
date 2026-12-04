@@ -58,7 +58,14 @@ import { BubbleImages, IMAGE_EXTENSIONS } from './bubble-images'
 import type { ApiOperation } from '../shared/api-ops'
 import type { ShareQuality, ShareResult } from '../shared/share'
 import { autoUpdater } from 'electron-updater'
-import { DEFAULT_BACKDROP, type BackdropSettings } from '../shared/backdrop'
+import {
+  DEFAULT_BACKDROP,
+  DEFAULT_STUDIO_FILL,
+  gradientOf,
+  type BackdropFill,
+  type BackdropSettings,
+} from '../shared/backdrop'
+import type { PickableWindow } from '../shared/ipc'
 import { DEFAULT_SETTINGS, qualityMaxHeight, type VideoQuality } from '../shared/settings'
 import { buildAppInfo } from './app-info'
 import { appOperations } from './app-api'
@@ -115,6 +122,7 @@ import {
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
 import { showWhenReady, WindowManager } from './windows'
+import { capturableWindows, listNativeWindows, sendToBack } from './native-windows'
 
 app.setName('Sargo Clip')
 
@@ -241,12 +249,16 @@ function main() {
   let bubbleLook: BubbleSettings = DEFAULT_BUBBLE
   /** Fond derrière la fenêtre ou la zone, et qualité (hauteur maximale de l'image). */
   let backdrop: BackdropSettings = DEFAULT_BACKDROP
+  /** Fond de bureau du studio. */
+  let studioFill: BackdropFill = DEFAULT_STUDIO_FILL
   let quality: VideoQuality = DEFAULT_SETTINGS.quality
   void settings.get().then((s) => {
     mirrorCamera = s.mirrorCamera
     bubbleLook = s.bubble
     backdrop = s.backdrop
     quality = s.quality
+    studioFill = s.studio
+    scheduleStudio()
   })
   settings.onChange((next) => {
     windows.broadcast('settings:changed', next)
@@ -259,6 +271,10 @@ function main() {
     bubbleLook = next.bubble
     backdrop = next.backdrop
     quality = next.quality
+    if (JSON.stringify(next.studio) !== JSON.stringify(studioFill)) {
+      studioFill = next.studio
+      scheduleStudio()
+    }
     if (changed) sendLayout()
   })
   const bubbleImages = new BubbleImages(join(userData, 'fonds'))
@@ -415,6 +431,9 @@ function main() {
         hasShadow: false,
       })
     if (!existing) {
+      // Le studio (fond de bureau, bulle en direct) accompagne la barre.
+      win.on('show', scheduleStudio)
+      win.on('hide', scheduleStudio)
       win.setAlwaysOnTop(true, 'screen-saver')
       if (process.platform !== 'win32') {
         win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
@@ -446,6 +465,132 @@ function main() {
       screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
     const anchor = barAnchor?.anchor ?? defaultBarAnchor(display.workArea)
     win.setBounds(barBounds(anchor, width, height, display.workArea))
+  }
+
+  // ——— Studio : fond de bureau et bulle en direct dès l'ouverture de la barre ———
+  let studioTimer: ReturnType<typeof setTimeout> | null = null
+  function scheduleStudio() {
+    if (studioTimer) return
+    studioTimer = setTimeout(() => {
+      studioTimer = null
+      void syncStudio().catch((err: unknown) => console.error(err))
+    }, 30)
+  }
+
+  /** Écran du studio : celui de l'enregistrement, sinon celui de la barre. */
+  function studioDisplay(): Display {
+    if (isBusyPhase(controller.getState().phase)) return displayById(controller.targetDisplayId)
+    const launcher = windows.get('launcher')
+    return launcher
+      ? screen.getDisplayMatching(launcher.getBounds())
+      : screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+  }
+
+  /**
+   * Fond affiché tant que la barre est ouverte et pendant le compte à rebours et
+   * l'enregistrement ; bulle en direct avant l'enregistrement (pendant, elle est gérée par
+   * l'enregistreur : `showBubble`, `hideRecordingUi`).
+   */
+  async function syncStudio() {
+    const phase = controller.getState().phase
+    const launcherOpen = windows.get('launcher')?.isVisible() ?? false
+    const filming = phase === 'countdown' || isRecordingPhase(phase)
+    const display = studioDisplay()
+    if (studioFill.kind !== 'none' && (launcherOpen || filming)) showStudioBackdrop(display)
+    else windows.close('studio')
+    if (isBusyPhase(phase)) return
+    const setup = await setupStore.get()
+    const camera = (setup.camera || setup.mode === 'cam') && getPermissions().camera === 'granted'
+    if (isBusyPhase(controller.getState().phase)) return
+    if (launcherOpen && camera) {
+      if (windows.get('bubble')) return
+      const face = faceSize(bubbleLook.shape, bubbleLook.size)
+      const win = windows.createFloating('bubble', bubbleBounds(display.workArea, face))
+      showWhenReady(win, { focus: false })
+    } else windows.close('bubble')
+  }
+
+  function showStudioBackdrop(display: Display) {
+    const existing = windows.get('studio')
+    if (existing) {
+      const b = existing.getBounds()
+      const d = display.bounds
+      if (b.x !== d.x || b.y !== d.y || b.width !== d.width || b.height !== d.height)
+        existing.setBounds(d)
+      return
+    }
+    const win = windows.create('studio', {
+      ...display.bounds,
+      frame: false,
+      transparent: false,
+      // Couleur du fond dès la création : pas d'éclair blanc.
+      backgroundColor:
+        studioFill.kind === 'gradient'
+          ? gradientOf(studioFill.id).from
+          : studioFill.kind === 'color'
+            ? studioFill.color
+            : '#E7E7E7',
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      // Linux : une fenêtre non focalisable échappe au gestionnaire de fenêtres et reste au
+      // premier plan ; le type « desktop » suffit à la garder dessous.
+      focusable: process.platform === 'linux',
+      skipTaskbar: true,
+      hasShadow: false,
+      enableLargerThanScreen: true,
+      // macOS, Linux : fenêtre de bureau, sous toutes les autres. Windows : voir plus bas.
+      ...(process.platform === 'win32' ? {} : { type: 'desktop' }),
+    })
+    win.setBounds(display.bounds)
+    win.setIgnoreMouseEvents(true)
+    if (process.platform === 'darwin') win.setVisibleOnAllWorkspaces(true)
+    win.once('ready-to-show', () => {
+      if (win.isDestroyed()) return
+      if (process.platform !== 'win32') return win.showInactive()
+      // Windows : invisible le temps d'être placée sous toutes les fenêtres.
+      win.setOpacity(0)
+      win.showInactive()
+      void sendToBack(win.getNativeWindowHandle()).finally(() => {
+        if (!win.isDestroyed()) win.setOpacity(1)
+      })
+    })
+  }
+
+  // ——— Choix de la fenêtre au survol ———
+  let pickable: PickableWindow[] = []
+
+  /** Rectangle du système → DIP d'Electron (Windows : pixels réels). */
+  const toDipRect = (r: Electron.Rectangle) =>
+    process.platform === 'win32' ? screen.screenToDipRect(null, r) : r
+
+  async function startWindowPick(): Promise<boolean> {
+    const native = await listNativeWindows()
+    if (!native) return false
+    const sources = (await listSources()).filter((src) => src.kind === 'window')
+    const labels = new Map(sources.map((src) => [src.id, src.label.replace(/^Fenêtre · /, '')]))
+    pickable = capturableWindows(native, new Set(labels.keys())).map((w) => ({
+      id: w.id,
+      label: labels.get(w.id) ?? 'Fenêtre',
+      bounds: toDipRect(w.bounds),
+    }))
+    if (pickable.length === 0) return false
+    const win = windows.createFloating('windowPick', studioDisplay().bounds)
+    showWhenReady(win)
+    return true
+  }
+
+  async function endWindowPick(id: string | null) {
+    windows.close('windowPick')
+    const chosen = pickable.find((w) => w.id === id)
+    pickable = []
+    if (!chosen) return
+    const saved = await setupStore.get()
+    const next = { ...saved, mode: 'window' as const, sourceId: chosen.id }
+    await setupStore.set(next)
+    windows.broadcast('setup:changed', next)
   }
 
   // ——— Notes de l'orateur ———
@@ -897,6 +1042,7 @@ function main() {
     broadcast: (state) => {
       windows.broadcast('recorder:state', state)
       systemDuringRecording(state)
+      scheduleStudio()
     },
     saveSetup: (setup) => setupStore.set(setup),
     async resolveTarget(setup) {
@@ -930,10 +1076,27 @@ function main() {
       hideCountdown: () => windows.close('countdown'),
       showBubble(displayId) {
         const display = displayById(displayId)
-        // Mode zone : la bulle commence dans la zone, en bas à gauche.
+        // Mode zone : la bulle commence dans la zone, à gauche.
         const setup = controller.getState().setup
         const area = setup?.mode === 'zone' && setup.zone ? setup.zone.rect : display.workArea
         const face = faceSize(bubbleLook.shape, bubbleLook.size)
+        // Bulle en direct déjà placée par la personne (dans la zone, en mode Zone) : elle
+        // reste où elle est.
+        const live = windows.get('bubble')
+        const placed = live && bubbleFace(live.getBounds(), face)
+        if (
+          live &&
+          placed &&
+          screen.getDisplayMatching(live.getBounds()).id === display.id &&
+          placed.x >= area.x &&
+          placed.y >= area.y &&
+          placed.x + placed.width <= area.x + area.width &&
+          placed.y + placed.height <= area.y + area.height
+        ) {
+          sendLayout()
+          return
+        }
+        windows.close('bubble')
         const win = windows.createFloating('bubble', bubbleBounds(area, face))
         showWhenReady(win, { focus: false })
         sendLayout()
@@ -1110,6 +1273,27 @@ function main() {
     await settings.update({ bubble: { ...current.bubble, background } })
     return background
   })
+  handle('bubble:cameraOff', async (event) => {
+    if (windows.kindOf(event.sender) !== 'bubble' || isBusyPhase(controller.getState().phase))
+      return
+    const saved = await setupStore.get()
+    if (saved.mode === 'cam' || !saved.camera) return
+    const next = { ...saved, camera: false }
+    await setupStore.set(next)
+    windows.broadcast('setup:changed', next)
+    scheduleStudio()
+  })
+  handle('windowPick:start', (event) => {
+    if (windows.kindOf(event.sender) !== 'launcher') return false
+    return startWindowPick()
+  })
+  handle('windowPick:list', (event) =>
+    windows.kindOf(event.sender) === 'windowPick' ? pickable : [],
+  )
+  handle('windowPick:select', (event, id) => {
+    if (windows.kindOf(event.sender) !== 'windowPick') return
+    return endWindowPick(typeof id === 'string' ? id : null)
+  })
   handle('bubble:image', (_e, file) => (typeof file === 'string' ? bubbleImages.read(file) : null))
   handle('backdrop:pickImage', async (event) => {
     if (windows.kindOf(event.sender) !== 'launcher') return null
@@ -1143,6 +1327,8 @@ function main() {
   handle('setup:set', async (event, setup) => {
     if (windows.kindOf(event.sender) !== 'launcher' || !isRecordingSetup(setup)) return
     await setupStore.set(setup)
+    windows.broadcast('setup:changed', setup)
+    scheduleStudio()
   })
   handle('zone:pick', (event) => {
     if (windows.kindOf(event.sender) !== 'launcher') return null
@@ -1452,8 +1638,11 @@ function main() {
       const display = displayById(controller.targetDisplayId)
       win.setBounds(centered(display.workArea, win.getBounds().width, height))
     } else if (kind === 'bubble' && size.width) {
-      // Le visage reste en place : la fenêtre grandit vers le haut, de part et d'autre.
-      win.setBounds(bubbleFitBounds(win.getBounds(), { width: Math.ceil(size.width), height }))
+      // Le visage reste en place : la fenêtre grandit vers le bas, de part et d'autre.
+      const area = screen.getDisplayMatching(win.getBounds()).workArea
+      win.setBounds(
+        bubbleFitBounds(win.getBounds(), { width: Math.ceil(size.width), height }, area),
+      )
       scheduleLayout()
     }
   })

@@ -337,3 +337,37 @@ export const IconSparkle = makeIcon(
   'Sparkle',
   <path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z" />,
 )
+
+/** Réglages (curseurs), panneau de la bulle. */
+export const IconSliders = makeIcon(
+  'Sliders',
+  <>
+    <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+    <circle cx="16" cy="7" r="2" />
+    <circle cx="10" cy="17" r="2" />
+  </>,
+)
+/** Couper la caméra. */
+export const IconPower = makeIcon(
+  'Power',
+  <>
+    <path d="M12 3v8" />
+    <path d="M7.05 6.05a7 7 0 1 0 9.9 0" />
+  </>,
+)
+/** Personne (fond flou derrière la personne détourée). */
+export const IconPerson = makeIcon(
+  'Person',
+  <>
+    <circle cx="12" cy="9" r="3.25" />
+    <path d="M6 19c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" />
+  </>,
+)
+/** Pipette (couleur libre). */
+export const IconPipette = makeIcon(
+  'Pipette',
+  <>
+    <path d="m14 7 3 3" />
+    <path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L9 18l-4 1 1-4Z" />
+  </>,
+)

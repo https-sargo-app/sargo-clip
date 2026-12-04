@@ -1,0 +1,72 @@
+/* Lot Studio — fond de bureau (sous toutes les fenêtres, sans souris). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Choix de la fenêtre au survol : voile sur l'écran, fenêtre survolée entourée. */
+.pick {
+  position: fixed;
+  inset: 0;
+  user-select: none;
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.24);
+  pointer-events: none;
+}
+.target {
+  position: absolute;
+  border-radius: 10px;
+  outline: 3px solid #ffffff;
+  box-shadow:
+    0 0 0 4px rgba(10, 10, 10, 0.5),
+    0 0 0 9999px rgba(10, 10, 10, 0.42);
+  pointer-events: none;
+}
+.label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.86);
+  color: #ffffff;
+  font: 500 13px/18px var(--sc-font-family);
+}
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 6px 0 16px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.86);
+  color: #ffffff;
+  font: 400 13px/18px var(--sc-font-family);
+  white-space: nowrap;
+}
+.hintBtn,
+.hintBtn:hover:not(:disabled) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.hintBtn:focus-visible {
+  outline-color: #ffffff;
+}

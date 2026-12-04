@@ -1,0 +1,134 @@
+import { Button } from '@sargo/ui'
+import { useEffect, useMemo, useState, type PointerEvent } from 'react'
+import { fillCss } from '../../../../shared/backdrop'
+import type { PickableWindow } from '../../../../shared/ipc'
+import { useSettings } from '../../settings/useSettings'
+import s from './Studio.module.css'
+
+/**
+ * Lot Studio — fond de bureau : couvre l'écran sous toutes les fenêtres tant que la barre
+ * est ouverte (on sait que l'on est dans Sargo Clip) et pendant l'enregistrement. Il ne
+ * reçoit ni la souris ni le clavier ; en mode Écran, il est filmé avec le reste.
+ */
+export function StudioBackdrop() {
+  const { settings } = useSettings()
+  return (
+    <main
+      className={s.backdrop}
+      style={{ background: fillCss(settings.studio) }}
+      aria-label="Fond du studio"
+    />
+  )
+}
+
+/** Fenêtre la plus en avant sous le point (liste dans l'ordre d'empilement). */
+export function windowUnder(
+  list: readonly PickableWindow[],
+  x: number,
+  y: number,
+): PickableWindow | null {
+  return (
+    list.find(
+      (w) =>
+        x >= w.bounds.x &&
+        y >= w.bounds.y &&
+        x < w.bounds.x + w.bounds.width &&
+        y < w.bounds.y + w.bounds.height,
+    ) ?? null
+  )
+}
+
+/**
+ * Lot Studio — choix de la fenêtre à enregistrer : la fenêtre sous le curseur est entourée,
+ * le reste de l'écran voilé ; un clic la choisit, Échap annule. Au clavier, Tab passe d'une
+ * fenêtre à l'autre.
+ */
+export function WindowPick() {
+  const api = window.sargo
+  const [list, setList] = useState<PickableWindow[]>([])
+  const [hover, setHover] = useState<PickableWindow | null>(null)
+
+  useEffect(() => {
+    void api.windowPick.list().then(setList)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') void api.windowPick.select(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [api])
+
+  // Cadres dans le repère de cette fenêtre (qui couvre un écran).
+  const local = useMemo(
+    () =>
+      list.map((w) => ({
+        ...w,
+        bounds: {
+          ...w.bounds,
+          x: w.bounds.x - window.screenX,
+          y: w.bounds.y - window.screenY,
+        },
+      })),
+    [list],
+  )
+
+  const onMove = (e: PointerEvent) => setHover(windowUnder(local, e.clientX, e.clientY))
+  const pick = (w: PickableWindow | null) => {
+    if (w) void api.windowPick.select(w.id)
+  }
+
+  return (
+    <main aria-labelledby="fenetres-titre" className={s.pick}>
+      <h1 id="fenetres-titre" className="sc-sr">
+        Choisir la fenêtre à enregistrer
+      </h1>
+      <div
+        className={s.surface}
+        onPointerMove={onMove}
+        onPointerLeave={() => setHover(null)}
+        onClick={() => pick(hover)}
+        aria-hidden="true"
+      >
+        {hover ? (
+          <div
+            className={s.target}
+            style={{
+              left: hover.bounds.x,
+              top: hover.bounds.y,
+              width: hover.bounds.width,
+              height: hover.bounds.height,
+            }}
+          >
+            <span className={s.label}>{hover.label}</span>
+          </div>
+        ) : (
+          <div className={s.veil} />
+        )}
+      </div>
+      <ul className="sc-sr" aria-label="Fenêtres ouvertes">
+        {local.map((w) => (
+          <li key={w.id}>
+            <button
+              type="button"
+              onFocus={() => setHover(w)}
+              onClick={() => pick(w)}
+            >{`Enregistrer la fenêtre « ${w.label} »`}</button>
+          </li>
+        ))}
+      </ul>
+      <div className={s.hint} role="status">
+        {local.length === 0
+          ? 'Recherche des fenêtres…'
+          : 'Survolez une fenêtre, puis cliquez pour l’enregistrer'}
+        <Button
+          size="sm"
+          shape="pill"
+          variant="ghost"
+          className={s.hintBtn}
+          onClick={() => void api.windowPick.select(null)}
+        >
+          Annuler
+        </Button>
+      </div>
+    </main>
+  )
+}
