@@ -150,7 +150,11 @@ export function Lanceur() {
   const pickWindow = async () => {
     setPanel(null)
     setPicking(true)
-    const live = await api.windowPick.start()
+    // Liste indisponible ou erreur : la barre revient et le choix par vignettes s'ouvre.
+    const live = await api.windowPick.start().catch((err: unknown) => {
+      console.warn('Choix de la fenêtre au survol indisponible', err)
+      return false
+    })
     setPicking(false)
     if (!live) setPanel('source')
   }

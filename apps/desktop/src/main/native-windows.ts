@@ -16,9 +16,9 @@ export interface NativeWindow {
 
 const MAC_SCRIPT = `
 ObjC.import('CoreGraphics');
-var list = ObjC.castRefToObject(
-  $.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements, 0)
-);
+// kCGWindowListOptionOnScreenOnly (1) | kCGWindowListExcludeDesktopElements (16), en clair :
+// les constantes ne sont pas toujours exposées au pont JavaScript.
+var list = ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1 | 16, 0));
 JSON.stringify(ObjC.deepUnwrap(list).map(function (w) {
   return [w.kCGWindowNumber, w.kCGWindowLayer, w.kCGWindowAlpha, w.kCGWindowBounds];
 }));

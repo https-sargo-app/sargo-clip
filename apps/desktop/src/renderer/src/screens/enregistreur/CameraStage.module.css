@@ -1,0 +1,84 @@
+/* Mode Caméra seule : grand aperçu (pastille, image 16:9, bouton plein écran). */
+.stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Marge transparente des ombres (SHADOW_PAD, main/layout.ts). */
+  padding: 24px;
+  user-select: none;
+}
+.pill {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin: 0 0 8px;
+  padding: 0 12px;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-ink);
+  color: #ffffff;
+  font: 500 12px/16px var(--sc-font-family);
+  white-space: nowrap;
+}
+.frame {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--sc-radius-dialog);
+  background: var(--sc-color-player);
+  box-shadow:
+    0 24px 48px -12px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(10, 10, 10, 0.08);
+}
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video[data-mirror='true'] {
+  transform: scaleX(-1);
+}
+.error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: #ffffff;
+  font: 400 13px/18px var(--sc-font-family);
+  text-align: center;
+}
+.toggle {
+  flex: none;
+  margin-top: 12px;
+  gap: 6px;
+  box-shadow: var(--sc-shadow-popover);
+}
+
+/* Plein écran : l'image couvre l'écran, pastille et bouton par-dessus. */
+.full {
+  padding: 0;
+}
+.full .frame {
+  border-radius: 0;
+  box-shadow: none;
+}
+.full .pill {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  margin: 0;
+}
+.full .toggle {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 1;
+  margin: 0;
+}

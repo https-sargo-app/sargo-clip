@@ -122,6 +122,8 @@ export interface IpcInvokeContract {
   'blur:clear': { args: []; result: void }
   'bubble:pickImage': { args: []; result: BubbleBackground | null }
   'bubble:cameraOff': { args: []; result: void }
+  /** Aperçu du mode Caméra seule : plein écran ou non (renvoie l'état obtenu). */
+  'cameraStage:fullscreen': { args: [full: boolean]; result: boolean }
   'windowPick:start': { args: []; result: boolean }
   'windowPick:list': { args: []; result: PickableWindow[] }
   'windowPick:select': { args: [id: string | null]; result: void }
@@ -298,6 +300,8 @@ export interface SargoApi {
     image(file: string): Promise<ArrayBuffer | null>
   }
   backdrop: { pickImage(): Promise<BackdropFill | null> }
+  /** Grand aperçu du mode Caméra seule. */
+  cameraStage: { setFullscreen(full: boolean): Promise<boolean> }
   /** Choix de la fenêtre à enregistrer en la survolant (lot Studio). */
   windowPick: {
     /** Ouvre le calque de choix ; false : liste des fenêtres indisponible (vignettes). */

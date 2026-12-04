@@ -1296,6 +1296,30 @@ test('caméra seule, sans micro', async () => {
   const launcher = await windowFor('/lanceur')
   await launcher.getByRole('radio', { name: 'Caméra seule' }).click()
   await expect(launcher.getByRole('button', { name: /^Écran : / })).toBeHidden()
+
+  // Grand aperçu de la caméra au centre, à la place de la bulle ; plein écran au choix.
+  const stage = await windowFor('/enregistreur/camera')
+  await expect(stage.getByRole('main', { name: 'Aperçu de la caméra' })).toBeVisible()
+  await expect.poll(() => isWindowVisible('/enregistreur/bulle')).toBe(false)
+  await expect
+    .poll(() => stage.evaluate(() => document.querySelector('video')?.videoWidth ?? 0))
+    .toBeGreaterThan(0)
+  expect(await axeViolations(stage)).toEqual([])
+  await stage.screenshot({ path: test.info().outputPath('camera-seule.png') })
+  const stageFillsScreen = () =>
+    app.evaluate(({ BrowserWindow, screen }) => {
+      const w = BrowserWindow.getAllWindows().find((x) =>
+        x.webContents.getURL().endsWith('#/enregistreur/camera'),
+      )!
+      const b = w.getBounds()
+      const d = screen.getDisplayMatching(b).bounds
+      return b.width === d.width && b.height === d.height
+    })
+  await stage.getByRole('button', { name: 'Plein écran' }).click()
+  await expect.poll(stageFillsScreen).toBe(true)
+  await stage.screenshot({ path: test.info().outputPath('camera-plein-ecran.png') })
+  await stage.getByRole('button', { name: 'Quitter le plein écran' }).click()
+  await expect.poll(stageFillsScreen).toBe(false)
   await launcher.getByRole('button', { name: 'Micro', exact: true }).click()
   await expect(launcher.getByRole('button', { name: 'Micro', exact: true })).toHaveAttribute(
     'aria-pressed',
@@ -1303,6 +1327,12 @@ test('caméra seule, sans micro', async () => {
   )
   await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   const countdown = await windowFor('/enregistreur/compte-a-rebours')
+  // L'aperçu se ferme dès le compte à rebours.
+  await expect
+    .poll(() =>
+      app.windows().some((p) => !p.isClosed() && p.url().endsWith('#/enregistreur/camera')),
+    )
+    .toBe(false)
   await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
   const controls = await windowFor('/enregistreur/controles')
   await controls.waitForTimeout(2000)

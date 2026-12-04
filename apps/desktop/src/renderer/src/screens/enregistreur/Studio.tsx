@@ -40,8 +40,8 @@ export function windowUnder(
 
 /**
  * Lot Studio — choix de la fenêtre à enregistrer : la fenêtre sous le curseur est entourée,
- * le reste de l'écran voilé ; un clic la choisit, Échap annule. Au clavier, Tab passe d'une
- * fenêtre à l'autre.
+ * avec « Choisir … » au centre, sans voiler le reste de l'écran ; un clic la choisit, Échap
+ * annule. Au clavier, Tab passe d'une fenêtre à l'autre.
  */
 export function WindowPick() {
   const api = window.sargo
@@ -88,7 +88,7 @@ export function WindowPick() {
         onClick={() => pick(hover)}
         aria-hidden="true"
       >
-        {hover ? (
+        {hover && (
           <div
             className={s.target}
             style={{
@@ -98,10 +98,11 @@ export function WindowPick() {
               height: hover.bounds.height,
             }}
           >
-            <span className={s.label}>{hover.label}</span>
+            <span className={s.label}>
+              <span className={s.labelDot} />
+              <span className={s.labelText}>{`Choisir « ${hover.label} »`}</span>
+            </span>
           </div>
-        ) : (
-          <div className={s.veil} />
         )}
       </div>
       <ul className="sc-sr" aria-label="Fenêtres ouvertes">

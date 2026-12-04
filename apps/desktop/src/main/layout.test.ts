@@ -9,6 +9,9 @@ import {
   bubbleBounds,
   bubbleFace,
   bubbleFitBounds,
+  cameraStageBounds,
+  CAMERA_STAGE_TOP,
+  CAMERA_STAGE_BOTTOM,
   defaultBarAnchor,
   notesBounds,
 } from './layout'
@@ -85,5 +88,25 @@ describe('fenêtre des notes', () => {
       width: 252,
       height: 352,
     })
+  })
+})
+
+describe('aperçu du mode Caméra seule', () => {
+  it('image 16:9 à la moitié de l’écran, centrée, au-dessus de la barre', () => {
+    const area = { x: 0, y: 25, width: 1440, height: 875 }
+    const b = cameraStageBounds(area)
+    const video = { width: b.width - SHADOW_PAD * 2, height: 0 }
+    video.height = b.height - SHADOW_PAD * 2 - CAMERA_STAGE_TOP - CAMERA_STAGE_BOTTOM
+    expect(video).toEqual({ width: 720, height: 405 })
+    expect(b.x + b.width / 2).toBe(720)
+    // La barre (en bas, environ 136 px) reste libre.
+    expect(b.y + b.height - SHADOW_PAD).toBeLessThanOrEqual(area.y + area.height - 136)
+    expect(b.y + SHADOW_PAD).toBeGreaterThanOrEqual(area.y + EDGE)
+  })
+
+  it('960 px de large au plus, même sur un grand écran', () => {
+    const b = cameraStageBounds({ x: -2560, y: 0, width: 2560, height: 1415 })
+    expect(b.width - SHADOW_PAD * 2).toBe(960)
+    expect(b.x).toBe(-2560 + 800 - SHADOW_PAD)
   })
 })

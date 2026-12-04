@@ -34,6 +34,7 @@ import { Trim } from './screens/enregistreur/Trim'
 import { DrawLayer, DrawTools } from './screens/enregistreur/Draw'
 import { BlurFrame, BlurPick } from './screens/enregistreur/Blur'
 import { StudioBackdrop, WindowPick } from './screens/enregistreur/Studio'
+import { CameraStage } from './screens/enregistreur/CameraStage'
 
 /** Fenêtres sans cadre : fond transparent (seul leur contenu est visible). */
 const TRANSPARENT_ROUTES = new Set<string>([
@@ -110,6 +111,7 @@ const router = createHashRouter([
       { path: routes.enregistreurZonesFloutees, element: <BlurFrame /> },
       { path: routes.enregistreurFond, element: <StudioBackdrop /> },
       { path: routes.enregistreurFenetres, element: <WindowPick /> },
+      { path: routes.enregistreurCamera, element: <CameraStage /> },
       { path: '*', element: <Navigate to={routes.bibliotheque} replace /> },
     ],
   },
