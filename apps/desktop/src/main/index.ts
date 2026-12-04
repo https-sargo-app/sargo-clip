@@ -30,10 +30,21 @@ import type {
   IpcSendChannel,
   IpcSendContract,
 } from '../shared/ipc'
-import { BUBBLE_PX, needsScreen, type CaptureSource } from '../shared/recorder'
-import { captureShortcut, recordShortcut } from '../shared/shortcuts'
+import {
+  BUBBLE_PX,
+  isBusyPhase,
+  isRecordingPhase,
+  MIN_ZONE_PX,
+  needsScreen,
+  type CaptureSource,
+  type RecordingMode,
+  type RecordingSetup,
+  type RecordingZone,
+} from '../shared/recorder'
+import { captureShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
 import { captureTitle, cropRect } from '../shared/capture'
 import {
+  clampNorm,
   EMPTY_LAYOUT,
   normalizeRect,
   ringFraction,
@@ -50,12 +61,14 @@ import { ChunkWriter } from './chunk-writer'
 import { transcode } from './ffmpeg'
 import { newId, recordingBaseName } from './files'
 import {
+  barBounds,
   bubbleBounds,
   bubbleFace,
   centered,
   controlsBounds,
-  launcherBounds,
+  defaultBarAnchor,
   SHADOW_PAD,
+  type BarAnchor,
 } from './layout'
 import { Library, LibraryError } from './library'
 import { fileResponse, MEDIA_SCHEME } from './media-protocol'
@@ -77,7 +90,7 @@ import {
   ShareService,
   uniqueTarget,
 } from './share'
-import { RecordingsStore, SettingsStore, SetupStore } from './stores'
+import { isRecordingSetup, RecordingsStore, SettingsStore, SetupStore } from './stores'
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
 import { showWhenReady, WindowManager } from './windows'
@@ -92,8 +105,6 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   void app.whenReady().then(main)
 }
-
-const LAUNCHER_WIDTH = 360
 
 // Protocole interne de lecture des vidéos locales (avant que l'application soit prête).
 protocol.registerSchemesAsPrivileged([
@@ -318,46 +329,76 @@ function main() {
     screen.getAllDisplays().find((d) => d.id === id) ??
     screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
 
-  async function listSources(): Promise<CaptureSource[]> {
+  async function listSources(thumbnails = false): Promise<CaptureSource[]> {
     const raw = await desktopCapturer.getSources({
       types: ['screen', 'window'],
-      thumbnailSize: { width: 0, height: 0 },
+      thumbnailSize: thumbnails ? { width: 320, height: 180 } : { width: 0, height: 0 },
       fetchWindowIcons: false,
     })
-    return toCaptureSources(raw, screen.getAllDisplays(), windows.ownMediaSourceIds())
+    const list = toCaptureSources(raw, screen.getAllDisplays(), windows.ownMediaSourceIds())
+    if (!thumbnails) return list
+    const images = new Map(raw.map((r) => [r.id, r.thumbnail]))
+    return list.map((src) => {
+      const image = images.get(src.id)
+      return image && !image.isEmpty() ? { ...src, thumbnail: image.toDataURL() } : src
+    })
   }
 
   // ——— Fenêtres ———
-  function showLauncher() {
-    const win = windows.create('launcher', {
-      width: LAUNCHER_WIDTH + SHADOW_PAD * 2,
-      height: 600,
-      frame: false,
-      transparent: true,
-      backgroundColor: '#00000000',
-      resizable: false,
-      maximizable: false,
-      minimizable: false,
-      fullscreenable: false,
-      skipTaskbar: true,
-      alwaysOnTop: true,
-      hasShadow: false,
-    })
-    if (!win.listenerCount('blur')) {
-      win.on('blur', () => {
-        if (!win.webContents.isDevToolsOpened() && !process.env['SARGO_E2E']) win.hide()
+  /** Position de la barre de lancement (gardée quand on la déplace). */
+  let barAnchor: { displayId: number; anchor: BarAnchor } | null = null
+
+  /** Barre de lancement flottante ; `mode` : ouverte par un raccourci de mode. */
+  function showLauncher(mode?: RecordingMode) {
+    const existing = windows.get('launcher')
+    const win =
+      existing ??
+      windows.create('launcher', {
+        width: 760,
+        height: 120,
+        frame: false,
+        transparent: true,
+        backgroundColor: '#00000000',
+        resizable: false,
+        maximizable: false,
+        minimizable: false,
+        fullscreenable: false,
+        skipTaskbar: true,
+        alwaysOnTop: true,
+        hasShadow: false,
+      })
+    if (!existing) {
+      win.setAlwaysOnTop(true, 'screen-saver')
+      if (process.platform !== 'win32') {
+        win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+      }
+    }
+    // La barre n'apparaît jamais dans la vidéo.
+    win.setContentProtection(true)
+    if (!win.isVisible()) {
+      const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+      if (barAnchor?.displayId !== display.id) {
+        barAnchor = { displayId: display.id, anchor: defaultBarAnchor(display.workArea) }
+      }
+      positionLauncher(win)
+    }
+    if (mode) {
+      void setupStore.get().then(async (saved) => {
+        const next = { ...saved, mode }
+        await setupStore.set(next)
+        windows.send('launcher', 'setup:changed', next)
       })
     }
-    win.setContentProtection(true)
-    positionLauncher(win)
     showWhenReady(win)
   }
 
-  function positionLauncher(win: BrowserWindow, height = win.getBounds().height) {
-    const icon = tray?.getBounds() ?? null
-    const anchor = icon && icon.width > 0 ? icon : screen.getCursorScreenPoint()
-    const display = screen.getDisplayNearestPoint({ x: anchor.x, y: anchor.y })
-    win.setBounds(launcherBounds(display.workArea, LAUNCHER_WIDTH + SHADOW_PAD * 2, height, icon))
+  function positionLauncher(win: BrowserWindow, size?: { width: number; height: number }) {
+    const { width, height } = size ?? win.getBounds()
+    const display =
+      screen.getAllDisplays().find((d) => d.id === barAnchor?.displayId) ??
+      screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+    const anchor = barAnchor?.anchor ?? defaultBarAnchor(display.workArea)
+    win.setBounds(barBounds(anchor, width, height, display.workArea))
   }
 
   function showLibrary(route?: string) {
@@ -418,14 +459,79 @@ function main() {
    * capture), en fractions de l'écran enregistré.
    */
   function compositionLayout(): CompositionLayout {
+    const setup = controller.getState().setup
+    const display = displayById(controller.targetDisplayId)
+    // Mode zone : seule la zone est gardée, et la bulle est placée par rapport à elle.
+    const zone = setup?.mode === 'zone' ? setup.zone : null
+    const crop = zone ? clampNorm(normalizeRect(zone.rect, display.bounds) ?? zone.rect) : null
+    const area = zone ? zone.rect : display.bounds
     const bubble = bubbleRect()
-    if (!bubble) return EMPTY_LAYOUT
+    if (!bubble || !setup?.camera) return { ...EMPTY_LAYOUT, crop }
     const face = bubbleFace(bubble)
-    const rect = normalizeRect(face, displayById(controller.targetDisplayId).bounds)
-    if (!rect) return EMPTY_LAYOUT
+    const rect = normalizeRect(face, area)
+    if (!rect) return { ...EMPTY_LAYOUT, crop }
     return {
+      crop,
       bubble: { rect, mirror: mirrorCamera, shape: 'circle', ring: ringFraction(face.width) },
     }
+  }
+
+  // ——— Zone à enregistrer ———
+  /** Choix de zone en cours : la barre attend la réponse de la fenêtre de sélection. */
+  let zonePick: { display: Display; resolve: (zone: RecordingZone | null) => void } | null = null
+
+  function pickZone(): Promise<RecordingZone | null> {
+    zonePick?.resolve(null)
+    const launcher = windows.get('launcher')
+    const display = launcher
+      ? screen.getDisplayMatching(launcher.getBounds())
+      : screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+    launcher?.hide()
+    windows.close('recordZone')
+    const win = windows.createFloating('recordZone', display.bounds)
+    showWhenReady(win)
+    return new Promise((resolve) => {
+      zonePick = { display, resolve }
+    })
+  }
+
+  function endZonePick(rect: { x: number; y: number; width: number; height: number } | null) {
+    const pick = zonePick
+    zonePick = null
+    windows.close('recordZone')
+    if (!pick) return
+    const { bounds } = pick.display
+    const zone =
+      rect && rect.width >= MIN_ZONE_PX && rect.height >= MIN_ZONE_PX
+        ? {
+            displayId: pick.display.id,
+            rect: {
+              x: Math.round(bounds.x + rect.x),
+              y: Math.round(bounds.y + rect.y),
+              width: Math.round(Math.min(rect.width, bounds.width - rect.x)),
+              height: Math.round(Math.min(rect.height, bounds.height - rect.y)),
+            },
+          }
+        : null
+    pick.resolve(zone)
+    showLauncher()
+  }
+
+  /** Contour pointillé de la zone pendant le compte à rebours et l'enregistrement. */
+  function showZoneFrame() {
+    const setup = controller.getState().setup
+    if (setup?.mode !== 'zone' || !setup.zone) return
+    const { x, y, width, height } = setup.zone.rect
+    const pad = 3
+    const win = windows.createFloating('zoneFrame', {
+      x: x - pad,
+      y: y - pad,
+      width: width + pad * 2,
+      height: height + pad * 2,
+    })
+    win.setIgnoreMouseEvents(true)
+    win.setFocusable(false)
+    showWhenReady(win, { focus: false })
   }
 
   function sendLayout() {
@@ -442,22 +548,42 @@ function main() {
     }, 33)
   }
 
+  /** Source capturée et écran des contrôles, selon le mode. */
+  async function resolveTarget(
+    setup: RecordingSetup,
+  ): Promise<{ sourceId: string | null; displayId: number | null }> {
+    if (!needsScreen(setup)) return { sourceId: null, displayId: displayById(null).id }
+    const sources = await listSources()
+    const screens = sources.filter((s) => s.kind === 'screen')
+    const screenOf = (displayId: number) => screens.find((s) => s.displayId === displayId)
+    if (setup.mode === 'zone') {
+      if (!setup.zone) throw new Error('Choisissez la zone à enregistrer.')
+      const src = screenOf(setup.zone.displayId) ?? screenOf(screen.getPrimaryDisplay().id)
+      if (!src) throw new Error('Aucun écran à enregistrer.')
+      return { sourceId: src.id, displayId: src.displayId ?? setup.zone.displayId }
+    }
+    if (setup.mode === 'window') {
+      const win = sources.find((s) => s.kind === 'window' && s.id === setup.sourceId)
+      if (!win) throw new Error('Choisissez la fenêtre à enregistrer.')
+      const launcher = windows.get('launcher')
+      const display = launcher ? screen.getDisplayMatching(launcher.getBounds()) : displayById(null)
+      return { sourceId: win.id, displayId: display.id }
+    }
+    const chosen =
+      screens.find((s) => s.id === setup.sourceId) ??
+      screenOf(screen.getPrimaryDisplay().id) ??
+      screens[0]
+    if (!chosen) throw new Error('Aucun écran à enregistrer.')
+    return { sourceId: chosen.id, displayId: chosen.displayId ?? displayById(null).id }
+  }
+
   // ——— Enregistrement ———
   const controller: RecorderController = new RecorderController({
     now: () => Date.now(),
     broadcast: (state) => windows.broadcast('recorder:state', state),
     saveSetup: (setup) => setupStore.set(setup),
     async resolveTarget(setup) {
-      if (!needsScreen(setup.mode)) {
-        return { sourceId: null, displayId: displayById(null).id }
-      }
-      const sources = await listSources()
-      const chosen =
-        sources.find((s) => s.id === setup.sourceId) ??
-        sources.find((s) => s.kind === 'screen' && s.displayId === screen.getPrimaryDisplay().id) ??
-        sources.find((s) => s.kind === 'screen')
-      if (!chosen) throw new Error('Aucun écran à enregistrer.')
-      return { sourceId: chosen.id, displayId: chosen.displayId ?? displayById(null).id }
+      return resolveTarget(setup)
     },
     async options() {
       const s = await settings.get()
@@ -470,14 +596,15 @@ function main() {
       showCountdown(displayId) {
         const display = displayById(displayId)
         showWhenReady(windows.createFloating('countdown', display.bounds))
+        showZoneFrame()
       },
       hideCountdown: () => windows.close('countdown'),
       showBubble(displayId, size) {
         const display = displayById(displayId)
-        const win = windows.createFloating(
-          'bubble',
-          bubbleBounds(display.workArea, BUBBLE_PX[size]),
-        )
+        // Mode zone : la bulle commence dans la zone, en bas à gauche.
+        const setup = controller.getState().setup
+        const area = setup?.mode === 'zone' && setup.zone ? setup.zone.rect : display.workArea
+        const win = windows.createFloating('bubble', bubbleBounds(area, BUBBLE_PX[size]))
         showWhenReady(win, { focus: false })
         sendLayout()
       },
@@ -503,6 +630,7 @@ function main() {
         }
       },
       showControls() {
+        if (!windows.get('zoneFrame')) showZoneFrame()
         const display = displayById(controller.targetDisplayId)
         const win = windows.createFloating(
           'controls',
@@ -511,7 +639,7 @@ function main() {
         showWhenReady(win, { focus: false })
       },
       hideRecordingUi() {
-        windows.close('countdown', 'controls', 'bubble')
+        windows.close('countdown', 'controls', 'bubble', 'zoneFrame')
         sendLayout()
       },
       showReady() {
@@ -595,11 +723,26 @@ function main() {
   })
   handle('recorder:command', (_e, command) => controller.command(command))
   handle('recorder:setBubbleSize', (_e, size) => controller.setBubbleSize(size))
-  handle('sources:list', () => listSources())
+  handle('sources:list', (_e, thumbnails) => listSources(thumbnails === true))
   handle('permissions:get', () => getPermissions())
   handle('permissions:request', (_e, kind) => requestPermission(kind))
   handle('permissions:openSettings', (_e, kind) => openPermissionSettings(kind))
   handle('setup:get', () => setupStore.get())
+  handle('setup:set', async (event, setup) => {
+    if (windows.kindOf(event.sender) !== 'launcher' || !isRecordingSetup(setup)) return
+    await setupStore.set(setup)
+  })
+  handle('zone:pick', (event) => {
+    if (windows.kindOf(event.sender) !== 'launcher') return null
+    return pickZone()
+  })
+  handle('zone:select', (event, rect) => {
+    if (windows.kindOf(event.sender) !== 'recordZone') return
+    endZonePick(rect)
+  })
+  handle('launcher:hide', () => {
+    windows.get('launcher')?.hide()
+  })
   handle('recordings:list', () => library.recentRecordings(3))
   handle('recordings:open', (_e, id) => {
     windows.get('launcher')?.hide()
@@ -884,8 +1027,9 @@ function main() {
     if (!win) return
     // La taille mesurée inclut déjà la marge transparente des ombres (SHADOW_PAD).
     const height = Math.ceil(size.height)
-    if (kind === 'launcher') positionLauncher(win, height)
-    else if (kind === 'controls' && size.width) {
+    if (kind === 'launcher') {
+      positionLauncher(win, { width: Math.ceil(size.width ?? win.getBounds().width), height })
+    } else if (kind === 'controls' && size.width) {
       const display = displayById(controller.targetDisplayId)
       const content = Math.ceil(size.width) - SHADOW_PAD * 2
       win.setBounds(controlsBounds(display.workArea, content, bubbleRect()))
@@ -896,12 +1040,20 @@ function main() {
   })
 
   handle('window:moveBy', (event, dx, dy) => {
-    if (windows.kindOf(event.sender) !== 'bubble') return
-    const win = windows.get('bubble')
+    const kind = windows.kindOf(event.sender)
+    if (kind !== 'bubble' && kind !== 'launcher') return
+    const win = windows.get(kind)
     if (!win || !Number.isFinite(dx) || !Number.isFinite(dy)) return
     const [x, y] = win.getPosition()
     win.setPosition(Math.round(x! + dx), Math.round(y! + dy))
-    scheduleLayout()
+    if (kind === 'bubble') return scheduleLayout()
+    // La barre garde sa nouvelle place (et l'écran où elle a été posée).
+    const b = win.getBounds()
+    const display = screen.getDisplayMatching(b)
+    barAnchor = {
+      displayId: display.id,
+      anchor: { centerX: Math.round(b.x + b.width / 2), bottom: b.y + b.height },
+    }
   })
 
   onCapture('capture:listening', () => {
@@ -930,7 +1082,7 @@ function main() {
   tray = new Tray(trayImage(false))
   tray.setToolTip('Sargo Clip')
   const trayMenu = Menu.buildFromTemplate([
-    { label: 'Nouvel enregistrement', click: showLauncher },
+    { label: 'Nouvel enregistrement', click: () => showLauncher() },
     { label: 'Capture d’écran', click: startShot },
     { label: 'Bibliothèque', click: () => showLibrary('/bibliotheque') },
     { type: 'separator' },
@@ -939,12 +1091,16 @@ function main() {
   tray.on('click', () => {
     const launcher = windows.get('launcher')
     if (launcher?.isVisible()) launcher.hide()
-    else showLauncher()
+    else if (!isRecordingPhase(controller.getState().phase)) showLauncher()
   })
   tray.on('right-click', () => tray?.popUpContextMenu(trayMenu))
 
-  // ——— Raccourci global ———
+  // ——— Raccourcis globaux ———
+  // ⌥⇧R : ouvrir la barre ; barre ouverte : démarrer ; pendant l'enregistrement : arrêter.
   const registered = globalShortcut.register(shortcut.accelerator, () => {
+    const { phase } = controller.getState()
+    const launcherOpen = windows.get('launcher')?.isVisible() ?? false
+    if (!isBusyPhase(phase) && !launcherOpen) return showLauncher()
     void controller
       .toggle(() => setupStore.get())
       .catch((err: unknown) => {
@@ -952,12 +1108,19 @@ function main() {
       })
   })
   if (!registered) console.warn(`Raccourci ${shortcut.accelerator} indisponible.`)
+  // ⌥⇧1–4 : ouvrir la barre sur un mode (sans effet pendant un enregistrement).
+  for (const key of modeShortcuts(process.platform)) {
+    const ok = globalShortcut.register(key.accelerator, () => {
+      if (!isBusyPhase(controller.getState().phase)) showLauncher(key.mode)
+    })
+    if (!ok) console.warn(`Raccourci ${key.accelerator} indisponible.`)
+  }
   const shotKey = captureShortcut(process.platform).accelerator
   if (!globalShortcut.register(shotKey, startShot))
     console.warn(`Raccourci ${shotKey} indisponible.`)
 
-  app.on('second-instance', showLauncher)
-  app.on('activate', showLauncher)
+  app.on('second-instance', () => showLauncher())
+  app.on('activate', () => showLauncher())
   app.on('will-quit', () => globalShortcut.unregisterAll())
   // Application de la barre des menus : fermer les fenêtres ne quitte pas.
   app.on('window-all-closed', () => undefined)

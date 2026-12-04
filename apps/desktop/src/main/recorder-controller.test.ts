@@ -159,7 +159,8 @@ describe('RecorderController', () => {
 
   it('pause et reprise transmises à la capture', async () => {
     const t = setup()
-    await t.ctl.start({ ...DEFAULT_SETUP, mode: 'screen' })
+    // Écran sans caméra : pas de bulle.
+    await t.ctl.start({ ...DEFAULT_SETUP, mode: 'screen', camera: false })
     expect(t.log).not.toContain('bubble:M')
     t.ctl.onCaptureReady()
     await t.ctl.command('skipCountdown')

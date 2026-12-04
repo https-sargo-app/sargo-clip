@@ -1,5 +1,5 @@
 import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/composition'
-import { drawComposition, evenSize } from './draw'
+import { drawComposition, outputSize } from './draw'
 import type { CompositorMessage } from './compositor'
 
 /*
@@ -43,7 +43,7 @@ async function pump(stream: ReadableStream<VideoFrame>, keep: (frame: VideoFrame
 
 function tick() {
   if (closed || writing || !screen || !writer) return
-  const { width, height } = evenSize(screen.displayWidth, screen.displayHeight)
+  const { width, height } = outputSize(layout, screen.displayWidth, screen.displayHeight)
   if (!canvas || canvas.width !== width || canvas.height !== height) {
     canvas = new OffscreenCanvas(width, height)
     ctx = canvas.getContext('2d', { alpha: false })

@@ -99,7 +99,7 @@ export class RecorderController {
     this.dispatch({ type: 'start', setup: effective })
     this.fx.ui.hideLauncher()
     if (options.countdown) this.fx.ui.showCountdown(target.displayId)
-    if (needsCamera(setup.mode)) this.fx.ui.showBubble(target.displayId, this.state.bubbleSize)
+    if (needsCamera(setup)) this.fx.ui.showBubble(target.displayId, this.state.bubbleSize)
     this.fx.capture({
       type: 'prepare',
       setup: effective,

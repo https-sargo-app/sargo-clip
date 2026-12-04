@@ -81,6 +81,7 @@ const mp4Files = () => readdirSync(videosDir).filter((f) => f.endsWith('.mp4'))
 
 test('premier lancement : bibliothèque vide et accueil', async () => {
   const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Plus d’options' }).click()
   await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
   const main = await windowFor('/bibliotheque')
   await expect(main.getByRole('heading', { level: 1, name: 'Vidéos' })).toBeVisible()
@@ -98,7 +99,7 @@ test('enregistrer → la vidéo apparaît dans la bibliothèque et se lit locale
   const main = await mainWindow()
   await main.getByRole('button', { name: 'Enregistrer une vidéo' }).first().click()
   const launcher = await windowFor('/lanceur')
-  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   const countdown = await windowFor('/enregistreur/compte-a-rebours')
   await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
   const controls = await windowFor('/enregistreur/controles')

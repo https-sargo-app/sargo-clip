@@ -21,6 +21,10 @@ export const ROUTES = {
   ready: '/enregistreur/pret',
   /** Sélection de la zone d'une capture d'écran (écran figé, plein écran). */
   zone: '/capture-zone',
+  /** Choix de la zone à enregistrer (écran en direct, voile transparent). */
+  recordZone: '/enregistreur/zone',
+  /** Contour de la zone pendant l'enregistrement (ne reçoit pas la souris). */
+  zoneFrame: '/enregistreur/cadre',
 } as const
 
 export type WindowKind = keyof typeof ROUTES

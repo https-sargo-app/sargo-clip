@@ -9,7 +9,7 @@ import type {
   SargoApi,
 } from '../shared/ipc'
 import type { ImportResult } from '../shared/library'
-import { captureShortcut, recordShortcut } from '../shared/shortcuts'
+import { captureShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
 
 function invoke<C extends IpcChannel>(
   channel: C,
@@ -39,6 +39,7 @@ const api: SargoApi = {
   shortcuts: {
     record: recordShortcut(process.platform),
     capture: captureShortcut(process.platform),
+    modes: modeShortcuts(process.platform),
   },
   getAppInfo: () => invoke('app:info'),
   recorder: {
@@ -48,13 +49,22 @@ const api: SargoApi = {
     command: (command) => invoke('recorder:command', command),
     setBubbleSize: (size) => invoke('recorder:setBubbleSize', size),
   },
-  sources: { list: () => invoke('sources:list') },
+  sources: { list: (thumbnails) => invoke('sources:list', thumbnails) },
   permissions: {
     get: () => invoke('permissions:get'),
     request: (kind) => invoke('permissions:request', kind),
     openSettings: (kind) => invoke('permissions:openSettings', kind),
   },
-  setup: { get: () => invoke('setup:get') },
+  setup: {
+    get: () => invoke('setup:get'),
+    set: (setup) => invoke('setup:set', setup),
+    onChange: (listener) => on('setup:changed', listener),
+  },
+  zone: {
+    pick: () => invoke('zone:pick'),
+    select: (rect) => invoke('zone:select', rect),
+  },
+  launcher: { hide: () => invoke('launcher:hide') },
   recordings: {
     list: () => invoke('recordings:list'),
     open: (id) => invoke('recordings:open', id),

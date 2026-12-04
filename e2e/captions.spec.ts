@@ -132,6 +132,7 @@ let main: Page
 
 test('import puis transcription locale après accord pour le modèle', async () => {
   const launcher = await windowFor(/#\/lanceur$/)
+  await launcher.getByRole('button', { name: 'Plus d’options' }).click()
   await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
   main = await windowFor(/#\/bibliotheque/)
   await main.setViewportSize({ width: 1440, height: 1000 })

@@ -1,6 +1,7 @@
 import { Button } from '@sargo/ui'
-import { useEffect, useState, type PointerEvent } from 'react'
-import { MIN_SHAPE_PX, type ZoneRect } from '../../../../shared/capture'
+import { useEffect, useState } from 'react'
+import { MIN_SHAPE_PX } from '../../../../shared/capture'
+import { useZoneDrag } from '../../hooks/useZoneDrag'
 import s from './Zone.module.css'
 
 /**
@@ -9,8 +10,10 @@ import s from './Zone.module.css'
  */
 export function Zone() {
   const [shot, setShot] = useState<{ url: string } | null>(null)
-  const [start, setStart] = useState<{ x: number; y: number } | null>(null)
-  const [rect, setRect] = useState<ZoneRect | null>(null)
+  const { rect, dragging, handlers } = useZoneDrag(
+    MIN_SHAPE_PX,
+    (zone) => void window.sargo.shot.select(zone),
+  )
 
   useEffect(() => {
     let alive = true
@@ -30,35 +33,10 @@ export function Zone() {
     }
   }, [])
 
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || (e.target as Element).closest('button')) return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    setStart({ x: e.clientX, y: e.clientY })
-    setRect({ x: e.clientX, y: e.clientY, width: 0, height: 0 })
-  }
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!start) return
-    setRect({
-      x: Math.min(start.x, e.clientX),
-      y: Math.min(start.y, e.clientY),
-      width: Math.abs(e.clientX - start.x),
-      height: Math.abs(e.clientY - start.y),
-    })
-  }
-  const onPointerUp = () => {
-    if (!start) return
-    setStart(null)
-    if (rect && rect.width >= MIN_SHAPE_PX && rect.height >= MIN_SHAPE_PX)
-      void window.sargo.shot.select(rect)
-    else setRect(null)
-  }
-
   return (
     <div
       className={s.root}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
+      {...handlers}
       aria-label="Choisir la zone à capturer"
       role="application"
     >
@@ -75,7 +53,7 @@ export function Zone() {
       ) : (
         <div className={s.dim} />
       )}
-      {!start && (
+      {!dragging && (
         <div className={s.hint} role="status">
           Faites glisser pour choisir une zone
           <Button

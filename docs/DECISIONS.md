@@ -127,3 +127,15 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - Les modes écran seul et caméra seule restent un flux brut, sans composition.
 
 **À noter :** la protection contre la capture demande macOS ou Windows 10 2004 et plus. Si un système filmait quand même la fenêtre de la bulle, celle-ci serait recouverte par la bulle composée, dessinée exactement au même endroit. Sous Linux, la protection n'existe pas (le test E2E vide la fenêtre de la bulle pour vérifier la composition seule).
+
+## 4 décembre 2026 — Barre de lancement et modes d'enregistrement (lot 2 de l'enregistreur)
+
+**Réalisé :**
+- Le lanceur (écran 18) devient une **barre flottante** centrée en bas de l'écran actif, déplaçable par sa poignée et jamais filmée. Elle remplace la mise en page de sa maquette ; ses textes restent en français. Elle contient : Fermer, les modes, la source choisie, Caméra et Micro (activer, puis choisir l'appareil), « Plus d'options » et Enregistrer. Les menus s'ouvrent au-dessus de la barre.
+- **Quatre modes** : Écran, Fenêtre, Zone, Caméra seule. La caméra s'active ou se coupe indépendamment du mode (elle forme la bulle). Les anciens réglages sont convertis : écran + caméra → Écran avec caméra ; écran seul → Écran sans caméra.
+- **Fenêtre** et **Écran** (s'il y en a plusieurs) se choisissent sur des vignettes.
+- **Zone** : on la trace en glissant sur l'écran. Elle est mémorisée. La vidéo a exactement ses dimensions, et la bulle y est placée relativement à la zone. Pendant l'enregistrement, un contour pointillé, non filmé, la rappelle.
+- Le micro affiche un vumètre et l'option « Réduire le bruit de fond ».
+- **Raccourcis** : ⌥⇧1 à 4 (Mac) ou Ctrl+Maj+1 à 4 ouvrent la barre sur un mode. ⌥⇧R ouvre la barre, ou arrête l'enregistrement en cours.
+- Le lanceur ne liste plus les vidéos récentes : la bibliothèque s'en charge. « Plus d'options » mène à la bibliothèque, aux captures d'écran et aux réglages ; le lot 4 le complètera.
+- La CI lance un gestionnaire de fenêtres léger (openbox) sous Xvfb : sans lui, aucune fenêtre ne peut être choisie dans le test du mode Fenêtre.

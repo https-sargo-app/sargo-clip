@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CompositionLayout } from '../../../shared/composition'
-import { bubbleCircle, drawComposition, evenSize } from './draw'
+import { bubbleCircle, drawComposition, evenSize, outputSize } from './draw'
 
 /** Contexte 2D factice : journal des appels de dessin. */
 function fakeCtx() {
@@ -28,6 +28,7 @@ function fakeCtx() {
 const screen = { name: 'screen', displayWidth: 1920, displayHeight: 1080 }
 const camera = { name: 'camera', displayWidth: 1280, displayHeight: 720 }
 const layout = (mirror = false): CompositionLayout => ({
+  crop: null,
   bubble: {
     rect: { x: 0.1, y: 0.5, width: 0.1, height: (1920 * 0.1) / 1080 },
     mirror,
@@ -39,7 +40,7 @@ const layout = (mirror = false): CompositionLayout => ({
 describe('drawComposition', () => {
   it('sans bulle : l’écran seul, sur toute l’image', () => {
     const { ctx, calls } = fakeCtx()
-    drawComposition(ctx as never, 1920, 1080, screen, camera, { bubble: null })
+    drawComposition(ctx as never, 1920, 1080, screen, camera, { crop: null, bubble: null })
     expect(calls).toEqual(['draw screen 0,0,1920,1080'])
   })
 
@@ -68,6 +69,22 @@ describe('drawComposition', () => {
     drawComposition(ctx as never, 1920, 1080, screen, null, layout())
     expect(calls).toContain('fillRect #0A0A0A')
     expect(calls.some((c) => c.startsWith('draw camera'))).toBe(false)
+  })
+})
+
+describe('zone recadrée', () => {
+  it('seule la zone est dessinée, sur toute l’image produite', () => {
+    const { ctx, calls } = fakeCtx()
+    const crop = { x: 0.25, y: 0.5, width: 0.5, height: 0.25 }
+    expect(outputSize({ crop, bubble: null }, 1920, 1080)).toEqual({ width: 960, height: 270 })
+    drawComposition(ctx as never, 960, 270, screen, null, { crop, bubble: null })
+    expect(calls).toEqual(['draw screen 480,540,960,270,0,0,960,270'])
+  })
+  it('sans zone : l’image capturée, en dimensions paires', () => {
+    expect(outputSize({ crop: null, bubble: null }, 1281, 721)).toEqual({
+      width: 1280,
+      height: 720,
+    })
   })
 })
 

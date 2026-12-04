@@ -67,6 +67,7 @@ const savedSettings = () =>
 
 test('réglages d’enregistrement : enregistrer, annuler', async () => {
   const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Plus d’options' }).click()
   await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
   const main = await windowFor('/bibliotheque')
   await main.getByRole('link', { name: 'Réglages' }).click()
@@ -108,7 +109,7 @@ test('enregistrement sans compte à rebours, en 720p, caméra inversée', async 
   const main = await windowFor(/#\/reglages/)
   await main.getByRole('button', { name: 'Enregistrer une vidéo' }).click()
   const launcher = await windowFor('/lanceur')
-  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   // Pas de compte à rebours : les contrôles apparaissent directement.
   const controls = await windowFor('/enregistreur/controles')
   expect(app.windows().some((p) => !p.isClosed() && p.url().includes('compte-a-rebours'))).toBe(

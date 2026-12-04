@@ -100,6 +100,7 @@ function compositor() {
 }
 
 const LAYOUT: CompositionLayout = {
+  crop: null,
   bubble: {
     rect: { x: 0.1, y: 0.7, width: 0.1, height: 0.18 },
     mirror: true,
@@ -145,8 +146,8 @@ describe('CaptureEngine', () => {
     expect(comp.made[0]!.camera).toBeTruthy()
 
     // La bulle se déplace : nouvelle mise en page transmise au compositeur.
-    await engine.handle({ type: 'layout', layout: { bubble: null } })
-    expect(comp.made[0]!.layouts.at(-1)).toEqual({ bubble: null })
+    await engine.handle({ type: 'layout', layout: { crop: null, bubble: null } })
+    expect(comp.made[0]!.layouts.at(-1)).toEqual({ crop: null, bubble: null })
 
     await engine.handle({ type: 'start' })
     const rec = FakeRecorder.last
@@ -178,11 +179,33 @@ describe('CaptureEngine', () => {
     const engine = new CaptureEngine(b, media, comp.factory)
     await engine.handle({
       type: 'prepare',
-      setup: { ...DEFAULT_SETUP, mode: 'screen', micId: 'none' },
+      setup: { ...DEFAULT_SETUP, mode: 'screen', camera: false, micId: 'none' },
       sourceId: 's',
     })
     expect(calls).toHaveLength(1)
     expect(comp.made).toHaveLength(0)
+  })
+
+  it('zone sans caméra : image recadrée par le compositeur, sans caméra', async () => {
+    const { b } = bridge()
+    const comp = compositor()
+    const calls: MediaStreamConstraints[] = []
+    const media = {
+      getUserMedia: vi.fn(async (c: MediaStreamConstraints) => {
+        calls.push(c)
+        return new FakeStream([new FakeTrack('video')]) as unknown as MediaStream
+      }),
+    }
+    const engine = new CaptureEngine(b, media, comp.factory)
+    const layout = { crop: { x: 0, y: 0, width: 0.5, height: 0.5 }, bubble: null }
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, mode: 'zone', camera: false, micId: 'none' },
+      sourceId: 's',
+      layout,
+    })
+    expect(calls).toHaveLength(1)
+    expect(comp.made[0]).toMatchObject({ camera: null, layouts: [layout] })
   })
 
   it('caméra indisponible en mode écran + caméra : l’écran est enregistré quand même', async () => {

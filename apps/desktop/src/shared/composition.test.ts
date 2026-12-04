@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coverCrop, normalizeRect, ringFraction, toFramePx } from './composition'
+import { clampNorm, coverCrop, normalizeRect, ringFraction, toFramePx } from './composition'
 
 const display = { x: 0, y: 0, width: 1440, height: 900 }
 
@@ -59,5 +59,17 @@ describe('ringFraction', () => {
   it('anneau de 4 px d’écran', () => {
     expect(ringFraction(184)).toBeCloseTo(4 / 184)
     expect(ringFraction(0)).toBe(0)
+  })
+})
+
+describe('clampNorm', () => {
+  it('borne la zone à l’image', () => {
+    expect(clampNorm({ x: -0.1, y: 0.5, width: 0.5, height: 0.8 })).toEqual({
+      x: 0,
+      y: 0.5,
+      width: 0.4,
+      height: 0.5,
+    })
+    expect(clampNorm({ x: 1.2, y: 0, width: 0.5, height: 0.5 })).toBeNull()
   })
 })
