@@ -795,6 +795,60 @@ test('fond dégradé derrière une zone : image 16:9, zone au centre', async () 
   await expect(camera).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('clics surlignés dans la vidéo ; options absentes sous Linux', async () => {
+  const launcher = await openOption('Réglages d’enregistrement')
+  const panel = launcher.getByRole('dialog', { name: 'Réglages d’enregistrement' })
+  if (process.platform === 'linux') {
+    // Ni son de l'ordinateur ni icônes du bureau sous Linux.
+    await expect(panel.getByRole('switch', { name: 'Son de l’ordinateur' })).toHaveCount(0)
+    await expect(panel.getByRole('switch', { name: 'Masquer les icônes du bureau' })).toHaveCount(0)
+  }
+  await panel.getByRole('switch', { name: 'Surligner les clics' }).click()
+  await expect(panel.getByRole('switch', { name: 'Surligner les clics' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  expect(await axeViolations(launcher)).toEqual([])
+  await launcher.keyboard.press('Escape')
+
+  // Écran entier, sans caméra : l'image passe par le compositeur pour les clics.
+  const camera = launcher.getByRole('button', { name: 'Caméra', exact: true })
+  if ((await camera.getAttribute('aria-pressed')) === 'true') await camera.click()
+  const display = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().bounds)
+  const at = { x: Math.round(display.width * 0.3), y: Math.round(display.height * 0.3) }
+  const file = await recordFromBar(async () => {
+    // Clic simulé toutes les 150 ms (l'onde dure 0,6 s) pendant l'enregistrement.
+    for (let i = 0; i < 14; i++) {
+      await app.evaluate(
+        (_e, p) =>
+          (globalThis as { __sargoClick?: (x: number, y: number) => void }).__sargoClick?.(
+            p.x,
+            p.y,
+          ),
+        at,
+      )
+      await new Promise((r) => setTimeout(r, 150))
+    }
+  })
+  const frame = frameAt(file, 1.2)
+  const [r, g, b] = frame.at(
+    (at.x * frame.width) / display.width,
+    (at.y * frame.height) / display.height,
+  )
+  expect(r - g, `clic surligné (${r}, ${g}, ${b})`).toBeGreaterThan(25)
+  expect(r - b).toBeGreaterThan(25)
+  rmSync(file)
+
+  await openOption('Réglages d’enregistrement')
+  await launcher
+    .getByRole('dialog', { name: 'Réglages d’enregistrement' })
+    .getByRole('switch', { name: 'Surligner les clics' })
+    .click()
+  await launcher.keyboard.press('Escape')
+  await camera.click()
+  await expect(camera).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('caméra seule, sans micro', async () => {
   const launcher = await windowFor('/lanceur')
   await launcher.getByRole('radio', { name: 'Caméra seule' }).click()

@@ -112,6 +112,29 @@ Fiche du modèle : https://ai.google.dev/edge/mediapipe/solutions/vision/image_s
 `,
 )
 
+// uiohook-napi (clics surlignés) : liaison MIT autour de libuiohook (LGPL v3), compilée dans
+// le module natif livré hors de l'archive asar.
+const uiohookPkg = JSON.parse(
+  readFileSync(join(app, 'node_modules', 'uiohook-napi', 'package.json'), 'utf8'),
+)
+writeFileSync(
+  join(out, 'UIOHOOK.txt'),
+  `uiohook-napi ${uiohookPkg.version} et libuiohook — clics surlignés
+
+Sargo Clip utilise le module natif uiohook-napi ${uiohookPkg.version} (licence MIT, texte dans
+LICENCES-NPM.txt) pour repérer les clics de souris pendant un enregistrement. Ce module contient
+la bibliothèque libuiohook (Copyright (C) 2006-2023 Alexander Barker), distribuée sous la licence
+GNU LGPL version 3 : https://www.gnu.org/licenses/lgpl-3.0.html
+
+Le module est livré hors de l'archive de l'application (dossier app.asar.unpacked/node_modules/
+uiohook-napi) : il peut être remplacé par une version recompilée de libuiohook.
+
+Code source :
+  uiohook-napi : https://github.com/SnosMe/uiohook-napi (dossier libuiohook inclus)
+  libuiohook : https://github.com/kwhat/libuiohook
+`,
+)
+
 // Dépendances npm de production.
 // Lancé par `pnpm …` : npm_execpath désigne pnpm (script Node). Sous Windows, « pnpm » seul
 // est un pnpm.cmd qu'execFileSync ne sait pas lancer sans shell.

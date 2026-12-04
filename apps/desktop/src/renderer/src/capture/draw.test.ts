@@ -158,3 +158,29 @@ describe('fond derrière la source', () => {
     expect(calls[0]).toBe('fillRect #E7E7E7')
   })
 })
+
+describe('clics surlignés', () => {
+  it('onde rouge à l’endroit du clic, dans la source posée sur le fond', () => {
+    const { ctx, calls } = fakeCtx()
+    const screen = { name: 'screen', displayWidth: 1920, displayHeight: 1080 }
+    drawComposition(
+      ctx as never,
+      1920,
+      1080,
+      screen,
+      null,
+      { crop: null, bubble: null },
+      undefined,
+      null,
+      [
+        { x: 0.5, y: 0.5, age: 0 },
+        { x: 0.1, y: 0.1, age: 10_000 },
+      ],
+    )
+    // Un seul clic encore visible : rayon 0,35 × 2,4 % de 1080 px.
+    expect(calls).toContain('ellipse 960,540,9.07,9.07')
+    expect(calls).toContain('fill rgba(220, 38, 38, 0.300)')
+    expect(calls).toContain('stroke rgba(220, 38, 38, 0.900) 3')
+    expect(calls.filter((c) => c.startsWith('ellipse'))).toHaveLength(1)
+  })
+})

@@ -11,6 +11,7 @@ import {
 } from '../../../../shared/backdrop'
 import type { RecordingMode } from '../../../../shared/recorder'
 import type { VideoQuality } from '../../../../shared/settings'
+import { useCapabilities } from '../../hooks/useCapabilities'
 import { saveSettings, useSettings } from '../../settings/useSettings'
 import s from './Lanceur.module.css'
 
@@ -158,22 +159,41 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
   )
 }
 
+type SwitchKey = 'countdown' | 'systemAudio' | 'highlightClicks' | 'hideDesktopIcons'
+
 /** Réglages d'enregistrement : les plus utiles de l'écran 9, sous la main. */
-export function RecordingPanel() {
+export function RecordingPanel({ mode }: { mode: RecordingMode }) {
   const api = window.sargo
   const { settings } = useSettings()
+  const caps = useCapabilities()
   if (!settings) return null
+  const toggle = (key: SwitchKey, label: string) => (
+    <label className={s.switchRow}>
+      <span id={`opt-${key}`}>{label}</span>
+      <Switch
+        labelledBy={`opt-${key}`}
+        checked={settings[key]}
+        onCheckedChange={(on) => void saveSettings({ [key]: on })}
+      />
+    </label>
+  )
+  const clicksIgnored = settings.highlightClicks && (mode === 'window' || mode === 'cam')
   return (
     <>
       <span className={s.sheetTitle}>Réglages d’enregistrement</span>
-      <label className={s.switchRow}>
-        <span id="countdown-label">Compte à rebours de 3 s</span>
-        <Switch
-          labelledBy="countdown-label"
-          checked={settings.countdown}
-          onCheckedChange={(countdown) => void saveSettings({ countdown })}
-        />
-      </label>
+      {toggle('countdown', 'Compte à rebours de 3 s')}
+      {caps?.systemAudio && toggle('systemAudio', 'Son de l’ordinateur')}
+      {caps?.clicks && toggle('highlightClicks', 'Surligner les clics')}
+      {caps?.clicks && clicksIgnored && (
+        <p className={s.text}>Les clics sont surlignés en mode Écran ou Zone.</p>
+      )}
+      {caps?.clicks && settings.highlightClicks && caps.platform === 'darwin' && (
+        <p className={s.text}>
+          macOS demande l’autorisation « Surveillance de l’entrée » au premier enregistrement
+          (Réglages Système › Confidentialité et sécurité).
+        </p>
+      )}
+      {caps?.desktopIcons && toggle('hideDesktopIcons', 'Masquer les icônes du bureau')}
       <div className={s.field}>
         <span className={s.fieldLabel} aria-hidden="true">
           Qualité vidéo

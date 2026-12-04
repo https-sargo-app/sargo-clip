@@ -11,6 +11,7 @@ import type { PermissionKind, PermissionMap, PermissionStatus } from './permissi
 import type { BackdropFill } from './backdrop'
 import type { BubbleBackground } from './bubble'
 import type { SpeakerNotes } from './notes'
+import type { SystemCapabilities } from './system'
 import type {
   CaptureSource,
   LocalRecording,
@@ -53,8 +54,14 @@ export type CaptureCommand =
       maxHeight?: number
       /** Mise en page initiale de la composition (bulle caméra). */
       layout?: CompositionLayout
+      /** Enregistrer aussi le son de l'ordinateur (mélangé au micro). */
+      systemAudio?: boolean
+      /** Surligner les clics : l'image est alors composée. */
+      clicks?: boolean
     }
   | { type: 'layout'; layout: CompositionLayout }
+  /** Clic de souris, en fractions de la zone filmée. */
+  | { type: 'click'; x: number; y: number }
   /** Autre caméra pour la bulle, en cours d'enregistrement. */
   | { type: 'camera'; cameraId: string | null }
   | { type: 'start' }
@@ -66,6 +73,8 @@ export type CaptureCommand =
 /** Canaux requête/réponse (`ipcRenderer.invoke` → `ipcMain.handle`). */
 export interface IpcInvokeContract {
   'app:info': { args: []; result: AppInfo }
+  /** Fonctions proposées sur ce système (son de l'ordinateur, clics, icônes du bureau). */
+  'app:capabilities': { args: []; result: SystemCapabilities }
   'recorder:getState': { args: []; result: RecorderState }
   'recorder:start': { args: [setup: RecordingSetup]; result: void }
   'recorder:command': { args: [command: RecorderCommand]; result: void }
@@ -192,6 +201,7 @@ export interface SargoApi {
     modes: ReadonlyArray<Shortcut & { mode: RecordingMode }>
   }
   getAppInfo(): Promise<AppInfo>
+  getCapabilities(): Promise<SystemCapabilities>
   recorder: {
     getState(): Promise<RecorderState>
     onState(listener: (state: RecorderState) => void): Unsubscribe

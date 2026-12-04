@@ -85,6 +85,7 @@ function compositor() {
     cameras: unknown[]
     images: unknown[]
     backdrops: unknown[]
+    clicks: [number, number][]
     track: FakeTrack
     closed: boolean
   }[] = []
@@ -96,6 +97,7 @@ function compositor() {
       cameras: [] as unknown[],
       images: [] as unknown[],
       backdrops: [] as unknown[],
+      clicks: [] as [number, number][],
       track: new FakeTrack('video'),
       closed: false,
     }
@@ -106,6 +108,7 @@ function compositor() {
       setCamera: (t) => void c.cameras.push(t),
       setImage: (i) => void c.images.push(i),
       setBackdrop: (i) => void c.backdrops.push(i),
+      click: (x, y) => void c.clicks.push([x, y]),
       close: () => {
         c.closed = true
       },
@@ -266,6 +269,77 @@ describe('CaptureEngine', () => {
     })
     await flush()
     expect(comp.made[0]!.backdrops).toEqual([{ name: 'fond-1.png' }, null])
+  })
+
+  it('son de l’ordinateur mélangé au micro ; clics transmis au compositeur', async () => {
+    const { b } = bridge()
+    const comp = compositor()
+    const display: MediaStreamConstraints[] = []
+    const system = new FakeStream([new FakeTrack('video'), new FakeTrack('audio')])
+    const media = {
+      getUserMedia: vi.fn(
+        async (c: MediaStreamConstraints) =>
+          new FakeStream([new FakeTrack(c.video ? 'video' : 'audio')]) as unknown as MediaStream,
+      ),
+      getDisplayMedia: vi.fn(async (c?: DisplayMediaStreamOptions) => {
+        display.push(c!)
+        return system as unknown as MediaStream
+      }),
+    }
+    const mixed: MediaStreamTrack[][] = []
+    const mixTrack = new FakeTrack('audio')
+    let mixClosed = false
+    const engine = new CaptureEngine(b, media, comp.factory, (tracks) => {
+      mixed.push(tracks)
+      return {
+        track: mixTrack as unknown as MediaStreamTrack,
+        close: () => void (mixClosed = true),
+      }
+    })
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, mode: 'screen', camera: false },
+      sourceId: 's',
+      systemAudio: true,
+      clicks: true,
+    })
+    expect(display).toEqual([{ video: true, audio: true }])
+    // L'image du son de l'ordinateur n'est pas gardée.
+    expect(system.tracks[0]!.stopped).toBe(true)
+    expect(mixed[0]!.map((t) => t.kind)).toEqual(['audio', 'audio'])
+    // Clics surlignés : l'image de l'écran seul passe par le compositeur.
+    expect(comp.made).toHaveLength(1)
+    await engine.handle({ type: 'click', x: 0.5, y: 0.25 })
+    expect(comp.made[0]!.clicks).toEqual([[0.5, 0.25]])
+    await engine.handle({ type: 'start' })
+    expect(FakeRecorder.last.stream.getTracks()).toEqual([comp.made[0]!.track, mixTrack])
+    await engine.handle({ type: 'discard' })
+    expect(mixClosed).toBe(true)
+  })
+
+  it('son de l’ordinateur refusé : le micro seul est enregistré', async () => {
+    const { b, events } = bridge()
+    const media = {
+      getUserMedia: vi.fn(
+        async (c: MediaStreamConstraints) =>
+          new FakeStream([new FakeTrack(c.video ? 'video' : 'audio')]) as unknown as MediaStream,
+      ),
+      getDisplayMedia: vi.fn(async () => {
+        throw new Error('NotAllowedError')
+      }),
+    }
+    const mixer = vi.fn()
+    const engine = new CaptureEngine(b, media, compositor().factory, mixer)
+    await engine.handle({
+      type: 'prepare',
+      setup: { ...DEFAULT_SETUP, mode: 'screen', camera: false },
+      sourceId: 's',
+      systemAudio: true,
+    })
+    expect(events).toEqual(['ready'])
+    expect(mixer).not.toHaveBeenCalled()
+    await engine.handle({ type: 'start' })
+    expect(FakeRecorder.last.stream.getTracks().map((t) => t.kind)).toEqual(['video', 'audio'])
   })
 
   it('caméra indisponible en mode écran + caméra : l’écran est enregistré quand même', async () => {

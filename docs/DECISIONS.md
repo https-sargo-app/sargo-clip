@@ -188,3 +188,28 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - **Réglages d'enregistrement**, dans la barre : compte à rebours et qualité vidéo. Ce sont les réglages de l'écran 9, synchronisés dans les deux sens, avec un lien « Tous les réglages… ».
 
 **Reporté au lot 5** (ils dépendent de l'accès au système) : surligner les clics, son de l'ordinateur, masquer les icônes du bureau.
+
+## 4 décembre 2026 — Son de l'ordinateur, clics surlignés, icônes du bureau (lot 5 de l'enregistreur)
+
+**Réalisé** (réglages de l'onglet Enregistrement de l'écran 9, repris dans « … › Réglages d'enregistrement » ; désactivés par défaut, proposés seulement là où le système le permet) :
+- **Son de l'ordinateur** (Windows ; macOS 13 et plus ; pas sous Linux) :
+  - la fenêtre de capture demande un partage d'écran au système, dont seul le son est gardé : bouclage audio (`loopback`) d'Electron ;
+  - sous macOS, il passe par ScreenCaptureKit, activé par les drapeaux Chromium `MacLoopbackAudioForScreenShare` et `MacSckSystemAudioLoopbackOverride` ;
+  - le son est mélangé au micro par Web Audio, en une piste stéréo ;
+  - s'il est refusé, le micro seul est enregistré.
+- **Clics surlignés** (modes Écran et Zone) :
+  - module natif `uiohook-napi`, chargé à la demande, hors de l'archive asar ;
+  - chaque clic devient un cercle rouge animé (0,6 s), dessiné par le compositeur, donc aussi présent dans la vidéo ;
+  - en mode Fenêtre, la position de la fenêtre n'est pas connue : les clics n'y sont pas surlignés, et le panneau le dit ;
+  - sous macOS, le système demande l'autorisation « Surveillance de l'entrée » au premier enregistrement ; sans elle, les clics ne sont simplement pas surlignés.
+- **Icônes du bureau masquées** (Windows, macOS) :
+  - macOS : réglage `CreateDesktop` du Finder, puis redémarrage du Finder ;
+  - Windows : bascule de la vue du bureau (commande « Afficher les icônes du bureau ») par PowerShell ;
+  - rien n'est changé si les icônes étaient déjà masquées par l'utilisateur ;
+  - un marqueur dans le profil les fait rétablir à l'arrêt, en quittant l'application, ou au lancement suivant après un plantage.
+- **Licences** : libuiohook (LGPL v3) est compilée dans le module natif, livré séparément et remplaçable ; voir `UIOHOOK.txt` et `docs/LICENCES-TIERS.md`.
+
+**À vérifier sur de vrais ordinateurs** (impossible sous Linux et Xvfb, où tournent les tests) :
+- son de l'ordinateur sous Windows et macOS 13/14/15 ;
+- autorisation « Surveillance de l'entrée » et position des clics sur un écran Retina ou à 125–150 % sous Windows ;
+- icônes du bureau masquées puis rétablies, y compris après avoir quitté pendant un enregistrement.

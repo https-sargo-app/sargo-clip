@@ -114,3 +114,14 @@ export function coverCrop(srcW: number, srcH: number, dstW: number, dstH: number
 export function ringFraction(faceDip: number): number {
   return faceDip > 0 ? RING_PX / faceDip : 0
 }
+
+/** Point d'écran (DIP) → fractions de la zone filmée ; null s'il est en dehors. */
+export function normalizePoint(
+  point: { x: number; y: number },
+  area: Rect,
+): { x: number; y: number } | null {
+  if (area.width <= 0 || area.height <= 0) return null
+  const x = (point.x - area.x) / area.width
+  const y = (point.y - area.y) / area.height
+  return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null
+}

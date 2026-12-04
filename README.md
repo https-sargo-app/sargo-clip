@@ -61,7 +61,20 @@ SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav
 ```
 
 - Application **100 % locale** : aucun serveur ni compte. Les vidéos sont enregistrées dans `Vidéos/Sargo Clip` (MP4 H.264/AAC) ; l'index de la bibliothèque, les miniatures et les réglages sont dans le profil de l'application.
-- Raccourcis globaux : ⌥⇧R (macOS) / Ctrl+Maj+R (Windows) pour enregistrer, ⌥⇧S / Ctrl+Maj+S pour une capture d'écran. Recherche : ⌘K / Ctrl+K.
+- Raccourcis globaux :
+  - ⌥⇧R (macOS) / Ctrl+Maj+R (Windows) : enregistrer ;
+  - ⌥⇧1–4 / Ctrl+Maj+1–4 : ouvrir la barre sur un mode (Écran, Fenêtre, Zone, Caméra seule) ;
+  - ⌥⇧S / Ctrl+Maj+S : capture d'écran ;
+  - ⌘K / Ctrl+K : recherche.
+- Enregistreur (version 1.1) :
+  - barre de lancement flottante, avec les modes Écran, Fenêtre, Zone et Caméra seule ;
+  - bulle caméra réglable (taille, forme, filtres, fonds détourés), incrustée dans la vidéo ;
+  - notes de l'orateur ;
+  - fond 16:9 derrière une fenêtre ou une zone ;
+  - son de l'ordinateur, clics surlignés et icônes du bureau masquées, selon le système.
+
+  Détail dans `docs/CAHIER_DES_CHARGES.md` (écran 18) et `docs/DECISIONS.md`.
+
 - Transcription : modèle Whisper small (≈ 250 Mo) téléchargé une fois avec l'accord de l'utilisateur, puis exécuté sur l'ordinateur ; c'est, avec la vérification des mises à jour (GitHub Releases, désactivable dans les Réglages), le seul accès réseau de l'application.
 - Au premier lancement, Electron télécharge son binaire (le paquet `electron` n'a plus de script d'installation).
 - Sous Linux sans écran, préfixer `pnpm e2e` par `xvfb-run -a`.

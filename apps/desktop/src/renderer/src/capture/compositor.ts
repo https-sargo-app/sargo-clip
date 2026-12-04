@@ -27,6 +27,8 @@ export type CompositorMessage =
   | { type: 'camera'; camera: ReadableStream<VideoFrame> | null }
   /** Image de fond de la bulle (null : aucune). */
   | { type: 'image'; image: ImageBitmap | null }
+  /** Clic de souris à surligner, en fractions de la zone filmée. */
+  | { type: 'click'; x: number; y: number }
   /** Image du fond derrière la source (null : aucune). */
   | { type: 'backdrop'; image: ImageBitmap | null }
   | { type: 'close' }
@@ -42,6 +44,7 @@ export interface Compositor {
   setCamera(camera: MediaStreamTrack | null): void
   setImage(image: ImageBitmap | null): void
   setBackdrop(image: ImageBitmap | null): void
+  click(x: number, y: number): void
   close(): void
 }
 
@@ -88,6 +91,9 @@ export const createCompositor: CompositorFactory = (screen, camera, layout) => {
       if (closed) return image?.close()
       const msg: CompositorMessage = { type: 'image', image }
       worker.postMessage(msg, image ? [image] : [])
+    },
+    click(x, y) {
+      if (!closed) worker.postMessage({ type: 'click', x, y } satisfies CompositorMessage)
     },
     setBackdrop(image) {
       if (closed) return image?.close()

@@ -17,6 +17,9 @@ export function fakeCtx(name = 'ctx') {
     roundRect: (x: number, y: number, w: number, h: number, r: number) =>
       calls.push(`roundRect ${[x, y, w, h, r].map(round).join(',')}`),
     fill: () => calls.push(`fill ${String(ctx.fillStyle)}`),
+    lineWidth: 1,
+    strokeStyle: '' as unknown,
+    stroke: () => calls.push(`stroke ${String(ctx.strokeStyle)} ${ctx.lineWidth}`),
     clip: () => calls.push('clip'),
     createLinearGradient: (x0: number, y0: number, x1: number, y1: number) => {
       const stops: string[] = []

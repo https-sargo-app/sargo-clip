@@ -13,6 +13,7 @@ import {
   protocol,
   screen,
   session,
+  webContents,
   shell,
   ShareMenu,
   Tray,
@@ -21,7 +22,7 @@ import {
   type IpcMainInvokeEvent,
 } from 'electron'
 import { copyFile, mkdir, rm, stat, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { release, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type {
   CaptureCommand,
@@ -38,6 +39,7 @@ import {
   type CaptureSource,
   type RecordingMode,
   type RecordingSetup,
+  type RecorderState,
   type RecordingZone,
 } from '../shared/recorder'
 import { captureShortcut, modeShortcuts, recordShortcut } from '../shared/shortcuts'
@@ -95,6 +97,10 @@ import {
   uniqueTarget,
 } from './share'
 import { isRecordingSetup, NotesStore, RecordingsStore, SettingsStore, SetupStore } from './stores'
+import { ClickTracker, type HookLike } from './click-tracker'
+import { DesktopIcons, runCommand } from './desktop-icons'
+import { normalizePoint } from '../shared/composition'
+import { systemCapabilities } from '../shared/system'
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
 import { showWhenReady, WindowManager } from './windows'
@@ -105,6 +111,13 @@ app.setName('Sargo Clip')
 if (process.env['SARGO_USER_DATA']) app.setPath('userData', process.env['SARGO_USER_DATA'])
 // Tests sous Xvfb : WebGL logiciel, requis par le détourage de la bulle (fonds).
 if (process.env['SARGO_E2E']) app.commandLine.appendSwitch('ignore-gpu-blocklist')
+// Son de l'ordinateur sous macOS (13 et plus) : bouclage audio de ScreenCaptureKit.
+if (process.platform === 'darwin') {
+  app.commandLine.appendSwitch(
+    'enable-features',
+    'MacLoopbackAudioForScreenShare,MacSckSystemAudioLoopbackOverride',
+  )
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -656,17 +669,120 @@ function main() {
     return { sourceId: chosen.id, displayId: chosen.displayId ?? displayById(null).id }
   }
 
+  // ——— Son de l'ordinateur, clics, icônes du bureau (selon le système) ———
+  const capabilities = systemCapabilities(process.platform, release())
+  // Son de l'ordinateur : la fenêtre de capture le demande par getDisplayMedia ; l'image
+  // (premier écran) est ignorée, seul le bouclage audio est gardé.
+  session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+    const contents = request.frame ? webContents.fromFrame(request.frame) : undefined
+    if (!capabilities.systemAudio || !contents || windows.kindOf(contents) !== 'capture') {
+      return callback({})
+    }
+    void desktopCapturer
+      .getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } })
+      .then((sources) => callback(sources[0] ? { video: sources[0], audio: 'loopback' } : {}))
+      .catch(() => callback({}))
+  })
+
+  const desktopIcons = new DesktopIcons(
+    process.platform,
+    runCommand,
+    join(userData, 'icones-masquees.json'),
+  )
+  // Icônes masquées lors d'un enregistrement interrompu par un plantage : rétablies.
+  void desktopIcons.restore()
+  let iconsHidden = false
+
+  const clicks = new ClickTracker(
+    // Module natif chargé à la demande : sans lui, l'application démarre quand même.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    () => (require('uiohook-napi') as { uIOhook: HookLike }).uIOhook,
+    (point) => onSystemClick(toDip(point)),
+  )
+
+  /** Position d'un clic (pixels du système) → DIP d'Electron. */
+  function toDip(point: { x: number; y: number }) {
+    if (process.platform === 'win32') return screen.screenToDipPoint(point)
+    // macOS : déjà en points. Linux (X11) : pixels, à l'échelle de l'écran principal.
+    if (process.platform === 'darwin') return point
+    const scale = screen.getPrimaryDisplay().scaleFactor || 1
+    return { x: point.x / scale, y: point.y / scale }
+  }
+
+  /** Clic pendant l'enregistrement : surligné s'il tombe dans l'écran ou la zone filmés. */
+  function onSystemClick(point: { x: number; y: number }) {
+    const state = controller.getState()
+    if (state.phase !== 'recording') return
+    const setup = state.setup
+    const area =
+      setup?.mode === 'zone' && setup.zone
+        ? setup.zone.rect
+        : setup?.mode === 'screen'
+          ? displayById(controller.targetDisplayId).bounds
+          : null
+    const at = area ? normalizePoint(point, area) : null
+    if (at) sendToCapture({ type: 'click', ...at })
+  }
+  // Tests : clic simulé (les tests ne peuvent pas cliquer hors de l'application).
+  if (process.env['SARGO_E2E']) {
+    ;(globalThis as { __sargoClick?: (x: number, y: number) => void }).__sargoClick = (x, y) =>
+      onSystemClick({ x, y })
+  }
+
+  let systemBusy = false
+  /** Début et fin d'un enregistrement : clics écoutés, icônes masquées puis rétablies. */
+  function systemDuringRecording(state: RecorderState) {
+    const busy = isBusyPhase(state.phase)
+    if (busy === systemBusy) return
+    systemBusy = busy
+    if (!busy) {
+      clicks.stop()
+      if (iconsHidden) {
+        iconsHidden = false
+        void desktopIcons.restore()
+      }
+      return
+    }
+    void settings.get().then(async (s) => {
+      const mode = state.setup?.mode
+      if (s.highlightClicks && capabilities.clicks && (mode === 'screen' || mode === 'zone')) {
+        // Tests : pas d'écoute réelle de la souris (clics simulés).
+        if (!process.env['SARGO_E2E']) clicks.start()
+      }
+      if (s.hideDesktopIcons && capabilities.desktopIcons) {
+        iconsHidden = await desktopIcons.hide()
+        // Enregistrement déjà fini pendant que les icônes se masquaient.
+        if (iconsHidden && !systemBusy) {
+          iconsHidden = false
+          await desktopIcons.restore()
+        }
+      }
+    })
+  }
+
   // ——— Enregistrement ———
   const controller: RecorderController = new RecorderController({
     now: () => Date.now(),
-    broadcast: (state) => windows.broadcast('recorder:state', state),
+    broadcast: (state) => {
+      windows.broadcast('recorder:state', state)
+      systemDuringRecording(state)
+    },
     saveSetup: (setup) => setupStore.set(setup),
     async resolveTarget(setup) {
       return resolveTarget(setup)
     },
-    async options() {
+    async options(setup) {
       const s = await settings.get()
-      return { countdown: s.countdown, maxHeight: qualityMaxHeight(s.quality) }
+      return {
+        countdown: s.countdown,
+        maxHeight: qualityMaxHeight(s.quality),
+        systemAudio: s.systemAudio && capabilities.systemAudio,
+        // Clics : repérés sur l'écran ou dans la zone (une fenêtre bouge, son cadre est inconnu).
+        clicks:
+          s.highlightClicks &&
+          capabilities.clicks &&
+          (setup.mode === 'screen' || setup.mode === 'zone'),
+      }
     },
     capture: sendToCapture,
     ui: {
@@ -773,6 +889,7 @@ function main() {
   }
 
   handle('app:info', () => buildAppInfo(app.getName(), app.getVersion(), process.platform))
+  handle('app:capabilities', () => capabilities)
   handle('recorder:getState', () => controller.getState())
   handle('recorder:start', async (_e, setup) => {
     try {
@@ -1243,6 +1360,14 @@ function main() {
   app.on('second-instance', () => showLauncher())
   app.on('activate', () => showLauncher())
   app.on('will-quit', () => globalShortcut.unregisterAll())
+  // Quitter pendant un enregistrement : les icônes du bureau sont rétablies d'abord.
+  app.on('before-quit', (event) => {
+    clicks.stop()
+    if (!iconsHidden) return
+    event.preventDefault()
+    iconsHidden = false
+    void desktopIcons.restore().finally(() => app.quit())
+  })
   // Application de la barre des menus : fermer les fenêtres ne quitte pas.
   app.on('window-all-closed', () => undefined)
 

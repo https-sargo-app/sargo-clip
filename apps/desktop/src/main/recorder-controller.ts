@@ -20,6 +20,16 @@ export interface ChunkSink {
 }
 
 /** Effets de bord, injectés pour pouvoir tester l'orchestration sans Electron. */
+/** Réglages de l'enregistrement (écran 9) utiles à la capture. */
+export interface RecordingOptions {
+  countdown: boolean
+  maxHeight: number
+  /** Son de l'ordinateur (seulement si le système le permet). */
+  systemAudio?: boolean
+  /** Clics surlignés dans l'image. */
+  clicks?: boolean
+}
+
 export interface RecorderEffects {
   now(): number
   broadcast(state: RecorderState): void
@@ -30,7 +40,7 @@ export interface RecorderEffects {
   ): Promise<{ sourceId: string | null; displayId: number | null }>
   capture(command: CaptureCommand): void
   /** Réglages de l'enregistrement (écran 9) ; par défaut : compte à rebours, jusqu'à la 4K. */
-  options?(): Promise<{ countdown: boolean; maxHeight: number }>
+  options?(setup: RecordingSetup): Promise<RecordingOptions>
   ui: {
     showLauncher(): void
     hideLauncher(): void
@@ -93,7 +103,7 @@ export class RecorderController {
     const target = await this.fx.resolveTarget(setup)
     if (isBusyPhase(this.state.phase)) return
     this.displayId = target.displayId
-    const options = (await this.fx.options?.()) ?? { countdown: true, maxHeight: 2160 }
+    const options = (await this.fx.options?.(setup)) ?? { countdown: true, maxHeight: 2160 }
     if (isBusyPhase(this.state.phase)) return
     const effective = { ...setup, sourceId: target.sourceId }
     this.dispatch({ type: 'start', setup: effective })
@@ -105,6 +115,8 @@ export class RecorderController {
       setup: effective,
       sourceId: target.sourceId,
       maxHeight: options.maxHeight,
+      ...(options.systemAudio ? { systemAudio: true } : {}),
+      ...(options.clicks ? { clicks: true } : {}),
     })
     // Sans compte à rebours : l'enregistrement démarre dès que la capture est prête.
     if (!options.countdown) this.dispatch({ type: 'skipCountdown', now: this.fx.now() })

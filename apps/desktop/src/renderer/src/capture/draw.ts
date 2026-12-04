@@ -1,4 +1,5 @@
 import { backdropFrame, fitContent, gradientOf, type BackdropFill } from '../../../shared/backdrop'
+import { clickRipple } from '../../../shared/system'
 import {
   coverCrop,
   toFramePx,
@@ -91,6 +92,7 @@ export function drawComposition(
   layout: CompositionLayout,
   assets: BubbleAssets = NO_ASSETS,
   backdrop: Sized | null = null,
+  clicks: ReadonlyArray<{ x: number; y: number; age: number }> = [],
 ) {
   const source = screen as unknown as CanvasImageSource
   const c = layout.crop
@@ -122,6 +124,7 @@ export function drawComposition(
   } else {
     ctx.drawImage(source, 0, 0, width, height)
   }
+  drawClicks(ctx, area, clicks)
   const bubble = layout.bubble
   const box = bubbleBox(layout, area)
   if (!bubble || !box) return
@@ -145,6 +148,30 @@ export function drawComposition(
   ctx.fillRect(x, y, w, h)
   if (camera) drawBubbleContent(ctx, x, y, w, h, camera, bubble, assets)
   ctx.restore()
+}
+
+/** Ondes des clics récents, en fractions de la zone filmée (`area`). */
+export function drawClicks(
+  ctx: Ctx,
+  area: Rect,
+  clicks: ReadonlyArray<{ x: number; y: number; age: number }>,
+) {
+  for (const c of clicks) {
+    const ripple = clickRipple(c.age)
+    if (!ripple) continue
+    const x = area.x + c.x * area.width
+    const y = area.y + c.y * area.height
+    const r = ripple.radius * area.height
+    ctx.save()
+    ctx.beginPath()
+    ctx.ellipse(x, y, r, r, 0, 0, Math.PI * 2)
+    ctx.fillStyle = `rgba(220, 38, 38, ${(0.3 * ripple.alpha).toFixed(3)})`
+    ctx.fill()
+    ctx.lineWidth = Math.max(2, area.height / 360)
+    ctx.strokeStyle = `rgba(220, 38, 38, ${(0.9 * ripple.alpha).toFixed(3)})`
+    ctx.stroke()
+    ctx.restore()
+  }
 }
 
 /**
