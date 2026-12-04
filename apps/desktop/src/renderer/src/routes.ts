@@ -20,6 +20,9 @@ export const routes = {
   enregistreurOutils: '/enregistreur/outils',
   enregistreurFlou: '/enregistreur/flou',
   enregistreurZonesFloutees: '/enregistreur/zones-floutees',
+  /** Studio : fond de bureau et choix de la fenêtre au survol. */
+  enregistreurFond: '/enregistreur/fond',
+  enregistreurFenetres: '/enregistreur/fenetres',
   /** Écran 18. */
   lanceur: '/lanceur',
   video: (id: string) => `/video/${encodeURIComponent(id)}`,

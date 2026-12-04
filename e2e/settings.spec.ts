@@ -117,7 +117,7 @@ test('enregistrement sans compte à rebours, en 720p, caméra inversée', async 
   )
   const bubble = await windowFor('/enregistreur/bulle')
   // Le réglage « miroir » est repris dans les réglages de la bulle.
-  await bubble.getByRole('button', { name: 'Réglages de la bulle' }).click()
+  await bubble.getByRole('button', { name: 'Réglages de la caméra' }).click()
   await expect(bubble.getByRole('switch', { name: 'Effet miroir' })).toHaveAttribute(
     'aria-checked',
     'true',

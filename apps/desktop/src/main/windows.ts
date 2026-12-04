@@ -29,7 +29,7 @@ export const ROUTES = {
   notes: '/enregistreur/notes',
   /** « Rogner la fin de l'enregistrement » (voile + dialogue, protégés de la capture). */
   trim: '/enregistreur/rogner',
-  /** Calque de dessin : filmé avec l'écran (non protégé). */
+  /** Calque de dessin (protégé : les tracés passent par le compositeur). */
   draw: '/enregistreur/dessin',
   /** Outils de dessin (protégés de la capture). */
   drawTools: '/enregistreur/outils',
@@ -37,6 +37,10 @@ export const ROUTES = {
   blurPick: '/enregistreur/flou',
   /** Contour des zones floutées pendant l'enregistrement (ne reçoit pas la souris). */
   blurFrame: '/enregistreur/zones-floutees',
+  /** Fond de bureau du studio : sous toutes les fenêtres, filmé en mode Écran. */
+  studio: '/enregistreur/fond',
+  /** Choix de la fenêtre à enregistrer en la survolant. */
+  windowPick: '/enregistreur/fenetres',
 } as const
 
 export type WindowKind = keyof typeof ROUTES

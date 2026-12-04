@@ -113,14 +113,15 @@ describe('toCaptureSources', () => {
 
 describe('placement des fenêtres', () => {
   const wa = { x: 0, y: 25, width: 1440, height: 875 }
-  it('bulle et barre de contrôle en bas à gauche, marge 24 px', () => {
+  it('bulle à gauche, barre de contrôle à sa droite, en bas, marge 24 px', () => {
     const bubble = bubbleFace(bubbleBounds(wa, { width: 240, height: 240 }), {
       width: 240,
       height: 240,
     })
-    // Bord visible de la bulle : 24 px du bord gauche et du bas de la zone de travail.
+    // Bord visible de la bulle : 24 px du bord gauche, centrée en hauteur avec son panneau.
     expect(bubble.x).toBe(24)
-    expect(bubble.y + bubble.height).toBe(wa.y + wa.height - 24)
+    expect(bubble.y).toBeGreaterThan(wa.y + 24)
+    expect(bubble.y + bubble.height).toBeLessThan(wa.y + wa.height - 24)
     const controls = controlsBounds(wa, 230, bubble)
     expect(controls.x + 24).toBe(24 + 240 + 12)
     expect(controls.y + controls.height - 24).toBe(wa.y + wa.height - 24)

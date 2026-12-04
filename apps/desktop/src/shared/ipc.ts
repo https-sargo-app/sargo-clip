@@ -27,6 +27,13 @@ import type { BlurZone } from './blur'
 import type { DrawState, Stroke } from './drawing'
 
 /** Aperçu du dialogue « Rogner » : image en cours et niveaux du son de la prise. */
+/** Fenêtre que l'on peut choisir en la survolant : cadre en coordonnées de l'écran (DIP). */
+export interface PickableWindow {
+  id: string
+  label: string
+  bounds: { x: number; y: number; width: number; height: number }
+}
+
 export interface TrimPreview {
   /** Image JPEG (data URL) ; null si indisponible. */
   frame: string | null
@@ -112,6 +119,10 @@ export interface IpcInvokeContract {
   'blur:select': { args: [rects: ZoneRect[] | null]; result: void }
   'blur:clear': { args: []; result: void }
   'bubble:pickImage': { args: []; result: BubbleBackground | null }
+  'bubble:cameraOff': { args: []; result: void }
+  'windowPick:start': { args: []; result: boolean }
+  'windowPick:list': { args: []; result: PickableWindow[] }
+  'windowPick:select': { args: [id: string | null]; result: void }
   /** Contenu d'une image de fond, de la bulle ou du cadre (null : introuvable). */
   'bubble:image': { args: [file: string]; result: ArrayBuffer | null }
   /** Fond derrière la fenêtre ou la zone : importer une image (null : annulé). */
@@ -268,9 +279,18 @@ export interface SargoApi {
   }
   bubble: {
     pickImage(): Promise<BubbleBackground | null>
+    /** Couper la caméra avant l'enregistrement (la bulle se ferme). */
+    cameraOff(): Promise<void>
     image(file: string): Promise<ArrayBuffer | null>
   }
   backdrop: { pickImage(): Promise<BackdropFill | null> }
+  /** Choix de la fenêtre à enregistrer en la survolant (lot Studio). */
+  windowPick: {
+    /** Ouvre le calque de choix ; false : liste des fenêtres indisponible (vignettes). */
+    start(): Promise<boolean>
+    list(): Promise<PickableWindow[]>
+    select(id: string | null): Promise<void>
+  }
   notes: {
     get(): Promise<SpeakerNotes>
     set(notes: SpeakerNotes): Promise<void>

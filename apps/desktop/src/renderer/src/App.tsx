@@ -33,6 +33,7 @@ import { RecordZone, ZoneFrame } from './screens/enregistreur/RecordZone'
 import { Trim } from './screens/enregistreur/Trim'
 import { DrawLayer, DrawTools } from './screens/enregistreur/Draw'
 import { BlurFrame, BlurPick } from './screens/enregistreur/Blur'
+import { StudioBackdrop, WindowPick } from './screens/enregistreur/Studio'
 
 /** Fenêtres sans cadre : fond transparent (seul leur contenu est visible). */
 const TRANSPARENT_ROUTES = new Set<string>([
@@ -107,6 +108,8 @@ const router = createHashRouter([
       { path: routes.enregistreurOutils, element: <DrawTools /> },
       { path: routes.enregistreurFlou, element: <BlurPick /> },
       { path: routes.enregistreurZonesFloutees, element: <BlurFrame /> },
+      { path: routes.enregistreurFond, element: <StudioBackdrop /> },
+      { path: routes.enregistreurFenetres, element: <WindowPick /> },
       { path: '*', element: <Navigate to={routes.bibliotheque} replace /> },
     ],
   },

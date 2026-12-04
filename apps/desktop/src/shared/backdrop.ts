@@ -32,6 +32,19 @@ export const DEFAULT_BACKDROP: BackdropSettings = {
   radius: 16,
 }
 
+/** Fond de bureau du studio par défaut (décision du 4 déc. 2026). */
+export const DEFAULT_STUDIO_FILL: BackdropFill = { kind: 'gradient', id: 'braise' }
+
+/** Fond en CSS (aperçus, fond de bureau du studio) ; « aucun » : gris clair. */
+export function fillCss(fill: BackdropFill, none = '#E7E7E7'): string {
+  if (fill.kind === 'gradient') {
+    const g = gradientOf(fill.id)
+    return `linear-gradient(135deg, ${g.from}, ${g.to})`
+  }
+  if (fill.kind === 'color') return fill.color
+  return none
+}
+
 /** Dégradés proposés (couleurs de Sargo Clip et de sa page de téléchargement). */
 export const BACKDROP_GRADIENTS: {
   value: BackdropGradient

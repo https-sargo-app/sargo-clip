@@ -231,3 +231,34 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
   - « … › Flou » : on trace jusqu'à 8 zones sur l'écran, chacune retirable ;
   - le compositeur redessine la source floutée sous chaque zone, avec un voile gris (maquette) ;
   - un contour signale les zones pendant l'enregistrement, hors de la vidéo.
+
+## 4 décembre 2026 — Studio : fond de bureau, caméra en direct, barre en icônes (retour d'essai)
+
+**Demandé par Sargo Digital après un essai :** dès l'ouverture, on doit voir que l'on est dans Sargo Clip et pouvoir se placer avant d'enregistrer ; la barre ne montre que des icônes.
+
+**Décidé :**
+- le fond de bureau **apparaît dans la vidéo** en mode Écran (la vidéo montre ce que l'on voit) ;
+- fond par défaut : **dégradé Braise** (`settings.studio`, réglable, « Aucun » le retire).
+
+**Réalisé :**
+- **Fond de bureau** (route `/enregistreur/fond`) :
+  - fenêtre plein écran **sous toutes les fenêtres**, sans souris ni clavier, absente de la barre des tâches ;
+  - affichée tant que la barre de lancement est ouverte, puis pendant le compte à rebours et l'enregistrement ;
+  - macOS et Linux : type de fenêtre « desktop » ; Windows : placée sous les autres (`SetWindowPos`, `HWND_BOTTOM`) ;
+  - Linux : la fenêtre reste focalisable, car une fenêtre non focalisable y échappe au gestionnaire de fenêtres et passe devant tout ;
+  - choix dans la barre, bouton pastille « Fond d'écran » : Aucun, dégradés, couleurs, couleur personnalisée.
+- **Caméra en direct dès l'ouverture** : la bulle s'ouvre avec la barre quand la caméra est active, sans enregistrer. Elle est replacée dans la zone en mode Zone.
+- **Panneau de la bulle**, au pixel près des captures fournies :
+  - curseur de taille en biseau ;
+  - Réglages de la caméra (caméra, filtre, arrière-plan, miroir), formes (carré arrondi, rond, paysage, portrait), « Couper la caméra » ;
+  - visible au survol de la bulle, hors de la vidéo ;
+  - la bulle est centrée verticalement à gauche ; agrandie, elle reste dans l'écran.
+- **Fenêtre au survol** (route `/enregistreur/fenetres`) :
+  - la fenêtre sous le curseur est entourée, le reste voilé, son nom affiché ; clic = choisie, Échap = annuler ; au clavier, une liste de boutons ;
+  - liste des fenêtres dans l'ordre d'empilement, **sans nouvelle dépendance** : macOS `CGWindowListCopyWindowInfo` (JavaScript for Automation), Windows `EnumWindows` (PowerShell). Correspondance avec `desktopCapturer` par l'identifiant `window:<n>:0` ;
+  - Linux ou échec : le choix par vignettes reste.
+- **Barre en icônes seules** : modes et Enregistrer (pastille rouge ronde) sans texte visible ; nom accessible et infobulle au survol et au focus.
+
+**Limites connues :**
+- le fond et le choix au survol couvrent l'écran de la barre (un seul écran pour l'instant) ;
+- le choix au survol est à vérifier sur un vrai Mac et un vrai PC (il ne se teste pas sous Linux).

@@ -9,9 +9,12 @@ export interface Rect {
 export const EDGE = 24
 /** Marge transparente autour du contenu, pour laisser passer les ombres. */
 export const SHADOW_PAD = 24
-/** Hauteur réservée au-dessus de la bulle pour sa barre d'outils (taille, réglages, masquer). */
-export const BUBBLE_TOOLBAR = 44
-/** Largeur de la barre d'outils de la bulle : la fenêtre n'est jamais plus étroite. */
+/**
+ * Hauteur réservée sous la bulle pour son panneau (écart de 6 px, puis curseur de taille et
+ * rangée des formes : 88 px), affiché au survol.
+ */
+export const BUBBLE_TOOLBAR = 94
+/** Largeur du panneau de la bulle : la fenêtre n'est jamais plus étroite. */
 export const BUBBLE_TOOLBAR_WIDTH = 208
 export const CONTROLS_HEIGHT = 48
 /** Écart entre la bulle et la barre de contrôle (gap: 12px). */
@@ -23,44 +26,48 @@ export interface Size {
 }
 
 /**
- * Fenêtre de la bulle à sa création : visage en bas à gauche de la zone (marge 24 px),
- * centré en bas de la fenêtre, sous la barre d'outils.
+ * Fenêtre de la bulle à sa création (lot Studio) : visage à gauche de la zone (marge 24 px),
+ * centré en hauteur avec son panneau, qui est dessous.
  */
 export function bubbleBounds(workArea: Rect, face: Size): Rect {
   const content = Math.max(face.width, BUBBLE_TOOLBAR_WIDTH)
   const width = content + SHADOW_PAD * 2
   const height = face.height + BUBBLE_TOOLBAR + SHADOW_PAD * 2
+  const block = face.height + BUBBLE_TOOLBAR
   return {
     x: Math.round(workArea.x + EDGE - SHADOW_PAD - (content - face.width) / 2),
-    y: Math.round(workArea.y + workArea.height - EDGE + SHADOW_PAD - height),
+    y: Math.round(workArea.y + Math.max(EDGE, (workArea.height - block) / 2) - SHADOW_PAD),
     width,
     height,
   }
 }
 
-/** Visage de la bulle dans sa fenêtre : centré en bas, au-dessus de la marge des ombres. */
+/** Visage de la bulle dans sa fenêtre : centré en haut, sous la marge des ombres. */
 export function bubbleFace(windowBounds: Rect, face: Size): Rect {
   return {
     x: windowBounds.x + (windowBounds.width - face.width) / 2,
-    y: windowBounds.y + windowBounds.height - SHADOW_PAD - face.height,
+    y: windowBounds.y + SHADOW_PAD,
     width: face.width,
     height: face.height,
   }
 }
 
 /**
- * Nouvelle taille de la fenêtre de la bulle (panneau de réglages ouvert, autre taille) :
- * le bas et le centre restent en place, donc le visage ne bouge pas.
+ * Nouvelle taille de la fenêtre de la bulle (réglages ouverts, autre taille) : le haut et
+ * le centre restent en place, donc le visage ne bouge pas ; le panneau grandit vers le bas.
  */
-export function bubbleFitBounds(current: Rect, size: Size): Rect {
+export function bubbleFitBounds(current: Rect, size: Size, area?: Rect): Rect {
   const width = Math.round(size.width)
   const height = Math.round(size.height)
-  return {
-    x: Math.round(current.x + current.width / 2 - width / 2),
-    y: current.y + current.height - height,
-    width,
-    height,
+  let x = Math.round(current.x + current.width / 2 - width / 2)
+  let y = current.y
+  // Bulle et panneau gardés dans l'écran, à la même marge qu'à l'ouverture (ombres comprises).
+  if (area) {
+    const m = EDGE - SHADOW_PAD
+    x = Math.min(Math.max(x, area.x + m), area.x + area.width - width - m)
+    y = Math.min(Math.max(y, area.y + m), area.y + area.height - height - m)
   }
+  return { x, y, width, height }
 }
 
 /**

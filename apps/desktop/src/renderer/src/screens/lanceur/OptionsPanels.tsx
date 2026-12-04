@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import {
   BACKDROP_COLORS,
   BACKDROP_GRADIENTS,
+  fillCss as sharedFillCss,
   gradientOf,
   PADDING_MAX,
   RADIUS_MAX,
@@ -23,14 +24,7 @@ export const QUALITIES: { value: VideoQuality; label: string }[] = [
 ]
 
 /** Fond CSS d'un remplissage (aperçu et pastilles). */
-function fillCss(fill: BackdropFill): string {
-  if (fill.kind === 'gradient') {
-    const g = gradientOf(fill.id)
-    return `linear-gradient(135deg, ${g.from}, ${g.to})`
-  }
-  if (fill.kind === 'color') return fill.color
-  return 'var(--sc-color-surface-muted)'
-}
+const fillCss = (fill: BackdropFill) => sharedFillCss(fill, 'var(--sc-color-surface-muted)')
 
 /** Résumé du fond choisi, rappelé dans le menu « … ». */
 export function backdropSummary(fill: BackdropFill): string {
@@ -155,6 +149,68 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
         />
         <span className={`${s.rangeValue} sc-num`}>{backdrop.radius} px</span>
       </label>
+    </>
+  )
+}
+
+/**
+ * Fond d'écran du studio (lot Studio) : couvre le bureau sous les fenêtres tant que la barre
+ * est ouverte, et figure dans la vidéo en mode Écran.
+ */
+export function StudioPanel() {
+  const { settings } = useSettings()
+  if (!settings) return null
+  const fill = settings.studio
+  const set = (studio: BackdropFill) => void saveSettings({ studio })
+  const customColor =
+    fill.kind === 'color' && !BACKDROP_COLORS.some((c) => c.value === fill.color)
+      ? fill.color
+      : null
+  return (
+    <>
+      <span className={s.sheetTitle}>Fond d’écran</span>
+      <p className={s.text}>
+        Affiché sous vos fenêtres tant que Sargo Clip est ouvert, et filmé en mode Écran.
+      </p>
+      <div role="group" aria-label="Fond d’écran" className={s.chips}>
+        <Chip size="sm" pressed={fill.kind === 'none'} onClick={() => set({ kind: 'none' })}>
+          Aucun
+        </Chip>
+      </div>
+      <div role="group" aria-label="Dégradés" className={s.swatches}>
+        {BACKDROP_GRADIENTS.map((g) => (
+          <button
+            key={g.value}
+            type="button"
+            className={s.swatch}
+            style={{ background: fillCss({ kind: 'gradient', id: g.value }) }}
+            aria-label={`Dégradé ${g.label.toLowerCase()}`}
+            aria-pressed={fill.kind === 'gradient' && fill.id === g.value}
+            onClick={() => set({ kind: 'gradient', id: g.value })}
+          />
+        ))}
+      </div>
+      <div role="group" aria-label="Couleurs" className={s.swatches}>
+        {BACKDROP_COLORS.map((c) => (
+          <button
+            key={c.value}
+            type="button"
+            className={s.swatch}
+            style={{ background: c.value }}
+            aria-label={`Fond ${c.label.toLowerCase()}`}
+            aria-pressed={fill.kind === 'color' && fill.color === c.value}
+            onClick={() => set({ kind: 'color', color: c.value })}
+          />
+        ))}
+        <label className={s.swatchCustom} data-pressed={customColor !== null}>
+          <span className={s.visuallyHidden}>Couleur libre</span>
+          <input
+            type="color"
+            value={customColor ?? '#2563EB'}
+            onChange={(e) => set({ kind: 'color', color: e.target.value.toUpperCase() })}
+          />
+        </label>
+      </div>
     </>
   )
 }
