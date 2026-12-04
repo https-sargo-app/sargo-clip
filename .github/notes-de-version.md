@@ -2,9 +2,25 @@
 
 Sargo Clip : enregistrez votre écran et votre caméra, retrouvez vos vidéos dans une bibliothèque locale. Gratuit, open source (Apache 2.0), tout reste sur votre ordinateur.
 
-## Nouveautés de la version 1.0.1
+## Nouveautés de la version 1.1.0
 
-- **Mac** : l'application s'ouvre de nouveau. La version 1.0.0 était déclarée « endommagée » par macOS ; ce n'était pas le cas, mais il fallait une commande dans le Terminal pour l'ouvrir. Si vous l'aviez contournée ainsi, installez simplement la 1.0.1 par-dessus.
+Un enregistreur entièrement repensé :
+
+- **Barre d'enregistrement flottante** : choisissez Écran, Fenêtre, Zone ou Caméra seule, activez la caméra et le micro d'un clic, puis « Enregistrer ». Raccourcis : ⌥⇧1 à 4 sur Mac, Ctrl+Maj+1 à 4 sur Windows.
+- **Bulle caméra réglable**, incrustée dans la vidéo :
+  - taille au curseur ;
+  - formes ronde, carrée, paysage ou portrait ;
+  - filtres de couleur ;
+  - fond flou, de couleur ou en image derrière vous ;
+  - effet miroir ;
+  - « Masquer la caméra ».
+- **Notes de l'orateur** : une fenêtre qui n'apparaît pas dans la vidéo, avec défilement automatique.
+- **Fond** derrière une fenêtre ou une zone : dégradés, couleurs ou image, avec marge et coins arrondis, dans une vidéo au format 16:9.
+- **Son de l'ordinateur** enregistré avec le micro (Windows ; macOS 13 et plus).
+- **Clics surlignés** dans la vidéo. Sur Mac, macOS demande l'autorisation « Surveillance de l'entrée ».
+- **Icônes du bureau masquées** pendant l'enregistrement (Windows, macOS).
+
+Tout fonctionne hors connexion : le détourage de la bulle tourne sur l'ordinateur.
 
 ## Télécharger
 
@@ -23,7 +39,7 @@ Cette version n'est pas encore signée numériquement :
 
 ## Dans cette version
 
-- Enregistrement de l'écran, de la caméra et du micro, puis conversion en MP4.
+- Enregistrement de l'écran, d'une fenêtre ou d'une zone, de la caméra, du micro et du son de l'ordinateur, puis conversion en MP4.
 - Bibliothèque locale, page vidéo, archives et corbeille.
 - Partage sans serveur : copier, glisser, exporter en 720p, dossier synchronisé.
 - Sous-titres, montage et recherche dans ce qui est dit, avec un modèle Whisper qui tourne sur l'ordinateur. Le modèle est téléchargé une fois, avec votre accord.
