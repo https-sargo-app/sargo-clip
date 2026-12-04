@@ -293,9 +293,18 @@ async function bubbleOnScreen() {
   }
 }
 
-/** Linux filme la fenêtre de la bulle (pas de protection) : elle est rendue invisible. */
-const HIDE_BUBBLE_WINDOW =
-  '*{visibility:hidden!important;background:transparent!important;box-shadow:none!important}'
+/**
+ * Linux filme la fenêtre de la bulle (pas de protection contre la capture), et Xvfb peint
+ * ses zones transparentes : elle est cachée, seule la composition montre alors la caméra.
+ */
+async function hideBubbleWindow() {
+  await windowFor('/enregistreur/bulle')
+  await app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()
+      .find((w) => w.webContents.getURL().endsWith('#/enregistreur/bulle'))
+      ?.hide()
+  })
+}
 
 test('la caméra est incrustée par la composition, sans les boutons de la bulle', async () => {
   const launcher = await windowFor('/lanceur')
@@ -307,7 +316,7 @@ test('la caméra est incrustée par la composition, sans les boutons de la bulle
   const bubble = await windowFor('/enregistreur/bulle')
   // Sous Linux, la protection contre la capture est sans effet : la fenêtre de la bulle est
   // vidée, seule la composition peut montrer la caméra dans la vidéo.
-  await bubble.addStyleTag({ content: HIDE_BUBBLE_WINDOW })
+  await hideBubbleWindow()
   await expect(bubble.locator('canvas')).toHaveCount(1)
   await controls.waitForTimeout(2500)
   const before = await bubbleOnScreen()
@@ -434,7 +443,7 @@ test('mode Zone : seule la zone est enregistrée, avec la bulle à l’intérieu
     // Contour de la zone pendant l'enregistrement.
     await windowFor('/enregistreur/cadre')
     const page = await windowFor('/enregistreur/bulle')
-    await page.addStyleTag({ content: HIDE_BUBBLE_WINDOW })
+    await hideBubbleWindow()
     bubble = await bubbleOnScreen()
   })
   expect(probe(file).info).toMatch(/, 800x500/)
@@ -547,7 +556,7 @@ test('bulle portrait sur fond de couleur détouré, puis masquée : telle quelle
   let b: Awaited<ReturnType<typeof bubbleOnScreen>> | null = null
   const file = await recordFromBar(async () => {
     const page = await windowFor('/enregistreur/bulle')
-    await page.addStyleTag({ content: HIDE_BUBBLE_WINDOW })
+    await hideBubbleWindow()
     await expect.poll(async () => (await bubbleOnScreen()).height).toBe(320)
     b = await bubbleOnScreen()
     await page.waitForTimeout(3000)
