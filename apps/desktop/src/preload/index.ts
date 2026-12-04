@@ -51,6 +51,27 @@ const api: SargoApi = {
     setBubbleHidden: (hidden) => invoke('recorder:setBubbleHidden', hidden),
     setCamera: (cameraId) => invoke('recorder:setCamera', cameraId),
   },
+  trim: {
+    open: () => invoke('trim:open'),
+    close: () => invoke('trim:close'),
+    apply: (ms) => invoke('trim:apply', ms),
+    undo: () => invoke('trim:undo'),
+    preview: () => invoke('trim:preview'),
+  },
+  draw: {
+    toggle: (on) => invoke('draw:toggle', on),
+    get: () => invoke('draw:get'),
+    set: (patch) => invoke('draw:set', patch),
+    strokes: (strokes) => invoke('draw:strokes', strokes),
+    onState: (listener) => on('draw:state', listener),
+  },
+  blur: {
+    get: () => invoke('blur:get'),
+    pick: () => invoke('blur:pick'),
+    select: (rects) => invoke('blur:select', rects),
+    clear: () => invoke('blur:clear'),
+    onChange: (listener) => on('blur:changed', listener),
+  },
   bubble: {
     pickImage: () => invoke('bubble:pickImage'),
     image: (file) => invoke('bubble:image', file),
@@ -139,6 +160,7 @@ const api: SargoApi = {
     chunk: (data) => send('capture:chunk', data),
     stopped: () => send('capture:stopped'),
     failed: (message) => send('capture:failed', message),
+    preview: (frame, levels, binMs) => send('capture:preview', frame, levels, binMs),
   },
 }
 

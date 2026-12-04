@@ -4,6 +4,13 @@ import { needsComposition, needsScreen, type RecordingSetup } from '../../../sha
 import { mediaErrorMessage } from '../format'
 import { createAudioMixer, type AudioMix, type AudioMixer } from './audioMix'
 import { createCompositor, type Compositor, type CompositorFactory } from './compositor'
+import {
+  LEVEL_BIN_MS,
+  LevelRecorder,
+  createLevelMeter,
+  snapshot,
+  type LevelMeterFactory,
+} from './levels'
 
 /** Formats essayés dans l'ordre (VP9 + Opus, sinon VP8). */
 const MIME_TYPES = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
@@ -46,6 +53,8 @@ export interface CaptureBridge {
   sourceEnded(): void
   /** Image de fond (bulle ou cadre, fichier du profil), décodée ; null si illisible. */
   loadImage?(file: string): Promise<ImageBitmap | null>
+  /** Aperçu pour « Rogner » : image en cours (JPEG) et niveaux du son depuis le début. */
+  preview?(frame: ArrayBuffer | null, levels: number[], binMs: number): void
 }
 
 /** Caméra filmée dans la bulle : la plus grande des tailles de bulle reste nette. */
@@ -76,6 +85,8 @@ export class CaptureEngine {
   private size = { width: 1920, height: 1080 }
   /** Micro et son de l'ordinateur mélangés. */
   private mix: AudioMix | null = null
+  /** Niveaux du son de la prise (forme d'onde du dialogue « Rogner »). */
+  private levels: LevelRecorder | null = null
 
   constructor(
     private readonly bridge: CaptureBridge,
@@ -83,6 +94,10 @@ export class CaptureEngine {
       Partial<Pick<MediaDevices, 'getDisplayMedia'>> = navigator.mediaDevices,
     private readonly compose: CompositorFactory = createCompositor,
     private readonly mixer: AudioMixer = createAudioMixer,
+    private readonly meter: LevelMeterFactory | null = typeof AudioContext === 'undefined'
+      ? null
+      : createLevelMeter,
+    private readonly grab: (track: MediaStreamTrack) => Promise<ArrayBuffer | null> = snapshot,
   ) {}
 
   async handle(command: CaptureCommand): Promise<void> {
@@ -92,6 +107,7 @@ export class CaptureEngine {
         return this.prepare(command.setup, command.sourceId, command.maxHeight, {
           systemAudio: command.systemAudio === true,
           clicks: command.clicks === true,
+          drawing: command.drawing === true,
         })
       case 'layout':
         this.layout = command.layout
@@ -104,6 +120,8 @@ export class CaptureEngine {
         return
       case 'start':
         return this.start()
+      case 'preview':
+        return this.preview()
       case 'pause':
         if (this.recorder?.state === 'recording') this.recorder.pause()
         return
@@ -121,7 +139,10 @@ export class CaptureEngine {
     setup: RecordingSetup,
     sourceId: string | null,
     maxHeight = 2160,
-    options: { systemAudio: boolean; clicks: boolean } = { systemAudio: false, clicks: false },
+    options: { systemAudio: boolean; clicks: boolean; drawing?: boolean } = {
+      systemAudio: false,
+      clicks: false,
+    },
   ) {
     this.discard()
     const generation = ++this.generation
@@ -141,10 +162,15 @@ export class CaptureEngine {
             },
           })
       this.sources.push(video)
-      // Un fond derrière la fenêtre ou la zone, ou les clics surlignés, demandent aussi une
-      // image composée.
+      // Un fond derrière la fenêtre ou la zone, les clics surlignés, des zones floutées ou
+      // le dessin à l'écran demandent aussi une image composée.
       const composed =
-        needsComposition(setup) || (setup.mode !== 'cam' && (!!this.layout.frame || options.clicks))
+        needsComposition(setup) ||
+        (setup.mode !== 'cam' &&
+          (!!this.layout.frame ||
+            options.clicks ||
+            options.drawing === true ||
+            (this.layout.blurs?.length ?? 0) > 0))
       // Caméra indisponible : l'écran est tout de même enregistré, sans bulle.
       const camera =
         composed && setup.camera
@@ -233,6 +259,21 @@ export class CaptureEngine {
     recorder.onerror = () => this.bridge.failed('L’enregistrement a été interrompu.')
     this.recorder = recorder
     recorder.start(TIMESLICE_MS)
+    const sound = stream.getAudioTracks()[0]
+    let meter = null
+    try {
+      meter = sound && this.meter ? this.meter(sound) : null
+    } catch {
+      meter = null
+    }
+    this.levels = new LevelRecorder(meter, () => this.recorder?.state === 'recording')
+    this.levels.start()
+  }
+
+  private async preview() {
+    const track = this.stream?.getVideoTracks()[0]
+    const frame = track ? await this.grab(track) : null
+    this.bridge.preview?.(frame, [...(this.levels?.levels ?? [])], LEVEL_BIN_MS)
   }
 
   private stop() {
@@ -305,6 +346,8 @@ export class CaptureEngine {
   }
 
   private release() {
+    this.levels?.close()
+    this.levels = null
     this.mix?.close()
     this.mix = null
     this.compositor?.close()

@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { ffmpegBinary, parseProgressMs, transcode, transcodeArgs } from './ffmpeg'
+import { ffmpegBinary, keepExpr, parseProgressMs, transcode, transcodeArgs } from './ffmpeg'
 
 describe('arguments ffmpeg', () => {
   it('H.264/AAC, cadence constante, synchronisation audio, lecture progressive', () => {
@@ -16,6 +16,24 @@ describe('arguments ffmpeg', () => {
     expect(args).toContain('-movflags +faststart')
     expect(args).toContain('-map 0:a:0?')
     expect(args.endsWith('out.mp4')).toBe(true)
+  })
+
+  it('fin rognée : seuls les passages gardés sont convertis', () => {
+    expect(keepExpr([[0, 1.5]])).toBe('gte(t,0.000)*lt(t,1.500)')
+    expect(keepExpr([])).toBe('0')
+    const args = transcodeArgs('in.webm', 'out.mp4', [
+      [0, 1],
+      [2, 3],
+    ])
+    const vf = args[args.indexOf('-vf') + 1]
+    expect(vf).toBe(
+      "setpts=PTS-STARTPTS,fps=30,select='gte(t,0.000)*lt(t,1.000)+gte(t,2.000)*lt(t,3.000)'," +
+        'setpts=N/30/TB,scale=trunc(iw/2)*2:trunc(ih/2)*2',
+    )
+    expect(args[args.indexOf('-af') + 1]).toBe(
+      "aresample=async=1:first_pts=0,aselect='gte(t,0.000)*lt(t,1.000)+gte(t,2.000)*lt(t,3.000)'," +
+        'asetpts=N/SR/TB',
+    )
   })
 
   it('lit la progression', () => {
@@ -67,6 +85,18 @@ describe('transcode (ffmpeg embarqué)', () => {
     }).stderr
     expect(info).toMatch(/Video: h264.*1012x600/)
     expect(info).toMatch(/Audio: aac/)
+  }, 30_000)
+
+  it('rogne la fin : 1,2 s gardées sur 2 s', async () => {
+    const input = join(dir, 'in.webm')
+    const output = join(dir, 'cut.mp4')
+    await transcode({ input, output, durationMs: 1200, keep: [[0, 1.2]] })
+    const res = spawnSync(ffmpegBinary(), ['-hide_banner', '-i', output, '-f', 'null', '-'], {
+      encoding: 'utf8',
+    })
+    const last = [...res.stderr.matchAll(/time=00:00:([\d.]+)/g)].at(-1)
+    expect(Number(last?.[1])).toBeGreaterThan(1.1)
+    expect(Number(last?.[1])).toBeLessThan(1.35)
   }, 30_000)
 
   it('rejette une entrée illisible', async () => {

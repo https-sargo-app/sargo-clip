@@ -76,6 +76,18 @@ export interface ZoneRect {
   height: number
 }
 
+/** Rectangle reçu par IPC : quatre nombres finis, largeur et hauteur positives. */
+export function isZoneRect(v: unknown): v is ZoneRect {
+  if (typeof v !== 'object' || v === null) return false
+  const r = v as Record<string, unknown>
+  const nums = [r['x'], r['y'], r['width'], r['height']]
+  return (
+    nums.every((n) => typeof n === 'number' && Number.isFinite(n)) &&
+    (r['width'] as number) > 0 &&
+    (r['height'] as number) > 0
+  )
+}
+
 export const TOOL_LABELS: Record<Tool, string> = {
   select: 'Sélection',
   arrow: 'Flèche',

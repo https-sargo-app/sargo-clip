@@ -1,0 +1,68 @@
+/* Écran 2 — zones floutées (maquette : voile gris flouté, contour encre, badge). */
+.pick {
+  cursor: crosshair;
+}
+.zone,
+.outline {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--sc-radius-card);
+  box-shadow: 0 0 0 2px var(--sc-color-ink);
+}
+.zone {
+  background: rgba(229, 229, 229, 0.75);
+  cursor: default;
+}
+.drawing {
+  position: absolute;
+  border-radius: var(--sc-radius-card);
+  background: rgba(229, 229, 229, 0.5);
+  box-shadow: 0 0 0 2px var(--sc-color-surface);
+  pointer-events: none;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  font: 500 11px/1 var(--sc-font-family);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--sc-color-ink);
+  color: var(--sc-color-surface);
+  cursor: pointer;
+}
+.remove:focus-visible {
+  outline: 2px solid var(--sc-color-ink);
+  outline-offset: 2px;
+}
+.done,
+.done:hover:not(:disabled) {
+  background: var(--sc-color-surface);
+  color: var(--sc-color-ink);
+}
+.done:focus-visible {
+  outline-color: var(--sc-color-surface);
+}
+.frameRoot {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}

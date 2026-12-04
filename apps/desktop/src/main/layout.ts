@@ -162,3 +162,16 @@ export function notesBounds(workArea: Rect, size: Size = NOTES_SIZE): Rect {
     height,
   }
 }
+
+/** Distance des outils de dessin au bas de l'écran (maquette : 48 px). */
+export const DRAW_TOOLS_BOTTOM = 48
+
+/** Outils de dessin centrés en bas de l'écran ; `width`/`height` incluent la marge des ombres. */
+export function drawToolsBounds(workArea: Rect, width: number, height: number): Rect {
+  return {
+    x: Math.round(workArea.x + (workArea.width - width) / 2),
+    y: Math.round(workArea.y + workArea.height - DRAW_TOOLS_BOTTOM + SHADOW_PAD - height),
+    width: Math.round(width),
+    height: Math.round(height),
+  }
+}

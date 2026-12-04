@@ -137,6 +137,23 @@ export const IconNotes = makeIcon(
     <path d="M9 8h6M9 12h6M9 16h3" />
   </>,
 )
+/** Revenir en arrière (maquette : deux triangles pleins). */
+export const IconRewind = makeIcon(
+  'Rewind',
+  <path d="M11 6.5v11a.75.75 0 0 1-1.2.6l-7-5.5a.75.75 0 0 1 0-1.2l7-5.5a.75.75 0 0 1 1.2.6zM21 6.5v11a.75.75 0 0 1-1.2.6l-7-5.5a.75.75 0 0 1 0-1.2l7-5.5a.75.75 0 0 1 1.2.6z" />,
+  { fill: 'currentColor', stroke: 'none' },
+)
+export const IconPen = makeIcon(
+  'Pen',
+  <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />,
+)
+export const IconBlur = makeIcon(
+  'Blur',
+  <>
+    <circle cx="12" cy="12" r="3" />
+    <circle cx="12" cy="12" r="8.5" strokeDasharray="2.2 3" />
+  </>,
+)
 export const IconImage = makeIcon(
   'Image',
   <>

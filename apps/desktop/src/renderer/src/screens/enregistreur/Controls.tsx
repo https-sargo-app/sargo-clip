@@ -1,6 +1,14 @@
-import { IconNotes, IconPause, IconPlay, IconRestart, IconTrash } from '@sargo/ui'
+import {
+  IconNotes,
+  IconPause,
+  IconPen,
+  IconPlay,
+  IconRestart,
+  IconRewind,
+  IconTrash,
+} from '@sargo/ui'
 import { useEffect, useRef, useState } from 'react'
-import { elapsedMs, formatDuration } from '../../../../shared/recorder'
+import { formatDuration, recordedMs } from '../../../../shared/recorder'
 import { useFitWindow } from '../../hooks/useFitWindow'
 import { useNow } from '../../hooks/useNow'
 import { useRecorder } from '../../store'
@@ -15,13 +23,22 @@ export function Controls() {
   const recording = state?.phase === 'recording'
   const now = useNow(recording)
   const [notesOpen, setNotesOpen] = useState(false)
+  const [drawing, setDrawing] = useState(false)
   useEffect(() => {
     void api.notes.isOpen().then(setNotesOpen)
-    return api.notes.onVisible(setNotesOpen)
+    void api.draw.get().then((d) => setDrawing(d.on))
+    const offNotes = api.notes.onVisible(setNotesOpen)
+    const offDraw = api.draw.onState((d) => setDrawing(d.on))
+    return () => {
+      offNotes()
+      offDraw()
+    }
   }, [api])
   if (!state) return <div ref={ref} />
   const paused = state.phase === 'paused'
   const cmd = (c: Parameters<typeof api.recorder.command>[0]) => () => void api.recorder.command(c)
+  // Le dessin est filmé avec l'écran : modes Écran et Zone seulement.
+  const canDraw = state.setup?.mode === 'screen' || state.setup?.mode === 'zone'
 
   return (
     <div ref={ref} className={s.controlsFrame}>
@@ -42,10 +59,29 @@ export function Controls() {
         >
           {paused ? <IconPlay size={18} /> : <IconPause size={18} />}
         </button>
+        <button
+          type="button"
+          className={s.pc}
+          aria-label="Revenir en arrière et rogner"
+          onClick={() => void api.trim.open()}
+        >
+          <IconRewind size={18} />
+        </button>
         <span className={`${s.time} sc-num`} role="timer" aria-label="Durée enregistrée">
-          {formatDuration(elapsedMs(state, now))}
+          {formatDuration(recordedMs(state, now))}
         </span>
         <span aria-hidden="true" className={s.sep} />
+        {canDraw && (
+          <button
+            type="button"
+            className={s.pc}
+            aria-label="Dessiner à l’écran"
+            aria-pressed={drawing}
+            onClick={() => void api.draw.toggle()}
+          >
+            <IconPen size={18} />
+          </button>
+        )}
         <button
           type="button"
           className={s.pc}

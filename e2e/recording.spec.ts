@@ -851,6 +851,157 @@ test('clics surlignés dans la vidéo ; options absentes sous Linux', async () =
   await expect(camera).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('rogner la fin pendant l’enregistrement : le passage est retiré de la vidéo', async () => {
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  const countdown = await windowFor('/enregistreur/compte-a-rebours')
+  await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
+  const controls = await windowFor('/enregistreur/controles')
+  const startedAt = Date.now()
+  await controls.waitForTimeout(5000)
+  await controls.getByRole('button', { name: 'Revenir en arrière et rogner' }).click()
+  const trimFrom = Date.now()
+  const trim = await windowFor('/enregistreur/rogner')
+  const dialog = trim.getByRole('dialog', { name: 'Rogner la fin de l’enregistrement' })
+  await expect(dialog).toBeVisible()
+  // L'enregistrement est en pause pendant le dialogue.
+  await expect(controls.getByRole('button', { name: 'Reprendre' })).toBeVisible()
+  // Aperçu : l'image en cours de la prise.
+  await expect(dialog.locator('img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
+  const slider = dialog.getByRole('slider', { name: 'Durée à rogner' })
+  await slider.fill('3')
+  await expect(dialog.getByText('3 s', { exact: true })).toBeVisible()
+  expect(await axeViolations(trim)).toEqual([])
+  await dialog.getByRole('button', { name: 'Rogner' }).click()
+  await expect(trim.getByRole('status')).toContainText('3 s rognées')
+  await expect(controls.getByRole('timer')).toHaveText(/^0:0[12]$/)
+  // Récupérable : « Rétablir », puis 2 s seulement.
+  await trim.getByRole('button', { name: 'Rétablir' }).click()
+  await slider.fill('2')
+  await dialog.getByRole('button', { name: 'Rogner' }).click()
+  await expect(trim.getByRole('status')).toContainText('2 s rognées')
+  await trim.getByRole('button', { name: 'Reprendre l’enregistrement' }).click()
+  const trimTo = Date.now()
+  await expect.poll(() => isWindowVisible('/enregistreur/rogner')).toBe(false)
+  await expect(controls.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await controls.waitForTimeout(2000)
+  await controls.getByRole('button', { name: 'Arrêter et terminer' }).click()
+  const recorded = (Date.now() - startedAt - (trimTo - trimFrom)) / 1000
+
+  const ready = await windowFor('/enregistreur/pret')
+  await expect(ready.getByRole('heading', { name: 'Votre vidéo est prête' })).toBeVisible({
+    timeout: 60_000,
+  })
+  const file = join(videosDir, mp4Files().sort().at(-1)!)
+  const { video, audio } = probe(file)
+  // ≈ 5 s + 2 s enregistrées, 2 s rognées : ≈ 5 s (latences de la CI comprises).
+  expect(video).toBeGreaterThan(recorded - 2 - 1.2)
+  expect(video).toBeLessThan(recorded - 2 + 1.2)
+  expect(Math.abs(video - audio)).toBeLessThan(0.3)
+  await ready.getByRole('button', { name: 'Refaire un enregistrement' }).click()
+  await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
+  rmSync(file)
+})
+
+test('dessiner à l’écran : le tracé est dans la vidéo, les outils se ferment avec l’enregistrement', async () => {
+  const launcher = await windowFor('/lanceur')
+  const camera = launcher.getByRole('button', { name: 'Caméra', exact: true })
+  if ((await camera.getAttribute('aria-pressed')) === 'true') await camera.click()
+  const display = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().bounds)
+  const center = { x: Math.round(display.width / 2), y: Math.round(display.height / 2) }
+  const file = await recordFromBar(async () => {
+    const controls = await windowFor('/enregistreur/controles')
+    const pen = controls.getByRole('button', { name: 'Dessiner à l’écran' })
+    await pen.click()
+    await expect(pen).toHaveAttribute('aria-pressed', 'true')
+    const tools = await windowFor('/enregistreur/outils')
+    const bar = tools.getByRole('toolbar', { name: 'Outils de dessin' })
+    await expect(bar.getByRole('button', { name: 'Stylo' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(bar.getByRole('button', { name: 'Rouge' })).toHaveAttribute('aria-pressed', 'true')
+    await bar.getByRole('button', { name: 'Flèche' }).click()
+    await expect(bar.getByRole('button', { name: 'Flèche' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await bar.getByRole('button', { name: 'Stylo' }).click()
+    expect(await axeViolations(tools)).toEqual([])
+    const layer = await windowFor('/enregistreur/dessin')
+    // Trait épais : plusieurs passages horizontaux au milieu de l'écran.
+    for (let dy = -6; dy <= 6; dy += 3) {
+      await layer.mouse.move(center.x - 150, center.y + dy)
+      await layer.mouse.down()
+      await layer.mouse.move(center.x + 150, center.y + dy, { steps: 10 })
+      await layer.mouse.up()
+    }
+    // Le tracé reste filmé jusqu'à l'arrêt (transmis au compositeur).
+    await layer.waitForTimeout(1200)
+  })
+  expect(await isWindowVisible('/enregistreur/dessin')).toBe(false)
+  expect(await isWindowVisible('/enregistreur/outils')).toBe(false)
+  const frame = frameAt(file, Math.max(0.5, probe(file).video - 0.6))
+  const [r, g, b] = frame.at(
+    (center.x * frame.width) / display.width,
+    (center.y * frame.height) / display.height,
+  )
+  expect(r, `tracé rouge (${r}, ${g}, ${b})`).toBeGreaterThan(150)
+  expect(g).toBeLessThan(90)
+  expect(b).toBeLessThan(90)
+  rmSync(file)
+  await camera.click()
+  await expect(camera).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('zones floutées : choisies depuis la barre, floutées dans la vidéo', async () => {
+  const launcher = await openOption('Flou')
+  const picker = await windowFor('/enregistreur/flou')
+  await expect(picker.getByText('Faites glisser pour choisir les zones à flouter')).toBeVisible()
+  await picker.mouse.move(100, 100)
+  await picker.mouse.down()
+  await picker.mouse.move(300, 200)
+  await picker.mouse.move(500, 300)
+  await picker.mouse.up()
+  await expect(picker.getByText('Zone floutée')).toBeVisible()
+  await expect(picker.getByRole('button', { name: 'Retirer la zone floutée 1' })).toBeVisible()
+  expect(await axeViolations(picker)).toEqual([])
+  await picker.getByRole('button', { name: 'Terminé' }).click()
+  await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
+  await launcher.getByRole('button', { name: 'Plus d’options' }).click()
+  await expect(
+    launcher.getByRole('dialog', { name: 'Plus d’options' }).getByRole('button', { name: /Flou/ }),
+  ).toContainText('1 zone')
+  await launcher.keyboard.press('Escape')
+
+  const camera = launcher.getByRole('button', { name: 'Caméra', exact: true })
+  if ((await camera.getAttribute('aria-pressed')) === 'true') await camera.click()
+  const display = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().bounds)
+  const file = await recordFromBar(async () => {
+    await windowFor('/enregistreur/zones-floutees')
+  })
+  const frame = frameAt(file, 1.2)
+  const px = (x: number, y: number) =>
+    frame.at((x * frame.width) / display.width, (y * frame.height) / display.height)
+  // Dans la zone : voile gris clair (rgba(229, 229, 229, 0.75) sur l'image floutée).
+  const [r, g, b] = px(300, 200)
+  expect(r, `zone floutée (${r}, ${g}, ${b})`).toBeGreaterThan(150)
+  expect(Math.abs(r - g)).toBeLessThan(20)
+  expect(Math.abs(g - b)).toBeLessThan(20)
+  rmSync(file)
+
+  // Remise à zéro : plus aucune zone.
+  await openOption('Flou')
+  const again = await windowFor('/enregistreur/flou')
+  await again.getByRole('button', { name: 'Tout effacer' }).click()
+  await again.getByRole('button', { name: 'Terminé' }).click()
+  await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
+  await launcher.getByRole('button', { name: 'Plus d’options' }).click()
+  await expect(
+    launcher.getByRole('dialog', { name: 'Plus d’options' }).getByRole('button', { name: /Flou/ }),
+  ).toContainText('Aucune')
+  await launcher.keyboard.press('Escape')
+  await camera.click()
+  await expect(camera).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('caméra seule, sans micro', async () => {
   const launcher = await windowFor('/lanceur')
   await launcher.getByRole('radio', { name: 'Caméra seule' }).click()

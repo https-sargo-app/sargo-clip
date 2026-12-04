@@ -213,3 +213,21 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - son de l'ordinateur sous Windows et macOS 13/14/15 ;
 - autorisation « Surveillance de l'entrée » et position des clics sur un écran Retina ou à 125–150 % sous Windows ;
 - icônes du bureau masquées puis rétablies, y compris après avoir quitté pendant un enregistrement.
+
+## 4 décembre 2026 — Dessiner, flouter, rogner pendant l'enregistrement (lot 6 de l'enregistreur)
+
+**Réalisé** (maquette de l'écran 2) :
+- **Rogner la fin** (bouton « Revenir en arrière et rogner » de la barre d'enregistrement) :
+  - l'enregistrement se met en pause ; le dialogue montre la dernière image et la forme d'onde du micro ;
+  - un curseur choisit les secondes à retirer ; « Rétablir » les rend jusqu'à l'arrêt ;
+  - les passages retirés sont coupés au transcodage (filtres `select`/`aselect` de ffmpeg), l'image et le son ensemble ;
+  - le chronomètre de la barre ne compte que les passages gardés.
+- **Dessiner à l'écran** (modes Écran et Zone) :
+  - calque transparent sur l'écran enregistré, outils dans une petite barre en bas de l'écran ;
+  - stylo, flèche, gomme ; rouge, noir, blanc ; ⌘/Ctrl+Z annule, Échap termine ;
+  - le calque est protégé de la capture comme les autres outils : ses tracés sont transmis au compositeur, qui les dessine dans la vidéo. La capture d'une fenêtre transparente n'est pas fiable d'un système à l'autre ;
+  - en mode Écran, l'image passe donc toujours par le compositeur, pour que le dessin puisse commencer à tout moment.
+- **Zones floutées** (modes Écran et Zone ; une fenêtre bouge, ses pixels aussi) :
+  - « … › Flou » : on trace jusqu'à 8 zones sur l'écran, chacune retirable ;
+  - le compositeur redessine la source floutée sous chaque zone, avec un voile gris (maquette) ;
+  - un contour signale les zones pendant l'enregistrement, hors de la vidéo.

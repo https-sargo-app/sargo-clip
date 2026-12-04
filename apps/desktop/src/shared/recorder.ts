@@ -3,6 +3,8 @@
  * Le processus principal détient l'état ; les fenêtres le reçoivent par IPC.
  */
 
+import { cutMs, cutsOf, type Trim } from './trim'
+
 /**
  * Modes de la barre de lancement : écran entier, une fenêtre, une zone de l'écran,
  * ou la caméra seule (plein cadre).
@@ -125,6 +127,8 @@ export interface RecorderState {
   timing: { accumulatedMs: number; resumedAt: number | null }
   /** « Masquer la caméra » : la bulle est réduite et absente de la vidéo. */
   bubbleHidden: boolean
+  /** Fins de prise rognées (récupérables jusqu'à l'arrêt), dans l'ordre. */
+  trims: Trim[]
   /** Avancement de la conversion MP4, de 0 à 1. */
   progress: number
   result: RecordingResult | null
@@ -138,6 +142,7 @@ export const initialRecorderState: RecorderState = {
   captureReady: false,
   timing: { accumulatedMs: 0, resumedAt: null },
   bubbleHidden: false,
+  trims: [],
   progress: 0,
   result: null,
   error: null,
@@ -159,6 +164,10 @@ export type RecorderAction =
   | { type: 'reset' }
   | { type: 'setBubbleHidden'; hidden: boolean }
   | { type: 'setCamera'; cameraId: string | null }
+  /** Rogne les `ms` dernières millisecondes gardées (enregistrement en pause). */
+  | { type: 'trim'; ms: number }
+  /** Rétablit le dernier passage rogné. */
+  | { type: 'untrim' }
 
 export const isRecordingPhase = (p: RecorderPhase) => p === 'recording' || p === 'paused'
 export const isBusyPhase = (p: RecorderPhase) =>
@@ -222,6 +231,15 @@ export function recorderReducer(state: RecorderState, action: RecorderAction): R
       return initialRecorderState
     case 'setBubbleHidden':
       return { ...state, bubbleHidden: action.hidden }
+    case 'trim': {
+      if (state.phase !== 'paused') return state
+      const ms = Math.min(Math.round(action.ms), recordedMs(state, 0))
+      if (!(ms > 0)) return state
+      return { ...state, trims: [...state.trims, { atMs: state.timing.accumulatedMs, ms }] }
+    }
+    case 'untrim':
+      if (!isRecordingPhase(state.phase) || state.trims.length === 0) return state
+      return { ...state, trims: state.trims.slice(0, -1) }
     case 'setCamera':
       return state.setup
         ? { ...state, setup: { ...state.setup, cameraId: action.cameraId } }
@@ -241,6 +259,11 @@ function settle(timing: RecorderState['timing'], now: number): RecorderState['ti
 export function elapsedMs(state: Pick<RecorderState, 'timing'>, now: number): number {
   const { accumulatedMs, resumedAt } = state.timing
   return accumulatedMs + (resumedAt === null ? 0 : Math.max(0, now - resumedAt))
+}
+
+/** Durée de la vidéo à l'instant `now` : enregistrée, moins les passages rognés. */
+export function recordedMs(state: Pick<RecorderState, 'timing' | 'trims'>, now: number): number {
+  return Math.max(0, elapsedMs(state, now) - cutMs(cutsOf(state.trims)))
 }
 
 /** « 0:05 », « 12:34 », « 1:02:03 » (barre de contrôle, écran 2). */

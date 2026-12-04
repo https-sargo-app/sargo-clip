@@ -37,6 +37,7 @@ import { useFitWindow } from '../../hooks/useFitWindow'
 import { deviceOptions, useMediaDevices } from '../../hooks/useMediaDevices'
 import { useMicLevel } from '../../hooks/useMicLevel'
 import { useSettings } from '../../settings/useSettings'
+import { blurSummary } from '../../../../shared/blur'
 import { useRecorder } from '../../store'
 import s from './Lanceur.module.css'
 import { BackdropPanel, backdropSummary, RecordingPanel } from './OptionsPanels'
@@ -95,6 +96,11 @@ export function Lanceur() {
   }, [api, focusTick, recorder?.phase])
 
   const { settings } = useSettings()
+  const [blurCount, setBlurCount] = useState(0)
+  useEffect(() => {
+    void api.blur.get().then((zones) => setBlurCount(zones.length))
+    return api.blur.onChange((zones) => setBlurCount(zones.length))
+  }, [api])
   const devices = useMediaDevices(permissions)
   const cameras = deviceOptions(devices, 'videoinput', 'Caméra')
   const mics = deviceOptions(devices, 'audioinput', 'Micro')
@@ -314,6 +320,19 @@ export function Lanceur() {
                   {settings ? backdropSummary(settings.backdrop.fill) : ''}
                 </span>
               </button>
+              {(current.mode === 'screen' || current.mode === 'zone') && (
+                <button
+                  type="button"
+                  className={s.menuRow}
+                  onClick={() => {
+                    setPanel(null)
+                    void api.blur.pick()
+                  }}
+                >
+                  Flou
+                  <span className={s.menuValue}>{blurSummary(blurCount)}</span>
+                </button>
+              )}
               <button type="button" className={s.menuRow} onClick={() => setPanel('recording')}>
                 Réglages d’enregistrement
               </button>

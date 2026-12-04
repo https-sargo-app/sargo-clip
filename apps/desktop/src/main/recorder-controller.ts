@@ -4,12 +4,14 @@ import {
   isBusyPhase,
   isRecordingPhase,
   needsCamera,
+  recordedMs,
   recorderReducer,
   type LocalRecording,
   type RecorderAction,
   type RecorderState,
   type RecordingSetup,
 } from '../shared/recorder'
+import { cutsOf, keptRanges } from '../shared/trim'
 
 /** Écriture des morceaux WebM (voir ChunkWriter). */
 export interface ChunkSink {
@@ -28,6 +30,8 @@ export interface RecordingOptions {
   systemAudio?: boolean
   /** Clics surlignés dans l'image. */
   clicks?: boolean
+  /** Dessin à l'écran possible (modes écran et zone). */
+  drawing?: boolean
 }
 
 export interface RecorderEffects {
@@ -50,6 +54,9 @@ export interface RecorderEffects {
     /** La bulle a changé (masquée, autre caméra) : mise à jour de la composition. */
     bubbleChanged(): void
     showControls(): void
+    /** Dialogue « Rogner la fin de l'enregistrement ». */
+    showTrim(): void
+    hideTrim(): void
     hideRecordingUi(): void
     showReady(): void
     hideReady(): void
@@ -62,6 +69,8 @@ export interface RecorderEffects {
     output: string,
     durationMs: number,
     onProgress: (r: number) => void,
+    /** Passages gardés (secondes), si la fin a été rognée. */
+    keep?: [number, number][] | null,
   ): Promise<void>
   removeFile(path: string): Promise<void>
   saveRecording(recording: LocalRecording): Promise<void>
@@ -89,6 +98,8 @@ export class RecorderController {
   private stopTimer: ReturnType<typeof setTimeout> | null = null
   private session: Session | null = null
   private displayId: number | null = null
+  /** Dialogue « Rogner » ouvert ; l'enregistrement reprend à sa fermeture s'il tournait. */
+  private trimming: { resume: boolean } | null = null
 
   constructor(private readonly fx: RecorderEffects) {}
 
@@ -117,6 +128,7 @@ export class RecorderController {
       maxHeight: options.maxHeight,
       ...(options.systemAudio ? { systemAudio: true } : {}),
       ...(options.clicks ? { clicks: true } : {}),
+      ...(options.drawing ? { drawing: true } : {}),
     })
     // Sans compte à rebours : l'enregistrement démarre dès que la capture est prête.
     if (!options.countdown) this.dispatch({ type: 'skipCountdown', now: this.fx.now() })
@@ -162,6 +174,33 @@ export class RecorderController {
     }
   }
 
+  /** « Revenir en arrière et rogner » : l'enregistrement est mis en pause pendant le dialogue. */
+  openTrim() {
+    const { phase } = this.state
+    if (!isRecordingPhase(phase)) return
+    if (!this.trimming) this.trimming = { resume: phase === 'recording' }
+    if (phase === 'recording') this.dispatch({ type: 'pause', now: this.fx.now() })
+    this.fx.ui.showTrim()
+  }
+
+  /** « Quitter », « Reprendre l'enregistrement » : le dialogue se ferme. */
+  closeTrim() {
+    const trimming = this.trimming
+    this.trimming = null
+    this.fx.ui.hideTrim()
+    if (trimming?.resume && this.state.phase === 'paused')
+      this.dispatch({ type: 'resume', now: this.fx.now() })
+  }
+
+  trim(ms: number) {
+    if (!Number.isFinite(ms)) return
+    this.dispatch({ type: 'trim', ms })
+  }
+
+  untrim() {
+    this.dispatch({ type: 'untrim' })
+  }
+
   setBubbleHidden(hidden: boolean) {
     this.dispatch({ type: 'setBubbleHidden', hidden })
     this.fx.ui.bubbleChanged()
@@ -189,12 +228,18 @@ export class RecorderController {
     if (this.state.phase !== 'finishing' || !s) return
     this.clearStopTimer()
     this.dispatch({ type: 'captureStopped' })
-    const durationMs = this.state.timing.accumulatedMs
+    const { timing, trims } = this.state
+    const durationMs = recordedMs(this.state, this.fx.now())
+    const keep = trims.length ? keptRanges(cutsOf(trims), timing.accumulatedMs) : null
     try {
       await s.writes
       await s.sink.close()
-      await this.fx.transcode(s.sink.path, s.mp4Path, durationMs, (value) =>
-        this.dispatch({ type: 'progress', value }),
+      await this.fx.transcode(
+        s.sink.path,
+        s.mp4Path,
+        durationMs,
+        (value) => this.dispatch({ type: 'progress', value }),
+        keep,
       )
       await this.fx.removeFile(s.sink.path)
       const recording: LocalRecording = {
@@ -281,6 +326,10 @@ export class RecorderController {
         void s?.writes.catch(() => undefined).then(() => s.sink.close())
         this.fail('L’enregistrement ne s’est pas terminé correctement.')
       }, STOP_TIMEOUT_MS)
+    }
+    if (!isRecordingPhase(next.phase) && this.trimming) {
+      this.trimming = null
+      this.fx.ui.hideTrim()
     }
     if (next.phase === 'error' || next.phase === 'idle') {
       this.clearTicker()
