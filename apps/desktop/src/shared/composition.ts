@@ -26,11 +26,25 @@ export interface BubbleLayout {
 }
 
 export interface CompositionLayout {
+  /**
+   * Partie de l'image capturée à garder (mode zone), en fractions de cette image ;
+   * null : l'image entière. Le rectangle de la bulle est relatif à cette partie.
+   */
+  crop: NormRect | null
   /** Bulle caméra à incruster ; null : pas de caméra dans l'image. */
   bubble: BubbleLayout | null
 }
 
-export const EMPTY_LAYOUT: CompositionLayout = { bubble: null }
+export const EMPTY_LAYOUT: CompositionLayout = { crop: null, bubble: null }
+
+/** Rectangle borné à l'image (0–1) ; null s'il n'en reste rien. */
+export function clampNorm(r: NormRect): NormRect | null {
+  const x = Math.max(0, r.x)
+  const y = Math.max(0, r.y)
+  const width = Math.min(1, r.x + r.width) - x
+  const height = Math.min(1, r.y + r.height) - y
+  return width > 0 && height > 0 ? { x, y, width, height } : null
+}
 
 /** Épaisseur de l'anneau blanc autour de la bulle, en pixels d'écran (box-shadow 0 0 0 4px). */
 export const RING_PX = 4

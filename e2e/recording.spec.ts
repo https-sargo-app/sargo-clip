@@ -5,6 +5,7 @@ import {
   type ElectronApplication,
   type Page,
 } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -87,54 +88,97 @@ function probe(file: string): { video: number; audio: number; info: string } {
   return { video: v.seconds, audio: run('a').seconds, info: v.info }
 }
 
-test('lanceur : modes, zone, caméra, micro et vumètre', async () => {
+test('barre de lancement : modes, caméra, micro, vumètre et options', async () => {
   const launcher = await windowFor('/lanceur')
-  const dialog = launcher.getByRole('dialog', { name: 'Sargo Clip — nouvel enregistrement' })
-  await expect(dialog).toBeVisible()
-  await expect(launcher.getByRole('radio', { name: 'Écran + caméra' })).toHaveAttribute(
-    'aria-checked',
+  const bar = launcher.getByRole('toolbar', { name: 'Barre d’enregistrement' })
+  await expect(bar).toBeVisible()
+  // Par défaut : écran entier, caméra et micro activés.
+  await expect(bar.getByRole('radio', { name: 'Écran' })).toHaveAttribute('aria-checked', 'true')
+  await expect(bar.getByRole('button', { name: 'Caméra', exact: true })).toHaveAttribute(
+    'aria-pressed',
     'true',
   )
-  await expect(launcher.getByRole('button', { name: /^Zone Plein écran · / })).toBeVisible()
-  await expect(launcher.getByRole('button', { name: /^Caméra / })).toBeVisible()
-  await expect(launcher.getByRole('button', { name: /^Micro Fake/ })).toBeVisible()
-  // Le micro factice émet un bip : le vumètre doit bouger.
+  await expect(bar.getByRole('button', { name: 'Micro', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  // Barre centrée en bas de l'écran.
+  const geo = await app.evaluate(({ BrowserWindow, screen }) => {
+    const w = BrowserWindow.getAllWindows().find((x) =>
+      x.webContents.getURL().endsWith('#/lanceur'),
+    )!
+    return { b: w.getBounds(), area: screen.getPrimaryDisplay().workArea }
+  })
+  expect(Math.abs(geo.b.x + geo.b.width / 2 - (geo.area.x + geo.area.width / 2))).toBeLessThan(2)
+  expect(geo.b.y + geo.b.height).toBe(geo.area.y + geo.area.height - 32 + 24)
+
+  // Panneau du micro au-dessus de la barre : liste, vumètre (le micro factice émet un bip).
+  await bar.getByRole('button', { name: 'Choisir le micro' }).click()
+  const mic = launcher.getByRole('dialog', { name: 'Micro' })
+  await expect(mic.getByRole('radio', { name: /Fake/ }).first()).toBeVisible()
   await expect
     .poll(
       async () =>
         Number(
-          await launcher
-            .getByRole('meter', { name: 'Niveau du micro' })
-            .getAttribute('aria-valuenow'),
+          await mic.getByRole('meter', { name: 'Niveau du micro' }).getAttribute('aria-valuenow'),
         ),
-      {
-        timeout: 10_000,
-      },
+      { timeout: 10_000 },
     )
     .toBeGreaterThan(0)
-
-  // Mode « Écran » : la caméra disparaît ; flèches pour changer de mode.
-  await launcher.getByRole('radio', { name: 'Écran + caméra' }).focus()
-  await launcher.keyboard.press('ArrowRight')
-  await expect(launcher.getByRole('radio', { name: 'Écran', exact: true })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  )
-  await expect(launcher.getByRole('button', { name: /^Caméra / })).toBeHidden()
-  await launcher.keyboard.press('ArrowLeft')
-
-  // Liste des micros au clavier.
-  await launcher.getByRole('button', { name: /^Micro / }).click()
-  const list = launcher.getByRole('listbox', { name: 'Micro' })
-  await expect(list).toBeVisible()
-  await expect(list.getByRole('option', { name: 'Pas de micro' })).toBeVisible()
+  await expect(mic.getByRole('switch', { name: 'Réduire le bruit de fond' })).toBeVisible()
+  const sheet = await mic.boundingBox()
+  const barBox = await bar.boundingBox()
+  expect(sheet!.y + sheet!.height).toBeLessThanOrEqual(barBox!.y)
   await launcher.keyboard.press('Escape')
-  await expect(list).toBeHidden()
+  await expect(mic).toBeHidden()
+
+  // Caméra : bascule d'un clic.
+  const cam = bar.getByRole('button', { name: 'Caméra', exact: true })
+  await cam.click()
+  await expect(cam).toHaveAttribute('aria-pressed', 'false')
+  await cam.click()
+  await expect(cam).toHaveAttribute('aria-pressed', 'true')
+
+  // Modes au clavier : « Fenêtre » ouvre le choix de la fenêtre (avec vignettes).
+  await bar.getByRole('radio', { name: 'Écran' }).focus()
+  await launcher.keyboard.press('ArrowRight')
+  await expect(bar.getByRole('radio', { name: 'Fenêtre' })).toHaveAttribute('aria-checked', 'true')
+  await expect(
+    launcher.getByRole('dialog', { name: 'Choisir ce qui est enregistré' }),
+  ).toBeVisible()
+  await launcher.keyboard.press('ArrowLeft')
+  await expect(bar.getByRole('radio', { name: 'Écran' })).toHaveAttribute('aria-checked', 'true')
+  await expect(launcher.getByRole('dialog', { name: 'Choisir ce qui est enregistré' })).toBeHidden()
+
+  // « … » : bibliothèque, capture d'écran, réglages.
+  await bar.getByRole('button', { name: 'Plus d’options' }).click()
+  const more = launcher.getByRole('dialog', { name: 'Plus d’options' })
+  for (const name of ['Bibliothèque', /Capture d’écran/, 'Réglages']) {
+    await expect(more.getByRole('button', { name })).toBeVisible()
+  }
+  await launcher.keyboard.press('Escape')
+
+  // Info-bulle du mode avec son raccourci (Ctrl+⇧+1 hors macOS).
+  await bar.getByRole('radio', { name: 'Écran' }).hover()
+  await expect(launcher.getByText('Ctrl').first()).toBeVisible()
+
+  // Accessibilité (axe) de la barre et du panneau du micro.
+  await bar.getByRole('button', { name: 'Choisir le micro' }).click()
+  const { violations } = await new AxeBuilder({ page: launcher }).setLegacyMode(true).analyze()
+  expect(
+    violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([])
+  await launcher.keyboard.press('Escape')
+
+  // Réglages mémorisés : relus par le processus principal (raccourcis, prochaine ouverture).
+  const saved = await launcher.evaluate(() => window.sargo.setup.get())
+  expect(saved).toMatchObject({ mode: 'screen', camera: true })
 })
 
 test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () => {
   const launcher = await windowFor('/lanceur')
-  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
 
   // Compte à rebours : pause au clic, puis « Passer ».
   const countdown = await windowFor('/enregistreur/compte-a-rebours')
@@ -188,12 +232,10 @@ test('enregistrer écran + caméra avec pause → MP4 synchronisé', async () =>
   // Synchronisation : audio et vidéo de même durée à 0,2 s près.
   expect(Math.abs(video - audio)).toBeLessThan(0.2)
 
-  // « Refaire un enregistrement » rouvre le lanceur, qui liste la vidéo dans « Récentes ».
+  // « Refaire un enregistrement » rouvre la barre de lancement.
   await ready.getByRole('button', { name: 'Refaire un enregistrement' }).click()
   await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
-  await expect(launcher.getByRole('list', { name: 'Récentes' }).getByRole('listitem')).toHaveCount(
-    1,
-  )
+  await expect(launcher.getByRole('toolbar', { name: 'Barre d’enregistrement' })).toBeVisible()
 })
 
 /** Une image décodée de la vidéo (RGB 8 bits) à l'instant `seconds`. */
@@ -247,7 +289,7 @@ async function bubbleOnScreen() {
 
 test('la caméra est incrustée par la composition, sans les boutons de la bulle', async () => {
   const launcher = await windowFor('/lanceur')
-  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   const countdown = await windowFor('/enregistreur/compte-a-rebours')
   await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
   const controls = await windowFor('/enregistreur/controles')
@@ -315,7 +357,7 @@ test('la caméra est incrustée par la composition, sans les boutons de la bulle
 
 test('annuler et supprimer : aucun fichier conservé', async () => {
   const launcher = await windowFor('/lanceur')
-  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   const countdown = await windowFor('/enregistreur/compte-a-rebours')
   await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
   const controls = await windowFor('/enregistreur/controles')
@@ -328,7 +370,7 @@ test('annuler et supprimer : aucun fichier conservé', async () => {
 
 test('Échap pendant le compte à rebours annule', async () => {
   const launcher = await windowFor('/lanceur')
-  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   const countdown = await windowFor('/enregistreur/compte-a-rebours')
   await expect(countdown.getByText('Passer', { exact: true })).toBeVisible()
   // Espace met en pause (le compte à rebours ne se termine pas pendant le test).
@@ -347,13 +389,129 @@ test('Échap pendant le compte à rebours annule', async () => {
   ).toBe(0)
 })
 
+/** Enregistre ~2,5 s depuis la barre (compte à rebours passé), puis renvoie le MP4. */
+async function recordFromBar(prepare?: () => Promise<void>) {
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  const countdown = await windowFor('/enregistreur/compte-a-rebours')
+  await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
+  const controls = await windowFor('/enregistreur/controles')
+  await prepare?.()
+  await controls.waitForTimeout(2500)
+  await controls.getByRole('button', { name: 'Arrêter et terminer' }).click()
+  const ready = await windowFor('/enregistreur/pret')
+  await expect(ready.getByRole('heading', { name: 'Votre vidéo est prête' })).toBeVisible({
+    timeout: 60_000,
+  })
+  const file = join(videosDir, mp4Files().sort().at(-1)!)
+  await ready.getByRole('button', { name: 'Refaire un enregistrement' }).click()
+  await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
+  return file
+}
+
+test('mode Zone : seule la zone est enregistrée, avec la bulle à l’intérieur', async () => {
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('radio', { name: 'Zone' }).click()
+  const picker = await windowFor('/enregistreur/zone')
+  await expect(picker.getByText('Faites glisser pour choisir la zone à enregistrer')).toBeVisible()
+  await picker.mouse.move(200, 150)
+  await picker.mouse.down()
+  await picker.mouse.move(600, 400)
+  await picker.mouse.move(1000, 650)
+  await picker.mouse.up()
+  await expect.poll(() => isWindowVisible('/lanceur')).toBe(true)
+  await expect(launcher.getByRole('button', { name: 'Zone : 800 × 500' })).toBeVisible()
+
+  let bubble: Awaited<ReturnType<typeof bubbleOnScreen>> | null = null
+  const file = await recordFromBar(async () => {
+    // Contour de la zone pendant l'enregistrement.
+    await windowFor('/enregistreur/cadre')
+    const page = await windowFor('/enregistreur/bulle')
+    await page.addStyleTag({
+      content:
+        '*{background:transparent!important;box-shadow:none!important} video{visibility:hidden!important}',
+    })
+    bubble = await bubbleOnScreen()
+  })
+  expect(probe(file).info).toMatch(/, 800x500/)
+  // Bulle dans la zone (en bas à gauche), dessinée par la composition.
+  const b = bubble!
+  const frame = frameAt(file, 1.5)
+  const cx = b.x - 200 + b.size / 2
+  const cy = b.y - 150 + b.size / 2
+  expect(cx).toBeLessThan(400)
+  expect(Math.min(...frame.at(cx, cy - b.size / 2 - 2))).toBeGreaterThan(200)
+  expect(Math.max(...frame.at(cx, cy))).toBeGreaterThan(40)
+  rmSync(file)
+  await launcher.getByRole('radio', { name: 'Écran' }).click()
+})
+
+test('mode Fenêtre : choix par vignette, seule la fenêtre est enregistrée', async () => {
+  await app.evaluate(async ({ BrowserWindow }) => {
+    const w = new BrowserWindow({
+      x: 300,
+      y: 200,
+      width: 640,
+      height: 400,
+      frame: false,
+      title: 'Fenêtre de test',
+      backgroundColor: '#D02020',
+    })
+    await w.loadURL(
+      'data:text/html;charset=utf-8,<meta charset="utf-8"><title>Fenêtre de test</title><body style="background:%23D02020">',
+    )
+  })
+  // Sans gestionnaire de fenêtres (Xvfb nu), X11 ne liste aucune fenêtre : la CI lance openbox.
+  const listed = await app.evaluate(async ({ desktopCapturer }) =>
+    (await desktopCapturer.getSources({ types: ['window'] })).some(
+      (s) => s.name === 'Fenêtre de test',
+    ),
+  )
+  test.skip(!listed, 'Aucun gestionnaire de fenêtres : fenêtres non listées par le système.')
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Caméra', exact: true }).click()
+  await launcher.getByRole('radio', { name: 'Fenêtre' }).click()
+  const picker = launcher.getByRole('dialog', { name: 'Choisir ce qui est enregistré' })
+  const option = picker.getByRole('radio', { name: 'Fenêtre de test' })
+  await expect(option).toBeVisible({ timeout: 10_000 })
+  await expect(option.locator('img')).toHaveAttribute('src', /^data:image\/png/)
+  await option.click()
+  await expect(picker).toBeHidden()
+  await expect(launcher.getByRole('button', { name: 'Fenêtre : Fenêtre de test' })).toBeVisible()
+
+  const file = await recordFromBar()
+  const frame = frameAt(file, 1.2)
+  expect(Math.abs(frame.width - 640)).toBeLessThanOrEqual(2)
+  expect(Math.abs(frame.height - 400)).toBeLessThanOrEqual(2)
+  const [r, g, bl] = frame.at(frame.width / 2, frame.height / 2)
+  expect(r).toBeGreaterThan(150)
+  expect(g).toBeLessThan(80)
+  expect(bl).toBeLessThan(80)
+  rmSync(file)
+
+  await app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()
+      .find((w) => w.getTitle() === 'Fenêtre de test')
+      ?.destroy()
+  })
+  await launcher.getByRole('radio', { name: 'Écran' }).click()
+  await launcher.getByRole('button', { name: 'Caméra', exact: true }).click()
+  await expect(launcher.getByRole('button', { name: 'Caméra', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
 test('caméra seule, sans micro', async () => {
   const launcher = await windowFor('/lanceur')
-  await launcher.getByRole('radio', { name: 'Caméra', exact: true }).click()
-  await expect(launcher.getByRole('button', { name: /^Zone / })).toBeHidden()
-  await launcher.getByRole('button', { name: /^Micro / }).click()
-  await launcher.getByRole('option', { name: 'Pas de micro' }).click()
-  await launcher.getByRole('button', { name: 'Démarrer l’enregistrement' }).click()
+  await launcher.getByRole('radio', { name: 'Caméra seule' }).click()
+  await expect(launcher.getByRole('button', { name: /^Écran : / })).toBeHidden()
+  await launcher.getByRole('button', { name: 'Micro', exact: true }).click()
+  await expect(launcher.getByRole('button', { name: 'Micro', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+  await launcher.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   const countdown = await windowFor('/enregistreur/compte-a-rebours')
   await countdown.getByRole('button', { name: 'Passer le compte à rebours' }).click()
   const controls = await windowFor('/enregistreur/controles')
@@ -363,7 +521,6 @@ test('caméra seule, sans micro', async () => {
   await expect(ready.getByRole('heading', { name: 'Votre vidéo est prête' })).toBeVisible({
     timeout: 60_000,
   })
-  expect(mp4Files()).toHaveLength(2)
   const newest = mp4Files().sort().at(-1)!
   const { video, info } = probe(join(videosDir, newest))
   expect(info).toMatch(/Video: h264/)

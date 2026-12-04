@@ -5,11 +5,15 @@ import {
   elapsedMs,
   formatDuration,
   initialRecorderState,
+  needsCamera,
+  needsComposition,
+  needsScreen,
+  parseRecordingSetup,
   recorderReducer,
   type RecorderAction,
   type RecorderState,
 } from './recorder'
-import { recordShortcut } from './shortcuts'
+import { modeShortcuts, recordShortcut } from './shortcuts'
 
 const run = (actions: RecorderAction[], from: RecorderState = initialRecorderState) =>
   actions.reduce(recorderReducer, from)
@@ -131,26 +135,95 @@ describe('formatDuration', () => {
 })
 
 describe('autorisations', () => {
-  it('dépendent du mode et du micro', () => {
-    expect(requiredPermissions({ mode: 'both', micId: null })).toEqual([
+  it('dépendent du mode, de la caméra et du micro', () => {
+    expect(requiredPermissions({ mode: 'screen', camera: true, micId: null })).toEqual([
       'screen',
       'camera',
       'microphone',
     ])
-    expect(requiredPermissions({ mode: 'screen', micId: 'none' })).toEqual(['screen'])
-    expect(requiredPermissions({ mode: 'cam', micId: 'abc' })).toEqual(['camera', 'microphone'])
+    expect(requiredPermissions({ mode: 'window', camera: false, micId: 'none' })).toEqual([
+      'screen',
+    ])
+    expect(requiredPermissions({ mode: 'cam', camera: false, micId: 'abc' })).toEqual([
+      'camera',
+      'microphone',
+    ])
     expect(
       missingPermissions(
-        { mode: 'both', micId: null },
+        { mode: 'zone', camera: true, micId: null },
         { screen: 'granted', camera: 'not-determined', microphone: 'denied' },
       ),
     ).toEqual(['camera', 'microphone'])
   })
 })
 
-describe('raccourci d’enregistrement', () => {
+describe('modes', () => {
+  it('caméra, écran et composition selon le mode', () => {
+    expect(needsCamera({ mode: 'cam', camera: false })).toBe(true)
+    expect(needsCamera({ mode: 'window', camera: false })).toBe(false)
+    expect(needsScreen({ mode: 'cam' })).toBe(false)
+    expect(needsComposition({ mode: 'screen', camera: false })).toBe(false)
+    expect(needsComposition({ mode: 'screen', camera: true })).toBe(true)
+    expect(needsComposition({ mode: 'zone', camera: false })).toBe(true)
+    expect(needsComposition({ mode: 'cam', camera: true })).toBe(false)
+  })
+})
+
+describe('parseRecordingSetup', () => {
+  const base = { sourceId: null, cameraId: 'c', micId: null, noiseSuppression: true }
+  const zone = { displayId: 1, rect: { x: 10, y: 20, width: 640, height: 360 } }
+
+  it('reprend l’ancien format (avant la barre flottante)', () => {
+    expect(parseRecordingSetup({ ...base, mode: 'both' })).toMatchObject({
+      mode: 'screen',
+      camera: true,
+      zone: null,
+    })
+    expect(parseRecordingSetup({ ...base, mode: 'screen' })).toMatchObject({
+      mode: 'screen',
+      camera: false,
+    })
+    expect(parseRecordingSetup({ ...base, mode: 'cam' })).toMatchObject({ mode: 'cam' })
+  })
+
+  it('format actuel, zone gardée si valide', () => {
+    expect(parseRecordingSetup({ ...base, mode: 'zone', camera: false, zone })).toEqual({
+      ...base,
+      mode: 'zone',
+      camera: false,
+      zone,
+    })
+    // Zone trop petite ou absente : retour au mode écran.
+    const tiny = { ...zone, rect: { ...zone.rect, width: 10 } }
+    expect(parseRecordingSetup({ ...base, mode: 'zone', camera: true, zone: tiny })).toMatchObject({
+      mode: 'screen',
+      zone: null,
+    })
+  })
+
+  it('données inutilisables', () => {
+    expect(parseRecordingSetup(null)).toBeNull()
+    expect(parseRecordingSetup({ ...base, mode: 'autre' })).toBeNull()
+    expect(parseRecordingSetup({ ...base, mode: 'screen', micId: 3 })).toBeNull()
+  })
+})
+
+describe('raccourcis', () => {
   it('⌥⇧R sur macOS, Ctrl+Maj+R ailleurs', () => {
     expect(recordShortcut('darwin')).toEqual({ accelerator: 'Alt+Shift+R', keys: ['⌥', '⇧', 'R'] })
     expect(recordShortcut('win32').accelerator).toBe('Ctrl+Shift+R')
+  })
+  it('⌥⇧1–4 : écran, fenêtre, zone, caméra seule', () => {
+    expect(modeShortcuts('darwin').map((s) => [s.mode, s.accelerator])).toEqual([
+      ['screen', 'Alt+Shift+1'],
+      ['window', 'Alt+Shift+2'],
+      ['zone', 'Alt+Shift+3'],
+      ['cam', 'Alt+Shift+4'],
+    ])
+    expect(modeShortcuts('win32')[3]).toEqual({
+      mode: 'cam',
+      accelerator: 'Ctrl+Shift+4',
+      keys: ['Ctrl', '⇧', '4'],
+    })
   })
 })

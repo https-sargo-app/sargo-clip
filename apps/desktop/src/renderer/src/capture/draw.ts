@@ -56,7 +56,22 @@ export function drawComposition(
   camera: FrameSource | null,
   layout: CompositionLayout,
 ) {
-  ctx.drawImage(screen as unknown as CanvasImageSource, 0, 0, width, height)
+  if (layout.crop) {
+    const c = toFramePx(layout.crop, screen.displayWidth, screen.displayHeight)
+    ctx.drawImage(
+      screen as unknown as CanvasImageSource,
+      c.x,
+      c.y,
+      c.width,
+      c.height,
+      0,
+      0,
+      width,
+      height,
+    )
+  } else {
+    ctx.drawImage(screen as unknown as CanvasImageSource, 0, 0, width, height)
+  }
   const circle = bubbleCircle(layout, width, height)
   if (!circle) return
   const { cx, cy, radius, ring, mirror } = circle
@@ -98,6 +113,13 @@ export function drawComposition(
     )
   }
   ctx.restore()
+}
+
+/** Taille de l'image produite : la zone recadrée, ou l'image capturée entière (paires). */
+export function outputSize(layout: CompositionLayout, frameW: number, frameH: number) {
+  if (!layout.crop) return evenSize(frameW, frameH)
+  const c = toFramePx(layout.crop, frameW, frameH)
+  return evenSize(Math.round(c.width), Math.round(c.height))
 }
 
 /** Dimensions paires (exigées par l'encodeur H.264 lors de la conversion MP4). */

@@ -1,6 +1,6 @@
 import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/composition'
 import type { CaptureCommand } from '../../../shared/ipc'
-import { needsCamera, needsScreen, type RecordingSetup } from '../../../shared/recorder'
+import { needsComposition, needsScreen, type RecordingSetup } from '../../../shared/recorder'
 import { mediaErrorMessage } from '../format'
 import { createCompositor, type Compositor, type CompositorFactory } from './compositor'
 
@@ -102,7 +102,7 @@ export class CaptureEngine {
     this.discard()
     const generation = ++this.generation
     try {
-      const video = needsScreen(setup.mode)
+      const video = needsScreen(setup)
         ? await this.media.getUserMedia({
             audio: false,
             video: desktopVideoConstraints(sourceId ?? '', maxHeight),
@@ -117,22 +117,23 @@ export class CaptureEngine {
             },
           })
       this.sources.push(video)
-      const composed = needsScreen(setup.mode) && needsCamera(setup.mode)
+      const composed = needsComposition(setup)
       // Caméra indisponible : l'écran est tout de même enregistré, sans bulle.
-      const camera = composed
-        ? await this.media
-            .getUserMedia({
-              audio: false,
-              video: {
-                ...(setup.cameraId ? { deviceId: { exact: setup.cameraId } } : {}),
-                ...BUBBLE_CAMERA,
-              },
-            })
-            .catch((err: unknown) => {
-              console.warn(mediaErrorMessage(err))
-              return null
-            })
-        : null
+      const camera =
+        composed && setup.camera
+          ? await this.media
+              .getUserMedia({
+                audio: false,
+                video: {
+                  ...(setup.cameraId ? { deviceId: { exact: setup.cameraId } } : {}),
+                  ...BUBBLE_CAMERA,
+                },
+              })
+              .catch((err: unknown) => {
+                console.warn(mediaErrorMessage(err))
+                return null
+              })
+          : null
       if (camera) this.sources.push(camera)
       const audio =
         setup.micId === 'none'

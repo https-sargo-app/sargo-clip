@@ -3,35 +3,109 @@
  * Le processus principal détient l'état ; les fenêtres le reçoivent par IPC.
  */
 
-/** Modes du lanceur (écran 18). */
-export type RecordingMode = 'both' | 'screen' | 'cam'
+/**
+ * Modes de la barre de lancement : écran entier, une fenêtre, une zone de l'écran,
+ * ou la caméra seule (plein cadre).
+ */
+export type RecordingMode = 'screen' | 'window' | 'zone' | 'cam'
+export const RECORDING_MODES: readonly RecordingMode[] = ['screen', 'window', 'zone', 'cam']
+
 /** Tailles de la bulle caméra (écran 2) : 128, 184, 240 px. */
 export type BubbleSize = 'S' | 'M' | 'L'
 
 export const BUBBLE_PX: Record<BubbleSize, number> = { S: 128, M: 184, L: 240 }
 export const COUNTDOWN_SECONDS = 3
 
+/** Zone de l'écran à enregistrer, en pixels d'écran (DIP, coordonnées globales). */
+export interface RecordingZone {
+  displayId: number
+  rect: { x: number; y: number; width: number; height: number }
+}
+
+/** Plus petite zone enregistrable (côté, en pixels d'écran). */
+export const MIN_ZONE_PX = 64
+
 export interface RecordingSetup {
   mode: RecordingMode
-  /** Source d'écran ou de fenêtre (`desktopCapturer`) ; null = écran principal. */
+  /** Bulle caméra incrustée (modes écran, fenêtre, zone). */
+  camera: boolean
+  /** Écran (mode écran) ou fenêtre (mode fenêtre) choisis ; null = écran principal. */
   sourceId: string | null
   /** Caméra (`deviceId`) ; null = caméra par défaut. */
   cameraId: string | null
   /** Micro (`deviceId`) ; null = micro par défaut ; 'none' = sans micro. */
   micId: string | null
   noiseSuppression: boolean
+  /** Zone choisie (mode zone). */
+  zone: RecordingZone | null
 }
 
 export const DEFAULT_SETUP: RecordingSetup = {
-  mode: 'both',
+  mode: 'screen',
+  camera: true,
   sourceId: null,
   cameraId: null,
   micId: null,
   noiseSuppression: true,
+  zone: null,
 }
 
-export const needsScreen = (mode: RecordingMode) => mode !== 'cam'
-export const needsCamera = (mode: RecordingMode) => mode !== 'screen'
+type ModeOf = Pick<RecordingSetup, 'mode'>
+type CameraOf = Pick<RecordingSetup, 'mode' | 'camera'>
+
+export const needsScreen = (setup: ModeOf) => setup.mode !== 'cam'
+export const needsCamera = (setup: CameraOf) => setup.mode === 'cam' || setup.camera
+/** L'image est composée (bulle incrustée ou zone recadrée) plutôt qu'enregistrée brute. */
+export const needsComposition = (setup: CameraOf) =>
+  setup.mode !== 'cam' && (setup.camera || setup.mode === 'zone')
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+const nullableString = (x: unknown): x is string | null => x === null || typeof x === 'string'
+const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
+
+function parseZone(v: unknown): RecordingZone | null {
+  if (!isObj(v) || !finite(v['displayId']) || !isObj(v['rect'])) return null
+  const r = v['rect']
+  if (![r['x'], r['y'], r['width'], r['height']].every(finite)) return null
+  const rect = {
+    x: r['x'] as number,
+    y: r['y'] as number,
+    width: r['width'] as number,
+    height: r['height'] as number,
+  }
+  if (rect.width < MIN_ZONE_PX || rect.height < MIN_ZONE_PX) return null
+  return { displayId: v['displayId'], rect }
+}
+
+/**
+ * Réglages du lanceur relus depuis le disque, avec reprise du format d'avant la barre
+ * flottante (`both` = écran + caméra, `screen` = écran sans caméra, `cam` = caméra seule).
+ * Null si les données sont inutilisables.
+ */
+export function parseRecordingSetup(v: unknown): RecordingSetup | null {
+  if (!isObj(v)) return null
+  if (!nullableString(v['sourceId']) || !nullableString(v['cameraId'])) return null
+  if (!nullableString(v['micId']) || typeof v['noiseSuppression'] !== 'boolean') return null
+  const raw = v['mode']
+  let mode: RecordingMode
+  let camera: boolean
+  if (raw === 'both') [mode, camera] = ['screen', true]
+  else if (raw === 'screen' && typeof v['camera'] !== 'boolean') [mode, camera] = ['screen', false]
+  else if (RECORDING_MODES.includes(raw as RecordingMode)) {
+    mode = raw as RecordingMode
+    camera = typeof v['camera'] === 'boolean' ? v['camera'] : true
+  } else return null
+  const zone = parseZone(v['zone'])
+  return {
+    mode: mode === 'zone' && !zone ? 'screen' : mode,
+    camera,
+    sourceId: v['sourceId'],
+    cameraId: v['cameraId'],
+    micId: v['micId'],
+    noiseSuppression: v['noiseSuppression'],
+    zone,
+  }
+}
 
 export type RecorderPhase =
   'idle' | 'countdown' | 'recording' | 'paused' | 'finishing' | 'processing' | 'done' | 'error'
@@ -177,7 +251,7 @@ export function formatDuration(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
 }
 
-/** Source proposée dans le lanceur (« Zone »). */
+/** Écran ou fenêtre proposés par la barre de lancement. */
 export interface CaptureSource {
   id: string
   kind: 'screen' | 'window'
@@ -185,6 +259,8 @@ export interface CaptureSource {
   label: string
   /** Écran sur lequel afficher les contrôles. */
   displayId: number | null
+  /** Vignette (data URL PNG), seulement si elle a été demandée. */
+  thumbnail?: string
 }
 
 /** Enregistrement local listé dans « Récentes ». */

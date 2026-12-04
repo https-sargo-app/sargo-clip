@@ -23,4 +23,7 @@ jobs:
       # deux tests lancés en parallèle se heurtent au fichier en cours d'écriture (ETXTBSY).
       - name: Télécharger Electron
         run: pnpm --filter @sargo/desktop exec node -e "require('electron')"
-      - run: xvfb-run -a pnpm e2e
+      # Gestionnaire de fenêtres léger : sans lui, X11 ne liste aucune fenêtre à enregistrer
+      # (mode Fenêtre de la barre de lancement).
+      - run: sudo apt-get install -y --no-install-recommends openbox
+      - run: xvfb-run -a sh -c 'openbox >/dev/null 2>&1 & sleep 1; pnpm e2e'

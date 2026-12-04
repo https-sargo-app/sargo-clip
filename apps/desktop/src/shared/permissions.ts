@@ -8,18 +8,18 @@ export type PermissionMap = Record<PermissionKind, PermissionStatus>
 
 /** Autorisations requises par un réglage d'enregistrement. */
 export function requiredPermissions(
-  setup: Pick<RecordingSetup, 'mode' | 'micId'>,
+  setup: Pick<RecordingSetup, 'mode' | 'camera' | 'micId'>,
 ): PermissionKind[] {
   const kinds: PermissionKind[] = []
-  if (needsScreen(setup.mode)) kinds.push('screen')
-  if (needsCamera(setup.mode)) kinds.push('camera')
+  if (needsScreen(setup)) kinds.push('screen')
+  if (needsCamera(setup)) kinds.push('camera')
   if (setup.micId !== 'none') kinds.push('microphone')
   return kinds
 }
 
 /** Autorisations encore manquantes (tout statut autre que « granted »). */
 export function missingPermissions(
-  setup: Pick<RecordingSetup, 'mode' | 'micId'>,
+  setup: Pick<RecordingSetup, 'mode' | 'camera' | 'micId'>,
   status: PermissionMap,
 ): PermissionKind[] {
   return requiredPermissions(setup).filter((k) => status[k] !== 'granted')

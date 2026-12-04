@@ -1,21 +1,19 @@
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
-import { DEFAULT_SETUP, type LocalRecording, type RecordingSetup } from '../shared/recorder'
+import {
+  DEFAULT_SETUP,
+  parseRecordingSetup,
+  type LocalRecording,
+  type RecordingSetup,
+} from '../shared/recorder'
 import { DEFAULT_SETTINGS, mergeSettings, type AppSettings } from '../shared/settings'
 import { readJson, writeJson } from './files'
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
+/** Réglages du lanceur valides (ancien format accepté, voir `parseRecordingSetup`). */
 export function isRecordingSetup(v: unknown): v is RecordingSetup {
-  if (!isObject(v)) return false
-  const nullableString = (x: unknown) => x === null || typeof x === 'string'
-  return (
-    (v['mode'] === 'both' || v['mode'] === 'screen' || v['mode'] === 'cam') &&
-    nullableString(v['sourceId']) &&
-    nullableString(v['cameraId']) &&
-    nullableString(v['micId']) &&
-    typeof v['noiseSuppression'] === 'boolean'
-  )
+  return parseRecordingSetup(v) !== null
 }
 
 const isLocalRecording = (v: unknown): v is LocalRecording =>
@@ -58,8 +56,9 @@ export class SetupStore {
   constructor(userData: string) {
     this.path = join(userData, 'enregistrement.json')
   }
-  get(): Promise<RecordingSetup> {
-    return readJson(this.path, DEFAULT_SETUP, isRecordingSetup)
+  async get(): Promise<RecordingSetup> {
+    const raw = await readJson<unknown>(this.path, null, (_v): _v is unknown => true)
+    return parseRecordingSetup(raw) ?? DEFAULT_SETUP
   }
   set(setup: RecordingSetup): Promise<void> {
     return writeJson(this.path, setup)

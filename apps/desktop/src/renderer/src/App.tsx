@@ -28,6 +28,7 @@ import { Controls } from './screens/enregistreur/Controls'
 import { Countdown } from './screens/enregistreur/Countdown'
 import { Ready } from './screens/enregistreur/Ready'
 import { Lanceur } from './screens/lanceur/Lanceur'
+import { RecordZone, ZoneFrame } from './screens/enregistreur/RecordZone'
 
 /** Fenêtres sans cadre : fond transparent (seul leur contenu est visible). */
 const TRANSPARENT_ROUTES = new Set<string>([
@@ -37,6 +38,8 @@ const TRANSPARENT_ROUTES = new Set<string>([
   routes.enregistreurBulle,
   routes.enregistreurPret,
   routes.captureZone,
+  routes.enregistreurZone,
+  routes.enregistreurCadre,
 ])
 
 function Root() {
@@ -92,6 +95,8 @@ const router = createHashRouter([
       { path: routes.enregistreurBulle, element: <Bubble /> },
       { path: routes.enregistreurCapture, element: <Capture /> },
       { path: routes.enregistreurPret, element: <Ready /> },
+      { path: routes.enregistreurZone, element: <RecordZone /> },
+      { path: routes.enregistreurCadre, element: <ZoneFrame /> },
       { path: '*', element: <Navigate to={routes.bibliotheque} replace /> },
     ],
   },

@@ -39,9 +39,8 @@ async function windowFor(route: string): Promise<Page> {
 test('au lancement : le lanceur (écran 18), puis la bibliothèque locale', async () => {
   const launcher = await windowFor('/lanceur')
   await expect(launcher).toHaveTitle('Sargo Clip')
-  await expect(
-    launcher.getByRole('dialog', { name: 'Sargo Clip — nouvel enregistrement' }),
-  ).toBeVisible()
+  await expect(launcher.getByRole('toolbar', { name: 'Barre d’enregistrement' })).toBeVisible()
+  await launcher.getByRole('button', { name: 'Plus d’options' }).click()
   await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
   const main = await windowFor('/bibliotheque')
   await expect(main.getByRole('heading', { level: 1, name: 'Vidéos' })).toBeVisible()

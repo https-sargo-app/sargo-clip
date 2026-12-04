@@ -82,6 +82,7 @@ async function drag(page: Page, from: [number, number], to: [number, number]) {
 
 test('choisir une zone de l’écran ouvre l’éditeur', async () => {
   const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('button', { name: 'Plus d’options' }).click()
   await launcher.getByRole('button', { name: 'Bibliothèque' }).click()
   const main = await windowFor('/bibliotheque')
   await main.getByRole('tab', { name: /Captures d’écran/ }).click()

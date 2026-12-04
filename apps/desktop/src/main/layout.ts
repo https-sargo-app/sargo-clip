@@ -82,3 +82,39 @@ export function launcherBounds(
     : Math.min(trayIcon.y - h - 4, workArea.y + workArea.height - h - margin)
   return { x, y, width, height: h }
 }
+
+/** Barre de lancement : centre horizontal et bord bas (marge des ombres comprise), en DIP. */
+export interface BarAnchor {
+  centerX: number
+  bottom: number
+}
+
+/** Écart entre la barre et le bas de la zone de travail. */
+export const BAR_MARGIN = 32
+
+/** Barre centrée en bas de l'écran (au-dessus du Dock ou de la barre des tâches). */
+export function defaultBarAnchor(workArea: Rect): BarAnchor {
+  return {
+    centerX: Math.round(workArea.x + workArea.width / 2),
+    bottom: Math.round(workArea.y + workArea.height - BAR_MARGIN + SHADOW_PAD),
+  }
+}
+
+/**
+ * Fenêtre de la barre : elle grandit vers le haut (menus ouverts) autour de son ancre,
+ * sans sortir de l'écran (la marge transparente des ombres peut déborder).
+ */
+export function barBounds(anchor: BarAnchor, width: number, height: number, area: Rect): Rect {
+  const w = Math.round(width)
+  const h = Math.round(Math.min(height, area.height + SHADOW_PAD * 2))
+  const minX = area.x - SHADOW_PAD
+  const maxX = area.x + area.width + SHADOW_PAD - w
+  const minY = area.y - SHADOW_PAD
+  const maxY = area.y + area.height + SHADOW_PAD - h
+  return {
+    x: Math.round(Math.min(Math.max(anchor.centerX - w / 2, minX), Math.max(minX, maxX))),
+    y: Math.round(Math.min(Math.max(anchor.bottom - h, minY), Math.max(minY, maxY))),
+    width: w,
+    height: h,
+  }
+}

@@ -13,7 +13,9 @@ import type {
   CaptureSource,
   LocalRecording,
   RecorderState,
+  RecordingMode,
   RecordingSetup,
+  RecordingZone,
 } from './recorder'
 import type { Shortcut } from './shortcuts'
 import type { AppSettings, UpdateState } from './settings'
@@ -64,11 +66,20 @@ export interface IpcInvokeContract {
   'recorder:start': { args: [setup: RecordingSetup]; result: void }
   'recorder:command': { args: [command: RecorderCommand]; result: void }
   'recorder:setBubbleSize': { args: [size: BubbleSize]; result: void }
-  'sources:list': { args: []; result: CaptureSource[] }
+  /** Écrans et fenêtres ; vignettes (320×180) seulement si demandées (plus lent). */
+  'sources:list': { args: [thumbnails?: boolean]; result: CaptureSource[] }
   'permissions:get': { args: []; result: PermissionMap }
   'permissions:request': { args: [kind: PermissionKind]; result: PermissionStatus }
   'permissions:openSettings': { args: [kind: PermissionKind]; result: void }
   'setup:get': { args: []; result: RecordingSetup }
+  /** Mémorise les réglages de la barre (raccourcis et prochaine ouverture). */
+  'setup:set': { args: [setup: RecordingSetup]; result: void }
+  /** Barre de lancement : choisir une zone de l'écran (null : annulé). */
+  'zone:pick': { args: []; result: RecordingZone | null }
+  /** Fenêtre de choix de zone : zone retenue, en pixels de la fenêtre (null : annulé). */
+  'zone:select': { args: [rect: ZoneRect | null]; result: void }
+  /** Ferme la barre de lancement. */
+  'launcher:hide': { args: []; result: void }
   'recordings:list': { args: []; result: LocalRecording[] }
   'recordings:open': { args: [id: string]; result: void }
   'recordings:reveal': { args: [id: string]; result: void }
@@ -127,6 +138,8 @@ export interface IpcSendContract {
 /** Événements de `main` vers les fenêtres (`webContents.send`). */
 export interface IpcEventContract {
   'recorder:state': [state: RecorderState]
+  /** Réglages de la barre changés hors de la barre (raccourci de mode). */
+  'setup:changed': [setup: RecordingSetup]
   'capture:command': [command: CaptureCommand]
   /** La bibliothèque a changé (ajout, renommage, corbeille…) : les listes se rechargent. */
   'library:changed': []
@@ -153,7 +166,11 @@ type Unsubscribe = () => void
 /** API exposée aux fenêtres sous `window.sargo`. */
 export interface SargoApi {
   platform: string
-  shortcuts: { record: Shortcut; capture: Shortcut }
+  shortcuts: {
+    record: Shortcut
+    capture: Shortcut
+    modes: ReadonlyArray<Shortcut & { mode: RecordingMode }>
+  }
   getAppInfo(): Promise<AppInfo>
   recorder: {
     getState(): Promise<RecorderState>
@@ -162,13 +179,22 @@ export interface SargoApi {
     command(command: RecorderCommand): Promise<void>
     setBubbleSize(size: BubbleSize): Promise<void>
   }
-  sources: { list(): Promise<CaptureSource[]> }
+  sources: { list(thumbnails?: boolean): Promise<CaptureSource[]> }
   permissions: {
     get(): Promise<PermissionMap>
     request(kind: PermissionKind): Promise<PermissionStatus>
     openSettings(kind: PermissionKind): Promise<void>
   }
-  setup: { get(): Promise<RecordingSetup> }
+  setup: {
+    get(): Promise<RecordingSetup>
+    set(setup: RecordingSetup): Promise<void>
+    onChange(listener: (setup: RecordingSetup) => void): Unsubscribe
+  }
+  zone: {
+    pick(): Promise<RecordingZone | null>
+    select(rect: ZoneRect | null): Promise<void>
+  }
+  launcher: { hide(): Promise<void> }
   recordings: {
     list(): Promise<LocalRecording[]>
     open(id: string): Promise<void>

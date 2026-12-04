@@ -9,6 +9,9 @@ export const routes = {
   enregistreurBulle: '/enregistreur/bulle',
   enregistreurCapture: '/enregistreur/capture',
   enregistreurPret: '/enregistreur/pret',
+  /** Mode Zone : choix de la zone, puis son contour pendant l'enregistrement. */
+  enregistreurZone: '/enregistreur/zone',
+  enregistreurCadre: '/enregistreur/cadre',
   /** Écran 18. */
   lanceur: '/lanceur',
   video: (id: string) => `/video/${encodeURIComponent(id)}`,
