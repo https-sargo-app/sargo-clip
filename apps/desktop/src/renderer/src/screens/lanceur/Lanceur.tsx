@@ -41,7 +41,7 @@ import { blurSummary } from '../../../../shared/blur'
 import { useRecorder } from '../../store'
 import s from './Lanceur.module.css'
 import { BackdropPanel, backdropSummary, RecordingPanel, StudioPanel } from './OptionsPanels'
-import { fillCss } from '../../../../shared/backdrop'
+import { fillBackground } from '../../capture/backdropImages'
 
 /** Modes de la barre et pictogrammes (traits 24 × 24). */
 const MODES: Record<RecordingMode, { label: string; d: string }> = {
@@ -570,7 +570,7 @@ export function Lanceur() {
             >
               <span
                 className={s.studioSwatch}
-                style={{ background: fillCss(settings.studio, 'transparent') }}
+                style={{ background: fillBackground(settings.studio, 'transparent') }}
                 data-none={settings.studio.kind === 'none'}
                 aria-hidden="true"
               />

@@ -338,3 +338,16 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - barre de contrôle : vu-mètre du micro (5 barres, `role="meter"`) et alerte annoncée (`role="alert"`) ;
 - le niveau du micro seul (sans le son de l'ordinateur) est transmis par la fenêtre de capture toutes les 200 ms ;
 - les fichiers déjà préparés pour le partage sont refaits une fois (révision de la mention : 3).
+
+## 4 décembre 2026 — Images de fond fournies
+
+**Demande :** ajouter cinq images de fond transmises par Sargo Digital, au format horizontal.
+
+**Choix retenus :**
+- les cinq images (Trame, Ciel, Acier, Pêche, Nuit) sont **livrées avec l'application** (`renderer/src/assets/fonds/`) : elles fonctionnent hors connexion ;
+- reçues en portrait, elles ont été **tournées d'un quart de tour** puis recadrées en **1920 × 1080** (JPEG, 2 Mo en tout) ;
+- elles s'ajoutent, dans un groupe « Images », aux panneaux « Fond » (derrière une fenêtre ou une zone, dans la vidéo) et « Fond d'écran » (fond du studio) ; les dégradés, couleurs et l'image personnelle restent disponibles ;
+- l'image couvre le cadre sans déformation ; en attendant son chargement, une teinte proche de l'image est affichée.
+
+**Réalisé :** remplissage `preset` dans `shared/backdrop.ts` (validé à la lecture des réglages), dessin par le compositeur, fond CSS du studio, tests unitaires et de bout en bout (image décodée en 1920 × 1080, pixels de l'image « Nuit » dans la vidéo).
+

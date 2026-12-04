@@ -1,6 +1,6 @@
 import { Button } from '@sargo/ui'
 import { useEffect, useMemo, useState, type PointerEvent } from 'react'
-import { fillCss } from '../../../../shared/backdrop'
+import { fillBackground } from '../../capture/backdropImages'
 import type { PickableWindow } from '../../../../shared/ipc'
 import { useSettings } from '../../settings/useSettings'
 import s from './Studio.module.css'
@@ -15,7 +15,7 @@ export function StudioBackdrop() {
   return (
     <main
       className={s.backdrop}
-      style={{ background: fillCss(settings.studio) }}
+      style={{ background: fillBackground(settings.studio) }}
       aria-label="Fond du studio"
     />
   )

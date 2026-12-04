@@ -157,6 +157,23 @@ describe('fond derrière la source', () => {
     drawComposition(ctx as never, 1280, 720, screen, null, layout)
     expect(calls[0]).toBe('fillRect #E7E7E7')
   })
+
+  it('image fournie pas encore chargée : sa teinte en attendant, puis l’image couvre le cadre', () => {
+    const { ctx, calls } = fakeCtx()
+    const screen = { name: 'screen', displayWidth: 640, displayHeight: 360 }
+    const layout = {
+      crop: null,
+      bubble: null,
+      frame: { ...frame, fill: { kind: 'preset', id: 'nuit' } },
+    } as const
+    drawComposition(ctx as never, 1280, 720, screen, null, layout)
+    expect(calls[0]).toBe('fillRect #20242B')
+
+    const loaded = fakeCtx()
+    const image = { name: 'nuit', width: 1920, height: 1080 }
+    drawComposition(loaded.ctx as never, 1280, 720, screen, null, layout, undefined, image as never)
+    expect(loaded.calls[0]).toBe('draw nuit 0,0,1920,1080,0,0,1280,720')
+  })
 })
 
 describe('clics surlignés', () => {

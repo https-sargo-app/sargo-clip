@@ -254,6 +254,24 @@ test('studio : fond de bureau, caméra en direct dès l’ouverture, barre en ic
   await expect.poll(() => isWindowVisible('/enregistreur/fond')).toBe(false)
   await panel.getByRole('button', { name: 'Dégradé braise' }).click()
   await expect.poll(() => isWindowVisible('/enregistreur/fond')).toBe(true)
+  // Image fournie : chargée depuis l'application (hors connexion), en couverture.
+  await panel.getByRole('button', { name: 'Image ciel' }).click()
+  // « Aucun » a fermé la fenêtre du studio : la nouvelle est reprise.
+  const reopened = await windowFor('/enregistreur/fond')
+  const backdrop = reopened.getByRole('main', { name: 'Fond du studio' })
+  await expect(backdrop).toHaveCSS('background-image', /url\(".*ciel.*\.jpg"\)/)
+  expect(
+    await backdrop.evaluate(async (el) => {
+      const url = /url\("(.*)"\)/.exec(getComputedStyle(el).backgroundImage)![1]!
+      const img = new Image()
+      img.src = url
+      await img.decode()
+      return [img.naturalWidth, img.naturalHeight]
+    }),
+  ).toEqual([1920, 1080])
+  await reopened.screenshot({ path: test.info().outputPath('studio-ciel.png') })
+  await launcher.screenshot({ path: test.info().outputPath('panneau-fond-ecran.png') })
+  await panel.getByRole('button', { name: 'Dégradé braise' }).click()
   await launcher.keyboard.press('Escape')
 
   // Couper la caméra depuis la bulle : la bulle se ferme, la barre le montre.
@@ -879,6 +897,39 @@ test('fond dégradé derrière une zone : image 16:9, zone au centre', async () 
     expect(b, `bleu en ${x},${y}`).toBeLessThan(90)
   }
   rmSync(file)
+
+  // Image fournie « Nuit » (halftone bleu à droite, noir à gauche), filmée telle quelle.
+  await openOption('Fond')
+  const images = launcher.getByRole('dialog', { name: 'Fond' }).getByRole('group', {
+    name: 'Images',
+  })
+  expect(
+    await images.getByRole('button').evaluateAll((els) => els.map((e) => e.ariaLabel)),
+  ).toEqual(['Image trame', 'Image ciel', 'Image acier', 'Image pêche', 'Image nuit'])
+  await images.getByRole('button', { name: 'Image nuit' }).click()
+  await expect(images.getByRole('button', { name: 'Image nuit' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await launcher.keyboard.press('Escape')
+  const night = await recordFromBar()
+  const nightFrame = frameAt(night, 1.5)
+  const [lr, lg, lb] = nightFrame.at(60, 313)
+  expect(Math.max(lr!, lg!, lb!), 'gauche sombre').toBeLessThan(60)
+  // Points bleus de la trame : au moins un pixel nettement bleu autour de chaque point.
+  for (const [x, y] of [
+    [1090, 500],
+    [980, 100],
+  ] as const) {
+    let blue = -255
+    for (let dx = -9; dx <= 9; dx += 3)
+      for (let dy = -9; dy <= 9; dy += 3) {
+        const [r, , b] = nightFrame.at(x + dx, y + dy)
+        blue = Math.max(blue, b! - r!)
+      }
+    expect(blue, `trame bleue en ${x},${y}`).toBeGreaterThan(45)
+  }
+  rmSync(night)
 
   // Remise à zéro : pas de fond, mode Écran, caméra allumée.
   await openOption('Fond')
