@@ -1,4 +1,10 @@
-import { backdropFrame, fitContent, gradientOf, type BackdropFill } from '../../../shared/backdrop'
+import {
+  backdropFrame,
+  fitContent,
+  gradientOf,
+  imageOf,
+  type BackdropFill,
+} from '../../../shared/backdrop'
 import { ARROW_HEAD, STROKE_WIDTH, arrowHead, type DrawingLayout } from '../../../shared/drawing'
 import { clickRipple } from '../../../shared/system'
 import {
@@ -62,7 +68,12 @@ export function drawBackdrop(
   fill: BackdropFill,
   image: Sized | null,
 ) {
-  if (fill.kind === 'image' && image && image.width > 0 && image.height > 0) {
+  if (
+    (fill.kind === 'image' || fill.kind === 'preset') &&
+    image &&
+    image.width > 0 &&
+    image.height > 0
+  ) {
     const c = coverCrop(image.width, image.height, width, height)
     ctx.drawImage(image, c.x, c.y, c.width, c.height, 0, 0, width, height)
     return
@@ -74,7 +85,14 @@ export function drawBackdrop(
     gradient.addColorStop(1, g.to)
     ctx.fillStyle = gradient
   } else {
-    ctx.fillStyle = fill.kind === 'color' ? fill.color : fill.kind === 'image' ? PENDING : INK
+    ctx.fillStyle =
+      fill.kind === 'color'
+        ? fill.color
+        : fill.kind === 'preset'
+          ? imageOf(fill.id).tint
+          : fill.kind === 'image'
+            ? PENDING
+            : INK
   }
   ctx.fillRect(0, 0, width, height)
 }

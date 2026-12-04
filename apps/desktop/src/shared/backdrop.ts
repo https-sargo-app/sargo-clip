@@ -7,10 +7,14 @@
 import type { Rect } from './composition'
 
 export type BackdropGradient = 'craie' | 'papier' | 'ardoise' | 'braise'
+/** Images de fond livrées avec l'application (`renderer/src/assets/fonds`, 1920 × 1080). */
+export type BackdropImage = 'trame' | 'ciel' | 'acier' | 'peche' | 'nuit'
 
 export type BackdropFill =
   | { kind: 'none' }
   | { kind: 'gradient'; id: BackdropGradient }
+  /** Image fournie avec Sargo Clip. */
+  | { kind: 'preset'; id: BackdropImage }
   | { kind: 'color'; color: string }
   /** Image importée, copiée dans le profil (`fonds/`) sous ce nom. */
   | { kind: 'image'; file: string }
@@ -35,8 +39,19 @@ export const DEFAULT_BACKDROP: BackdropSettings = {
 /** Fond de bureau du studio par défaut (décision du 4 déc. 2026). */
 export const DEFAULT_STUDIO_FILL: BackdropFill = { kind: 'gradient', id: 'braise' }
 
-/** Fond en CSS (aperçus, fond de bureau du studio) ; « aucun » : gris clair. */
-export function fillCss(fill: BackdropFill, none = '#E7E7E7'): string {
+/**
+ * Fond en CSS (aperçus, fond de bureau du studio) ; « aucun » : gris clair. Image fournie :
+ * `imageUrl` donne son adresse (fenêtres) ; sans elle, sa couleur moyenne.
+ */
+export function fillCss(
+  fill: BackdropFill,
+  none = '#E7E7E7',
+  imageUrl?: (id: BackdropImage) => string,
+): string {
+  if (fill.kind === 'preset') {
+    const tint = imageOf(fill.id).tint
+    return imageUrl ? `url("${imageUrl(fill.id)}") center / cover no-repeat, ${tint}` : tint
+  }
   if (fill.kind === 'gradient') {
     const g = gradientOf(fill.id)
     return `linear-gradient(135deg, ${g.from}, ${g.to})`
@@ -58,6 +73,22 @@ export const BACKDROP_GRADIENTS: {
   { value: 'braise', label: 'Braise', from: '#E5352B', to: '#991B1B' },
 ]
 
+/** Images fournies (pivotées au format paysage) et leur couleur moyenne (fond d'attente). */
+export const BACKDROP_IMAGES: { value: BackdropImage; label: string; tint: string }[] = [
+  { value: 'trame', label: 'Trame', tint: '#849DB8' },
+  { value: 'ciel', label: 'Ciel', tint: '#CDDFF2' },
+  { value: 'acier', label: 'Acier', tint: '#97ADBF' },
+  { value: 'peche', label: 'Pêche', tint: '#EACFC1' },
+  { value: 'nuit', label: 'Nuit', tint: '#20242B' },
+]
+
+/** Clé d'une image fournie transmise au compositeur (à la place d'un fichier du profil). */
+export const PRESET_PREFIX = 'fourni:'
+
+export function imageOf(id: BackdropImage) {
+  return BACKDROP_IMAGES.find((g) => g.value === id) ?? BACKDROP_IMAGES[0]!
+}
+
 export const BACKDROP_COLORS: { value: string; label: string }[] = [
   { value: '#FFFFFF', label: 'Blanc' },
   { value: '#E7E7E7', label: 'Gris' },
@@ -71,6 +102,7 @@ export const BACKDROP_FILE = /^fond-\d+\.(png|jpe?g|webp)$/
 export const BACKDROP_RATIO = 16 / 9
 
 const GRADIENTS = BACKDROP_GRADIENTS.map((g) => g.value)
+const IMAGES = BACKDROP_IMAGES.map((g) => g.value)
 const COLOR = /^#[0-9A-Fa-f]{6}$/
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const clamp = (n: number, max: number) => Math.min(max, Math.max(0, Math.round(n)))
@@ -83,6 +115,10 @@ export function parseBackdropFill(v: unknown): BackdropFill | null {
     case 'gradient':
       return GRADIENTS.includes(v['id'] as BackdropGradient)
         ? { kind: 'gradient', id: v['id'] as BackdropGradient }
+        : null
+    case 'preset':
+      return IMAGES.includes(v['id'] as BackdropImage)
+        ? { kind: 'preset', id: v['id'] as BackdropImage }
         : null
     case 'color':
       return typeof v['color'] === 'string' && COLOR.test(v['color'])

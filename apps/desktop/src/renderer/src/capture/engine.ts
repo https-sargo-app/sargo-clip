@@ -1,3 +1,4 @@
+import { PRESET_PREFIX } from '../../../shared/backdrop'
 import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/composition'
 import type { CaptureCommand } from '../../../shared/ipc'
 import { needsComposition, needsScreen, type RecordingSetup } from '../../../shared/recorder'
@@ -345,8 +346,14 @@ export class CaptureEngine {
     const fill = this.layout.frame?.fill
     return Promise.all([
       this.syncFile('imageFile', bg?.kind === 'image' ? bg.file : null, (c, i) => c.setImage(i)),
-      this.syncFile('backdropFile', fill?.kind === 'image' ? fill.file : null, (c, i) =>
-        c.setBackdrop(i),
+      this.syncFile(
+        'backdropFile',
+        fill?.kind === 'image'
+          ? fill.file
+          : fill?.kind === 'preset'
+            ? `${PRESET_PREFIX}${fill.id}`
+            : null,
+        (c, i) => c.setBackdrop(i),
       ),
     ]).then(() => undefined)
   }

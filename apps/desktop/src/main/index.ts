@@ -70,6 +70,7 @@ import {
   BACKDROP_RATIO,
   fitContent,
   gradientOf,
+  imageOf,
   type BackdropFill,
   type BackdropSettings,
 } from '../shared/backdrop'
@@ -555,9 +556,11 @@ function main() {
       backgroundColor:
         studioFill.kind === 'gradient'
           ? gradientOf(studioFill.id).from
-          : studioFill.kind === 'color'
-            ? studioFill.color
-            : '#E7E7E7',
+          : studioFill.kind === 'preset'
+            ? imageOf(studioFill.id).tint
+            : studioFill.kind === 'color'
+              ? studioFill.color
+              : '#E7E7E7',
       resizable: false,
       movable: false,
       minimizable: false,

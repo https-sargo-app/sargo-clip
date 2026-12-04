@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react'
 import {
   BACKDROP_COLORS,
   BACKDROP_GRADIENTS,
-  fillCss as sharedFillCss,
+  BACKDROP_IMAGES,
   gradientOf,
+  imageOf,
   PADDING_MAX,
   RADIUS_MAX,
   type BackdropFill,
@@ -12,6 +13,7 @@ import {
 } from '../../../../shared/backdrop'
 import type { RecordingMode } from '../../../../shared/recorder'
 import type { VideoQuality } from '../../../../shared/settings'
+import { fillBackground } from '../../capture/backdropImages'
 import { useCapabilities } from '../../hooks/useCapabilities'
 import { saveSettings, useSettings } from '../../settings/useSettings'
 import s from './Lanceur.module.css'
@@ -24,11 +26,12 @@ export const QUALITIES: { value: VideoQuality; label: string }[] = [
 ]
 
 /** Fond CSS d'un remplissage (aperçu et pastilles). */
-const fillCss = (fill: BackdropFill) => sharedFillCss(fill, 'var(--sc-color-surface-muted)')
+const fillCss = (fill: BackdropFill) => fillBackground(fill, 'var(--sc-color-surface-muted)')
 
 /** Résumé du fond choisi, rappelé dans le menu « … ». */
 export function backdropSummary(fill: BackdropFill): string {
   if (fill.kind === 'gradient') return gradientOf(fill.id).label
+  if (fill.kind === 'preset') return imageOf(fill.id).label
   if (fill.kind === 'color') return 'Couleur'
   if (fill.kind === 'image') return 'Image'
   return 'Aucun'
@@ -89,6 +92,19 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
         >
           Image…
         </Chip>
+      </div>
+      <div role="group" aria-label="Images" className={s.swatches}>
+        {BACKDROP_IMAGES.map((g) => (
+          <button
+            key={g.value}
+            type="button"
+            className={s.swatch}
+            style={{ background: fillCss({ kind: 'preset', id: g.value }) }}
+            aria-label={`Image ${g.label.toLowerCase()}`}
+            aria-pressed={fill.kind === 'preset' && fill.id === g.value}
+            onClick={() => set({ fill: { kind: 'preset', id: g.value } })}
+          />
+        ))}
       </div>
       <div role="group" aria-label="Dégradés" className={s.swatches}>
         {BACKDROP_GRADIENTS.map((g) => (
@@ -176,6 +192,19 @@ export function StudioPanel() {
         <Chip size="sm" pressed={fill.kind === 'none'} onClick={() => set({ kind: 'none' })}>
           Aucun
         </Chip>
+      </div>
+      <div role="group" aria-label="Images" className={s.swatches}>
+        {BACKDROP_IMAGES.map((g) => (
+          <button
+            key={g.value}
+            type="button"
+            className={s.swatch}
+            style={{ background: fillCss({ kind: 'preset', id: g.value }) }}
+            aria-label={`Image ${g.label.toLowerCase()}`}
+            aria-pressed={fill.kind === 'preset' && fill.id === g.value}
+            onClick={() => set({ kind: 'preset', id: g.value })}
+          />
+        ))}
       </div>
       <div role="group" aria-label="Dégradés" className={s.swatches}>
         {BACKDROP_GRADIENTS.map((g) => (

@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { PRESET_PREFIX } from '../../../../shared/backdrop'
+import { loadPresetImage } from '../../capture/backdropImages'
 import { loadBubbleImage } from '../../capture/bubblePreview'
 import { CaptureEngine } from '../../capture/engine'
 
@@ -12,7 +14,8 @@ export function Capture() {
       stopped: api.capture.stopped,
       failed: api.capture.failed,
       sourceEnded: () => void api.recorder.command('stop'),
-      loadImage: loadBubbleImage,
+      loadImage: (file) =>
+        file.startsWith(PRESET_PREFIX) ? loadPresetImage(file) : loadBubbleImage(file),
       preview: api.capture.preview,
       micLevel: api.capture.micLevel,
     })

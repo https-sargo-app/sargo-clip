@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  BACKDROP_IMAGES,
   backdropFrame,
   DEFAULT_BACKDROP,
+  fillCss,
   fitContent,
   mergeBackdrop,
   parseBackdropFill,
@@ -26,6 +28,23 @@ describe('fond derrière la source', () => {
     // Seules les images copiées dans le profil sont acceptées.
     expect(parseBackdropFill({ kind: 'image', file: '../reglages.json' })).toBeNull()
     expect(parseBackdropFill({ kind: 'image', file: 'bulle-1.png' })).toBeNull()
+    // Images fournies avec l'application.
+    expect(parseBackdropFill({ kind: 'preset', id: 'nuit' })).toEqual({
+      kind: 'preset',
+      id: 'nuit',
+    })
+    expect(parseBackdropFill({ kind: 'preset', id: '../nuit' })).toBeNull()
+  })
+
+  it('image fournie en CSS : adresse en couverture, sinon sa couleur moyenne', () => {
+    const fill = { kind: 'preset', id: 'peche' } as const
+    expect(fillCss(fill)).toBe('#EACFC1')
+    expect(fillCss(fill, undefined, (id) => `./assets/${id}.jpg`)).toBe(
+      'url("./assets/peche.jpg") center / cover no-repeat, #EACFC1',
+    )
+    expect(BACKDROP_IMAGES.map((i) => i.label)).toEqual(['Trame', 'Ciel', 'Acier', 'Pêche', 'Nuit'])
+    // Fond d'écran du studio : les images fournies sont acceptées.
+    expect(mergeSettings(DEFAULT_SETTINGS, { studio: fill }).studio).toEqual(fill)
   })
 
   it('borne la marge et les coins, garde le reste', () => {
