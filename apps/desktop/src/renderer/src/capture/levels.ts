@@ -10,8 +10,11 @@ export const LEVEL_BIN_MS = 100
 const MAX_LEVELS = 36_000
 
 export interface LevelMeter {
-  /** Niveau instantané (0–1). */
-  level(): number
+  /**
+   * Niveau (0–1) des `windowMs` dernières millisecondes : celui du passage le plus fort, pour
+   * qu'un son bref entre deux relevés ne soit pas manqué.
+   */
+  level(windowMs: number): number
   close(): void
 }
 
@@ -25,17 +28,34 @@ export function rmsLevel(samples: ArrayLike<number>): number {
   return Math.min(1, Math.sqrt(sum / samples.length) * 5)
 }
 
+/** Échantillons d'un bloc de mesure (≈ 21 ms à 48 kHz). */
+export const LEVEL_BLOCK = 1024
+
+/**
+ * Niveau du bloc le plus fort parmi les `span` derniers échantillons (blocs de `block`, en
+ * partant de la fin) : un son bref compte, où qu'il tombe dans l'intervalle.
+ */
+export function peakLevel(samples: Float32Array, span: number, block = LEVEL_BLOCK): number {
+  const start = Math.max(0, samples.length - Math.max(block, span))
+  let peak = 0
+  for (let end = samples.length; end > start; end -= block) {
+    peak = Math.max(peak, rmsLevel(samples.subarray(Math.max(start, end - block), end)))
+  }
+  return peak
+}
+
 export const createLevelMeter: LevelMeterFactory = (track) => {
   const ctx = new AudioContext({ latencyHint: 'interactive' })
   const source = ctx.createMediaStreamSource(new MediaStream([track]))
   const analyser = ctx.createAnalyser()
-  analyser.fftSize = 1024
+  // Taille maximale (≈ 680 ms à 48 kHz) : couvre l'intervalle entre deux relevés.
+  analyser.fftSize = 32768
   source.connect(analyser)
   const buffer = new Float32Array(analyser.fftSize)
   return {
-    level() {
+    level(windowMs) {
       analyser.getFloatTimeDomainData(buffer)
-      return rmsLevel(buffer)
+      return peakLevel(buffer, Math.round((ctx.sampleRate * windowMs) / 1000))
     },
     close() {
       source.disconnect()
@@ -61,7 +81,7 @@ export class LevelRecorder {
 
   sample() {
     if (!this.active() || this.levels.length >= MAX_LEVELS) return
-    this.levels.push(this.meter ? Math.round(this.meter.level() * 100) / 100 : 0)
+    this.levels.push(this.meter ? Math.round(this.meter.level(LEVEL_BIN_MS) * 100) / 100 : 0)
   }
 
   stop() {
@@ -94,7 +114,7 @@ export class MicMonitor {
   }
 
   sample() {
-    if (this.active()) this.send(Math.round(this.meter.level() * 10_000) / 10_000)
+    if (this.active()) this.send(Math.round(this.meter.level(MIC_LEVEL_MS) * 10_000) / 10_000)
   }
 
   close() {
