@@ -282,10 +282,6 @@
   color: var(--bubble-muted);
   cursor: pointer;
 }
-.bubbleToolSpacer {
-  width: 32px;
-  flex: none;
-}
 .bubbleTool:hover,
 .bubbleTool[aria-expanded='true'] {
   background: var(--bubble-soft);

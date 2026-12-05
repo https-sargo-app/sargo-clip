@@ -4,13 +4,16 @@ import {
   type BackdropFill,
   type BackdropImage,
 } from '../../../shared/backdrop'
-import acier from '../assets/fonds/acier.jpg'
-import ciel from '../assets/fonds/ciel.jpg'
-import nuit from '../assets/fonds/nuit.jpg'
-import peche from '../assets/fonds/peche.jpg'
-import trame from '../assets/fonds/trame.jpg'
+import acier from '../assets/fonds/acier.png'
+import ciel from '../assets/fonds/ciel.png'
+import nuit from '../assets/fonds/nuit.png'
+import peche from '../assets/fonds/peche.png'
+import trame from '../assets/fonds/trame.png'
 
-/** Images de fond livrées avec l'application (hors connexion), au format 3840 × 2160. */
+/**
+ * Images de fond livrées avec l'application (hors connexion) : les images d'origine, pixel
+ * pour pixel, tournées en paysage (PNG, sans recompression), à leurs dimensions d'origine.
+ */
 export const BACKDROP_IMAGE_URLS: Record<BackdropImage, string> = {
   trame,
   ciel,

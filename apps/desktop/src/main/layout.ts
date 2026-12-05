@@ -205,3 +205,22 @@ export function cameraStageBounds(workArea: Rect): Rect {
     height: block + SHADOW_PAD * 2,
   }
 }
+
+/**
+ * Repère de la fenêtre choisie (mode Fenêtre) : contour juste autour de la fenêtre, et
+ * marge en haut pour le nom, à cheval sur le bord supérieur.
+ */
+export const WINDOW_MARK_PAD = 8
+export const WINDOW_MARK_TOP = 22
+
+export function windowMarkBounds(window: Rect): Rect {
+  return {
+    x: Math.round(window.x - WINDOW_MARK_PAD),
+    y: Math.round(window.y - WINDOW_MARK_TOP),
+    width: Math.round(window.width + WINDOW_MARK_PAD * 2),
+    height: Math.round(window.height + WINDOW_MARK_TOP + WINDOW_MARK_PAD),
+  }
+}
+
+export const sameRect = (a: Rect, b: Rect) =>
+  a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height

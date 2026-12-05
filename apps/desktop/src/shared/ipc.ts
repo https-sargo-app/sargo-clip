@@ -121,12 +121,13 @@ export interface IpcInvokeContract {
   'blur:select': { args: [rects: ZoneRect[] | null]; result: void }
   'blur:clear': { args: []; result: void }
   'bubble:pickImage': { args: []; result: BubbleBackground | null }
-  'bubble:cameraOff': { args: []; result: void }
   /** Aperçu du mode Caméra seule : plein écran ou non (renvoie l'état obtenu). */
   'cameraStage:fullscreen': { args: [full: boolean]; result: boolean }
   'windowPick:start': { args: []; result: boolean }
   'windowPick:list': { args: []; result: PickableWindow[] }
   'windowPick:select': { args: [id: string | null]; result: void }
+  /** Fenêtre choisie, pour son repère à l'écran (null : aucune). */
+  'windowPick:marked': { args: []; result: PickableWindow | null }
   /** Contenu d'une image de fond, de la bulle ou du cadre (null : introuvable). */
   'bubble:image': { args: [file: string]; result: ArrayBuffer | null }
   /** Fond derrière la fenêtre ou la zone : importer une image (null : annulé). */
@@ -295,8 +296,6 @@ export interface SargoApi {
   }
   bubble: {
     pickImage(): Promise<BubbleBackground | null>
-    /** Couper la caméra avant l'enregistrement (la bulle se ferme). */
-    cameraOff(): Promise<void>
     image(file: string): Promise<ArrayBuffer | null>
   }
   backdrop: { pickImage(): Promise<BackdropFill | null> }
@@ -308,6 +307,7 @@ export interface SargoApi {
     start(): Promise<boolean>
     list(): Promise<PickableWindow[]>
     select(id: string | null): Promise<void>
+    marked(): Promise<PickableWindow | null>
   }
   notes: {
     get(): Promise<SpeakerNotes>

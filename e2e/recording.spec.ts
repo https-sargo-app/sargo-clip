@@ -259,7 +259,7 @@ test('studio : fond de bureau, caméra en direct dès l’ouverture, barre en ic
   // « Aucun » a fermé la fenêtre du studio : la nouvelle est reprise.
   const reopened = await windowFor('/enregistreur/fond')
   const backdrop = reopened.getByRole('main', { name: 'Fond du studio' })
-  await expect(backdrop).toHaveCSS('background-image', /url\(".*ciel.*\.jpg"\)/)
+  await expect(backdrop).toHaveCSS('background-image', /url\(".*ciel.*\.png"\)/)
   expect(
     await backdrop.evaluate(async (el) => {
       const url = /url\("(.*)"\)/.exec(getComputedStyle(el).backgroundImage)![1]!
@@ -268,17 +268,19 @@ test('studio : fond de bureau, caméra en direct dès l’ouverture, barre en ic
       await img.decode()
       return [img.naturalWidth, img.naturalHeight]
     }),
-  ).toEqual([3840, 2160])
+    // Image d'origine, pixel pour pixel : tournée en paysage, à ses dimensions d'origine.
+  ).toEqual([1200, 675])
   await reopened.screenshot({ path: test.info().outputPath('studio-ciel.png') })
   await launcher.screenshot({ path: test.info().outputPath('panneau-fond-ecran.png') })
   await panel.getByRole('button', { name: 'Dégradé braise' }).click()
   await launcher.keyboard.press('Escape')
 
-  // Couper la caméra depuis la bulle : la bulle se ferme, la barre le montre.
-  await tools.getByRole('button', { name: 'Couper la caméra' }).click()
-  await expect.poll(() => isWindowVisible('/enregistreur/bulle')).toBe(false)
+  // Plus de bouton marche/arrêt sur la bulle : la caméra se coupe depuis la barre.
+  await expect(tools.getByRole('button', { name: /Couper|Masquer/ })).toHaveCount(0)
   const camera = bar.getByRole('button', { name: 'Caméra', exact: true })
+  await camera.click()
   await expect(camera).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => isWindowVisible('/enregistreur/bulle')).toBe(false)
   await camera.click()
   await expect.poll(() => isWindowVisible('/enregistreur/bulle')).toBe(true)
 })
@@ -647,8 +649,8 @@ test('réglages de la bulle : taille, forme, fond, masquer la caméra', async ()
     background: { kind: 'color', color: '#0A0A0A' },
   })
 
-  // Masquer la caméra : la bulle se réduit à un bouton, puis revient.
-  await tools.getByRole('button', { name: 'Masquer la caméra' }).click()
+  // Caméra masquée pendant l'enregistrement : la bulle se réduit à un bouton, puis revient.
+  await bubble.evaluate(() => window.sargo.recorder.setBubbleHidden(true))
   const show = bubble.getByRole('button', { name: 'Afficher la caméra' })
   await expect(show).toBeVisible()
   await expect(face).toBeHidden()
@@ -772,6 +774,90 @@ test('mode Fenêtre : choix par vignette, seule la fenêtre est enregistrée', a
     'aria-pressed',
     'true',
   )
+})
+
+test('mode Fenêtre au survol : écran visible, fenêtre teintée, puis repérée', async () => {
+  // Liste des fenêtres du système simulée (Linux n'en donne pas) : la fenêtre de test.
+  await app.evaluate(async ({ BrowserWindow }) => {
+    ;(globalThis as { sargoE2eWindows?: boolean }).sargoE2eWindows = true
+    const w = new BrowserWindow({
+      x: 300,
+      y: 200,
+      width: 640,
+      height: 400,
+      frame: false,
+      title: 'Fenêtre de test',
+      backgroundColor: '#D02020',
+    })
+    await w.loadURL(
+      'data:text/html;charset=utf-8,<meta charset="utf-8"><title>Fenêtre de test</title><body style="background:%23D02020">',
+    )
+  })
+  const listed = await app.evaluate(async ({ desktopCapturer }) =>
+    (await desktopCapturer.getSources({ types: ['window'] })).some(
+      (s) => s.name === 'Fenêtre de test',
+    ),
+  )
+  test.skip(!listed, 'Aucun gestionnaire de fenêtres : fenêtres non listées par le système.')
+  const launcher = await windowFor('/lanceur')
+  await launcher.getByRole('radio', { name: 'Fenêtre' }).click()
+
+  // Choix : fenêtre transparente, l'écran et ses fenêtres restent visibles dessous.
+  const pick = await windowFor('/enregistreur/fenetres')
+  const transparent = 'rgba(0, 0, 0, 0)'
+  await expect(pick.locator('html')).toHaveCSS('background-color', transparent)
+  await expect(pick.locator('body')).toHaveCSS('background-color', transparent)
+  const origin = await pick.evaluate(() => [window.screenX, window.screenY])
+  await pick.mouse.move(300 + 320 - origin[0]!, 200 + 200 - origin[1]!)
+  const label = pick.getByText('Choisir « Fenêtre de test »')
+  await expect(label).toBeVisible()
+  // Fenêtre survolée : teintée, entourée, à sa place exacte.
+  const target = label.locator('xpath=../..')
+  await expect(target).toHaveCSS('background-color', 'rgba(10, 10, 10, 0.24)')
+  expect(await target.boundingBox()).toEqual({
+    x: 300 - origin[0]!,
+    y: 200 - origin[1]!,
+    width: 640,
+    height: 400,
+  })
+  await pick.screenshot({ path: test.info().outputPath('choix-fenetre.png') })
+  // Le clic choisit la fenêtre et ferme aussitôt le choix (d'où l'erreur ignorée).
+  await pick.mouse.down()
+  await pick.mouse.up().catch(() => {})
+
+  // Fenêtre choisie : contour et nom autour d'elle, tant que la barre est ouverte.
+  const mark = await windowFor('/enregistreur/fenetre-choisie')
+  await expect(mark.getByText('Fenêtre de test')).toBeVisible()
+  await expect(mark.locator('body')).toHaveCSS('background-color', transparent)
+  const markBounds = () =>
+    app.evaluate(({ BrowserWindow }) => {
+      const w = BrowserWindow.getAllWindows().find((w) =>
+        w.webContents.getURL().endsWith('#/enregistreur/fenetre-choisie'),
+      )
+      return w?.isVisible() ? w.getBounds() : null
+    })
+  await expect.poll(markBounds).toEqual({ x: 292, y: 178, width: 656, height: 430 })
+  await expect(launcher.getByRole('radio', { name: 'Fenêtre' })).toHaveAccessibleDescription(
+    'Fenêtre de test',
+  )
+  await mark.screenshot({ path: test.info().outputPath('fenetre-choisie.png') })
+  // La fenêtre bouge : le contour la suit.
+  await app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()
+      .find((w) => w.getTitle() === 'Fenêtre de test')
+      ?.setBounds({ x: 400, y: 260, width: 640, height: 400 })
+  })
+  await expect.poll(markBounds).toEqual({ x: 392, y: 238, width: 656, height: 430 })
+
+  // Autre mode : plus de repère.
+  await launcher.getByRole('radio', { name: 'Écran' }).click()
+  await expect.poll(markBounds).toBeNull()
+  await app.evaluate(({ BrowserWindow }) => {
+    ;(globalThis as { sargoE2eWindows?: boolean }).sargoE2eWindows = false
+    BrowserWindow.getAllWindows()
+      .find((w) => w.getTitle() === 'Fenêtre de test')
+      ?.destroy()
+  })
 })
 
 async function openOption(name: string) {

@@ -33,7 +33,7 @@ import { RecordZone, ZoneFrame } from './screens/enregistreur/RecordZone'
 import { Trim } from './screens/enregistreur/Trim'
 import { DrawLayer, DrawTools } from './screens/enregistreur/Draw'
 import { BlurFrame, BlurPick } from './screens/enregistreur/Blur'
-import { StudioBackdrop, WindowPick } from './screens/enregistreur/Studio'
+import { StudioBackdrop, WindowMark, WindowPick } from './screens/enregistreur/Studio'
 import { CameraStage } from './screens/enregistreur/CameraStage'
 
 /** Fenêtres sans cadre : fond transparent (seul leur contenu est visible). */
@@ -46,6 +46,10 @@ const TRANSPARENT_ROUTES = new Set<string>([
   routes.captureZone,
   routes.enregistreurZone,
   routes.enregistreurCadre,
+  // Choix et repère de la fenêtre, aperçu Caméra seule : l'écran reste visible autour.
+  routes.enregistreurFenetres,
+  routes.enregistreurFenetreChoisie,
+  routes.enregistreurCamera,
 ])
 
 function Root() {
@@ -111,6 +115,7 @@ const router = createHashRouter([
       { path: routes.enregistreurZonesFloutees, element: <BlurFrame /> },
       { path: routes.enregistreurFond, element: <StudioBackdrop /> },
       { path: routes.enregistreurFenetres, element: <WindowPick /> },
+      { path: routes.enregistreurFenetreChoisie, element: <WindowMark /> },
       { path: routes.enregistreurCamera, element: <CameraStage /> },
       { path: '*', element: <Navigate to={routes.bibliotheque} replace /> },
     ],

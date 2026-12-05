@@ -10,6 +10,10 @@ import {
   bubbleFace,
   bubbleFitBounds,
   cameraStageBounds,
+  sameRect,
+  windowMarkBounds,
+  WINDOW_MARK_PAD,
+  WINDOW_MARK_TOP,
   CAMERA_STAGE_TOP,
   CAMERA_STAGE_BOTTOM,
   defaultBarAnchor,
@@ -108,5 +112,22 @@ describe('aperçu du mode Caméra seule', () => {
     const b = cameraStageBounds({ x: -2560, y: 0, width: 2560, height: 1415 })
     expect(b.width - SHADOW_PAD * 2).toBe(960)
     expect(b.x).toBe(-2560 + 800 - SHADOW_PAD)
+  })
+})
+
+describe('repère de la fenêtre choisie', () => {
+  it('contour autour de la fenêtre, marge en haut pour son nom', () => {
+    const win = { x: 300, y: 120, width: 800, height: 500 }
+    const b = windowMarkBounds(win)
+    expect(b).toEqual({ x: 292, y: 98, width: 816, height: 530 })
+    expect(win.x - b.x).toBe(WINDOW_MARK_PAD)
+    expect(win.y - b.y).toBe(WINDOW_MARK_TOP)
+    expect(b.y + b.height - (win.y + win.height)).toBe(WINDOW_MARK_PAD)
+  })
+
+  it('cadres égaux ou non', () => {
+    const a = { x: 1, y: 2, width: 3, height: 4 }
+    expect(sameRect(a, { ...a })).toBe(true)
+    expect(sameRect(a, { ...a, width: 5 })).toBe(false)
   })
 })

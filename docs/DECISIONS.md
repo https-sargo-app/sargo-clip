@@ -353,6 +353,8 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 
 **Mise à jour (4 déc. 2026, retour d'essai) :** agrandies telles quelles, les images d'origine (540 à 900 px de large) étaient floues. Elles sont **reconstruites en 3840 × 2160** à partir des originaux : même cadrage, mêmes couleurs, même dessin de trame (chaque point de l'original est redessiné à bord net), grain recréé avec la même intensité. L'écran 4K et les vidéos en 4K les affichent sans perte. 10 Mo en tout.
 
+**Mise à jour (5 déc. 2026, retour d'essai de la 1.2.2) :** les images reconstruites sont jugées trop grossières (points de trame trop gros). Décision : **les images d'origine, pixel pour pixel**, à leurs dimensions d'origine. Voir la section du 5 décembre ci-dessous.
+
 ## 4 décembre 2026 — Studio : retour d'essai sur Mac (fond, fenêtres, caméra seule)
 
 **Constats de l'utilisateur, avec des captures d'un autre enregistreur comme référence de comportement :**
@@ -376,3 +378,29 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 
 **À vérifier sur un vrai Mac** (ne se teste pas sous Linux) : le niveau du fond et le choix au survol. Si le mode Fenêtre ne réagit toujours pas, il faut le journal de l'application lancée depuis le Terminal.
 
+## 5 décembre 2026 — Retour d'essai de la 1.2.2 : choix de fenêtre, bulle, fonds
+
+**Constats de l'utilisateur (Mac) :**
+- le choix de la fenêtre au survol affichait une page blanche : les contours des fenêtres apparaissaient, mais pas leur contenu ;
+- après le choix, rien n'indiquait quelle fenêtre allait être enregistrée ;
+- dans la bulle, le bouton marche/arrêt n'était pas compris (il coupait la caméra) ;
+- les fonds reconstruits étaient trop grossiers.
+
+**Cause de la page blanche :** la fenêtre du choix (et l'aperçu Caméra seule) ne figurait pas dans la liste des fenêtres à fond transparent du renderer : le fond blanc de la page couvrait l'écran. Aucun test ne le voyait, Linux ne listant pas les fenêtres du système.
+
+**Décisions (5 déc.) :**
+- après le clic, la fenêtre choisie **garde sa taille et sa place** : un contour et son nom restent affichés autour d'elle jusqu'à l'enregistrement (pas de redimensionnement, qui demanderait l'autorisation « Accessibilité » de macOS) ;
+- le bouton marche/arrêt de la bulle est **retiré** : la caméra se coupe depuis la barre ;
+- les fonds sont **les images d'origine, pixel pour pixel**.
+
+**Réalisé :**
+- **Choix de la fenêtre** :
+  - fenêtres du choix, du repère et de l'aperçu Caméra seule ajoutées aux routes transparentes : l'écran et ses fenêtres restent visibles ;
+  - la fenêtre survolée est teintée (encre à 24 %) et entourée, avec « Choisir « nom » » au centre ;
+  - une fois choisie : fenêtre « repère » transparente, sans souris et protégée de la capture, contour noir de 3 px juste autour de la fenêtre (liseré blanc) et nom dans une pastille à cheval sur le bord du haut (`windowMarkBounds`, `main/layout.ts`) ;
+  - le repère suit la fenêtre (position relue chaque seconde), disparaît si elle est fermée ou réduite, si l'on change de mode, et au compte à rebours ;
+  - test de bout en bout : sous Linux, le test peut fournir la liste des fenêtres (les siennes, avec leur cadre) pour vérifier la transparence, la teinte, le repère et son suivi.
+- **Bulle** : bouton marche/arrêt retiré (« Couper la caméra » avant l'enregistrement, « Masquer la caméra » pendant), avec l'appel `bubble:cameraOff` devenu inutile.
+- **Fonds** : les cinq images reçues, tournées d'un quart de tour **sans recompression** (PNG, pixels identiques à l'original, vérifié), à leurs dimensions d'origine : Trame 1308 × 736, Ciel 1200 × 675, Acier 1280 × 720, Pêche 1599 × 899, Nuit 1080 × 540. 6 Mo en tout. Elles couvrent le cadre sans déformation ; agrandies dans la vidéo, elles sont interpolées au mieux (`imageSmoothingQuality: 'high'`).
+
+**À vérifier sur un vrai Mac :** l'écran reste visible pendant le choix, et le repère suit la fenêtre choisie.
