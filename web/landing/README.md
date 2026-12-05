@@ -1,7 +1,8 @@
 # Landing page de Sargo Clip
 
-Site statique de téléchargement (`design/landing/Landing.dc.html`) : HTML, CSS et un petit module
-TypeScript, construits par Vite. Aucun framework, aucun service en ligne : les polices (Inter, Space
+Site statique de téléchargement : HTML, CSS et un petit module TypeScript, construits par Vite.
+Structure décrite dans `docs/DECISIONS.md` (5 déc. 2026) ; maquette d'origine :
+`design/landing/Landing.dc.html`. Aucun framework, aucun service en ligne : les polices (Inter, Space
 Grotesk, JetBrains Mono) sont servies par le site lui-même.
 
 | Page                                | Contenu                                                   |

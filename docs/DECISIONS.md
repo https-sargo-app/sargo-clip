@@ -404,3 +404,23 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - **Fonds** : les cinq images reçues, tournées d'un quart de tour **sans recompression** (PNG, pixels identiques à l'original, vérifié), à leurs dimensions d'origine : Trame 1308 × 736, Ciel 1200 × 675, Acier 1280 × 720, Pêche 1599 × 899, Nuit 1080 × 540. 6 Mo en tout. Elles couvrent le cadre sans déformation ; agrandies dans la vidéo, elles sont interpolées au mieux (`imageSmoothingQuality: 'high'`).
 
 **À vérifier sur un vrai Mac :** l'écran reste visible pendant le choix, et le repère suit la fenêtre choisie.
+
+## 5 décembre 2026 — Landing page : nouvelle structure
+
+**Demande de l'utilisateur :** reprendre la structure de la landing d'un enregistreur vidéo connu (références relevées sur Mobbin), « pixel perfect, adapté à nous ».
+
+**Décision :** on reprend **la structure et le rythme** de cette landing (proportions, ordre des sections, pastilles, rangées alternées), **pas son identité** : ni son nom, ni son logo, ni ses textes, ni ses images. Palette, polices et textes restent ceux de Sargo (`design/tokens.json`, section `landing`). Même règle que pour l'application (« comportements de référence, design Sargo »).
+
+**Réalisé (`web/landing`) :**
+- **Barre de navigation** de 72 px collée en haut, fond blanc translucide : liens (Comment ça marche, Fonctionnalités, L'interface, FAQ), pastille claire « Code source », pastille rouge « Télécharger gratuitement ». Sous 1 120 px, les liens sont masqués ; sous 640 px, « Code source » aussi.
+- **Hero centré** : phrase d'appel rouge, titre « Une vidéo plutôt qu'une réunion », accroche, bouton de 56 px, mention « Pour Windows et Mac ». Dessous, un **grand visuel** sur le fond **Pêche** de l'application (converti en WebP, 83 Ko) : fenêtre, barre d'enregistrement verticale (arrêt, chrono, pause, recommencer, supprimer), bulle caméra avec REC, notification « Sous-titres prêts ».
+- **Comment fonctionne Sargo Clip** : quatre rangées alternées (visuel de 560 × 440 px / texte), enregistrer, couper, sous-titrer, partager, chacune avec deux points détaillés.
+- **Fonctionnalités** : grille 3 × 2 sur fond papier (dessin à l'écran, zoom sur les clics, bulle caméra, chapitres, captures annotées, son).
+- **L'interface** : bandeau encre, onglets **verticaux** à gauche (flèches haut/bas en plus de gauche/droite), écrans de l'application à droite (inchangés). Sous 960 px, les onglets passent en ligne.
+- **Pourquoi Sargo Clip** : « Local. Gratuit. Ouvert. », quatre engagements et un dossier « Vidéos › Sargo Clip ».
+- **Téléchargement**, **FAQ** (centrée) et **pied de page** (clair, en colonnes) gardent leur fonctionnement : choix du système, lien direct ou formulaire selon `VITE_LEAD_ENDPOINT`, pages légales selon `VITE_PAGES_LEGALES`. Un dernier appel « Filmez. Partagez. Sous-titrez. » précède le pied de page.
+- Les visuels sont dessinés à taille fixe puis réduits à la largeur disponible (`data-fit`, `--w`/`--h`, `src/main.ts`) : mêmes proportions du téléphone au grand écran. Ils sont décoratifs (`aria-hidden`).
+- Pages légales : pied de page clair, comme la landing.
+- Tests (`e2e/landing.spec.ts`) : hero, barre collée de 72 px, mise à l'échelle des visuels sur téléphone, onglets verticaux au clavier ; axe, 360 px sans défilement horizontal et absence de nom de concurrent restent vérifiés.
+
+La maquette `design/landing/Landing.dc.html` n'est pas modifiée ; elle ne décrit plus la mise en page en ligne.
