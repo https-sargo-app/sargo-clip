@@ -39,6 +39,11 @@ export const COMPOSITION_FPS = 30
 export interface Compositor {
   /** Piste vidéo composée, à donner au MediaRecorder. */
   readonly track: MediaStreamTrack
+  /**
+   * Résolue à la première image composée : avant, la piste est vide et un enregistrement
+   * démarré trop tôt (sans compte à rebours) donnerait un fichier sans image.
+   */
+  readonly firstFrame: Promise<void>
   setLayout(layout: CompositionLayout): void
   /** Autre caméra pour la bulle (null : plus de caméra). */
   setCamera(camera: MediaStreamTrack | null): void
@@ -74,10 +79,19 @@ export const createCompositor: CompositorFactory = (screen, camera, layout) => {
   const transfer: Transferable[] = [screenFrames, output.writable]
   if (cameraFrames) transfer.push(cameraFrames)
   worker.postMessage(init, transfer)
+  const firstFrame = new Promise<void>((resolve) => {
+    const onFrame = (e: MessageEvent<{ type?: string }>) => {
+      if (e.data?.type !== 'firstFrame') return
+      worker.removeEventListener('message', onFrame)
+      resolve()
+    }
+    worker.addEventListener('message', onFrame)
+  })
 
   let closed = false
   return {
     track: output,
+    firstFrame,
     setLayout(next) {
       if (!closed) worker.postMessage({ type: 'layout', layout: next } satisfies CompositorMessage)
     },

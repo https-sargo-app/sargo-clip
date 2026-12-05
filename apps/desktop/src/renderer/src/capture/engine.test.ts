@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CompositionLayout } from '../../../shared/composition'
 import { DEFAULT_SETUP } from '../../../shared/recorder'
 import type { CompositorFactory } from './compositor'
-import { CaptureEngine, pickMimeType, videoBitrate, type CaptureBridge } from './engine'
+import {
+  CaptureEngine,
+  FIRST_FRAME_MS,
+  pickMimeType,
+  videoBitrate,
+  type CaptureBridge,
+} from './engine'
 
 class FakeTrack {
   stopped = false
@@ -104,6 +110,7 @@ function compositor() {
     made.push(c)
     return {
       track: c.track as unknown as MediaStreamTrack,
+      firstFrame: Promise.resolve(),
       setLayout: (l) => void c.layouts.push(l),
       setCamera: (t) => void c.cameras.push(t),
       setImage: (i) => void c.images.push(i),
@@ -135,7 +142,10 @@ beforeEach(() => {
   vi.stubGlobal('MediaStream', FakeStream)
   vi.stubGlobal('MediaRecorder', FakeRecorder)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
 
 describe('CaptureEngine', () => {
   it('écran + caméra + micro : image composée, morceaux dans l’ordre, « stopped » après le dernier', async () => {
@@ -340,6 +350,58 @@ describe('CaptureEngine', () => {
     expect(mixer).not.toHaveBeenCalled()
     await engine.handle({ type: 'start' })
     expect(FakeRecorder.last.stream.getTracks().map((t) => t.kind)).toEqual(['video', 'audio'])
+  })
+
+  it('image composée : prête à la première image, au plus après FIRST_FRAME_MS', async () => {
+    const media = {
+      getUserMedia: vi.fn(
+        async (c: MediaStreamConstraints) =>
+          new FakeStream([new FakeTrack(c.video ? 'video' : 'audio')]) as unknown as MediaStream,
+      ),
+    }
+    const setup = { ...DEFAULT_SETUP, micId: 'none' }
+    // Première image composée : « prête » seulement à ce moment-là.
+    {
+      const { b, events } = bridge()
+      const comp = compositor()
+      let frame = () => {}
+      const factory: CompositorFactory = (...args) => ({
+        ...comp.factory(...args),
+        firstFrame: new Promise<void>((r) => (frame = r)),
+      })
+      const prepared = new CaptureEngine(b, media, factory).handle({
+        type: 'prepare',
+        setup,
+        sourceId: 's',
+      })
+      await vi.waitFor(() => expect(comp.made).toHaveLength(1))
+      await Promise.resolve()
+      expect(events).toEqual([])
+      frame()
+      await prepared
+      expect(events).toEqual(['ready'])
+    }
+    // Aucune image : prête quand même au bout du délai.
+    {
+      vi.useFakeTimers()
+      const { b, events } = bridge()
+      const comp = compositor()
+      const factory: CompositorFactory = (...args) => ({
+        ...comp.factory(...args),
+        firstFrame: new Promise<void>(() => undefined),
+      })
+      const prepared = new CaptureEngine(b, media, factory).handle({
+        type: 'prepare',
+        setup,
+        sourceId: 's',
+      })
+      await vi.advanceTimersByTimeAsync(FIRST_FRAME_MS - 100)
+      expect(comp.made).toHaveLength(1)
+      expect(events).toEqual([])
+      await vi.advanceTimersByTimeAsync(100)
+      await prepared
+      expect(events).toEqual(['ready'])
+    }
   })
 
   it('caméra indisponible en mode écran + caméra : l’écran est enregistré quand même', async () => {
