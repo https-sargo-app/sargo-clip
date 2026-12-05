@@ -15,33 +15,33 @@
 @import '@fontsource/jetbrains-mono/latin-ext-500.css';
 
 :root {
-  /* design/tokens.json → landing.color */
-  --paper: #f4f1ea;
-  --paper-2: #e8e2d4;
-  --ink: #111110;
+  /* Blanc, noir, rouge et leurs nuances, sans beige (5 déc. 2026, docs/DECISIONS.md). design/tokens.json garde la palette d’origine. */
+  --paper: #f5f5f5;
+  --paper-2: #e5e5e5;
+  --ink: #0a0a0a;
   --red: #e5352b;
   --red-hover: #cc2a21;
-  --muted: #4a463e;
-  --subtle: #6b665b;
-  --line: #d9d4c7;
+  --muted: #404040;
+  --subtle: #666666;
+  --line: #d4d4d4;
 
   /* Teintes complémentaires relevées dans design/landing/Landing.dc.html */
-  --paper-viewfinder: #fbf9f4;
-  --paper-faq: #ede8dc;
-  --paper-hover: #eae5d9;
-  --line-soft: #e2dccd;
-  --line-btn: #cfc9bb;
-  --line-dashed: #b9b2a1;
-  --field-hover: #bdb6a6;
-  --ink-raised: #1a1a19;
-  --ink-chip: #2a2a28;
-  --ink-line: #2e2d2a;
-  --ink-ring: #4a4844;
-  --on-ink-muted: #8f8a7e;
-  --on-ink-soft: #bdb8ac;
+  --paper-viewfinder: #fafafa;
+  --paper-faq: #f0f0f0;
+  --paper-hover: #ebebeb;
+  --line-soft: #e5e5e5;
+  --line-btn: #cccccc;
+  --line-dashed: #a3a3a3;
+  --field-hover: #a3a3a3;
+  --ink-raised: #171717;
+  --ink-chip: #262626;
+  --ink-line: #2e2e2e;
+  --ink-ring: #4a4a4a;
+  --on-ink-muted: #8c8c8c;
+  --on-ink-soft: #bfbfbf;
   --red-soft: #f0796f;
-  --skin: #c9bfa8;
-  --skin-shade: #a79c85;
+  --skin: #cfcfcf;
+  --skin-shade: #a3a3a3;
 
   /* design/tokens.json → app.color (fenêtre de l'application) */
   --app-ink: #0a0a0a;
@@ -59,7 +59,7 @@
   --app-backdrop: #e7e7e7;
   --app-player: #171717;
   --app-record: #dc2626;
-  --app-success-dot: #16a34a;
+  --app-success-dot: #0a0a0a;
 
   --font-body: Inter, system-ui, sans-serif;
   --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
@@ -209,7 +209,7 @@ a:hover {
   color: #ffffff;
   background: var(--red-hover);
   box-shadow:
-    inset 0 0 0 999px rgba(17, 17, 16, 0.12),
+    inset 0 0 0 999px rgba(10, 10, 10, 0.12),
     0 8px 20px -8px rgba(204, 42, 33, 0.6);
 }
 .btn-ink {
@@ -228,7 +228,7 @@ a:hover {
   z-index: 20;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
-  box-shadow: 0 1px 0 rgba(17, 17, 16, 0.06);
+  box-shadow: 0 1px 0 rgba(10, 10, 10, 0.06);
 }
 .site-header .wrap {
   min-height: 80px;
@@ -386,7 +386,7 @@ a:hover {
   overflow: hidden;
   background: var(--bg, var(--paper-2));
   border: 4px solid #ffffff;
-  box-shadow: 0 16px 32px -12px rgba(17, 17, 16, 0.35);
+  box-shadow: 0 16px 32px -12px rgba(10, 10, 10, 0.35);
 }
 .face img {
   display: block;
@@ -406,7 +406,7 @@ a:hover {
   border-radius: 8px;
   background: #ffffff;
   overflow: hidden;
-  box-shadow: 0 24px 48px -28px rgba(17, 17, 16, 0.25);
+  box-shadow: 0 24px 48px -28px rgba(10, 10, 10, 0.25);
 }
 .hv-bar {
   height: 56px;
@@ -624,7 +624,7 @@ a:hover {
   border-radius: 22px;
   background: #ffffff;
   overflow: hidden;
-  box-shadow: 0 24px 48px -20px rgba(17, 17, 16, 0.4);
+  box-shadow: 0 24px 48px -20px rgba(10, 10, 10, 0.4);
 }
 .hv-phone-top {
   height: 34px;
@@ -1079,7 +1079,7 @@ a:hover {
   border-radius: 8px;
   background: #ffffff;
   overflow: hidden;
-  box-shadow: 0 24px 48px -28px rgba(17, 17, 16, 0.3);
+  box-shadow: 0 24px 48px -28px rgba(10, 10, 10, 0.3);
   font-size: 14px;
   line-height: 20px;
   color: var(--app-ink);
@@ -1244,7 +1244,7 @@ a:hover {
   display: block;
   width: 48px;
   height: 48px;
-  filter: drop-shadow(0 6px 10px rgba(17, 17, 16, 0.25));
+  filter: drop-shadow(0 6px 10px rgba(10, 10, 10, 0.25));
 }
 .r1 {
   left: 36.2%;
@@ -1307,7 +1307,7 @@ a:hover {
   border: 1px solid var(--app-border);
   border-radius: 6px;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(17, 17, 16, 0.06);
+  box-shadow: 0 1px 3px rgba(10, 10, 10, 0.06);
 }
 .use-head {
   display: flex;
@@ -2100,7 +2100,7 @@ a:hover {
   border-radius: 8px;
   border: 1px solid var(--app-border);
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(17, 17, 16, 0.06);
+  box-shadow: 0 1px 3px rgba(10, 10, 10, 0.06);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -2192,7 +2192,7 @@ a:hover {
   border-radius: 8px;
   background: #ffffff;
   color: var(--ink);
-  box-shadow: 0 24px 48px -28px rgba(17, 17, 16, 0.3);
+  box-shadow: 0 24px 48px -28px rgba(10, 10, 10, 0.3);
 }
 .dl-card form {
   display: flex;
@@ -2231,7 +2231,7 @@ a:hover {
   background: #ffffff;
   font: 400 15px/20px var(--font-body);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(17, 17, 16, 0.04);
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
@@ -2242,7 +2242,7 @@ a:hover {
 .field:focus {
   outline: none;
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08);
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
 }
 .field:focus-visible {
   outline: 2px solid #0a0a0a;
@@ -2407,7 +2407,7 @@ a:hover {
 .qa.open {
   background: #ffffff;
   border-color: var(--line-soft);
-  box-shadow: 0 12px 32px -20px rgba(17, 17, 16, 0.25);
+  box-shadow: 0 12px 32px -20px rgba(10, 10, 10, 0.25);
 }
 .qa h3 {
   margin: 0;

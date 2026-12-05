@@ -457,3 +457,11 @@ La maquette `design/landing/Landing.dc.html` n'est pas modifiée ; elle ne décr
 - Le fond Pêche (`fond-peche.webp`) n'est plus utilisé : retiré.
 
 **Limite :** la capture de référence fait 462 px de large ; les mesures sont précises à quelques pixels près.
+
+## 5 décembre 2026 — Landing page : blanc, noir et rouge, sans beige
+
+**Demande de l'utilisateur :** « n'utilise pas de beige. Je veux du blanc, du noir et du rouge, puis des variantes de ces trois couleurs. »
+
+**Réalisé (`web/landing/src/styles.css`) :** les fonds « papier » et les gris chauds deviennent des gris neutres (nuances de noir) : fonds clairs `#f5f5f5` / `#e5e5e5` / `#fafafa`, filets `#d4d4d4` / `#e5e5e5`, texte secondaire `#404040`, texte discret `#666666` (≥ 5:1 sur `#f5f5f5`), noir `#0a0a0a`. Rouges inchangés (`#e5352b`, `#cc2a21`, `#f0796f`). Le point « prêt » vert de l'écran Sous-titres passe au noir. Les photos des visages et les émojis gardent leurs couleurs naturelles.
+
+`design/tokens.json` (section `landing`) n'est pas modifié et garde la palette d'origine : la landing en ligne suit désormais cette décision.
