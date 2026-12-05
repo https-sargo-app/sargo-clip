@@ -2,12 +2,19 @@
 
 Sargo Clip : enregistrez votre écran et votre caméra, retrouvez vos vidéos dans une bibliothèque locale. Gratuit, open source (Apache 2.0), tout reste sur votre ordinateur.
 
-## Nouveautés de la version 1.2.2
+## Nouveautés de la version 1.2.3
+
+- **Choix de la fenêtre corrigé** : pendant le choix, votre écran et vos fenêtres restent visibles (une page blanche les cachait). La fenêtre survolée est assombrie et entourée, avec « Choisir » suivi de son nom.
+- **Fenêtre choisie repérée** : un contour et son nom restent autour de la fenêtre choisie jusqu’à l’enregistrement, et la suivent si vous la déplacez. Ils n’apparaissent pas dans la vidéo.
+- **Caméra seule** : plus de marge blanche autour de l’aperçu.
+- **Bulle caméra simplifiée** : le bouton marche/arrêt est retiré ; coupez la caméra depuis le bouton « Caméra » de la barre.
+- **Images de fond d’origine** : Trame, Ciel, Acier, Pêche et Nuit sont les images d’origine, pixel pour pixel, à leurs dimensions d’origine.
+
+## Rappel : nouveautés de la version 1.2.2
 
 - **Fond d’écran qui masque le bureau (Mac)** : le fond se place désormais au-dessus des icônes du bureau et sous vos fenêtres. Seules les fenêtres restent visibles.
 - **Choix de la fenêtre** : en mode Fenêtre, survolez une fenêtre ouverte : elle est entourée, avec une étiquette « Choisir » suivie de son nom. Si la liste des fenêtres ne peut pas être lue, les vignettes des fenêtres s’ouvrent à la place.
 - **Caméra seule** : un grand aperçu de la caméra s’affiche au centre de l’écran avant l’enregistrement, avec un bouton « Plein écran » (Échap pour en sortir).
-- **Images de fond plus nettes** : Trame, Ciel, Acier, Pêche et Nuit sont maintenant en 3840 × 2160.
 
 ## Rappel : nouveautés de la version 1.2.1
 
