@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LEVEL_BIN_MS, LevelRecorder, rmsLevel } from './levels'
+import { LEVEL_BIN_MS, LevelRecorder, peakLevel, rmsLevel } from './levels'
 
 afterEach(() => vi.useRealTimers())
 
@@ -8,6 +8,19 @@ describe('niveaux du son', () => {
     expect(rmsLevel([])).toBe(0)
     expect(rmsLevel([0.1, -0.1])).toBeCloseTo(0.5)
     expect(rmsLevel([1, -1])).toBe(1)
+  })
+
+  it('bloc le plus fort de l’intervalle : un son bref n’est pas manqué', () => {
+    // 4 blocs de 4 échantillons ; un « bip » dans le 2e bloc.
+    const s = new Float32Array(16)
+    s.set([0.1, -0.1, 0.1, -0.1], 4)
+    expect(peakLevel(s, 16, 4)).toBeCloseTo(0.5)
+    // Le dernier bloc seul (ancienne mesure) le manque.
+    expect(peakLevel(s, 4, 4)).toBe(0)
+    // Fenêtre plus petite qu'un bloc : au moins un bloc ; plus grande que le tampon : tout le tampon.
+    expect(peakLevel(s, 1, 4)).toBe(0)
+    expect(peakLevel(s, 1000, 4)).toBeCloseTo(0.5)
+    expect(peakLevel(new Float32Array(0), 200)).toBe(0)
   })
 
   it('relevés seulement pendant l’enregistrement', () => {
