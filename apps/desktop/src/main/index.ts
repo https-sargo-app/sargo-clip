@@ -1954,8 +1954,10 @@ function main() {
   app.on('second-instance', () => showLauncher())
   app.on('activate', () => showLauncher())
   app.on('will-quit', () => globalShortcut.unregisterAll())
-  // Quitter pendant un enregistrement : les icônes du bureau sont rétablies d'abord.
+  // Quitter : plus aucune fenêtre ne s'ouvre ; pendant un enregistrement, les icônes du bureau
+  // sont rétablies d'abord.
   app.on('before-quit', (event) => {
+    windows.startQuitting()
     clicks.stop()
     if (!iconsHidden) return
     event.preventDefault()
