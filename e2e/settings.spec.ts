@@ -5,7 +5,7 @@ import {
   type ElectronApplication,
   type Page,
 } from '@playwright/test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { windowDiagnostics } from './diagnostics'
@@ -59,7 +59,11 @@ async function windowFor(route: string | RegExp, timeout = 15_000): Promise<Page
     await new Promise((r) => setTimeout(r, 100))
   }
   const diag = await windowDiagnostics(app)
-  throw new Error(`Aucune fenêtre ${route}\n${logs.join('\n')}\n${JSON.stringify(diag, null, 1)}`)
+  // Fichiers enregistrés et leur taille : un WebM vide ou tronqué fait échouer la conversion.
+  const files = readdirSync(videosDir).map((f) => `${f} (${statSync(join(videosDir, f)).size} o)`)
+  throw new Error(
+    `Aucune fenêtre ${route}\n${logs.join('\n')}\nVidéos : ${files.join(', ') || 'aucune'}\n${JSON.stringify(diag, null, 1)}`,
+  )
 }
 
 const savedSettings = () =>

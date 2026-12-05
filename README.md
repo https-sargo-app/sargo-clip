@@ -68,10 +68,10 @@ SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav
   - ⌥⇧M / Ctrl+Maj+M : ajouter un repère (pendant l'enregistrement seulement) ;
   - ⌘K / Ctrl+K : recherche.
 - Enregistreur (versions 1.1 et 1.2) :
-  - barre de lancement flottante, avec les modes Écran, Fenêtre, Zone et Caméra seule ;
+  - barre de lancement flottante, avec les modes Écran, Fenêtre, Zone et Caméra seule (grand aperçu et plein écran depuis la 1.2.2) ;
   - bulle caméra réglable (taille, forme, filtres, fonds détourés), incrustée dans la vidéo ;
   - notes de l'orateur ;
-  - fond 16:9 derrière une fenêtre ou une zone, dont cinq images fournies (version 1.2.1) ;
+  - fond 16:9 derrière une fenêtre ou une zone, dont cinq images fournies en 3840 × 2160 (versions 1.2.1 et 1.2.2) ;
   - son de l'ordinateur, clics surlignés et icônes du bureau masquées, selon le système ;
   - zooms sur les clics proposés au montage, repères devenant des chapitres.
 - Son (version 1.2) : vu-mètre et alerte « Micro muet ? » pendant l'enregistrement, réduction du bruit renforcée, volume harmonisé des fichiers partagés.
