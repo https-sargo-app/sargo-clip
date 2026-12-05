@@ -17,14 +17,16 @@ test.beforeEach(async ({ page }) => {
 
 test('hero : titre, accroche et bouton de téléchargement', async ({ page }) => {
   const h1 = page.getByRole('heading', { level: 1 })
-  await expect(h1).toHaveText("Une vidéo plutôt qu'une réunion")
+  await expect(h1).toHaveText('Expliquez une fois. Tout le monde comprend.')
   await expect(page.locator('.hero-lead')).toContainText(
-    'Sargo Clip enregistre votre écran et votre caméra',
+    'Deux minutes de vidéo remplacent la réunion',
   )
   const cta = page.locator('.hero').getByRole('link', { name: 'Télécharger gratuitement' })
   await expect(cta).toHaveAttribute('href', '#telecharger')
   expect((await cta.boundingBox())?.height).toBe(56)
-  await expect(page.getByText('Pour Windows et Mac · Sans compte ni carte bancaire')).toBeVisible()
+  await expect(
+    page.getByText('Gratuit pour Windows et Mac · Sans compte · Vos vidéos restent chez vous'),
+  ).toBeVisible()
   // Le grand visuel est décoratif : rien n'y est lu par les lecteurs d'écran.
   await expect(page.locator('.hero-visual')).toHaveAttribute('aria-hidden', 'true')
 })
@@ -83,7 +85,7 @@ test('aucun concurrent nommé, ni dans le texte ni dans le code de la page', asy
   }
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { name: "Tout ce qu'il faut, sans abonnement" }),
+    page.getByRole('heading', { name: 'Pour tous ceux qui passent leur journée à expliquer' }),
   ).toBeVisible()
 })
 

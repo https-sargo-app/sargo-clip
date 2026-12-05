@@ -424,3 +424,16 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - Tests (`e2e/landing.spec.ts`) : hero, barre collée de 72 px, mise à l'échelle des visuels sur téléphone, onglets verticaux au clavier ; axe, 360 px sans défilement horizontal et absence de nom de concurrent restent vérifiés.
 
 La maquette `design/landing/Landing.dc.html` n'est pas modifiée ; elle ne décrit plus la mise en page en ligne.
+
+## 5 décembre 2026 — Landing page : coins plus droits, textes centrés sur le résultat
+
+**Demandes de l'utilisateur :** « réduis la courbure des bords des éléments, ça fait trop IA » et « vends le trou dans le mur, pas la perceuse ».
+
+**Rayons :** grandes cartes (hero, rangées, téléchargement, dernier appel) de 32-40 px à **12 px** ; fenêtres, cartes, onglets, FAQ et boutons (y compris les pastilles) à **8 px** ; champs et petits éléments à 6 px. Les cercles (bulle caméra, icônes) restent ronds. Les écrans de l'application montrés dans « L'interface » gardent les rayons réels de l'app.
+
+**Textes :** chaque section parle de ce que l'on gagne, les fonctions servent de preuve.
+- Hero : « Moins de réunions, moins de malentendus », « Expliquez une fois. Tout le monde comprend. »
+- Rangées « Ce qui change dans votre semaine » : annuler la réunion en gardant l'information, paraître sûr de soi même à la troisième prise, être compris sans le son, un message qui arrive tel qu'on l'a pensé.
+- La grille de fonctionnalités devient **« Pour qui ? »** : six cas d'usage relevés dans les études publiées par les outils du marché (équipes à distance, formation et intégration, support client, bugs et retours, vente et démonstration, enseignement). Aucun chiffre de ces études n'est repris sur la page : ils viennent des éditeurs eux-mêmes et ne concernent pas Sargo Clip.
+- « Montrez tout. Rien ne sort sans vous. » : le fonctionnement local présenté comme un bénéfice (contenus confidentiels, hors connexion, rien à demander au service informatique, gratuit).
+- Dernier appel : « Votre prochaine réunion peut être une vidéo. »
