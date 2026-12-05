@@ -2,7 +2,16 @@
 
 Sargo Clip : enregistrez votre écran et votre caméra, retrouvez vos vidéos dans une bibliothèque locale. Gratuit, open source (Apache 2.0), tout reste sur votre ordinateur.
 
-## Nouveautés de la version 1.2.3
+## Nouveautés de la version 1.2.4
+
+- **Un « × » pour fermer** : les petits panneaux que vous ouvrez pour modifier quelque chose (réglages de la caméra, panneau de la barre, réglages d’un zoom, recherche, chapitres, nouveau tag, fenêtres de dialogue) se ferment d’un clic sur la croix.
+- **Corrections** :
+  - sans compte à rebours, sur un ordinateur très sollicité, une prise courte avec la caméra pouvait donner une vidéo vide : l’enregistrement attend désormais la première image ;
+  - le vu-mètre du micro ne manque plus les sons brefs ;
+  - deux tags ajoutés coup sur coup ne s’effacent plus l’un l’autre ;
+  - Sargo Clip pouvait refuser de se fermer si l’on quittait juste à l’ouverture de la barre.
+
+## Également nouveau depuis la version 1.2.2
 
 - **Choix de la fenêtre corrigé** : pendant le choix, votre écran et vos fenêtres restent visibles (une page blanche les cachait). La fenêtre survolée est assombrie et entourée, avec « Choisir » suivi de son nom.
 - **Fenêtre choisie repérée** : un contour et son nom restent autour de la fenêtre choisie jusqu’à l’enregistrement, et la suivent si vous la déplacez. Ils n’apparaissent pas dans la vidéo.
