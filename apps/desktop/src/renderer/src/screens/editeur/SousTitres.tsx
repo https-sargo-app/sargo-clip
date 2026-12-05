@@ -560,6 +560,7 @@ export function SousTitres() {
         open={!!relaunch}
         onClose={() => setRelaunch(null)}
         title="Transcrire à nouveau ?"
+        closeLabel="Fermer"
         description={
           relaunch?.code
             ? `La vidéo sera transcrite en ${languageName(relaunch.code).toLowerCase()}. Vos corrections seront remplacées.`

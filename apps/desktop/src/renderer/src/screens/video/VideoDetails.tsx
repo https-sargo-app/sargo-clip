@@ -1,4 +1,13 @@
-import { Button, Chip, IconClose, IconCopy, IconPencil, IconPlus, IconTrash } from '@sargo/ui'
+import {
+  Button,
+  Chip,
+  CloseButton,
+  IconClose,
+  IconCopy,
+  IconPencil,
+  IconPlus,
+  IconTrash,
+} from '@sargo/ui'
 import { useId, useState, type KeyboardEvent } from 'react'
 import {
   CHAPTER_MIN_GAP_MS,
@@ -116,6 +125,12 @@ function Chapters({
             <IconPencil size={14} />
             Modifier
           </Button>
+        )}
+        {editing && (
+          <CloseButton
+            label="Terminer la modification des chapitres"
+            onClick={() => setEditing(false)}
+          />
         )}
       </div>
       <div className={s.detailsHelp}>
@@ -260,6 +275,13 @@ function Tags({ video: v }: { video: VideoDto }) {
               <option key={t.tag} value={t.tag} />
             ))}
           </datalist>
+          {/* Annule sans ajouter : pas de perte de focus avant le clic (sinon le tag serait ajouté). */}
+          <CloseButton
+            label="Annuler le nouveau tag"
+            className={s.tagCancel}
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => setAdding(false)}
+          />
         </>
       ) : (
         v.tags.length < TAGS_MAX && (

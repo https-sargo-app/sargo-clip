@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { Avatar, Button, Chip, Field, initialsOf, Kbd, Switch } from '../index'
+import { Avatar, Button, Chip, CloseButton, Field, initialsOf, Kbd, Switch } from '../index'
 
 describe('Button', () => {
   it('est un vrai <button type="button"> par défaut', () => {
@@ -17,6 +17,23 @@ describe('Button', () => {
       </Button>,
     )
     expect(screen.getByRole('button', { name: 'Fermer' })).toBeInTheDocument()
+  })
+})
+
+describe('CloseButton', () => {
+  it('est un bouton × nommé « Fermer » par défaut, avec info-bulle', async () => {
+    const onClick = vi.fn()
+    render(<CloseButton onClick={onClick} />)
+    const btn = screen.getByRole('button', { name: 'Fermer' })
+    expect(btn).toHaveAttribute('type', 'button')
+    expect(btn).toHaveAttribute('title', 'Fermer')
+    await userEvent.click(btn)
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('prend un nom plus précis', () => {
+    render(<CloseButton label="Fermer la recherche" />)
+    expect(screen.getByRole('button', { name: 'Fermer la recherche' })).toBeInTheDocument()
   })
 })
 

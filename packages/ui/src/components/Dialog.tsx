@@ -1,8 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
-import { IconClose } from '../icons'
-import { Button } from './Button'
+import { CloseButton } from './CloseButton'
 import { focusableIn, trapTab } from './focus'
 import s from './Dialog.module.css'
 
@@ -104,18 +103,7 @@ export function Dialog({
             <h2 id={titleId} className={s.title}>
               {title}
             </h2>
-            {closeLabel && (
-              <Button
-                variant="ghost"
-                size="sm"
-                iconOnly
-                aria-label={closeLabel}
-                onClick={onClose}
-                className={s.close}
-              >
-                <IconClose />
-              </Button>
-            )}
+            {closeLabel && <CloseButton label={closeLabel} onClick={onClose} className={s.close} />}
           </div>
           {description && (
             <p id={descId} className={s.description}>

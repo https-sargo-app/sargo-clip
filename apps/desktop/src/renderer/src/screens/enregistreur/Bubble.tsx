@@ -1,4 +1,5 @@
 import {
+  CloseButton,
   IconCamera,
   IconChevronDown,
   IconImage,
@@ -67,6 +68,7 @@ export function Bubble() {
   const bubble = settings.bubble
   const [size, setSize] = useState(bubble.size)
   const [panel, setPanel] = useState(false)
+  const panelButton = useRef<HTMLButtonElement>(null)
   const [segmentation, setSegmentation] = useState<SegmentationState>('idle')
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useFitWindow(frameRef, { width: true })
@@ -233,6 +235,7 @@ export function Bubble() {
         />
         <div className={s.bubbleRow}>
           <button
+            ref={panelButton}
             type="button"
             className={s.bubbleTool}
             aria-label="Réglages de la caméra"
@@ -250,6 +253,10 @@ export function Bubble() {
             cameraId={cameraId}
             segmentation={segmentation}
             onChange={save}
+            onClose={() => {
+              setPanel(false)
+              panelButton.current?.focus()
+            }}
           />
         )}
       </section>
@@ -341,12 +348,14 @@ function BubblePanel({
   cameraId,
   segmentation,
   onChange,
+  onClose,
 }: {
   bubble: BubbleSettings
   mirror: boolean
   cameraId: string | null
   segmentation: SegmentationState
   onChange: (patch: Partial<BubbleSettings>) => void
+  onClose: () => void
 }) {
   const api = window.sargo
   const devices = useMediaDevices()
@@ -359,6 +368,14 @@ function BubblePanel({
 
   return (
     <div className={s.bubblePanel}>
+      <div className={s.panelHead}>
+        <span className={s.panelTitle}>Réglages de la caméra</span>
+        <CloseButton
+          label="Fermer le panneau de la caméra"
+          className={s.panelClose}
+          onClick={onClose}
+        />
+      </div>
       <div className={s.panelField}>
         <label className={s.panelLabel} htmlFor="bulle-camera">
           Caméra

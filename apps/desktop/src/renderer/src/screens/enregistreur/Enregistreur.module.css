@@ -331,6 +331,25 @@
   padding: 10px 2px 2px;
   border-top: 1px solid var(--bubble-line);
 }
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px -4px -2px 0;
+}
+.panelTitle {
+  font: 500 13px/18px var(--sc-font-family);
+  color: var(--bubble-text);
+}
+/* × sur le verre sombre de la bulle : blanc, fond clair au survol. */
+.panelClose {
+  color: var(--bubble-muted);
+}
+.panelClose:hover:not(:disabled) {
+  background: var(--bubble-soft);
+  color: var(--bubble-text);
+}
 .panelField {
   display: flex;
   flex-direction: column;

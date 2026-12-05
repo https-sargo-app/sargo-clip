@@ -347,6 +347,13 @@ test('zooms sur les clics : proposés au montage, modifiés, enregistrés', asyn
   expect(
     violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
   ).toEqual([])
+  // × : ferme les réglages du zoom, qui n'est plus sélectionné.
+  await panel.getByRole('button', { name: 'Fermer les réglages du zoom' }).click()
+  await expect(panel).toHaveCount(0)
+  await expect(zooms.getByRole('button', { name: /^Zoom 1, / })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
 
   // Zoom ajouté à la main, puis retiré.
   await main.getByLabel('Position de lecture').fill('8000')
@@ -502,6 +509,12 @@ test('chapitres et tags : page vidéo, bibliothèque, ⌘K', async () => {
     await tags.getByRole('combobox', { name: 'Nouveau tag' }).fill(tag)
     await tags.getByRole('combobox', { name: 'Nouveau tag' }).press('Enter')
   }
+  await expect(tags.getByRole('link')).toHaveText(['#démo-client', '#vente'])
+  // × : abandonne le tag en cours de saisie, sans l'ajouter.
+  await tags.getByRole('button', { name: '# ajouter un tag' }).click()
+  await tags.getByRole('combobox', { name: 'Nouveau tag' }).fill('brouillon')
+  await tags.getByRole('button', { name: 'Annuler le nouveau tag' }).click()
+  await expect(tags.getByRole('combobox', { name: 'Nouveau tag' })).toHaveCount(0)
   await expect(tags.getByRole('link')).toHaveText(['#démo-client', '#vente'])
   await tags.getByRole('button', { name: 'Retirer le tag « vente »' }).click()
   await expect(tags.getByRole('link')).toHaveText(['#démo-client'])

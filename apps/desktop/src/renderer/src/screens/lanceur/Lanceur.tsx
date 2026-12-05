@@ -1,5 +1,6 @@
 import {
   Button,
+  CloseButton,
   cx,
   IconCamera,
   IconChevronDown,
@@ -328,6 +329,7 @@ export function Lanceur() {
           {panel === 'backdrop' && <BackdropPanel mode={current.mode} />}
           {panel === 'studio' && <StudioPanel />}
           {panel === 'recording' && <RecordingPanel mode={current.mode} />}
+          {panel === 'more' && <span className={s.sheetTitle}>Plus d’options</span>}
           {panel === 'more' && (
             <div className={s.menu}>
               <button
@@ -390,6 +392,11 @@ export function Lanceur() {
               </button>
             </div>
           )}
+          <CloseButton
+            label="Fermer le panneau"
+            className={s.sheetClose}
+            onClick={() => setPanel(null)}
+          />
         </div>
       )}
 
