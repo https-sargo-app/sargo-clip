@@ -471,3 +471,17 @@ La maquette `design/landing/Landing.dc.html` n'est pas modifiée ; elle ne décr
 **Demande de l'utilisateur :** « utilise le fond coloré orange, j'aime bien, ça ajoute une touche originale. »
 
 **Réalisé :** le fond **Pêche** de l'application (dégradé orange et rouge sur gris, `web/landing/src/assets/fond-peche.webp`, 83 Ko) revient à deux endroits : derrière le grand visuel du hero (panneau de 1 072 × 620 px, coins de 12 px, halo rouge) et dans la tache de la section Téléchargement. Seule exception assumée à la palette blanc / noir / rouge ; le reste de la page n'est pas modifié.
+
+## 5 décembre 2026 — Un « × » pour fermer les petits panneaux d'édition
+
+**Demande de l'utilisateur :** « ajoute pour les petits composants un "x" pour fermer les éléments que j'ouvre pour modifier ».
+
+**Réalisé :** nouveau composant `CloseButton` (`packages/ui`) : bouton fantôme de 32 px avec l'icône `IconClose`, nom accessible et info-bulle (« Fermer » par défaut). `Dialog` l'utilise pour sa croix. Ajouté à :
+- bulle caméra : panneau « Réglages de la caméra » (titre + ×, le focus revient au bouton des réglages) ;
+- barre de lancement : tous les panneaux (écran ou fenêtre, caméra, micro, fond d'écran, fond, réglages d'enregistrement, « Plus d'options », qui reçoit un titre) — « Fermer le panneau », distinct du × de la barre ;
+- montage : réglages du zoom choisi (× et Échap désélectionnent le zoom) ;
+- page vidéo : modification des chapitres (« Terminer la modification des chapitres »), saisie d'un tag (« Annuler le nouveau tag », sans l'ajouter) ;
+- recherche dans la transcription (page vidéo et montage) : × et Échap ;
+- dialogues « Renommer la vidéo », « Déplacer vers un dossier », « Nouveau dossier », « Transcrire à nouveau ? » et « Découper une vidéo ».
+
+Non modifiés : les menus d'actions (fermés en choisissant, Échap ou clic à côté), les confirmations de suppression (bouton « Annuler »), la barre d'outils de dessin (bouton « Terminé ») et les fenêtres qui avaient déjà leur ×.

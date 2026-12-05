@@ -15,6 +15,7 @@ export {
 } from './components/Button'
 export { Card, CardLink, type CardLinkProps, type CardProps } from './components/Card'
 export { Chip, type ChipProps } from './components/Chip'
+export { CloseButton, type CloseButtonProps } from './components/CloseButton'
 export { Dialog, type DialogProps } from './components/Dialog'
 export { Field, type FieldProps } from './components/Field'
 export { Kbd, KbdCombo, type KbdComboProps } from './components/Kbd'

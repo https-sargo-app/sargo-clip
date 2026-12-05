@@ -1,4 +1,4 @@
-import { Button, IconTrash, Seg } from '@sargo/ui'
+import { Button, CloseButton, IconTrash, Seg } from '@sargo/ui'
 import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type RefObject } from 'react'
 import { fromOutput, mapRange, SELF, type Segment } from '../../../../shared/transcript'
 import { scaleLabel, zoomAt, ZOOM_SCALES, type Zoom } from '../../../../shared/zoom'
@@ -120,14 +120,26 @@ export function ZoomPanel({
   index,
   onScale,
   onRemove,
+  onClose,
 }: {
   zoom: Zoom
   index: number
   onScale: (scale: number) => void
   onRemove: () => void
+  onClose: () => void
 }) {
   return (
-    <div className={s.zoomPanel} role="group" aria-label={`Zoom ${index + 1}`}>
+    <div
+      className={s.zoomPanel}
+      role="group"
+      aria-label={`Zoom ${index + 1}`}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation()
+          onClose()
+        }
+      }}
+    >
       <span className={s.zoomPanelTitle}>Zoom {index + 1}</span>
       <Seg
         label="Niveau du zoom"
@@ -141,6 +153,7 @@ export function ZoomPanel({
         <IconTrash size={14} strokeWidth={2} />
         Supprimer le zoom
       </Button>
+      <CloseButton label="Fermer les réglages du zoom" onClick={onClose} />
     </div>
   )
 }

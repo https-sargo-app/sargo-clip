@@ -1,6 +1,7 @@
 import {
   Button,
   ButtonLink,
+  CloseButton,
   Card,
   Field,
   IconCaptions,
@@ -312,6 +313,22 @@ function TranscriptTab({
           value={query}
           autoFocus
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation()
+              setSearching(false)
+              setQuery('')
+            }
+          }}
+          end={
+            <CloseButton
+              label="Fermer la recherche"
+              onClick={() => {
+                setSearching(false)
+                setQuery('')
+              }}
+            />
+          }
         />
       )}
       <div className={s.lines}>

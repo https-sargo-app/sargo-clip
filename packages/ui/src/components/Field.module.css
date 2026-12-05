@@ -71,6 +71,10 @@
   border-radius: var(--sc-radius-pill);
   padding: 0 16px;
 }
+/* Bouton à droite (ex. × de fermeture) : collé au bord, comme dans la version pilule. */
+.hasEnd {
+  padding-right: 4px;
+}
 .pill.hasEnd {
   padding-right: 6px;
 }

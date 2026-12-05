@@ -110,6 +110,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
         open={dlg?.kind === 'rename'}
         onClose={close}
         title="Renommer la vidéo"
+        closeLabel="Fermer"
         initialFocusRef={inputRef}
         footer={
           <>
@@ -146,6 +147,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
         open={dlg?.kind === 'move'}
         onClose={close}
         title="Déplacer vers un dossier"
+        closeLabel="Fermer"
         description={dlg?.kind === 'move' ? `${dlg.videos.length} vidéo(s)` : undefined}
         footer={
           <>
@@ -248,6 +250,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
         open={dlg?.kind === 'folder'}
         onClose={close}
         title="Nouveau dossier"
+        closeLabel="Fermer"
         initialFocusRef={inputRef}
         footer={
           <>

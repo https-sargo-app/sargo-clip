@@ -175,7 +175,9 @@ test('barre de lancement : modes, caméra, micro, vumètre et options', async ()
   ]) {
     await expect(more.getByRole('button', { name, exact: typeof name === 'string' })).toBeVisible()
   }
-  await launcher.keyboard.press('Escape')
+  // Chaque panneau de la barre a son × (en plus d'Échap).
+  await more.getByRole('button', { name: 'Fermer le panneau' }).click()
+  await expect(more).toBeHidden()
 
   // Info-bulle du mode avec son raccourci (Ctrl+⇧+1 hors macOS).
   await bar.getByRole('radio', { name: 'Écran' }).hover()
@@ -233,7 +235,10 @@ test('studio : fond de bureau, caméra en direct dès l’ouverture, barre en ic
     await expect(tools.getByRole('combobox', { name })).toBeVisible()
   await expect(tools.getByRole('switch', { name: 'Effet miroir' })).toBeVisible()
   expect(await axeViolations(bubble)).toEqual([])
-  await tools.getByRole('button', { name: 'Réglages de la caméra' }).click()
+  // × du panneau : le ferme et rend le focus au bouton des réglages.
+  await tools.getByRole('button', { name: 'Fermer le panneau de la caméra' }).click()
+  await expect(tools.getByRole('combobox', { name: 'Filtre' })).toBeHidden()
+  await expect(tools.getByRole('button', { name: 'Réglages de la caméra' })).toBeFocused()
 
   // Barre : icônes seules, nom en info-bulle au survol.
   for (const name of ['Écran', 'Fenêtre', 'Zone', 'Caméra seule'])

@@ -1,6 +1,7 @@
 import {
   Badge,
   Button,
+  CloseButton,
   Dialog,
   Field,
   IconArrowRight,
@@ -712,6 +713,7 @@ export function Montage() {
                       null,
                     )
                   }
+                  onClose={() => setZoomSel(null)}
                 />
               )}
               <div className={s.helpRow}>
@@ -772,6 +774,22 @@ export function Montage() {
                         value={query}
                         autoFocus
                         onChange={(ev) => setQuery(ev.target.value)}
+                        onKeyDown={(ev) => {
+                          if (ev.key === 'Escape') {
+                            ev.stopPropagation()
+                            setSearching(false)
+                            setQuery('')
+                          }
+                        }}
+                        end={
+                          <CloseButton
+                            label="Fermer la recherche"
+                            onClick={() => {
+                              setSearching(false)
+                              setQuery('')
+                            }}
+                          />
+                        }
                       />
                     )}
                     <div className={s.note}>
@@ -839,6 +857,7 @@ export function Montage() {
         open={help}
         onClose={() => setHelp(false)}
         title="Découper une vidéo"
+        closeLabel="Fermer"
         footer={
           <Button variant="primary" onClick={() => setHelp(false)}>
             J’ai compris
