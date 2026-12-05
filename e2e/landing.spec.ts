@@ -61,9 +61,9 @@ test('visuels à l’échelle : réduits sur téléphone, sans déborder', async
     fit.boundingBox(),
     page.locator('.hero-visual').boundingBox(),
   ])
-  // Dessiné à 880 px de large, réduit à la largeur de la colonne.
-  expect(scale).toBeCloseTo((box?.width ?? 0) / 880, 2)
-  expect(scale).toBeLessThan(0.5)
+  // Dessiné à 1 072 px de large, réduit à la largeur de la colonne.
+  expect(scale).toBeCloseTo((box?.width ?? 0) / 1072, 2)
+  expect(scale).toBeLessThan(0.4)
   expect(Math.round(inner?.width ?? 0)).toBe(Math.round(box?.width ?? -1))
   expect(Math.round(inner?.height ?? 0)).toBe(Math.round(box?.height ?? -1))
 })
