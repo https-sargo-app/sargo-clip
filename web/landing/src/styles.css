@@ -395,6 +395,21 @@ a:hover {
   object-fit: cover;
 }
 
+/* Hero : le visuel repose sur le fond Pêche de l'application (dégradé orange et rouge). */
+.hero-visual {
+  border-radius: 12px;
+  background: var(--paper) url('./assets/fond-peche.webp') center / cover;
+  box-shadow:
+    0 0 0 1px rgba(10, 10, 10, 0.05),
+    0 40px 100px -48px rgba(229, 53, 43, 0.5);
+}
+.hv-stage {
+  position: absolute;
+  left: 96px;
+  top: 30px;
+  width: 880px;
+  height: 560px;
+}
 /* Hero : fenêtre, diapositive annotée, barre d'outils, bulle et téléphone */
 .hv-window {
   position: absolute;
@@ -2047,7 +2062,8 @@ a:hover {
   width: 72%;
   height: 86%;
   border-radius: 48% 52% 44% 56% / 56% 44% 56% 44%;
-  background: var(--paper);
+  background: var(--paper) url('./assets/fond-peche.webp') center / cover;
+  opacity: 0.85;
   pointer-events: none;
 }
 .dl-inner {

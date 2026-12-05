@@ -465,3 +465,9 @@ La maquette `design/landing/Landing.dc.html` n'est pas modifiée ; elle ne décr
 **Réalisé (`web/landing/src/styles.css`) :** les fonds « papier » et les gris chauds deviennent des gris neutres (nuances de noir) : fonds clairs `#f5f5f5` / `#e5e5e5` / `#fafafa`, filets `#d4d4d4` / `#e5e5e5`, texte secondaire `#404040`, texte discret `#666666` (≥ 5:1 sur `#f5f5f5`), noir `#0a0a0a`. Rouges inchangés (`#e5352b`, `#cc2a21`, `#f0796f`). Le point « prêt » vert de l'écran Sous-titres passe au noir. Les photos des visages et les émojis gardent leurs couleurs naturelles.
 
 `design/tokens.json` (section `landing`) n'est pas modifié et garde la palette d'origine : la landing en ligne suit désormais cette décision.
+
+## 5 décembre 2026 — Landing page : retour du fond Pêche
+
+**Demande de l'utilisateur :** « utilise le fond coloré orange, j'aime bien, ça ajoute une touche originale. »
+
+**Réalisé :** le fond **Pêche** de l'application (dégradé orange et rouge sur gris, `web/landing/src/assets/fond-peche.webp`, 83 Ko) revient à deux endroits : derrière le grand visuel du hero (panneau de 1 072 × 620 px, coins de 12 px, halo rouge) et dans la tache de la section Téléchargement. Seule exception assumée à la palette blanc / noir / rouge ; le reste de la page n'est pas modifié.
