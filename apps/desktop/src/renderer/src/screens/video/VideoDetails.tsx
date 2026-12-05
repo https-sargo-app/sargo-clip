@@ -8,7 +8,7 @@ import {
   IconPlus,
   IconTrash,
 } from '@sargo/ui'
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import {
   CHAPTER_MIN_GAP_MS,
   chapterAt,
@@ -219,12 +219,34 @@ function Tags({ video: v }: { video: VideoDto }) {
   const listId = useId()
   const known = useAsync(() => (adding ? api('tags.list') : Promise.resolve([])), [adding])
   const suggestions = (known.data ?? []).filter((t) => !v.tags.includes(t.tag))
+  // Dernière liste envoyée, tant que la vidéo n'a pas été rechargée : deux ajouts rapprochés partent
+  // ainsi de la même base à jour (sinon le second écraserait le premier).
+  const sent = useRef<{ from: string[]; tags: string[] } | null>(null)
+  const inFlight = useRef(0)
+  const current = () => {
+    const last = sent.current
+    return last && (inFlight.current > 0 || last.from === v.tags) ? last.tags : v.tags
+  }
+  const saveTags = (tags: string[]) => {
+    sent.current = { from: v.tags, tags }
+    inFlight.current += 1
+    api('videos.update', v.id, { tags })
+      .catch((err: unknown) => {
+        sent.current = null
+        toast(errorMessage(err))
+      })
+      .finally(() => {
+        inFlight.current -= 1
+        refreshData()
+      })
+  }
 
   const commit = (raw: string) => {
     setAdding(false)
     const tag = normalizeTag(raw)
-    if (!tag || v.tags.includes(tag)) return
-    void save(v.id, { tags: [...v.tags, tag] })
+    const tags = current()
+    if (!tag || tags.includes(tag)) return
+    saveTags([...tags, tag])
   }
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -252,7 +274,7 @@ function Tags({ video: v }: { video: VideoDto }) {
             type="button"
             className={s.tagRemove}
             aria-label={`Retirer le tag « ${tag} »`}
-            onClick={() => void save(v.id, { tags: v.tags.filter((t) => t !== tag) })}
+            onClick={() => saveTags(current().filter((t) => t !== tag))}
           >
             <IconClose size={12} strokeWidth={2} />
           </button>
