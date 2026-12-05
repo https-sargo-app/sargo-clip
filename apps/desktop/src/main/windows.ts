@@ -64,8 +64,18 @@ const FLOATING: BrowserWindowConstructorOptions = {
 
 export class WindowManager {
   private readonly windows = new Map<WindowKind, BrowserWindow>()
+  private quitting = false
 
   constructor(private readonly preload: string) {}
+
+  /**
+   * L'application quitte : une fenêtre créée ensuite (par un affichage asynchrone arrivé en
+   * retard, comme la bulle caméra à l'ouverture de la barre) est détruite aussitôt. Electron a
+   * déjà fermé les fenêtres existantes et attendrait celle-ci indéfiniment.
+   */
+  startQuitting() {
+    this.quitting = true
+  }
 
   get(kind: WindowKind): BrowserWindow | undefined {
     const win = this.windows.get(kind)
@@ -131,6 +141,13 @@ export class WindowManager {
     win.on('closed', () => {
       if (this.windows.get(kind) === win) this.windows.delete(kind)
     })
+    if (this.quitting) {
+      // Après les appels synchrones de l'appelant (setBounds…), qui restent sans effet.
+      setImmediate(() => {
+        if (!win.isDestroyed()) win.destroy()
+      })
+      return win
+    }
     guardNavigation(win)
     void loadRoute(win, route)
     return win
