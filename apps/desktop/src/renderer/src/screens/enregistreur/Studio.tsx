@@ -39,9 +39,10 @@ export function windowUnder(
 }
 
 /**
- * Lot Studio — choix de la fenêtre à enregistrer : la fenêtre sous le curseur est entourée,
- * avec « Choisir … » au centre, sans voiler le reste de l'écran ; un clic la choisit, Échap
- * annule. Au clavier, Tab passe d'une fenêtre à l'autre.
+ * Lot Studio — choix de la fenêtre à enregistrer : fenêtre transparente sur l'écran, qui
+ * reste visible tel quel. La fenêtre sous le curseur est teintée et entourée, avec
+ * « Choisir « … » » au centre ; un clic la choisit, Échap annule. Au clavier, Tab passe
+ * d'une fenêtre à l'autre.
  */
 export function WindowPick() {
   const api = window.sargo
@@ -130,6 +131,29 @@ export function WindowPick() {
           Annuler
         </Button>
       </div>
+    </main>
+  )
+}
+
+/**
+ * Fenêtre choisie (mode Fenêtre) : contour autour d'elle et son nom, jusqu'à
+ * l'enregistrement. Ne reçoit pas la souris et n'apparaît pas dans la vidéo.
+ */
+export function WindowMark() {
+  const api = window.sargo
+  const [label, setLabel] = useState<string | null>(null)
+  useEffect(() => {
+    void api.windowPick.marked().then((w) => setLabel(w?.label ?? null))
+  }, [api])
+  return (
+    <main aria-label="Fenêtre choisie" className={s.mark}>
+      <div className={s.markFrame} />
+      {label && (
+        <p className={s.markLabel}>
+          <span className={s.labelDot} />
+          <span className={s.labelText}>{label}</span>
+        </p>
+      )}
     </main>
   )
 }

@@ -48,14 +48,13 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
 
 **Enregistreur, versions 1.1 et 1.2 (lots 1 à 10 et Studio, décembre 2026 ; détail dans `docs/DECISIONS.md`).** L'écran 18 est devenu une **barre de lancement flottante**, en icônes seules (infobulle au survol et au focus) :
 - **Studio** : dès l'ouverture, un fond de couleur ou une image fournie (dégradé Braise par défaut) couvre le bureau et ses icônes, sous les fenêtres, et la bulle caméra filme en direct, sans enregistrer. Le fond est filmé en mode Écran.
-- **Modes** : Écran, Fenêtre (choisie en la survolant : contour et bouton « Choisir » ; par vignette sous Linux), Zone (tracée à la souris) ou Caméra seule (grand aperçu centré, plein écran au choix). La caméra et le micro s'activent à part, avec un vumètre et la réduction du bruit. Raccourcis ⌥⇧1–4 (Mac) ou Ctrl+⇧+1–4.
+- **Modes** : Écran, Fenêtre (choisie en la survolant, l'écran restant visible : fenêtre teintée et entourée, bouton « Choisir » ; une fois choisie, contour et nom autour d'elle jusqu'à l'enregistrement ; par vignette sous Linux), Zone (tracée à la souris) ou Caméra seule (grand aperçu centré, plein écran au choix). La caméra et le micro s'activent à part, avec un vumètre et la réduction du bruit. Raccourcis ⌥⇧1–4 (Mac) ou Ctrl+⇧+1–4.
 - **Bulle caméra** incrustée dans la vidéo par un compositeur :
   - taille de 96 à 480 px ;
   - formes : rond, carré, paysage, portrait ;
   - filtres de couleur ;
   - fond flou, de couleur ou en image, derrière la personne détourée (MediaPipe, hors connexion) ;
   - miroir ;
-  - « Masquer la caméra » ;
   - caméra modifiable pendant l'enregistrement.
 - **Menu « … »** :
   - **notes de l'orateur** : fenêtre protégée de la capture, titres « # », défilement automatique ;

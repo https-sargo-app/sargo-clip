@@ -5,7 +5,7 @@
   pointer-events: none;
 }
 
-/* Choix de la fenêtre au survol : voile sur l'écran, fenêtre survolée entourée. */
+/* Choix de la fenêtre au survol : l'écran reste visible, la fenêtre survolée est teintée. */
 .pick {
   position: fixed;
   inset: 0;
@@ -16,10 +16,11 @@
   inset: 0;
   cursor: pointer;
 }
-/* Fenêtre survolée : contour, sans voile sur le reste de l'écran, et bouton au centre. */
+/* Fenêtre survolée : teinte et contour, sans voile sur le reste de l'écran, nom au centre. */
 .target {
   position: absolute;
   border-radius: 10px;
+  background: rgba(10, 10, 10, 0.24);
   outline: 3px solid var(--sc-color-ink);
   outline-offset: -1px;
   box-shadow:
@@ -79,4 +80,47 @@
 }
 .hintBtn:focus-visible {
   outline-color: #ffffff;
+}
+
+/* Fenêtre choisie : contour juste autour d'elle, nom à cheval sur le bord du haut
+   (marges : WINDOW_MARK_PAD et WINDOW_MARK_TOP, main/layout.ts). */
+.mark {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.markFrame {
+  position: absolute;
+  top: 19px;
+  right: 5px;
+  bottom: 5px;
+  left: 5px;
+  border: 3px solid var(--sc-color-ink);
+  border-radius: 13px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.markLabel {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 48px);
+  height: 28px;
+  margin: 0;
+  padding: 0 12px 0 10px;
+  box-sizing: border-box;
+  border-radius: var(--sc-radius-pill);
+  background: var(--sc-color-ink);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+  font: 500 12px/16px var(--sc-font-family);
+  white-space: nowrap;
+}
+.markLabel .labelDot {
+  width: 8px;
+  height: 8px;
 }

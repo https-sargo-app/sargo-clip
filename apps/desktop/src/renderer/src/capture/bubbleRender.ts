@@ -65,6 +65,7 @@ export type Ctx = Pick<
   | 'lineTo'
   | 'lineCap'
   | 'lineJoin'
+  | 'imageSmoothingQuality'
   | 'lineWidth'
   | 'strokeStyle'
   | 'clip'

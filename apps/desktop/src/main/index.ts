@@ -85,6 +85,8 @@ import {
   barBounds,
   bubbleBounds,
   cameraStageBounds,
+  sameRect,
+  windowMarkBounds,
   bubbleFace,
   bubbleFitBounds,
   centered,
@@ -139,7 +141,12 @@ import {
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
 import { showWhenReady, WindowManager } from './windows'
-import { capturableWindows, listNativeWindows, sendToBack } from './native-windows'
+import {
+  capturableWindows,
+  listNativeWindows,
+  sendToBack,
+  type NativeWindow,
+} from './native-windows'
 
 app.setName('Sargo Clip')
 
@@ -528,10 +535,14 @@ function main() {
     const display = studioDisplay()
     if (studioFill.kind !== 'none' && (launcherOpen || filming)) showStudioBackdrop(display)
     else windows.close('studio')
-    if (isBusyPhase(phase)) return
+    if (isBusyPhase(phase)) return closeWindowMark()
     const setup = await setupStore.get()
     const camera = (setup.camera || setup.mode === 'cam') && getPermissions().camera === 'granted'
-    if (isBusyPhase(controller.getState().phase)) return
+    if (isBusyPhase(controller.getState().phase)) return closeWindowMark()
+    // Mode Fenêtre : la fenêtre choisie reste repérée tant que la barre est ouverte.
+    if (launcherOpen && setup.mode === 'window' && marked && marked.id === setup.sourceId)
+      showWindowMark(marked)
+    else closeWindowMark()
     // Caméra seule : grand aperçu au centre ; sinon la bulle, à gauche.
     const stage = launcherOpen && camera && setup.mode === 'cam'
     if (!stage) closeCameraStage()
@@ -630,8 +641,23 @@ function main() {
   const toDipRect = (r: Electron.Rectangle) =>
     process.platform === 'win32' ? screen.screenToDipRect(null, r) : r
 
+  /**
+   * Fenêtres du système. Tests de bout en bout sous Linux (aucune liste du système) : sur
+   * demande du test, les fenêtres ouvertes par le test, avec leur cadre.
+   */
+  async function nativeWindows(): Promise<NativeWindow[] | null> {
+    const fake =
+      process.env['SARGO_E2E'] && (globalThis as { sargoE2eWindows?: boolean }).sargoE2eWindows
+    if (!fake) return listNativeWindows()
+    const own = windows.ownMediaSourceIds()
+    return BrowserWindow.getAllWindows()
+      .filter((w) => w.isVisible() && !own.has(w.getMediaSourceId()))
+      .map((w) => ({ id: w.getMediaSourceId(), bounds: w.getBounds() }))
+  }
+
   async function startWindowPick(): Promise<boolean> {
-    const native = await listNativeWindows()
+    closeWindowMark()
+    const native = await nativeWindows()
     if (!native) return false
     if (native.length === 0)
       console.warn('Choix de la fenêtre : aucune fenêtre listée par le système')
@@ -652,11 +678,49 @@ function main() {
     windows.close('windowPick')
     const chosen = pickable.find((w) => w.id === id)
     pickable = []
-    if (!chosen) return
-    const saved = await setupStore.get()
-    const next = { ...saved, mode: 'window' as const, sourceId: chosen.id }
-    await setupStore.set(next)
-    windows.broadcast('setup:changed', next)
+    if (chosen) {
+      marked = chosen
+      const saved = await setupStore.get()
+      const next = { ...saved, mode: 'window' as const, sourceId: chosen.id }
+      await setupStore.set(next)
+      windows.broadcast('setup:changed', next)
+    }
+    scheduleStudio()
+  }
+
+  // ——— Fenêtre choisie : contour et nom jusqu'à l'enregistrement (non filmés) ———
+  let marked: PickableWindow | null = null
+  let markTimer: ReturnType<typeof setInterval> | null = null
+
+  function showWindowMark(target: PickableWindow) {
+    const existing = windows.get('windowMark')
+    if (existing) return existing.setBounds(windowMarkBounds(target.bounds))
+    const win = windows.createFloating('windowMark', windowMarkBounds(target.bounds))
+    win.setIgnoreMouseEvents(true)
+    win.setFocusable(false)
+    showWhenReady(win, { focus: false })
+    // La fenêtre peut être déplacée ou redimensionnée : le contour la suit.
+    markTimer = setInterval(() => void followWindowMark(), 1000)
+  }
+
+  async function followWindowMark() {
+    const target = marked
+    if (!target || !windows.get('windowMark')) return
+    const native = await nativeWindows()
+    if (!native || marked !== target) return
+    const now = native.find((w) => w.id === target.id)
+    // Fenêtre fermée ou réduite : plus rien à repérer.
+    if (!now) return closeWindowMark()
+    const bounds = toDipRect(now.bounds)
+    if (sameRect(bounds, target.bounds)) return
+    target.bounds = bounds
+    windows.get('windowMark')?.setBounds(windowMarkBounds(bounds))
+  }
+
+  function closeWindowMark() {
+    if (markTimer) clearInterval(markTimer)
+    markTimer = null
+    windows.close('windowMark')
   }
 
   // ——— Notes de l'orateur ———
@@ -1178,6 +1242,7 @@ function main() {
       hideLauncher: () => windows.get('launcher')?.hide(),
       showCountdown(displayId) {
         closeCameraStage()
+        closeWindowMark()
         const display = displayById(displayId)
         showWhenReady(windows.createFloating('countdown', display.bounds))
         showZoneFrame()
@@ -1402,16 +1467,6 @@ function main() {
     await settings.update({ bubble: { ...current.bubble, background } })
     return background
   })
-  handle('bubble:cameraOff', async (event) => {
-    if (windows.kindOf(event.sender) !== 'bubble' || isBusyPhase(controller.getState().phase))
-      return
-    const saved = await setupStore.get()
-    if (saved.mode === 'cam' || !saved.camera) return
-    const next = { ...saved, camera: false }
-    await setupStore.set(next)
-    windows.broadcast('setup:changed', next)
-    scheduleStudio()
-  })
   handle('cameraStage:fullscreen', (event, full) => {
     if (windows.kindOf(event.sender) !== 'cameraStage') return false
     return setCameraStageFullscreen(full === true)
@@ -1427,6 +1482,9 @@ function main() {
     if (windows.kindOf(event.sender) !== 'windowPick') return
     return endWindowPick(typeof id === 'string' ? id : null)
   })
+  handle('windowPick:marked', (event) =>
+    windows.kindOf(event.sender) === 'windowMark' ? marked : null,
+  )
   handle('bubble:image', (_e, file) => (typeof file === 'string' ? bubbleImages.read(file) : null))
   handle('backdrop:pickImage', async (event) => {
     if (windows.kindOf(event.sender) !== 'launcher') return null

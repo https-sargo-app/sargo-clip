@@ -4,7 +4,6 @@ import {
   IconImage,
   IconPerson,
   IconPipette,
-  IconPower,
   IconSliders,
   cx,
 } from '@sargo/ui'
@@ -64,7 +63,6 @@ export function Bubble() {
   const saved = useSavedSetup()
   const cameraId = (recording ? state?.setup?.cameraId : saved?.cameraId) ?? null
   const hidden = recording && (state?.bubbleHidden ?? false)
-  const camOnly = (recording ? state?.setup?.mode : saved?.mode) === 'cam'
   const { settings } = useSettings()
   const bubble = settings.bubble
   const [size, setSize] = useState(bubble.size)
@@ -187,13 +185,6 @@ export function Bubble() {
     }
   }
 
-  // Couper la caméra : masquée pendant l'enregistrement, éteinte avant.
-  const cameraOff = () => {
-    setPanel(false)
-    if (recording) void api.recorder.setBubbleHidden(true)
-    else void api.bubble.cameraOff()
-  }
-
   const radius =
     bubble.shape === 'circle' ? '50%' : `${shapeRadius(bubble.shape, face.width, face.height)}px`
 
@@ -251,18 +242,6 @@ export function Bubble() {
             <IconSliders size={18} />
           </button>
           <ShapePicker value={bubble.shape} onChange={(shape) => save({ shape })} />
-          {camOnly ? (
-            <span className={s.bubbleToolSpacer} aria-hidden="true" />
-          ) : (
-            <button
-              type="button"
-              className={s.bubbleTool}
-              aria-label={recording ? 'Masquer la caméra' : 'Couper la caméra'}
-              onClick={cameraOff}
-            >
-              <IconPower size={18} />
-            </button>
-          )}
         </div>
         {panel && (
           <BubblePanel

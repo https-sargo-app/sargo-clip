@@ -75,7 +75,12 @@ export function drawBackdrop(
     image.height > 0
   ) {
     const c = coverCrop(image.width, image.height, width, height)
+    // Image agrandie à la taille de la vidéo : interpolation la plus fine (le reste de
+    // l'image, dessiné à chaque trame, garde le réglage par défaut).
+    const quality = ctx.imageSmoothingQuality
+    ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(image, c.x, c.y, c.width, c.height, 0, 0, width, height)
+    ctx.imageSmoothingQuality = quality
     return
   }
   if (fill.kind === 'gradient') {
