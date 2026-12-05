@@ -17,21 +17,28 @@ test.beforeEach(async ({ page }) => {
 
 test('hero : titre, accroche et bouton de téléchargement', async ({ page }) => {
   const h1 = page.getByRole('heading', { level: 1 })
-  await expect(h1).toHaveText("Une vidéo plutôt qu'une réunion")
+  await expect(h1).toHaveText('Dites-le en vidéo')
   await expect(page.locator('.hero-lead')).toContainText(
-    'Sargo Clip enregistre votre écran et votre caméra',
+    'Sargo Clip est le moyen simple de vous faire comprendre',
   )
   const cta = page.locator('.hero').getByRole('link', { name: 'Télécharger gratuitement' })
   await expect(cta).toHaveAttribute('href', '#telecharger')
   expect((await cta.boundingBox())?.height).toBe(56)
-  await expect(page.getByText('Pour Windows et Mac · Sans compte ni carte bancaire')).toBeVisible()
+  await expect(page.locator('.hero-meta')).toHaveText('Pour Windows et Mac')
+  // Le trait rouge sous « vidéo » est décoratif.
+  await expect(page.locator('.scribble-line')).toHaveAttribute('aria-hidden', 'true')
   // Le grand visuel est décoratif : rien n'y est lu par les lecteurs d'écran.
   await expect(page.locator('.hero-visual')).toHaveAttribute('aria-hidden', 'true')
+  // Photo de la bulle caméra servie par le site lui-même (pas d'appel à une banque d'images).
+  const face = page.locator('.hv-face img')
+  await face.scrollIntoViewIfNeeded()
+  await expect(face).toHaveAttribute('src', /^\.\/assets\/visage-1-[\w-]+\.webp$/)
+  await expect.poll(() => face.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320)
 })
 
-test('barre de navigation collée en haut, avec ses deux pastilles', async ({ page }) => {
+test('barre de navigation collée en haut', async ({ page }) => {
   const header = page.locator('.site-header')
-  expect((await header.boundingBox())?.height).toBe(72)
+  expect((await header.boundingBox())?.height).toBe(80)
   await page.locator('#faq').scrollIntoViewIfNeeded()
   expect((await header.boundingBox())?.y).toBe(0)
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
@@ -50,12 +57,13 @@ test('visuels à l’échelle : réduits sur téléphone, sans déborder', async
   await page.reload()
   const fit = page.locator('.hero-fit')
   const scale = Number(await fit.evaluate((el) => getComputedStyle(el).getPropertyValue('--s')))
-  expect(scale).toBeGreaterThan(0.3)
-  expect(scale).toBeLessThan(0.4)
   const [box, inner] = await Promise.all([
     fit.boundingBox(),
     page.locator('.hero-visual').boundingBox(),
   ])
+  // Dessiné à 880 px de large, réduit à la largeur de la colonne.
+  expect(scale).toBeCloseTo((box?.width ?? 0) / 880, 2)
+  expect(scale).toBeLessThan(0.5)
   expect(Math.round(inner?.width ?? 0)).toBe(Math.round(box?.width ?? -1))
   expect(Math.round(inner?.height ?? 0)).toBe(Math.round(box?.height ?? -1))
 })
@@ -83,7 +91,7 @@ test('aucun concurrent nommé, ni dans le texte ni dans le code de la page', asy
   }
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { name: "Tout ce qu'il faut, sans abonnement" }),
+    page.getByRole('heading', { name: 'Six façons de vous en servir dès demain' }),
   ).toBeVisible()
 })
 
@@ -150,19 +158,24 @@ test.describe('visiteur sur Mac', () => {
 })
 
 test('onglets de l’interface et FAQ au clavier', async ({ page }) => {
-  const tab = page.getByRole('tab', { name: 'Bibliothèque' })
-  await tab.focus()
-  await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('tab', { name: 'Enregistreur' })).toBeFocused()
-  await expect(page.getByRole('tab', { name: 'Enregistreur' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
+  const title = page.locator('[data-screen-title]')
+  const rec = page.getByRole('tab', { name: /^Enregistrement rapide/ })
+  await expect(rec).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'ecran-rec')
+  await expect(title).toContainText('Enregistreur')
+  // La description n'est affichée que sous l'onglet choisi.
+  await expect(page.getByText('Votre écran, une fenêtre ou la caméra seule')).toBeVisible()
+  await rec.focus()
+  await page.keyboard.press('ArrowRight')
+  const sub = page.getByRole('tab', { name: /^Sous-titres automatiques/ })
+  await expect(sub).toBeFocused()
+  await expect(sub).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'ecran-sub')
+  await expect(page.getByText('Votre écran, une fenêtre ou la caméra seule')).toBeHidden()
   // Onglets verticaux : la flèche bas passe aussi au suivant.
   await page.keyboard.press('ArrowDown')
-  await expect(page.getByRole('tab', { name: 'Sous-titres' })).toBeFocused()
-  await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'ecran-sub')
+  await expect(page.getByRole('tab', { name: /^Tout se retrouve/ })).toBeFocused()
+  await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'ecran-lib')
 
   const q = page.getByRole('button', { name: 'Mes vidéos sont-elles envoyées en ligne ?' })
   await expect(q).toHaveAttribute('aria-expanded', 'false')

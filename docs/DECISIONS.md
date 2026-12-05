@@ -424,3 +424,36 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 - Tests (`e2e/landing.spec.ts`) : hero, barre collée de 72 px, mise à l'échelle des visuels sur téléphone, onglets verticaux au clavier ; axe, 360 px sans défilement horizontal et absence de nom de concurrent restent vérifiés.
 
 La maquette `design/landing/Landing.dc.html` n'est pas modifiée ; elle ne décrit plus la mise en page en ligne.
+
+## 5 décembre 2026 — Landing page : coins plus droits, textes centrés sur le résultat
+
+**Demandes de l'utilisateur :** « réduis la courbure des bords des éléments, ça fait trop IA » et « vends le trou dans le mur, pas la perceuse ».
+
+**Rayons :** grandes cartes (hero, rangées, téléchargement, dernier appel) de 32-40 px à **12 px** ; fenêtres, cartes, onglets, FAQ et boutons (y compris les pastilles) à **8 px** ; champs et petits éléments à 6 px. Les cercles (bulle caméra, icônes) restent ronds. Les écrans de l'application montrés dans « L'interface » gardent les rayons réels de l'app.
+
+**Textes :** chaque section parle de ce que l'on gagne, les fonctions servent de preuve.
+- Hero : « Moins de réunions, moins de malentendus », « Expliquez une fois. Tout le monde comprend. »
+- Rangées « Ce qui change dans votre semaine » : annuler la réunion en gardant l'information, paraître sûr de soi même à la troisième prise, être compris sans le son, un message qui arrive tel qu'on l'a pensé.
+- La grille de fonctionnalités devient **« Pour qui ? »** : six cas d'usage relevés dans les études publiées par les outils du marché (équipes à distance, formation et intégration, support client, bugs et retours, vente et démonstration, enseignement). Aucun chiffre de ces études n'est repris sur la page : ils viennent des éditeurs eux-mêmes et ne concernent pas Sargo Clip.
+- « Montrez tout. Rien ne sort sans vous. » : le fonctionnement local présenté comme un bénéfice (contenus confidentiels, hors connexion, rien à demander au service informatique, gratuit).
+- Dernier appel : « Votre prochaine réunion peut être une vidéo. »
+
+## 5 décembre 2026 — Landing page : reprise de la page « Dites-le en vidéo »
+
+**Demande de l'utilisateur :** reproduire « pixel perfect, adapté à nous » une capture de l'ancienne landing d'un enregistreur vidéo connu, puis « utilise des images de visage libres de droit pour les bulles » et « ajoute des vrais émojis ».
+
+**Repris de la référence (mesures relevées sur la capture, contenu ramené à 1 072 px de large) :** barre de 80 px ; titre de 72 px avec un trait rouge à main levée sous le dernier mot ; bouton de 56 px avec halo ; grand visuel (fenêtre de présentation annotée, barre d'outils, bulle caméra, téléphone) ; bandeau d'engagements ; « Reprenez la main sur votre temps » en deux rangées avec encadré « Le saviez-vous ? » ; « Simple et rapide » avec la fenêtre de l'application à gauche et une liste d'onglets à droite (seul l'onglet choisi montre sa description) ; bandeau de couleur pleine largeur avec visages et réactions qui débordent ; grille de 3 × 2 cartes ; « Sargo Clip fonctionne là où vous travaillez » sur une tache de couleur ; pied de page de couleur en colonnes.
+
+**Adapté à Sargo :**
+- Textes en français, centrés sur le résultat (« Dites-le en vidéo », « Montrez-vous, faites-vous comprendre »). Les deux chiffres des encadrés sont des ordres de grandeur connus (vitesse de parole et de frappe) ou une fonction de Sargo Clip, pas une statistique d'éditeur.
+- Bleu et corail de la référence → rouge Sargo (`--red-hover`, texte blanc ≥ 4,5:1) ; papier pour les fonds clairs ; rayons de 6-8 px.
+- **Logos de clients** → bandeau d'engagements (open source, Apache 2.0, 100 % local, hors connexion, sans compte, sans abonnement) : Sargo Clip n'a pas de clients à citer.
+- **Tweets d'utilisateurs** → six cartes « Six façons de vous en servir dès demain » : aucun témoignage inventé.
+- **Logos Windows / Apple / Chrome / iOS** → icônes génériques (écran, ordinateur portable) ; le choix du système, le lien direct ou le formulaire restent ceux de la page précédente.
+- **Visages** : 8 photos de la licence Unsplash (usage commercial gratuit, sans mention obligatoire), issues du jeu de données officiel « Unsplash Lite », recadrées sur le visage, en WebP 320 px (5 à 20 Ko). Crédits : `web/landing/src/assets/visages/CREDITS.md`. Aucun nom ni témoignage n'y est associé.
+- **Réactions** : Fluent Emoji 3D de Microsoft (MIT), en WebP 96 px dans `web/landing/src/assets/emojis/` : rendu identique sur tous les systèmes.
+- Tout est servi par le site : aucun appel à Unsplash ni à un autre service quand la page s'affiche.
+- Les écrans de l'application (Enregistreur, Sous-titres, Bibliothèque) sont ceux de `design/`, inchangés ; l'onglet ouvert par défaut est l'Enregistreur.
+- Le fond Pêche (`fond-peche.webp`) n'est plus utilisé : retiré.
+
+**Limite :** la capture de référence fait 462 px de large ; les mesures sont précises à quelques pixels près.

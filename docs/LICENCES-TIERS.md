@@ -16,6 +16,8 @@ Sargo Clip est publié sous **Apache 2.0** (fichier `LICENSE`). L'application di
 | Inter (`@fontsource/inter`) | Police de l'interface ; trois graisses (`resources/polices`, fichiers woff) utilisées par FFmpeg pour les sous-titres incrustés | SIL Open Font License 1.1 | Mention de la licence ; `OFL.txt` est livré avec les polices, dans le dossier `polices` de l'installateur. |
 | electron-updater (et builder-util-runtime) | Mises à jour depuis les GitHub Releases | MIT | Mention de copyright. |
 | Space Grotesk, JetBrains Mono (`@fontsource/…`) | Polices de la landing page (pas de l'application) | SIL Open Font License 1.1 | Mention de la licence ; fichiers servis par la landing, sans appel à Google Fonts. |
+| Photos de visages (Unsplash, 8 photographes) | Bulles caméra de la landing page (pas de l'application) | Licence Unsplash | Aucune mention obligatoire ; crédits tenus dans `web/landing/src/assets/visages/CREDITS.md`. Interdit de revendre les photos telles quelles. |
+| Fluent Emoji 3D (Microsoft, via `@lobehub/fluent-emoji-3d`) | Réactions du bandeau rouge de la landing page | MIT | Mention de copyright et de la licence : `web/landing/src/assets/emojis/CREDITS.md`. Images copiées dans le dépôt, pas de dépendance npm. |
 
 Joint à chaque installateur (dossier `licences`, ouvert par Réglages › À propos › « Licences ») par `apps/desktop/scripts/licences.mjs` :
 - `LICENSE.txt` et `NOTICE.txt` de Sargo Clip, et ce fichier ;
