@@ -19,6 +19,8 @@ import {
 const MIME_TYPES = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
 /** Un morceau par seconde : au pire une seconde perdue en cas d'arrêt brutal. */
 export const TIMESLICE_MS = 1000
+/** Attente maximale de la première image composée avant de se dire prêt. */
+export const FIRST_FRAME_MS = 5000
 
 export function pickMimeType(isSupported: (t: string) => boolean): string | undefined {
   return MIME_TYPES.find((t) => isSupported(t))
@@ -240,6 +242,15 @@ export class CaptureEngine {
       if (sounds.length > 1) this.mix = this.mixer(sounds)
       const tracks = [this.compositor?.track ?? captured, ...(this.mix ? [this.mix.track] : sounds)]
       this.stream = new MediaStream(tracks)
+      // Image composée : prête à sa première image (sinon, sans compte à rebours, la prise
+      // commencerait sur une piste vide). Au plus FIRST_FRAME_MS d'attente.
+      if (this.compositor) {
+        await Promise.race([
+          this.compositor.firstFrame,
+          new Promise((r) => setTimeout(r, FIRST_FRAME_MS)),
+        ])
+        if (generation !== this.generation) return this.release()
+      }
       this.bridge.ready()
     } catch (err) {
       this.release()

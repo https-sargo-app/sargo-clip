@@ -25,6 +25,8 @@ let writer: WritableStreamDefaultWriter<VideoFrame> | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 let writing = false
 let closed = false
+/** La première image écrite est signalée (`firstFrame`) : la capture est alors vraiment prête. */
+let announced = false
 const readers: ReadableStreamDefaultReader<VideoFrame>[] = []
 let cameraReader: ReadableStreamDefaultReader<VideoFrame> | null = null
 const fx = new BubbleFx(createSegmenter)
@@ -99,6 +101,11 @@ function tick() {
   writing = true
   writer
     .write(frame)
+    .then(() => {
+      if (announced) return
+      announced = true
+      scope.postMessage({ type: 'firstFrame' })
+    })
     .catch(() => undefined)
     .finally(() => {
       frame.close()

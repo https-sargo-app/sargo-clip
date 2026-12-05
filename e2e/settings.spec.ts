@@ -60,7 +60,9 @@ async function windowFor(route: string | RegExp, timeout = 15_000): Promise<Page
   }
   const diag = await windowDiagnostics(app)
   // Fichiers enregistrés et leur taille : un WebM vide ou tronqué fait échouer la conversion.
-  const files = readdirSync(videosDir).map((f) => `${f} (${statSync(join(videosDir, f)).size} o)`)
+  const files = readdirSync(videosDir, { recursive: true, encoding: 'utf8' })
+    .filter((f) => statSync(join(videosDir, f)).isFile())
+    .map((f) => `${f} (${statSync(join(videosDir, f)).size} o)`)
   throw new Error(
     `Aucune fenêtre ${route}\n${logs.join('\n')}\nVidéos : ${files.join(', ') || 'aucune'}\n${JSON.stringify(diag, null, 1)}`,
   )
