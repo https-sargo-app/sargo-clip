@@ -16,7 +16,7 @@
     <div class="page">
       <a class="skip" href="#contenu">Aller au contenu</a>
 
-      <!-- Navigation · 64 px -->
+      <!-- Navigation · 72 px, collée en haut -->
       <header class="site-header">
         <div class="wrap">
           <a href="#haut" class="brand">
@@ -24,542 +24,904 @@
             <span class="brand-name">Sargo Clip</span>
           </a>
           <nav aria-label="Navigation principale" class="nav">
-            <a href="#interface" class="nav-link">L'interface</a>
-            <a href="#comment" class="nav-link">Comment ça marche</a>
-            <a href="#faq" class="nav-link">FAQ</a>
-            <a href="#telecharger" class="btn btn-ink"
-              >Télécharger gratuitement
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14" />
-                <path d="m13 6 6 6-6 6" /></svg
-            ></a>
+            <div class="nav-links">
+              <a href="#comment" class="nav-link">Comment ça marche</a>
+              <a href="#fonctionnalites" class="nav-link">Fonctionnalités</a>
+              <a href="#interface" class="nav-link">L'interface</a>
+              <a href="#faq" class="nav-link">FAQ</a>
+            </div>
+            <a href="__REPO_URL__" class="btn btn-soft nav-soft">Code source</a>
+            <a href="#telecharger" class="btn btn-red">Télécharger gratuitement</a>
           </nav>
         </div>
       </header>
 
       <main id="contenu" tabindex="-1">
-        <!-- Hero · viseur -->
-        <section id="haut" class="wrap hero" aria-labelledby="titre">
-          <div class="hero-stack">
-            <div class="sheet sheet-1" aria-hidden="true"></div>
-            <div class="sheet sheet-2" aria-hidden="true"></div>
-
-            <div class="float f-avatar" aria-hidden="true">
-              <span class="avatar"
-                ><svg width="100%" viewBox="0 0 120 120">
-                  <circle cx="60" cy="48" r="22" fill="#A79C85" />
-                  <path d="M14 124c4-28 24-44 46-44s42 16 46 44z" fill="#A79C85" /></svg
-              ></span>
-              <span class="rec-pill">REC</span>
-            </div>
-            <div class="float f-card" aria-hidden="true">
-              <div class="toast">
-                <span class="toast-icon"
-                  ><svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#111110"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="m5 12 5 5 9-10" /></svg
-                ></span>
-                <span class="toast-text"
-                  ><span><strong>Vidéo prête</strong> à partager</span
-                  ><span class="sub">Optimisée · 720p</span></span
-                >
-              </div>
-            </div>
-            <div class="float f-cc" aria-hidden="true">
-              <div class="cc-pill"><b>CC</b><span>Sous-titres générés</span></div>
-            </div>
-            <div class="float f-copy" aria-hidden="true">
-              <div class="chip-white">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#CC2A21"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <rect x="8" y="8" width="12" height="12" rx="2" />
-                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg
-                >Vidéo copiée
-              </div>
-            </div>
-
-            <div class="viewfinder">
-              <span class="corner tl" aria-hidden="true"></span>
-              <span class="corner tr" aria-hidden="true"></span>
-              <span class="corner bl" aria-hidden="true"></span>
-              <span class="corner br" aria-hidden="true"></span>
-              <div class="rec mono" aria-hidden="true">
-                <span class="rec-dot" data-blink></span>REC <span data-timecode>00:00:42</span>
-              </div>
-              <div class="spec mono" aria-hidden="true">1080P · 30 I/S</div>
-
-              <a href="#telecharger" class="badge">
-                <span class="badge-tag">GRATUIT</span>
-                Développé par Sargo Digital
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#6B665B"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </a>
-              <h1 id="titre">Filmez.<br />Partagez.<br /><span class="red">Sous-titrez.</span></h1>
-              <p class="hero-lead">
-                L'enregistreur vidéo qui capture votre écran et votre caméra, écrit la transcription
-                et vous donne un fichier prêt à envoyer. Gratuit sur Windows et Mac.
-              </p>
-              <a href="#telecharger" class="btn btn-red hero-cta">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 4v11" />
-                  <path d="m7 10 5 5 5-5" />
-                  <path d="M5 20h14" />
-                </svg>
-                Cliquez ici pour télécharger le logiciel pour vous
-              </a>
-              <span class="hero-meta mono"
-                >WINDOWS 10 / 11 · MACOS · 0&nbsp;€ · SANS CARTE BANCAIRE</span
+        <!-- Hero · centré, avec le grand visuel -->
+        <section id="haut" class="hero" aria-labelledby="titre">
+          <div class="wrap hero-text">
+            <p class="hero-eyebrow">Gratuit, open source et 100&nbsp;% local</p>
+            <h1 id="titre">Une vidéo plutôt qu'une réunion</h1>
+            <p class="hero-lead">
+              Sargo Clip enregistre votre écran et votre caméra, écrit les sous-titres et vous donne
+              un fichier prêt à envoyer. Tout reste sur votre ordinateur.
+            </p>
+            <a href="#telecharger" class="btn btn-red btn-xl hero-cta">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
               >
-            </div>
-          </div>
-        </section>
-
-        <!-- L'interface de l'outil -->
-        <section id="interface" class="wrap ui-section" aria-label="L'interface de Sargo Clip">
-          <div role="tablist" aria-label="Écrans de Sargo Clip" class="tabs">
-            <button
-              type="button"
-              role="tab"
-              class="tab"
-              id="tab-lib"
-              aria-controls="ecran-lib"
-              aria-selected="true"
-              data-title="Bibliothèque"
-            >
-              Bibliothèque
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="tab"
-              id="tab-rec"
-              aria-controls="ecran-rec"
-              aria-selected="false"
-              tabindex="-1"
-              data-title="Enregistreur"
-            >
-              Enregistreur
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="tab"
-              id="tab-sub"
-              aria-controls="ecran-sub"
-              aria-selected="false"
-              tabindex="-1"
-              data-title="Sous-titres"
-            >
-              Sous-titres
-            </button>
+                <path d="M12 4v11" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 20h14" />
+              </svg>
+              Télécharger gratuitement
+            </a>
+            <p class="hero-meta">Pour Windows et Mac · Sans compte ni carte bancaire</p>
           </div>
 
-          <div class="stage">
-            <div class="stage-back-1" aria-hidden="true"></div>
-            <div class="stage-back-2" aria-hidden="true"></div>
-            <div class="float f-note" aria-hidden="true">
-              <div class="note">
-                <span class="note-head"
-                  ><span class="note-icon"
+          <div class="wrap">
+            <div class="fit hero-fit" data-fit style="--w: 1120; --h: 630">
+              <div class="fit-inner hero-visual" aria-hidden="true">
+                <div class="hv-window">
+                  <div class="hv-bar">
+                    <span></span><span></span><span></span>
+                    <i class="hv-url"></i>
+                  </div>
+                  <div class="hv-body">
+                    <div class="hv-side">
+                      <i class="w70"></i><i class="w50"></i><i class="w60"></i>
+                      <i class="w40 gap"></i><i class="w60"></i><i class="w50"></i>
+                    </div>
+                    <div class="hv-main">
+                      <span class="hv-chip">Tableau de bord · Semaine 49</span>
+                      <span class="hv-title">Nouveautés du mois</span>
+                      <div class="hv-lines">
+                        <i class="w90"></i><i class="w80"></i><i class="w60"></i>
+                      </div>
+                      <div class="hv-cards">
+                        <span class="hv-card"><b>3</b><i></i></span>
+                        <span class="hv-card on"><b>12</b><i></i></span>
+                        <span class="hv-card"><b>48</b><i></i></span>
+                      </div>
+                      <div class="hv-table"><i></i><i></i><i></i><i></i></div>
+                    </div>
+                  </div>
+                  <span class="hv-cursor">
+                    <svg width="28" height="28" viewBox="0 0 24 24">
+                      <path
+                        d="M5 3l14 8-6 1.6L10 19z"
+                        fill="#111110"
+                        stroke="#FFFFFF"
+                        stroke-width="1.5"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+
+                <div class="hv-controls">
+                  <span class="hv-stop"></span>
+                  <span class="hv-time mono"><span data-timecode>00:42</span></span>
+                  <span class="hv-sep"></span>
+                  <span class="hv-ctl"
+                    ><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" /></svg
+                  ></span>
+                  <span class="hv-ctl"
                     ><svg
-                      width="12"
-                      height="12"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3 12a9 9 0 1 0 3-6.7" />
+                      <path d="M3 4v5h5" /></svg
+                  ></span>
+                  <span class="hv-ctl"
+                    ><svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4 7h16" />
+                      <path d="M10 11v6M14 11v6" />
+                      <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
+                      <path d="M9 7V4h6v3" /></svg
+                  ></span>
+                </div>
+
+                <span class="hv-bubble">
+                  <svg width="100%" height="100%" viewBox="0 0 120 120">
+                    <circle cx="60" cy="50" r="21" fill="#A79C85" />
+                    <path d="M16 124c4-30 22-46 44-46s40 16 44 46z" fill="#A79C85" />
+                  </svg>
+                  <span class="hv-rec"><span data-blink></span>REC</span>
+                </span>
+
+                <span class="hv-toast">
+                  <span class="hv-toast-icon"
+                    ><svg
+                      width="16"
+                      height="16"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
                       stroke-width="2.4"
                       stroke-linecap="round"
+                      stroke-linejoin="round"
                     >
-                      <circle cx="11" cy="11" r="7" />
-                      <path d="m20 20-3.5-3.5" /></svg></span
-                  ><strong>Recherche</strong><span class="note-time">1:24</span></span
-                >
-                <span class="note-body"
-                  >Le mot prononcé est retrouvé, la vidéo s'ouvre au bon moment.</span
-                >
+                      <path d="m5 12 5 5 9-10" /></svg
+                  ></span>
+                  <span><b>Sous-titres prêts</b><small>Écrits sur votre ordinateur</small></span>
+                </span>
               </div>
             </div>
-            <div class="float f-ready" aria-hidden="true">
-              <div class="ready">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="m5 12 5 5 9-10" /></svg
-                >Transcription prête
-              </div>
+          </div>
+        </section>
+
+        <!-- Comment ça marche · rangées alternées -->
+        <section id="comment" class="how" aria-labelledby="titre-comment">
+          <div class="wrap">
+            <div class="section-head">
+              <h2 id="titre-comment">Comment fonctionne Sargo Clip</h2>
+              <p>Expliquez une idée clairement, sans caler de réunion.</p>
             </div>
 
-            <div class="window">
-              <div class="titlebar" aria-hidden="true">
-                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                <span class="titlebar-title"
-                  >Sargo Clip — <span data-screen-title>Bibliothèque</span></span
-                ><span class="titlebar-spacer"></span>
-              </div>
-              <div class="viewport" data-viewport>
-                <!-- Écran 1 : Bibliothèque -->
-                <div class="screen lib" role="tabpanel" id="ecran-lib" aria-labelledby="tab-lib">
-                  <p class="sr-only">
-                    La bibliothèque&nbsp;: vos vidéos sont rangées sur votre ordinateur, avec leurs
-                    sous-titres, leurs dossiers et leurs archives.
-                  </p>
-                  <div class="lib-aside" aria-hidden="true">
-                    <span class="app-brand"><span class="app-mark"></span>Sargo Clip</span>
-                    <div class="app-nav">
-                      <span
-                        ><svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.75"
-                          stroke-linejoin="round"
-                        >
-                          <path
-                            d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
-                          /></svg
-                        >Accueil</span
-                      >
-                      <span class="on"
-                        ><svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.75"
-                          stroke-linejoin="round"
-                        >
-                          <rect x="3" y="5" width="18" height="14" rx="3" />
-                          <path d="m10 9.5 4.5 2.5-4.5 2.5z" /></svg
-                        >Ma bibliothèque</span
-                      >
-                      <span
-                        ><svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.75"
-                          stroke-linejoin="round"
-                        >
-                          <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg
-                        >À regarder plus tard</span
-                      >
-                      <span
-                        ><svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.75"
-                          stroke-linecap="round"
-                        >
-                          <circle cx="12" cy="12" r="9" />
-                          <path d="M12 7v5l3 2" /></svg
-                        >Historique</span
-                      >
+            <div class="rows">
+              <article class="row">
+                <div class="fit row-fit" data-fit style="--w: 560; --h: 440">
+                  <div class="fit-inner row-visual rv-rec" aria-hidden="true">
+                    <div class="rv-grid">
+                      <span class="rv-hour mono">9:00</span>
+                      <span class="rv-slot">Point d'équipe</span>
+                      <span class="rv-hour mono">10:00</span>
+                      <span class="rv-slot">Démonstration client</span>
+                      <span class="rv-hour mono">11:00</span>
+                      <span class="rv-slot ghost"></span>
+                      <span class="rv-hour mono">12:00</span>
+                      <span class="rv-slot">Revue du projet</span>
                     </div>
-                    <span class="fab"><span class="fab-dot"></span>Enregistrer une vidéo</span>
-                  </div>
-                  <div class="lib-main" aria-hidden="true">
-                    <div class="lib-top">
-                      <span class="search"
-                        ><svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.75"
-                          stroke-linecap="round"
-                        >
-                          <circle cx="11" cy="11" r="7" />
-                          <path d="m20 20-3.5-3.5" /></svg
-                        ><span class="grow">Rechercher des vidéos, dossiers et transcriptions</span
-                        ><span class="kbd">⌘</span><span class="kbd">K</span></span
-                      >
-                    </div>
-                    <div class="lib-body">
-                      <div class="lib-head">
-                        <div class="lib-title">
-                          <small>Ma bibliothèque</small><span>Vidéos</span>
-                        </div>
-                        <div class="lib-actions">
-                          <span class="app-btn">Nouveau dossier</span
-                          ><span class="app-btn primary">Nouvelle vidéo</span>
-                        </div>
-                      </div>
-                      <div class="lib-tabs">
-                        <span class="on">Vidéos</span><span>Captures d'écran</span
-                        ><span>Archives</span>
-                      </div>
-                      <div class="cards">
-                        <div class="card">
-                          <div class="thumb">
-                            <div class="doc"><i></i><i></i><i></i><i></i></div>
-                            <span class="cam"></span>
-                            <span class="tags"><span>CC</span><span>6:42</span></span>
-                          </div>
-                          <div class="card-title">Démonstration du produit</div>
-                          <div class="card-meta">Aujourd'hui · 1080p</div>
-                        </div>
-                        <div class="card">
-                          <div class="thumb alt">
-                            <div class="doc"><i></i><i></i><i></i><i></i></div>
-                            <span class="cam"></span>
-                            <span class="tags"><span>CC</span><span>3:18</span></span>
-                          </div>
-                          <div class="card-title">Tutoriel — exporter les sous-titres</div>
-                          <div class="card-meta">Hier · 1080p</div>
-                        </div>
-                        <div class="card">
-                          <div class="thumb dark">
-                            <span class="cam"></span>
-                            <span class="tags"><span>CC</span><span>8:05</span></span>
-                          </div>
-                          <div class="card-title">Point de la semaine</div>
-                          <div class="card-meta">Lundi · 720p</div>
-                        </div>
-                        <div class="card">
-                          <div class="thumb alt">
-                            <div class="doc"><i></i><i></i><i></i><i></i></div>
-                            <span class="cam"></span>
-                            <span class="tags"><span>CC</span><span>4:51</span></span>
-                          </div>
-                          <div class="card-title">Présentation de la nouvelle offre</div>
-                          <div class="card-meta">Lundi · 1080p</div>
-                        </div>
-                        <div class="card">
-                          <div class="thumb dark">
-                            <span class="cam"></span>
-                            <span class="tags"><span>2:07</span></span>
-                          </div>
-                          <div class="card-title">Retour sur la maquette</div>
-                          <div class="card-meta">La semaine dernière · 1080p</div>
-                        </div>
-                        <div class="card">
-                          <div class="thumb">
-                            <div class="doc"><i></i><i></i><i></i><i></i></div>
-                            <span class="cam"></span>
-                            <span class="tags"><span>CC</span><span>5:36</span></span>
-                          </div>
-                          <div class="card-title">Mode d'emploi du formulaire</div>
-                          <div class="card-meta">La semaine dernière · 1080p</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Écran 2 : Enregistreur -->
-                <div
-                  class="screen rec-screen"
-                  role="tabpanel"
-                  id="ecran-rec"
-                  aria-labelledby="tab-rec"
-                  hidden
-                >
-                  <p class="sr-only">
-                    L'enregistreur&nbsp;: votre écran et votre caméra sont filmés ensemble, avec le
-                    son du micro&nbsp;; une barre discrète permet de mettre en pause ou d'arrêter.
-                  </p>
-                  <div class="browser" aria-hidden="true">
-                    <div class="browser-bar">
-                      <span class="browser-dots"><i></i><i></i><i></i></span
-                      ><span class="url"></span><span style="width: 58px"></span>
-                    </div>
-                    <div class="browser-body">
-                      <div class="sk-side">
-                        <span class="sk-brand"></span><i></i><i></i><i class="on"></i><i></i><i></i>
-                      </div>
-                      <div class="sk-main">
-                        <span class="sk-line" style="width: 96px"></span>
-                        <span class="sk-line title"></span>
-                        <div class="sk-stats">
-                          <span class="sk-stat"
-                            ><span class="sk-line" style="width: 40%"></span
-                            ><span class="sk-line" style="width: 64%; height: 16px"></span
-                          ></span>
-                          <span class="sk-stat"
-                            ><span class="sk-line" style="width: 36%"></span
-                            ><span class="sk-line" style="width: 52%; height: 16px"></span
-                          ></span>
-                          <span class="sk-stat"
-                            ><span class="sk-line" style="width: 48%"></span
-                            ><span class="sk-line" style="width: 28%; height: 16px"></span
-                          ></span>
-                        </div>
-                        <div class="sk-table">
-                          <div class="sk-row">
-                            <span class="sk-line"></span><span class="sk-line"></span
-                            ><span class="sk-line"></span><span class="sk-line"></span>
-                          </div>
-                          <div class="sk-row">
-                            <span class="sk-line"></span><span class="sk-line"></span
-                            ><span class="sk-line"></span
-                            ><span class="sk-line" style="width: 60%"></span>
-                          </div>
-                          <div class="sk-row">
-                            <span class="sk-line"></span
-                            ><span class="sk-line" style="width: 70%"></span
-                            ><span class="sk-line"></span
-                            ><span class="sk-line" style="width: 50%"></span>
-                          </div>
-                          <div class="sk-row">
-                            <span class="sk-line"></span
-                            ><span class="sk-line" style="width: 80%"></span
-                            ><span class="sk-line"></span
-                            ><span class="sk-line" style="width: 64%"></span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="cam-dock" aria-hidden="true">
-                    <span class="cam-bubble"
-                      ><svg width="78%" viewBox="0 0 120 100" style="display: block">
-                        <circle cx="60" cy="38" r="22" fill="#8A8A8A" />
-                        <path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#8A8A8A" /></svg
-                    ></span>
-                    <span class="controls">
-                      <span class="stop"></span>
-                      <span class="pause"
-                        ><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                          <rect x="6" y="5" width="4" height="14" rx="1" />
-                          <rect x="14" y="5" width="4" height="14" rx="1" /></svg
-                      ></span>
-                      <span class="time" data-timecode>00:00:42</span>
+                    <span class="rv-face">
+                      <svg width="100%" height="100%" viewBox="0 0 120 120">
+                        <circle cx="60" cy="50" r="21" fill="#A79C85" />
+                        <path d="M16 124c4-30 22-46 44-46s40 16 44 46z" fill="#A79C85" />
+                      </svg>
+                    </span>
+                    <span class="rv-pill">
+                      <span class="rv-stop"></span><span class="mono">00:42</span
+                      ><span class="rv-pill-sep"></span
+                      ><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="5" width="4" height="14" rx="1" />
+                        <rect x="14" y="5" width="4" height="14" rx="1" />
+                      </svg>
                     </span>
                   </div>
                 </div>
-
-                <!-- Écran 3 : Sous-titres -->
-                <div
-                  class="screen sub"
-                  role="tabpanel"
-                  id="ecran-sub"
-                  aria-labelledby="tab-sub"
-                  hidden
-                >
-                  <p class="sr-only">
-                    Les sous-titres&nbsp;: la transcription est écrite sur votre ordinateur&nbsp;;
-                    cliquez sur une ligne pour la corriger, puis exportez-la en .srt.
+                <div class="row-text">
+                  <span class="row-icon" aria-hidden="true"><span class="dot"></span></span>
+                  <h3>Enregistrez votre écran et votre caméra</h3>
+                  <p>
+                    Choisissez l'écran entier, une fenêtre ou la caméra seule, puis lancez
+                    l'enregistrement. Votre visage apparaît dans une bulle que vous déplacez où vous
+                    voulez.
                   </p>
-                  <div class="sub-head" aria-hidden="true">
-                    <span class="app-mark"></span>
-                    <span class="sub-title"
-                      ><b>Démonstration du produit</b><small>Sous-titres · Enregistré</small></span
+                  <h4>Une barre qui ne gêne pas</h4>
+                  <p>Pause, reprise, recommencer ou annuler&nbsp;: tout est à portée de clic.</p>
+                  <h4>Le son qui compte</h4>
+                  <p>Votre micro et, si vous le souhaitez, le son de l'ordinateur.</p>
+                </div>
+              </article>
+
+              <article class="row flip">
+                <div class="fit row-fit" data-fit style="--w: 560; --h: 440">
+                  <div class="fit-inner row-visual rv-cut" aria-hidden="true">
+                    <div class="rv-editor">
+                      <div class="rv-preview">
+                        <span class="rv-preview-face"></span>
+                      </div>
+                      <div class="rv-tracks">
+                        <div class="rv-track">
+                          <i style="flex: 3"></i><i class="cut" style="flex: 1"></i
+                          ><i style="flex: 2"></i><i class="cut" style="flex: 0.6"></i
+                          ><i style="flex: 2.4"></i>
+                        </div>
+                        <div class="rv-wave">
+                          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                          ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                          ><i></i><i></i><i></i><i></i>
+                        </div>
+                        <div class="rv-ruler mono">
+                          <span>00:00</span><span>01:30</span><span>03:00</span>
+                        </div>
+                      </div>
+                    </div>
+                    <span class="rv-badge">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <circle cx="6" cy="6" r="3" />
+                        <circle cx="6" cy="18" r="3" />
+                        <path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" /></svg
+                      >2 silences et 5 «&nbsp;euh&nbsp;» retirés
+                    </span>
+                  </div>
+                </div>
+                <div class="row-text">
+                  <span class="row-icon" aria-hidden="true"
+                    ><svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
                     >
-                    <span class="ghost">Annuler</span>
-                    <span class="app-btn">Exporter .srt</span>
-                    <span class="app-btn primary">Enregistrer et quitter</span>
+                      <circle cx="6" cy="6" r="3" />
+                      <circle cx="6" cy="18" r="3" />
+                      <path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" /></svg
+                  ></span>
+                  <h3>Coupez l'essentiel, sans logiciel de montage</h3>
+                  <p>
+                    Retirez une hésitation, assemblez plusieurs prises, rognez la fin&nbsp;: le
+                    montage se fait dans Sargo Clip, en quelques clics.
+                  </p>
+                  <h4>Montage par le texte</h4>
+                  <p>Supprimez une phrase de la transcription, elle disparaît de la vidéo.</p>
+                  <h4>Mots parasites et silences</h4>
+                  <p>Les «&nbsp;euh&nbsp;» et les blancs sont repérés pour vous.</p>
+                </div>
+              </article>
+
+              <article class="row">
+                <div class="fit row-fit" data-fit style="--w: 560; --h: 440">
+                  <div class="fit-inner row-visual rv-sub" aria-hidden="true">
+                    <div class="rv-doc">
+                      <span class="rv-doc-head"
+                        ><b>Transcription</b><span class="rv-cc">CC</span></span
+                      >
+                      <span class="rv-t mono">00:08</span>
+                      <span class="rv-line">Bonjour à tous, voici la nouvelle version.</span>
+                      <span class="rv-t mono">00:12</span>
+                      <span class="rv-line">Je vous montre d'abord le tableau de bord</span>
+                      <span class="rv-t mono now">00:16</span>
+                      <span class="rv-line now">puis l'export des rapports.</span>
+                      <span class="rv-t mono">00:21</span>
+                      <span class="rv-line">Tout se fait en deux clics.</span>
+                    </div>
+                    <span class="rv-caption">puis l'export des rapports.</span>
                   </div>
-                  <div class="sub-body" aria-hidden="true">
-                    <div class="sub-aside">
-                      <div class="seg-bar">
-                        <div class="seg"><span class="on">Texte</span><span>Style</span></div>
-                      </div>
-                      <div class="lines">
-                        <small
-                          >Cliquez sur un texte pour le corriger, la vidéo se place au bon
-                          moment.</small
+                </div>
+                <div class="row-text">
+                  <span class="row-icon" aria-hidden="true"
+                    ><svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="5" width="18" height="14" rx="3" />
+                      <path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3" /></svg
+                  ></span>
+                  <h3>Les sous-titres s'écrivent tout seuls</h3>
+                  <p>
+                    La transcription est faite sur votre ordinateur, sans envoi en ligne. Corrigez
+                    un mot, il est corrigé dans les sous-titres.
+                  </p>
+                  <h4>Export .srt</h4>
+                  <p>Récupérez les sous-titres pour votre site ou votre plateforme vidéo.</p>
+                  <h4>Retrouvez ce qui a été dit</h4>
+                  <p>⌘K ou Ctrl+K cherche dans toutes vos vidéos et ouvre au bon moment.</p>
+                </div>
+              </article>
+
+              <article class="row flip">
+                <div class="fit row-fit" data-fit style="--w: 560; --h: 440">
+                  <div class="fit-inner row-visual rv-share" aria-hidden="true">
+                    <div class="rv-mail">
+                      <span class="rv-mail-head"><i></i><i class="w40"></i></span>
+                      <span class="rv-mail-line w90"></span>
+                      <span class="rv-mail-line w70"></span>
+                      <span class="rv-file">
+                        <span class="rv-file-icon"
+                          ><svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <rect x="3" y="5" width="18" height="14" rx="3" />
+                            <path d="m10 9.5 4.5 2.5-4.5 2.5z" /></svg
+                        ></span>
+                        <span
+                          ><b>Démonstration (720p).mp4</b
+                          ><small>8,4 Mo · prête à joindre</small></span
                         >
-                        <div class="line">
-                          <span class="line-time"><b>00:12</b><span>00:15</span></span
-                          ><span>Bonjour, je vous montre la nouvelle version du produit.</span>
+                      </span>
+                    </div>
+                    <span class="rv-copied">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="m5 12 5 5 9-10" /></svg
+                      >Vidéo copiée
+                    </span>
+                  </div>
+                </div>
+                <div class="row-text">
+                  <span class="row-icon" aria-hidden="true"
+                    ><svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" />
+                      <path d="m16 6-4-4-4 4M12 2v13" /></svg
+                  ></span>
+                  <h3>Un fichier, et c'est envoyé</h3>
+                  <p>
+                    Copiez la vidéo, puis collez-la dans un e-mail ou une conversation. Une version
+                    optimisée en 720p est préparée pour passer partout.
+                  </p>
+                  <h4>Le format qu'il faut</h4>
+                  <p>MP4, GIF, audio seul, sous-titres incrustés, carré ou vertical.</p>
+                  <h4>Sans lien ni compte</h4>
+                  <p>Votre destinataire reçoit un fichier, pas une invitation.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fonctionnalités · grille 3 × 2 -->
+        <section id="fonctionnalites" class="feats" aria-labelledby="titre-fonctionnalites">
+          <div class="wrap">
+            <div class="section-head">
+              <h2 id="titre-fonctionnalites">Tout ce qu'il faut, sans abonnement</h2>
+            </div>
+            <ul class="feat-grid">
+              <li class="feat">
+                <span class="feat-head"
+                  ><span class="feat-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg></span
+                  ><b>Dessiner à l'écran</b></span
+                >
+                <p>Entourez, soulignez, floutez une zone sensible pendant l'enregistrement.</p>
+              </li>
+              <li class="feat">
+                <span class="feat-head"
+                  ><span class="feat-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-3.5-3.5M11 8v6M8 11h6" /></svg></span
+                  ><b>Zoom sur les clics</b></span
+                >
+                <p>La vidéo se rapproche d'elle-même des endroits où vous cliquez.</p>
+              </li>
+              <li class="feat">
+                <span class="feat-head"
+                  ><span class="feat-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="3.5" /></svg></span
+                  ><b>Bulle caméra à votre image</b></span
+                >
+                <p>Ronde, carrée, paysage ou portrait, avec un filtre ou un arrière-plan.</p>
+              </li>
+              <li class="feat">
+                <span class="feat-head"
+                  ><span class="feat-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4 6h16M4 12h10M4 18h7" /></svg></span
+                  ><b>Chapitres et repères</b></span
+                >
+                <p>Découpez une longue vidéo en chapitres pour aller droit au but.</p>
+              </li>
+              <li class="feat">
+                <span class="feat-head"
+                  ><span class="feat-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="4" width="18" height="14" rx="2" />
+                      <path d="M8 21h8M12 18v3" /></svg></span
+                  ><b>Captures annotées</b></span
+                >
+                <p>Une image de l'écran, des flèches et du texte, prête à coller.</p>
+              </li>
+              <li class="feat">
+                <span class="feat-head"
+                  ><span class="feat-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
+                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></span
+                  ><b>Un son propre</b></span
+                >
+                <p>Le bruit de fond est réduit et le volume harmonisé à la conversion.</p>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- L'interface · bandeau sombre, onglets à gauche -->
+        <section id="interface" class="ui-section on-ink" aria-labelledby="titre-interface">
+          <div class="wrap">
+            <h2 id="titre-interface" class="ui-lead">
+              Une bibliothèque, un enregistreur et un éditeur de sous-titres&nbsp;: voici
+              l'application, telle que vous la retrouverez.
+            </h2>
+            <div class="ui-grid">
+              <div
+                role="tablist"
+                aria-label="Écrans de Sargo Clip"
+                aria-orientation="vertical"
+                class="tabs"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  class="tab"
+                  id="tab-lib"
+                  aria-controls="ecran-lib"
+                  aria-selected="true"
+                  data-title="Bibliothèque"
+                >
+                  <span class="tab-kicker" aria-hidden="true"
+                    >Vos vidéos, rangées sur l'ordinateur</span
+                  >
+                  <span class="tab-name">Bibliothèque</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="tab"
+                  id="tab-rec"
+                  aria-controls="ecran-rec"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-title="Enregistreur"
+                >
+                  <span class="tab-kicker" aria-hidden="true">Écran, fenêtre ou caméra</span>
+                  <span class="tab-name">Enregistreur</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="tab"
+                  id="tab-sub"
+                  aria-controls="ecran-sub"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-title="Sous-titres"
+                >
+                  <span class="tab-kicker" aria-hidden="true">Corrigés mot à mot</span>
+                  <span class="tab-name">Sous-titres</span>
+                </button>
+              </div>
+
+              <div class="window">
+                <div class="titlebar" aria-hidden="true">
+                  <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                  <span class="titlebar-title"
+                    >Sargo Clip — <span data-screen-title>Bibliothèque</span></span
+                  ><span class="titlebar-spacer"></span>
+                </div>
+                <div class="viewport" data-viewport>
+                  <!-- Écran 1 : Bibliothèque -->
+                  <div class="screen lib" role="tabpanel" id="ecran-lib" aria-labelledby="tab-lib">
+                    <p class="sr-only">
+                      La bibliothèque&nbsp;: vos vidéos sont rangées sur votre ordinateur, avec
+                      leurs sous-titres, leurs dossiers et leurs archives.
+                    </p>
+                    <div class="lib-aside" aria-hidden="true">
+                      <span class="app-brand"><span class="app-mark"></span>Sargo Clip</span>
+                      <div class="app-nav">
+                        <span
+                          ><svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linejoin="round"
+                          >
+                            <path
+                              d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+                            /></svg
+                          >Accueil</span
+                        >
+                        <span class="on"
+                          ><svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linejoin="round"
+                          >
+                            <rect x="3" y="5" width="18" height="14" rx="3" />
+                            <path d="m10 9.5 4.5 2.5-4.5 2.5z" /></svg
+                          >Ma bibliothèque</span
+                        >
+                        <span
+                          ><svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg
+                          >À regarder plus tard</span
+                        >
+                        <span
+                          ><svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                          >
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 7v5l3 2" /></svg
+                          >Historique</span
+                        >
+                      </div>
+                      <span class="fab"><span class="fab-dot"></span>Enregistrer une vidéo</span>
+                    </div>
+                    <div class="lib-main" aria-hidden="true">
+                      <div class="lib-top">
+                        <span class="search"
+                          ><svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                          >
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-3.5-3.5" /></svg
+                          ><span class="grow"
+                            >Rechercher des vidéos, dossiers et transcriptions</span
+                          ><span class="kbd">⌘</span><span class="kbd">K</span></span
+                        >
+                      </div>
+                      <div class="lib-body">
+                        <div class="lib-head">
+                          <div class="lib-title">
+                            <small>Ma bibliothèque</small><span>Vidéos</span>
+                          </div>
+                          <div class="lib-actions">
+                            <span class="app-btn">Nouveau dossier</span
+                            ><span class="app-btn primary">Nouvelle vidéo</span>
+                          </div>
                         </div>
-                        <div class="line">
-                          <span class="line-time"><b>00:15</b><span>00:19</span></span
-                          ><span>On enregistre l'écran et la caméra en même temps,</span>
+                        <div class="lib-tabs">
+                          <span class="on">Vidéos</span><span>Captures d'écran</span
+                          ><span>Archives</span>
                         </div>
-                        <div class="line on">
-                          <span class="line-time"><b>00:19</b><span>00:23</span></span
-                          ><span>et les sous-titres s'écrivent tout seuls.</span>
-                        </div>
-                        <div class="line">
-                          <span class="line-time"><b>00:23</b><span>00:27</span></span
-                          ><span>On corrige un mot, puis on exporte le fichier .srt.</span>
-                        </div>
-                        <div class="line">
-                          <span class="line-time"><b>00:27</b><span>00:31</span></span
-                          ><span>La vidéo reste sur votre ordinateur.</span>
+                        <div class="cards">
+                          <div class="card">
+                            <div class="thumb">
+                              <div class="doc"><i></i><i></i><i></i><i></i></div>
+                              <span class="cam"></span>
+                              <span class="tags"><span>CC</span><span>6:42</span></span>
+                            </div>
+                            <div class="card-title">Démonstration du produit</div>
+                            <div class="card-meta">Aujourd'hui · 1080p</div>
+                          </div>
+                          <div class="card">
+                            <div class="thumb alt">
+                              <div class="doc"><i></i><i></i><i></i><i></i></div>
+                              <span class="cam"></span>
+                              <span class="tags"><span>CC</span><span>3:18</span></span>
+                            </div>
+                            <div class="card-title">Tutoriel — exporter les sous-titres</div>
+                            <div class="card-meta">Hier · 1080p</div>
+                          </div>
+                          <div class="card">
+                            <div class="thumb dark">
+                              <span class="cam"></span>
+                              <span class="tags"><span>CC</span><span>8:05</span></span>
+                            </div>
+                            <div class="card-title">Point de la semaine</div>
+                            <div class="card-meta">Lundi · 720p</div>
+                          </div>
+                          <div class="card">
+                            <div class="thumb alt">
+                              <div class="doc"><i></i><i></i><i></i><i></i></div>
+                              <span class="cam"></span>
+                              <span class="tags"><span>CC</span><span>4:51</span></span>
+                            </div>
+                            <div class="card-title">Présentation de la nouvelle offre</div>
+                            <div class="card-meta">Lundi · 1080p</div>
+                          </div>
+                          <div class="card">
+                            <div class="thumb dark">
+                              <span class="cam"></span>
+                              <span class="tags"><span>2:07</span></span>
+                            </div>
+                            <div class="card-title">Retour sur la maquette</div>
+                            <div class="card-meta">La semaine dernière · 1080p</div>
+                          </div>
+                          <div class="card">
+                            <div class="thumb">
+                              <div class="doc"><i></i><i></i><i></i><i></i></div>
+                              <span class="cam"></span>
+                              <span class="tags"><span>CC</span><span>5:36</span></span>
+                            </div>
+                            <div class="card-title">Mode d'emploi du formulaire</div>
+                            <div class="card-meta">La semaine dernière · 1080p</div>
+                          </div>
                         </div>
                       </div>
                     </div>
-                    <div class="preview">
-                      <div class="player">
-                        <svg
-                          width="40%"
-                          viewBox="0 0 120 100"
-                          style="display: block; max-width: 320px"
-                        >
-                          <circle cx="60" cy="38" r="22" fill="#525252" />
-                          <path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#525252" />
-                        </svg>
-                        <span class="caption">et les sous-titres s'écrivent tout seuls.</span>
+                  </div>
+
+                  <!-- Écran 2 : Enregistreur -->
+                  <div
+                    class="screen rec-screen"
+                    role="tabpanel"
+                    id="ecran-rec"
+                    aria-labelledby="tab-rec"
+                    hidden
+                  >
+                    <p class="sr-only">
+                      L'enregistreur&nbsp;: votre écran et votre caméra sont filmés ensemble, avec
+                      le son du micro&nbsp;; une barre discrète permet de mettre en pause ou
+                      d'arrêter.
+                    </p>
+                    <div class="browser" aria-hidden="true">
+                      <div class="browser-bar">
+                        <span class="browser-dots"><i></i><i></i><i></i></span
+                        ><span class="url"></span><span style="width: 58px"></span>
                       </div>
-                      <div class="timeline">
-                        <i style="left: 1%; width: 20%"></i><i style="left: 22%; width: 24%"></i
-                        ><i class="on" style="left: 47%; width: 22%"></i
-                        ><i style="left: 70%; width: 28%"></i><i class="head" style="left: 55%"></i>
+                      <div class="browser-body">
+                        <div class="sk-side">
+                          <span class="sk-brand"></span><i></i><i></i><i class="on"></i><i></i
+                          ><i></i>
+                        </div>
+                        <div class="sk-main">
+                          <span class="sk-line" style="width: 96px"></span>
+                          <span class="sk-line title"></span>
+                          <div class="sk-stats">
+                            <span class="sk-stat"
+                              ><span class="sk-line" style="width: 40%"></span
+                              ><span class="sk-line" style="width: 64%; height: 16px"></span
+                            ></span>
+                            <span class="sk-stat"
+                              ><span class="sk-line" style="width: 36%"></span
+                              ><span class="sk-line" style="width: 52%; height: 16px"></span
+                            ></span>
+                            <span class="sk-stat"
+                              ><span class="sk-line" style="width: 48%"></span
+                              ><span class="sk-line" style="width: 28%; height: 16px"></span
+                            ></span>
+                          </div>
+                          <div class="sk-table">
+                            <div class="sk-row">
+                              <span class="sk-line"></span><span class="sk-line"></span
+                              ><span class="sk-line"></span><span class="sk-line"></span>
+                            </div>
+                            <div class="sk-row">
+                              <span class="sk-line"></span><span class="sk-line"></span
+                              ><span class="sk-line"></span
+                              ><span class="sk-line" style="width: 60%"></span>
+                            </div>
+                            <div class="sk-row">
+                              <span class="sk-line"></span
+                              ><span class="sk-line" style="width: 70%"></span
+                              ><span class="sk-line"></span
+                              ><span class="sk-line" style="width: 50%"></span>
+                            </div>
+                            <div class="sk-row">
+                              <span class="sk-line"></span
+                              ><span class="sk-line" style="width: 80%"></span
+                              ><span class="sk-line"></span
+                              ><span class="sk-line" style="width: 64%"></span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="cam-dock" aria-hidden="true">
+                      <span class="cam-bubble"
+                        ><svg width="78%" viewBox="0 0 120 100" style="display: block">
+                          <circle cx="60" cy="38" r="22" fill="#8A8A8A" />
+                          <path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#8A8A8A" /></svg
+                      ></span>
+                      <span class="controls">
+                        <span class="stop"></span>
+                        <span class="pause"
+                          ><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="5" width="4" height="14" rx="1" />
+                            <rect x="14" y="5" width="4" height="14" rx="1" /></svg
+                        ></span>
+                        <span class="time" data-timecode>00:00:42</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Écran 3 : Sous-titres -->
+                  <div
+                    class="screen sub"
+                    role="tabpanel"
+                    id="ecran-sub"
+                    aria-labelledby="tab-sub"
+                    hidden
+                  >
+                    <p class="sr-only">
+                      Les sous-titres&nbsp;: la transcription est écrite sur votre ordinateur&nbsp;;
+                      cliquez sur une ligne pour la corriger, puis exportez-la en .srt.
+                    </p>
+                    <div class="sub-head" aria-hidden="true">
+                      <span class="app-mark"></span>
+                      <span class="sub-title"
+                        ><b>Démonstration du produit</b
+                        ><small>Sous-titres · Enregistré</small></span
+                      >
+                      <span class="ghost">Annuler</span>
+                      <span class="app-btn">Exporter .srt</span>
+                      <span class="app-btn primary">Enregistrer et quitter</span>
+                    </div>
+                    <div class="sub-body" aria-hidden="true">
+                      <div class="sub-aside">
+                        <div class="seg-bar">
+                          <div class="seg"><span class="on">Texte</span><span>Style</span></div>
+                        </div>
+                        <div class="lines">
+                          <small
+                            >Cliquez sur un texte pour le corriger, la vidéo se place au bon
+                            moment.</small
+                          >
+                          <div class="line">
+                            <span class="line-time"><b>00:12</b><span>00:15</span></span
+                            ><span>Bonjour, je vous montre la nouvelle version du produit.</span>
+                          </div>
+                          <div class="line">
+                            <span class="line-time"><b>00:15</b><span>00:19</span></span
+                            ><span>On enregistre l'écran et la caméra en même temps,</span>
+                          </div>
+                          <div class="line on">
+                            <span class="line-time"><b>00:19</b><span>00:23</span></span
+                            ><span>et les sous-titres s'écrivent tout seuls.</span>
+                          </div>
+                          <div class="line">
+                            <span class="line-time"><b>00:23</b><span>00:27</span></span
+                            ><span>On corrige un mot, puis on exporte le fichier .srt.</span>
+                          </div>
+                          <div class="line">
+                            <span class="line-time"><b>00:27</b><span>00:31</span></span
+                            ><span>La vidéo reste sur votre ordinateur.</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="preview">
+                        <div class="player">
+                          <svg
+                            width="40%"
+                            viewBox="0 0 120 100"
+                            style="display: block; max-width: 320px"
+                          >
+                            <circle cx="60" cy="38" r="22" fill="#525252" />
+                            <path d="M10 100c4-26 26-40 50-40s46 14 50 40z" fill="#525252" />
+                          </svg>
+                          <span class="caption">et les sous-titres s'écrivent tout seuls.</span>
+                        </div>
+                        <div class="timeline">
+                          <i style="left: 1%; width: 20%"></i><i style="left: 22%; width: 24%"></i
+                          ><i class="on" style="left: 47%; width: 22%"></i
+                          ><i style="left: 70%; width: 28%"></i
+                          ><i class="head" style="left: 55%"></i>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -567,173 +929,122 @@
               </div>
             </div>
           </div>
-          <span class="ui-caption mono"
-            >L'INTERFACE DE SARGO CLIP · DÉVELOPPÉ PAR SARGO DIGITAL</span
-          >
         </section>
 
-        <!-- Bandeau -->
-        <div class="band">
-          <ul class="wrap" aria-label="Ce que fait Sargo Clip">
-            <li><span aria-hidden="true">● </span>Enregistrer</li>
-            <li><span aria-hidden="true">● </span>Couper</li>
-            <li><span aria-hidden="true">● </span>Transcrire</li>
-            <li><span aria-hidden="true">● </span>Sous-titrer</li>
-            <li><span aria-hidden="true">● </span>Partager</li>
-          </ul>
-        </div>
-
-        <!-- Inclus, sans abonnement -->
-        <section id="inclus" class="wrap incl" aria-labelledby="titre-inclus">
-          <h2 id="titre-inclus">
-            <span>Enregistrement,</span>
-            <span>sous-titres et montage,</span>
-            <span class="red">sans abonnement.</span>
-          </h2>
-          <ul class="incl-row">
-            <li class="incl-chip">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m5 12 5 5 9-10" /></svg
-              >Enregistrement<small>écran, caméra</small>
-            </li>
-            <li class="incl-chip">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m5 12 5 5 9-10" /></svg
-              >Montage<small>couper, assembler</small>
-            </li>
-            <li class="incl-chip">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m5 12 5 5 9-10" /></svg
-              >Sous-titres<small>en local</small>
-            </li>
-            <li class="incl-chip">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m5 12 5 5 9-10" /></svg
-              >Partage<small>720p</small>
-            </li>
-            <li class="incl-arrow" aria-hidden="true">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#111110"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12h14" />
-                <path d="m13 6 6 6-6 6" />
-              </svg>
-            </li>
-            <li class="incl-total">
-              <span class="mk" aria-hidden="true"></span>Sargo Clip fait les quatre<small
-                >0&nbsp;€</small
-              >
-            </li>
-          </ul>
-          <p class="incl-more">
-            Inclus aussi&nbsp;: retrait des mots parasites et des silences, montage par la
-            transcription, export des sous-titres en .srt, recherche dans tout ce qui a été dit (⌘K
-            ou Ctrl+K) et captures d'écran annotées. Sans compte ni serveur&nbsp;: vos vidéos
-            restent sur votre ordinateur.
-          </p>
-        </section>
-
-        <!-- Quatre temps -->
-        <section id="comment" class="wrap how" aria-labelledby="titre-comment">
-          <div class="how-head">
-            <div class="how-title">
-              <span class="eyebrow">COMMENT ÇA MARCHE</span>
-              <h2 id="titre-comment">Une vidéo à la place d'une réunion, en quatre temps.</h2>
-            </div>
-            <a href="#telecharger" class="btn btn-line">Essayer gratuitement</a>
-          </div>
-          <ol class="steps">
-            <li class="step">
-              <div class="visual v-rec" aria-hidden="true">
-                <div class="screenshot">
-                  <i></i><i style="width: 84%"></i><i style="width: 40%"></i>
-                </div>
-                <span class="face"></span>
-                <span class="timer">00:42</span>
-              </div>
-              <span class="eyebrow">01 — ENREGISTRER</span>
-              <h3>Écran, fenêtre ou caméra</h3>
-              <p>Un clic, et votre écran et votre visage sont capturés avec le son du micro.</p>
-            </li>
-            <li class="step">
-              <div class="visual v-cut" aria-hidden="true">
-                <div class="track">
-                  <i style="flex: 3"></i><i class="cut" style="flex: 1"></i><i style="flex: 2"></i>
-                </div>
-                <div class="track b"><i style="flex: 2"></i><i style="flex: 3"></i></div>
-                <div class="ruler"><span>00:00</span><span>01:30</span><span>03:00</span></div>
-              </div>
-              <span class="eyebrow">02 — COUPER</span>
-              <h3>Montage sans logiciel pro</h3>
-              <p>Retirez les hésitations, assemblez plusieurs clips, gardez l'essentiel.</p>
-            </li>
-            <li class="step">
-              <div class="visual v-sub" aria-hidden="true">
-                <span class="t">00:12</span>
-                <span class="prev">Bonjour, je vous montre la nouvelle version</span>
-                <span class="t now">00:16</span>
-                <span class="cur">du tableau de bord client.</span>
-              </div>
-              <span class="eyebrow">03 — SOUS-TITRER</span>
-              <h3>Transcription automatique</h3>
-              <p>
-                Le texte et les sous-titres sont générés pour vous, sur votre ordinateur, et
-                modifiables mot à mot.
+        <!-- Pourquoi Sargo Clip · texte et liste à gauche, dossier local à droite -->
+        <section id="pourquoi" class="why" aria-labelledby="titre-pourquoi">
+          <div class="wrap why-grid">
+            <div class="why-text">
+              <span class="kicker">Pourquoi Sargo Clip</span>
+              <h2 id="titre-pourquoi">Local. Gratuit. Ouvert.</h2>
+              <p class="why-lead">
+                Sargo Clip fonctionne sans serveur ni compte. Vos vidéos ne quittent votre
+                ordinateur que lorsque vous les envoyez vous-même.
               </p>
-            </li>
-            <li class="step">
-              <div class="visual v-share" aria-hidden="true">
-                <div class="file">
+              <ul class="why-list">
+                <li>
+                  <span class="why-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="8" />
+                      <circle cx="12" cy="12" r="3" fill="currentColor" /></svg
+                  ></span>
+                  <span><b>Deux clics pour enregistrer.</b> Choisissez, puis lancez.</span>
+                </li>
+                <li>
+                  <span class="why-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="5" y="11" width="14" height="10" rx="2" />
+                      <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                  ></span>
+                  <span><b>Rien n'est envoyé en ligne.</b> Pas de compte, pas de suivi.</span>
+                </li>
+                <li>
+                  <span class="why-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M5 12.5 9.5 17 19 7" /></svg
+                  ></span>
+                  <span><b>Gratuit, sans limite.</b> Ni abonnement, ni durée maximale.</span>
+                </li>
+                <li>
+                  <span class="why-icon" aria-hidden="true"
+                    ><svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="m8 8-4 4 4 4M16 8l4 4-4 4" /></svg
+                  ></span>
+                  <span><b>Open source.</b> Le code est public, sous licence Apache 2.0.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="fit why-fit" data-fit style="--w: 560; --h: 480">
+              <div class="fit-inner why-visual" aria-hidden="true">
+                <div class="folder">
+                  <div class="folder-bar">
+                    <span></span><span></span><span></span>
+                    <b>Vidéos › Sargo Clip</b>
+                  </div>
+                  <ul class="folder-list">
+                    <li>
+                      <span class="ficon"></span><b>Démonstration.mp4</b><small>2:14</small
+                      ><small>Aujourd'hui</small>
+                    </li>
+                    <li class="on">
+                      <span class="ficon"></span><b>Démonstration (720p).mp4</b><small>2:14</small
+                      ><small>Aujourd'hui</small>
+                    </li>
+                    <li>
+                      <span class="ficon"></span><b>Tutoriel export.mp4</b><small>4:02</small
+                      ><small>Hier</small>
+                    </li>
+                    <li>
+                      <span class="ficon srt"></span><b>Tutoriel export.srt</b><small>—</small
+                      ><small>Hier</small>
+                    </li>
+                    <li>
+                      <span class="ficon"></span><b>Point d'équipe.mp4</b><small>6:30</small
+                      ><small>Lundi</small>
+                    </li>
+                  </ul>
+                </div>
+                <span class="why-badge">
                   <svg
-                    width="14"
-                    height="14"
+                    width="16"
+                    height="16"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -741,39 +1052,27 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   >
-                    <rect x="3" y="5" width="18" height="14" rx="3" />
-                    <path d="m10 9.5 4.5 2.5-4.5 2.5z" /></svg
-                  >Démonstration (720p).mp4
-                </div>
-                <div class="big">
-                  <b>720p</b>
-                  <span>Version optimisée, prête à joindre à un e-mail</span>
-                </div>
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                  >Sur votre ordinateur
+                </span>
               </div>
-              <span class="eyebrow">04 — PARTAGER</span>
-              <h3>Un fichier, et c'est envoyé</h3>
-              <p>
-                Copiez la vidéo ou sa version optimisée, puis glissez-la dans un e-mail ou une
-                conversation.
-              </p>
-            </li>
-          </ol>
+            </div>
+          </div>
         </section>
 
-        <!-- Téléchargement -->
+        <!-- Téléchargement · carte sombre -->
         <section id="telecharger" class="dl" aria-labelledby="titre-telecharger">
           <div class="dl-box on-ink">
-            <div class="wrap dl-inner">
+            <div class="dl-inner">
               <div class="dl-head">
-                <div class="how-title">
-                  <span class="eyebrow">TÉLÉCHARGEMENT GRATUIT</span>
-                  <h2 id="titre-telecharger">
-                    Gratuit.<br /><span
-                      ><!-- si:formulaire -->Contre vos coordonnées.<!-- /si:formulaire --><!-- si:direct -->Sans
-                      inscription.<!-- /si:direct --></span
-                    >
-                  </h2>
-                </div>
+                <h2 id="titre-telecharger">
+                  Gratuit.
+                  <span
+                    ><!-- si:formulaire -->Contre vos coordonnées.<!-- /si:formulaire --><!-- si:direct -->Sans
+                    inscription.<!-- /si:direct --></span
+                  >
+                </h2>
                 <!-- si:formulaire -->
                 <p class="dl-lead">
                   Choisissez votre ordinateur, laissez-nous vos coordonnées, et le téléchargement
@@ -1009,206 +1308,228 @@
           </div>
         </section>
 
-        <!-- FAQ · accordéon -->
-        <section id="faq" class="wrap faq-section" aria-labelledby="titre-faq">
-          <div class="faq-intro">
-            <span class="eyebrow">FAQ</span>
-            <h2 id="titre-faq">Questions fréquentes</h2>
-            <p>
-              Une autre question&nbsp;?
-              <a href="__ISSUES_URL__">Posez-la sur GitHub</a>
-            </p>
+        <!-- FAQ · titre centré, accordéon -->
+        <section id="faq" class="faq-section" aria-labelledby="titre-faq">
+          <div class="wrap faq-wrap">
+            <div class="section-head">
+              <h2 id="titre-faq">Questions fréquentes</h2>
+              <p>
+                Une autre question&nbsp;?
+                <a href="__ISSUES_URL__">Posez-la sur GitHub</a>
+              </p>
+            </div>
+            <div class="faq-list">
+              <div class="qa open">
+                <h3>
+                  <button
+                    type="button"
+                    class="faq"
+                    aria-expanded="true"
+                    aria-controls="r-1"
+                    id="q-1"
+                  >
+                    <span>Sargo Clip est-il vraiment gratuit&nbsp;?</span>
+                    <span class="faq-icon" aria-hidden="true"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      >
+                        <path d="M5 12h14" />
+                        <path class="v" d="M12 5v14" /></svg
+                    ></span>
+                  </button>
+                </h3>
+                <p class="answer" id="r-1" role="region" aria-labelledby="q-1">
+                  Oui. Sargo Clip est gratuit et open source (licence Apache 2.0).
+                  <!-- si:formulaire -->Nous vous demandons seulement vos coordonnées avant le
+                  téléchargement.<!-- /si:formulaire --><!-- si:direct -->Aucune inscription n’est
+                  demandée.<!-- /si:direct -->
+                </p>
+              </div>
+              <div class="qa">
+                <h3>
+                  <button
+                    type="button"
+                    class="faq"
+                    aria-expanded="false"
+                    aria-controls="r-2"
+                    id="q-2"
+                  >
+                    <span>Sur quels ordinateurs fonctionne-t-il&nbsp;?</span>
+                    <span class="faq-icon" aria-hidden="true"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      >
+                        <path d="M5 12h14" />
+                        <path class="v" d="M12 5v14" /></svg
+                    ></span>
+                  </button>
+                </h3>
+                <p class="answer" id="r-2" role="region" aria-labelledby="q-2" hidden>
+                  Sur Windows 10 et 11 (64 bits), et sur macOS 12 ou plus récent (Mac Apple
+                  Silicon).
+                </p>
+              </div>
+              <div class="qa">
+                <h3>
+                  <button
+                    type="button"
+                    class="faq"
+                    aria-expanded="false"
+                    aria-controls="r-3"
+                    id="q-3"
+                  >
+                    <span>Mes vidéos sont-elles envoyées en ligne&nbsp;?</span>
+                    <span class="faq-icon" aria-hidden="true"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      >
+                        <path d="M5 12h14" />
+                        <path class="v" d="M12 5v14" /></svg
+                    ></span>
+                  </button>
+                </h3>
+                <p class="answer" id="r-3" role="region" aria-labelledby="q-3" hidden>
+                  Non. Sargo Clip fonctionne sans serveur ni compte&nbsp;: vos vidéos restent sur
+                  votre ordinateur, dans le dossier Vidéos/Sargo Clip. Les sous-titres sont écrits
+                  sur l'ordinateur par un modèle Whisper, téléchargé une seule fois avec votre
+                  accord.
+                </p>
+              </div>
+              <!-- si:formulaire -->
+              <div class="qa">
+                <h3>
+                  <button
+                    type="button"
+                    class="faq"
+                    aria-expanded="false"
+                    aria-controls="r-4"
+                    id="q-4"
+                  >
+                    <span>Que faites-vous de mes coordonnées&nbsp;?</span>
+                    <span class="faq-icon" aria-hidden="true"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      >
+                        <path d="M5 12h14" />
+                        <path class="v" d="M12 5v14" /></svg
+                    ></span>
+                  </button>
+                </h3>
+                <p class="answer" id="r-4" role="region" aria-labelledby="q-4" hidden>
+                  Sargo Digital les utilise pour vous recontacter au sujet de Sargo Clip. Vous
+                  pouvez vous désinscrire à tout moment. Elles ne sont jamais revendues.
+                  L'application, elle, ne collecte rien.
+                </p>
+              </div>
+              <!-- /si:formulaire -->
+              <div class="qa">
+                <h3>
+                  <button
+                    type="button"
+                    class="faq"
+                    aria-expanded="false"
+                    aria-controls="r-5"
+                    id="q-5"
+                  >
+                    <span>Qui développe Sargo Clip&nbsp;?</span>
+                    <span class="faq-icon" aria-hidden="true"
+                      ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      >
+                        <path d="M5 12h14" />
+                        <path class="v" d="M12 5v14" /></svg
+                    ></span>
+                  </button>
+                </h3>
+                <p class="answer" id="r-5" role="region" aria-labelledby="q-5" hidden>
+                  Sargo Clip est développé par Sargo Digital. Son code source est public, sous
+                  licence Apache 2.0.
+                </p>
+              </div>
+            </div>
           </div>
-          <div class="faq-list">
-            <div class="qa open">
-              <h3>
-                <button type="button" class="faq" aria-expanded="true" aria-controls="r-1" id="q-1">
-                  <span>Sargo Clip est-il vraiment gratuit&nbsp;?</span>
-                  <span class="faq-icon" aria-hidden="true"
-                    ><svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.4"
-                      stroke-linecap="round"
-                    >
-                      <path d="M5 12h14" />
-                      <path class="v" d="M12 5v14" /></svg
-                  ></span>
-                </button>
-              </h3>
-              <p class="answer" id="r-1" role="region" aria-labelledby="q-1">
-                Oui. Sargo Clip est gratuit et open source (licence Apache 2.0).
-                <!-- si:formulaire -->Nous vous demandons seulement vos coordonnées avant le
-                téléchargement.<!-- /si:formulaire --><!-- si:direct -->Aucune inscription n’est
-                demandée.<!-- /si:direct -->
-              </p>
-            </div>
-            <div class="qa">
-              <h3>
-                <button
-                  type="button"
-                  class="faq"
-                  aria-expanded="false"
-                  aria-controls="r-2"
-                  id="q-2"
-                >
-                  <span>Sur quels ordinateurs fonctionne-t-il&nbsp;?</span>
-                  <span class="faq-icon" aria-hidden="true"
-                    ><svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.4"
-                      stroke-linecap="round"
-                    >
-                      <path d="M5 12h14" />
-                      <path class="v" d="M12 5v14" /></svg
-                  ></span>
-                </button>
-              </h3>
-              <p class="answer" id="r-2" role="region" aria-labelledby="q-2" hidden>
-                Sur Windows 10 et 11 (64 bits), et sur macOS 12 ou plus récent (Mac Apple Silicon).
-              </p>
-            </div>
-            <div class="qa">
-              <h3>
-                <button
-                  type="button"
-                  class="faq"
-                  aria-expanded="false"
-                  aria-controls="r-3"
-                  id="q-3"
-                >
-                  <span>Mes vidéos sont-elles envoyées en ligne&nbsp;?</span>
-                  <span class="faq-icon" aria-hidden="true"
-                    ><svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.4"
-                      stroke-linecap="round"
-                    >
-                      <path d="M5 12h14" />
-                      <path class="v" d="M12 5v14" /></svg
-                  ></span>
-                </button>
-              </h3>
-              <p class="answer" id="r-3" role="region" aria-labelledby="q-3" hidden>
-                Non. Sargo Clip fonctionne sans serveur ni compte&nbsp;: vos vidéos restent sur
-                votre ordinateur, dans le dossier Vidéos/Sargo Clip. Les sous-titres sont écrits sur
-                l'ordinateur par un modèle Whisper, téléchargé une seule fois avec votre accord.
-              </p>
-            </div>
-            <!-- si:formulaire -->
-            <div class="qa">
-              <h3>
-                <button
-                  type="button"
-                  class="faq"
-                  aria-expanded="false"
-                  aria-controls="r-4"
-                  id="q-4"
-                >
-                  <span>Que faites-vous de mes coordonnées&nbsp;?</span>
-                  <span class="faq-icon" aria-hidden="true"
-                    ><svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.4"
-                      stroke-linecap="round"
-                    >
-                      <path d="M5 12h14" />
-                      <path class="v" d="M12 5v14" /></svg
-                  ></span>
-                </button>
-              </h3>
-              <p class="answer" id="r-4" role="region" aria-labelledby="q-4" hidden>
-                Sargo Digital les utilise pour vous recontacter au sujet de Sargo Clip. Vous pouvez
-                vous désinscrire à tout moment. Elles ne sont jamais revendues. L'application, elle,
-                ne collecte rien.
-              </p>
-            </div>
-            <!-- /si:formulaire -->
-            <div class="qa">
-              <h3>
-                <button
-                  type="button"
-                  class="faq"
-                  aria-expanded="false"
-                  aria-controls="r-5"
-                  id="q-5"
-                >
-                  <span>Qui développe Sargo Clip&nbsp;?</span>
-                  <span class="faq-icon" aria-hidden="true"
-                    ><svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.4"
-                      stroke-linecap="round"
-                    >
-                      <path d="M5 12h14" />
-                      <path class="v" d="M12 5v14" /></svg
-                  ></span>
-                </button>
-              </h3>
-              <p class="answer" id="r-5" role="region" aria-labelledby="q-5" hidden>
-                Sargo Clip est développé par Sargo Digital. Son code source est public, sous licence
-                Apache 2.0.
-              </p>
+        </section>
+
+        <!-- Dernier appel -->
+        <section class="final" aria-labelledby="titre-final">
+          <div class="wrap">
+            <div class="final-card">
+              <h2 id="titre-final">Filmez. Partagez. <span class="red">Sous-titrez.</span></h2>
+              <p>Sargo Clip vous suit partout où vous travaillez, même hors connexion.</p>
+              <a href="#telecharger" class="btn btn-red btn-xl">Télécharger gratuitement</a>
+              <span class="final-meta">Windows 10 / 11 · macOS 12 ou plus récent</span>
             </div>
           </div>
         </section>
       </main>
 
-      <!-- Pied de page -->
+      <!-- Pied de page · clair, en colonnes -->
       <footer class="site-footer">
-        <div class="footer-box on-ink">
-          <div class="footer-top">
-            <div class="footer-claim">
-              <span aria-hidden="true"
-                >Filmez.<br />Partagez.<br /><span class="red">Sous-titrez.</span></span
-              >
-              <a href="#telecharger" class="btn btn-red">Télécharger gratuitement</a>
+        <div class="wrap">
+          <div class="footer-box">
+            <div class="footer-top">
+              <div class="footer-claim">
+                <a href="#haut" class="brand">
+                  <span class="brand-mark" aria-hidden="true"></span>
+                  <span class="brand-name">Sargo Clip</span>
+                </a>
+                <p>L'enregistreur vidéo gratuit et open source, développé par Sargo Digital.</p>
+              </div>
+              <div class="footer-cols">
+                <nav class="footer-col" aria-labelledby="pied-produit">
+                  <h2 id="pied-produit">Produit</h2>
+                  <a class="flink" href="#fonctionnalites">Fonctionnalités</a>
+                  <a class="flink" href="#telecharger" data-pick-os="windows">Windows</a>
+                  <a class="flink" href="#telecharger" data-pick-os="mac">Mac</a>
+                  <a class="flink" href="__REPO_URL__">Code source</a>
+                </nav>
+                <nav class="footer-col" aria-labelledby="pied-aide">
+                  <h2 id="pied-aide">Aide</h2>
+                  <a class="flink" href="#faq">FAQ</a>
+                  <a class="flink" href="__ISSUES_URL__">Signaler un problème</a>
+                  <a class="flink" data-legal href="./mentions-legales.html#contact">Contact</a>
+                </nav>
+                <nav class="footer-col" data-legal aria-labelledby="pied-legal">
+                  <h2 id="pied-legal">Légal</h2>
+                  <a class="flink" href="./mentions-legales.html">Mentions légales</a>
+                  <a class="flink" href="./politique-de-confidentialite.html">Confidentialité</a>
+                </nav>
+              </div>
             </div>
-            <div class="footer-cols">
-              <nav class="footer-col" aria-labelledby="pied-produit">
-                <h2 id="pied-produit">Produit</h2>
-                <a class="flink" href="#comment">Fonctionnalités</a>
-                <a class="flink" href="#telecharger" data-pick-os="windows">Windows</a>
-                <a class="flink" href="#telecharger" data-pick-os="mac">Mac</a>
-                <a class="flink" href="__REPO_URL__">Code source</a>
-              </nav>
-              <nav class="footer-col" aria-labelledby="pied-aide">
-                <h2 id="pied-aide">Aide</h2>
-                <a class="flink" href="#faq">FAQ</a>
-                <a class="flink" data-legal href="./mentions-legales.html#contact">Contact</a>
-              </nav>
-              <nav class="footer-col" data-legal aria-labelledby="pied-legal">
-                <h2 id="pied-legal">Légal</h2>
-                <a class="flink" href="./mentions-legales.html">Mentions légales</a>
-                <a class="flink" href="./politique-de-confidentialite.html">Confidentialité</a>
-              </nav>
+            <div class="footer-bottom">
+              <span>Développé par Sargo Digital</span>
+              <span>© 2026 Sargo Digital · Licence Apache 2.0</span>
             </div>
-          </div>
-          <div class="footer-bottom">
-            <span class="footer-brand"
-              ><span class="footer-mark" aria-hidden="true"></span><b>Sargo Clip</b> · Développé par
-              Sargo Digital</span
-            >
-            <span>© 2026 Sargo Digital · Licence Apache 2.0</span>
           </div>
         </div>
       </footer>

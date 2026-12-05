@@ -84,9 +84,9 @@ Chemins relatifs à `design/`. « Route » = nom proposé pour le routeur du ren
   - sous-titres incrustés, avec le style de l'écran 4, pour les formats vidéo ;
   - GIF de 10 s à partir de la position de lecture ; audio seul en M4A.
 
-### Landing page (`design/landing/Landing.dc.html`)
+### Landing page (`web/landing`, maquette d'origine `design/landing/Landing.dc.html`)
 
-En-tête, accroche « Filmez. Partagez. Sous-titrez. » dans un cadre de viseur (REC + timecode), interface de l'app en onglets (Bibliothèque / Enregistreur / Sous-titres), texte dynamique « Arrêtez de payer … », 4 étapes, section téléchargement (choix Windows/Mac + formulaire : prénom, nom, e-mail pro, entreprise, téléphone facultatif, consentement), FAQ en accordéon, pied de page. Mention obligatoire : **« Développé par Sargo Digital »**.
+Structure en ligne depuis le 5 déc. 2026 (voir `DECISIONS.md`) : barre de navigation collée (liens, « Code source », « Télécharger gratuitement »), hero centré « Une vidéo plutôt qu'une réunion » avec grand visuel (fond Pêche, barre d'enregistrement, bulle caméra), « Comment fonctionne Sargo Clip » en quatre rangées alternées, grille de fonctionnalités, interface de l'app en onglets verticaux (Bibliothèque / Enregistreur / Sous-titres) sur bandeau encre, « Local. Gratuit. Ouvert. », section téléchargement (choix Windows/Mac, puis lien direct ou formulaire : prénom, nom, e-mail pro, entreprise, téléphone facultatif, consentement), FAQ en accordéon, dernier appel « Filmez. Partagez. Sous-titrez. », pied de page. Mention obligatoire : **« Développé par Sargo Digital »**.
 
 ## 3. Fonctions transverses
 

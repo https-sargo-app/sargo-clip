@@ -10,14 +10,14 @@ const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = doc
 ]
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/* ——— Viseur : timecode et voyant REC ——— */
+/* ——— Hero : chrono et voyant REC de la barre d’enregistrement ——— */
 function startTimecode() {
   const pad = (n: number) => String(n).padStart(2, '0')
   const targets = $$('[data-timecode]')
   const dot = $('[data-blink]')
   let t = 42
   const tick = () => {
-    const code = `00:${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}`
+    const code = `${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}`
     for (const el of targets) el.textContent = code
     if (dot) dot.style.opacity = t % 2 ? '0.25' : '1'
   }
@@ -47,9 +47,12 @@ function setupScreens() {
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => select(tab))
     tab.addEventListener('keydown', (e) => {
+      // Onglets verticaux sur grand écran, horizontaux sur petit : les quatre flèches servent.
       const keys: Record<string, number> = {
         ArrowRight: i + 1,
+        ArrowDown: i + 1,
         ArrowLeft: i - 1,
+        ArrowUp: i - 1,
         Home: 0,
         End: tabs.length - 1,
       }
@@ -63,13 +66,22 @@ function setupScreens() {
 
   // L'écran est dessiné à 1216 px (largeur de la maquette à 1440 px) puis réduit si besoin.
   const viewport = $('[data-viewport]')
-  if (!viewport) return
-  const fit = () => {
-    const scale = Math.min(1, viewport.clientWidth / 1216)
-    viewport.style.setProperty('--s', String(scale))
-  }
-  new ResizeObserver(fit).observe(viewport)
+  if (viewport) fitTo(viewport, 1216)
+}
+
+/** Réduit un visuel dessiné à `width` px à la largeur disponible (variable CSS --s). */
+function fitTo(el: HTMLElement, width: number) {
+  const fit = () => el.style.setProperty('--s', String(Math.min(1, el.clientWidth / width)))
+  new ResizeObserver(fit).observe(el)
   fit()
+}
+
+/* ——— Visuels à l'échelle : hero, rangées, dossier (largeur de dessin dans --w) ——— */
+function setupFits() {
+  for (const el of $$('[data-fit]')) {
+    const width = Number(getComputedStyle(el).getPropertyValue('--w'))
+    if (width > 0) fitTo(el, width)
+  }
 }
 
 /* ——— FAQ : accordéon ——— */
@@ -202,6 +214,7 @@ function setupDownload() {
 }
 
 startTimecode()
+setupFits()
 setupScreens()
 setupFaq()
 setupDownload()
