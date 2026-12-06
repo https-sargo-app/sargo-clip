@@ -14,10 +14,12 @@ export default {
   permissionCamera: 'Cameră',
   permissionMicro: 'Microfon',
   autorisationsTitre: 'Permisiuni necesare',
-  autorisationsTexte: 'Sistemul vă cere acordul înainte ca Sargo Clip să poată filma. Nu se înregistrează nimic până nu faceți clic pe „Înregistrează”.',
+  autorisationsTexte:
+    'Sistemul vă cere acordul înainte ca Sargo Clip să poată filma. Nu se înregistrează nimic până nu faceți clic pe „Înregistrează”.',
   ouvrirReglages: 'Deschide setările',
   autoriser: 'Permite',
-  relancerApresEcran: 'După ce permiteți înregistrarea ecranului, închideți și redeschideți Sargo Clip.',
+  relancerApresEcran:
+    'După ce permiteți înregistrarea ecranului, închideți și redeschideți Sargo Clip.',
 
   // Lanceur.tsx — panneaux et barre
   nouvelEnregistrement: 'Înregistrare nouă',
@@ -65,7 +67,8 @@ export default {
   fondCouleur: 'Culoare',
   fondImage: 'Imagine',
   fondAucun: 'Niciunul',
-  fondExplication: 'Fundalul apare în spatele unei ferestre sau al unei zone înregistrate, într-un videoclip în format 16:9.',
+  fondExplication:
+    'Fundalul apare în spatele unei ferestre sau al unei zone înregistrate, într-un videoclip în format 16:9.',
   choisirImage: 'Imagine…',
   images: 'Imagini',
   degrades: 'Degradeuri',
@@ -87,7 +90,8 @@ export default {
   coinsArrondis: 'Colțuri rotunjite',
   pourcentage: '{value}%',
   pixels: '{value} px',
-  studioExplication: 'Afișat sub ferestrele dvs. cât timp Sargo Clip este deschis și filmat în modul Ecran.',
+  studioExplication:
+    'Afișat sub ferestrele dvs. cât timp Sargo Clip este deschis și filmat în modul Ecran.',
 
   // OptionsPanels.tsx — réglages d’enregistrement
   optionCompteARebours: 'Numărătoare inversă de 3 s',
@@ -96,7 +100,8 @@ export default {
   optionZoomClics: 'Zoom pe clicuri',
   zoomsAuMontage: 'Zoomurile vă sunt propuse la montajul videoclipului.',
   clicsSuivis: 'Clicurile sunt urmărite în modul Ecran sau Zonă.',
-  macosSurveillanceEntree: 'macOS cere permisiunea „Monitorizarea intrărilor” la prima înregistrare (Configurări sistem › Confidențialitate și securitate).',
+  macosSurveillanceEntree:
+    'macOS cere permisiunea „Monitorizarea intrărilor” la prima înregistrare (Configurări sistem › Confidențialitate și securitate).',
   optionMasquerIcones: 'Ascunde pictogramele de pe desktop',
   qualiteVideo: 'Calitate video',
   tousLesReglages: 'Toate setările…',

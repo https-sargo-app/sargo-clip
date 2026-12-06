@@ -52,7 +52,8 @@ export default {
   telechargerTaille: 'Muat turun ({size})',
   modeleUneFois:
     'Model pengecaman pertuturan Whisper (OpenAI, sumber terbuka) dimuat turun sekali sahaja, kemudian semuanya berfungsi di luar talian.',
-  modeleLangue: 'Bahasa dikesan secara automatik; sari kata boleh diedit dan dieksport sebagai .srt.',
+  modeleLangue:
+    'Bahasa dikesan secara automatik; sari kata boleh diedit dan dieksport sebagai .srt.',
   modeleDuree: 'Video 5 minit ditranskripsi dalam beberapa minit, bergantung pada komputer anda.',
   telechargementModele: 'Memuat turun model',
   telechargementAvancement: 'Memuat turun… {received} daripada {total}',

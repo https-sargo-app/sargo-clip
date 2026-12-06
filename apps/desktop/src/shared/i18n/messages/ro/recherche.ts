@@ -19,9 +19,14 @@ export default {
   videos: 'Videoclipuri',
   recentes: 'Recente',
   dossiers: 'Dosare',
-  dossierNbVideos: { one: 'Dosar · {count} videoclip', few: 'Dosar · {count} videoclipuri', other: 'Dosar · {count} de videoclipuri' },
+  dossierNbVideos: {
+    one: 'Dosar · {count} videoclip',
+    few: 'Dosar · {count} videoclipuri',
+    other: 'Dosar · {count} de videoclipuri',
+  },
   aucunResultat: 'Niciun rezultat pentru „{query}”',
-  aucunResultatAide: 'Căutarea acoperă titlurile, dosarele, capitolele, #etichetele și cuvintele rostite în videoclipuri.',
+  aucunResultatAide:
+    'Căutarea acoperă titlurile, dosarele, capitolele, #etichetele și cuvintele rostite în videoclipuri.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
   naviguer: 'navighează',

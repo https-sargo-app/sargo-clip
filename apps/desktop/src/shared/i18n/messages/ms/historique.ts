@@ -18,8 +18,7 @@ export default {
   aRegarderPlusTard: 'Tonton kemudian',
   effacerHistorique: 'Kosongkan sejarah',
   videHistoriqueTitre: 'Tiada video yang ditonton baru-baru ini',
-  videHistoriqueTexte:
-    'Video yang anda buka dipaparkan di sini, berserta tempat anda berhenti.',
+  videHistoriqueTexte: 'Video yang anda buka dipaparkan di sini, berserta tempat anda berhenti.',
   videPlusTardTitre: 'Belum ada apa-apa untuk ditonton',
   videPlusTardTexte: 'Tambah video daripada menu “…” untuk menemuinya di sini kemudian.',
 } satisfies Catalog['historique']

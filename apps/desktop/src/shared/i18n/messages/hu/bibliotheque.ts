@@ -16,11 +16,13 @@ export default {
   filtrerParTag: 'Szűrés címke szerint',
   toutesMesVideos: 'Összes videóm',
   videArchivesTitre: 'Nincs archivált videó',
-  videArchivesTexte: 'Az archivált videók a hivatkozásukon keresztül elérhetők maradnak, de nem zsúfolják a könyvtárat.',
+  videArchivesTexte:
+    'Az archivált videók a hivatkozásukon keresztül elérhetők maradnak, de nem zsúfolják a könyvtárat.',
   videFiltreTitre: 'Nem található videó',
   videFiltreTexte: 'Próbáljon másik szűrőt vagy keresést.',
   videTitre: 'Még nincs videó',
-  videTexte: 'A felvételek itt jelennek meg, amint elkészülnek. Videófájlt is húzhat erre az oldalra.',
+  videTexte:
+    'A felvételek itt jelennek meg, amint elkészülnek. Videófájlt is húzhat erre az oldalra.',
   actionsGroupees: 'Csoportos műveletek',
   selectionnees: { one: '{count} kijelölve', other: '{count} kijelölve' },
   deplacer: 'Áthelyezés',

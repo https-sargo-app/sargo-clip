@@ -33,7 +33,8 @@ export default {
 
   // TranscribePrompt.tsx
   pasDeSousTitres: 'Még nincsenek feliratok',
-  transcriptionLocale: 'Az átírás a számítógépén történik. Utána minden sort kijavíthat, és .srt formátumban exportálhatja.',
+  transcriptionLocale:
+    'Az átírás a számítógépén történik. Utána minden sort kijavíthat, és .srt formátumban exportálhatja.',
   transcription: 'Átírás',
   enAttenteModele: 'Várakozás a modellre…',
   enAttente: 'Várakozás…',
@@ -43,20 +44,26 @@ export default {
   // ModelDialog.tsx
   transcriptionActivee: 'Átírás bekapcsolva',
   activerTranscription: 'Átírás bekapcsolása',
-  activerTranscriptionDescription: 'A feliratok a számítógépén készülnek. Videói sosem kerülnek fel az internetre.',
+  activerTranscriptionDescription:
+    'A feliratok a számítógépén készülnek. Videói sosem kerülnek fel az internetre.',
   continuerArrierePlan: 'Folytatás a háttérben',
   annulerTelechargement: 'Letöltés megszakítása',
   plusTard: 'Később',
   telechargerTaille: 'Letöltés ({size})',
-  modeleUneFois: 'A Whisper beszédfelismerő modell (OpenAI, nyílt forráskódú) csak egyszer töltődik le, utána minden internetkapcsolat nélkül működik.',
-  modeleLangue: 'Automatikus nyelvfelismerés; a feliratok szerkeszthetők és .srt formátumban exportálhatók.',
+  modeleUneFois:
+    'A Whisper beszédfelismerő modell (OpenAI, nyílt forráskódú) csak egyszer töltődik le, utána minden internetkapcsolat nélkül működik.',
+  modeleLangue:
+    'Automatikus nyelvfelismerés; a feliratok szerkeszthetők és .srt formátumban exportálhatók.',
   modeleDuree: 'Egy 5 perces videó átírása néhány percig tart, a számítógéptől függően.',
   telechargementModele: 'Modell letöltése',
   telechargementAvancement: 'Letöltés… {received} / {total}',
 
   // useVideoActions.tsx
   videosArchivees: { one: 'Videó archiválva', other: '{count} videó archiválva' },
-  videosDesarchivees: { one: 'Videó kivéve az archívumból', other: '{count} videó kivéve az archívumból' },
+  videosDesarchivees: {
+    one: 'Videó kivéve az archívumból',
+    other: '{count} videó kivéve az archívumból',
+  },
   videosSupprimees: { one: 'Videó törölve', other: '{count} videó törölve' },
   videoRenommee: 'Videó átnevezve',
   videoDupliquee: 'Videó duplikálva',

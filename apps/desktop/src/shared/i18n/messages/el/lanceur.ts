@@ -14,7 +14,8 @@ export default {
   permissionCamera: 'Κάμερα',
   permissionMicro: 'Μικρόφωνο',
   autorisationsTitre: 'Απαιτούνται άδειες',
-  autorisationsTexte: 'Το σύστημα ζητά τη συγκατάθεσή σας πριν το Sargo Clip μπορέσει να καταγράψει. Τίποτα δεν εγγράφεται αν δεν κάνετε κλικ στο «Εγγραφή».',
+  autorisationsTexte:
+    'Το σύστημα ζητά τη συγκατάθεσή σας πριν το Sargo Clip μπορέσει να καταγράψει. Τίποτα δεν εγγράφεται αν δεν κάνετε κλικ στο «Εγγραφή».',
   ouvrirReglages: 'Άνοιγμα ρυθμίσεων',
   autoriser: 'Να επιτρέπεται',
   relancerApresEcran: 'Αφού επιτρέψετε την εγγραφή οθόνης, κλείστε και ανοίξτε ξανά το Sargo Clip.',
@@ -65,7 +66,8 @@ export default {
   fondCouleur: 'Χρώμα',
   fondImage: 'Εικόνα',
   fondAucun: 'Κανένα',
-  fondExplication: 'Το φόντο εμφανίζεται πίσω από ένα παράθυρο ή μια περιοχή εγγραφής, σε βίντεο μορφής 16:9.',
+  fondExplication:
+    'Το φόντο εμφανίζεται πίσω από ένα παράθυρο ή μια περιοχή εγγραφής, σε βίντεο μορφής 16:9.',
   choisirImage: 'Εικόνα…',
   images: 'Εικόνες',
   degrades: 'Διαβαθμίσεις',
@@ -87,7 +89,8 @@ export default {
   coinsArrondis: 'Στρογγυλεμένες γωνίες',
   pourcentage: '{value}%',
   pixels: '{value} px',
-  studioExplication: 'Εμφανίζεται κάτω από τα παράθυρά σας όσο το Sargo Clip είναι ανοιχτό και καταγράφεται στη λειτουργία Οθόνη.',
+  studioExplication:
+    'Εμφανίζεται κάτω από τα παράθυρά σας όσο το Sargo Clip είναι ανοιχτό και καταγράφεται στη λειτουργία Οθόνη.',
 
   // OptionsPanels.tsx — réglages d’enregistrement
   optionCompteARebours: 'Αντίστροφη μέτρηση 3 δευτ.',
@@ -96,7 +99,8 @@ export default {
   optionZoomClics: 'Ζουμ στα κλικ',
   zoomsAuMontage: 'Τα ζουμ σάς προτείνονται κατά το μοντάζ του βίντεο.',
   clicsSuivis: 'Τα κλικ καταγράφονται στη λειτουργία Οθόνη ή Περιοχή.',
-  macosSurveillanceEntree: 'Το macOS ζητά την άδεια «Παρακολούθηση εισόδου» στην πρώτη εγγραφή (Ρυθμίσεις συστήματος › Απόρρητο και ασφάλεια).',
+  macosSurveillanceEntree:
+    'Το macOS ζητά την άδεια «Παρακολούθηση εισόδου» στην πρώτη εγγραφή (Ρυθμίσεις συστήματος › Απόρρητο και ασφάλεια).',
   optionMasquerIcones: 'Απόκρυψη εικονιδίων επιφάνειας εργασίας',
   qualiteVideo: 'Ποιότητα βίντεο',
   tousLesReglages: 'Όλες οι ρυθμίσεις…',

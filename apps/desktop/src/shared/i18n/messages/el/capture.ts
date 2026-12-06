@@ -6,12 +6,14 @@ export default {
   nbAnnotations: { one: '{count} σχολιασμός', other: '{count} σχολιασμοί' },
   captureSupprimee: 'Το στιγμιότυπο μεταφέρθηκε στον κάδο',
   aucuneCapture: 'Κανένα στιγμιότυπο οθόνης',
-  aucuneCaptureTexte: 'Καταγράψτε μια περιοχή της οθόνης, σχολιάστε την και κοινοποιήστε την εικόνα με ένα κλικ.',
+  aucuneCaptureTexte:
+    'Καταγράψτε μια περιοχή της οθόνης, σχολιάστε την και κοινοποιήστε την εικόνα με ένα κλικ.',
   prendreCapture: 'Λήψη στιγμιότυπου',
   ouRaccourci: 'ή {keys}',
   supprimerCapture: 'Διαγραφή «{title}»',
   supprimerCaptureTitre: 'Διαγραφή αυτού του στιγμιότυπου;',
-  supprimerCaptureTexte: 'Η εικόνα μεταφέρεται στον κάδο του υπολογιστή, μαζί με τους σχολιασμούς της.',
+  supprimerCaptureTexte:
+    'Η εικόνα μεταφέρεται στον κάδο του υπολογιστή, μαζί με τους σχολιασμούς της.',
   annuler: 'Ακύρωση',
   supprimer: 'Διαγραφή',
 
@@ -36,10 +38,12 @@ export default {
   outilsAnnotation: 'Εργαλεία σχολιασμού',
   couleur: 'Χρώμα: {name}',
   annotations: 'Σχολιασμοί',
-  aucuneAnnotation: 'Επιλέξτε ένα εργαλείο αριστερά και σχεδιάστε πάνω στην εικόνα. Το θάμπωμα κρύβει τις ευαίσθητες πληροφορίες.',
+  aucuneAnnotation:
+    'Επιλέξτε ένα εργαλείο αριστερά και σχεδιάστε πάνω στην εικόνα. Το θάμπωμα κρύβει τις ευαίσθητες πληροφορίες.',
   supprimerAnnotation: 'Διαγραφή σχολιασμού «{title}»',
   transformerVideo: 'Μετατροπή σε βίντεο',
-  transformerVideoTexte: 'Εξηγήστε φωναχτά αυτό το στιγμιότυπο: το Sargo Clip εμφανίζει την εικόνα σε πλήρη οθόνη και ανοίγει την εγγραφή.',
+  transformerVideoTexte:
+    'Εξηγήστε φωναχτά αυτό το στιγμιότυπο: το Sargo Clip εμφανίζει την εικόνα σε πλήρη οθόνη και ανοίγει την εγγραφή.',
   commenterVideo: 'Σχολιασμός με βίντεο',
   nouvelleCapture: 'Νέο στιγμιότυπο',
   texteAnnotation: 'Κείμενο σχολιασμού',

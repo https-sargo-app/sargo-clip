@@ -38,9 +38,14 @@ export default {
   copierChapitres: 'Copiază capitolele',
   modifier: 'Editează',
   terminerChapitres: 'Termină editarea capitolelor',
-  aideSansChapitre: 'Împărțiți videoclipul în părți. În timpul înregistrării, {keys} adaugă un marcaj.',
+  aideSansChapitre:
+    'Împărțiți videoclipul în părți. În timpul înregistrării, {keys} adaugă un marcaj.',
   raccourciRepere: 'Ctrl+Shift+M',
-  chapitresMasques: { one: '{count} capitol ascuns: se află într-o porțiune tăiată la montaj.', few: '{count} capitole ascunse: se află într-o porțiune tăiată la montaj.', other: '{count} de capitole ascunse: se află într-o porțiune tăiată la montaj.' },
+  chapitresMasques: {
+    one: '{count} capitol ascuns: se află într-o porțiune tăiată la montaj.',
+    few: '{count} capitole ascunse: se află într-o porțiune tăiată la montaj.',
+    other: '{count} de capitole ascunse: se află într-o porțiune tăiată la montaj.',
+  },
   aideChapitres: 'Faceți clic pe un moment pentru a merge acolo.',
   allerAChapitre: 'Salt la {time}: {title}',
   titreChapitreA: 'Titlul capitolului de la {time}',

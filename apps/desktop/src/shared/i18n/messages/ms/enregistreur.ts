@@ -77,8 +77,7 @@ export default {
   modifier: 'Edit',
   fermerNotes: 'Tutup nota',
   texteNotes: 'Teks nota',
-  notesExemple:
-    '# Pengenalan\nTulis nota anda di sini. Baris yang bermula dengan # menjadi tajuk.',
+  notesExemple: '# Pengenalan\nTulis nota anda di sini. Baris yang bermula dengan # menjadi tajuk.',
   aucuneNote: 'Tiada nota. Pilih “Edit” untuk menulisnya.',
   pauseDefilement: 'Jeda tatal',
   lancerDefilement: 'Mula tatal',

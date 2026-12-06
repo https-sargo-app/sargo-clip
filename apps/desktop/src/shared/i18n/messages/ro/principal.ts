@@ -34,7 +34,8 @@ export default {
   filtreImageAnimee: 'Imagine animată',
   filtreAudio: 'Audio',
   choisirDossierPartage: 'Alegeți un dosar de partajare',
-  choisirDossierPartageMessage: 'Alegeți un dosar sincronizat (OneDrive, Google Drive, Dropbox, iCloud…).',
+  choisirDossierPartageMessage:
+    'Alegeți un dosar sincronizat (OneDrive, Google Drive, Dropbox, iCloud…).',
   nomSousTitresDefaut: 'Subtitrări',
   exporterSousTitres: 'Exportă subtitrările',
   filtreSousTitres: 'Subtitrări SubRip',
@@ -70,7 +71,8 @@ export default {
   modeleOccupe: 'Așteptați finalizarea transcrierii în curs înainte de a șterge modelul.',
   modeleAbsent: 'Descărcați mai întâi modelul de transcriere.',
   transcriptionEchouee: 'Transcrierea a eșuat.',
-  telechargementModeleImpossible: 'Descărcarea a eșuat. Verificați conexiunea la internet și încercați din nou.',
+  telechargementModeleImpossible:
+    'Descărcarea a eșuat. Verificați conexiunea la internet și încercați din nou.',
 
   // main/whisper/model.ts
   modeleErreurHttp: 'Descărcarea a eșuat (eroare {status}).',

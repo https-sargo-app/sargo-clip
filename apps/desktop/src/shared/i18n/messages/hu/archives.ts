@@ -6,7 +6,8 @@ export default {
   corbeille: 'Kuka',
   viderCorbeille: 'Kuka ürítése',
   onglets: 'Archívum és kuka',
-  infoArchives: 'Az archivált videó eltűnik a könyvtárból, és a hivatkozása nem működik többé, de sosem törlődik.',
+  infoArchives:
+    'Az archivált videó eltűnik a könyvtárból, és a hivatkozása nem működik többé, de sosem törlődik.',
   infoCorbeille: 'A videók 30 napig maradnak a kukában, utána véglegesen törlődnek.',
   videArchivesTitre: 'Nincs archivált videó',
   videArchivesTexte: 'Archiváljon egy videót a „…” menüjéből, hogy törlés nélkül félretegye.',
@@ -37,9 +38,16 @@ export default {
   deplaceeCorbeille: 'Videó áthelyezve a kukába',
   deplacees: { one: '{count} videó áthelyezve', other: '{count} videó áthelyezve' },
   supprimeeDefinitivement: 'Videó véglegesen törölve',
-  supprimeesDefinitivement: { one: '{count} videó véglegesen törölve', other: '{count} videó véglegesen törölve' },
+  supprimeesDefinitivement: {
+    one: '{count} videó véglegesen törölve',
+    other: '{count} videó véglegesen törölve',
+  },
   confirmerUne: '„{title}” végleges törlése?',
-  confirmerPlusieurs: { one: '{count} videó végleges törlése?', other: '{count} videó végleges törlése?' },
-  confirmerDescription: 'Ez a művelet nem vonható vissza: a videó és a fájljai törlődnek a szerverről.',
+  confirmerPlusieurs: {
+    one: '{count} videó végleges törlése?',
+    other: '{count} videó végleges törlése?',
+  },
+  confirmerDescription:
+    'Ez a művelet nem vonható vissza: a videó és a fájljai törlődnek a szerverről.',
   annuler: 'Mégse',
 } satisfies Catalog['archives']

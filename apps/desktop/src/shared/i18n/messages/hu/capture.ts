@@ -6,7 +6,8 @@ export default {
   nbAnnotations: { one: '{count} annotáció', other: '{count} annotáció' },
   captureSupprimee: 'Képernyőkép áthelyezve a kukába',
   aucuneCapture: 'Nincs képernyőkép',
-  aucuneCaptureTexte: 'Rögzítse a képernyő egy területét, lássa el annotációkkal, és ossza meg a képet egy kattintással.',
+  aucuneCaptureTexte:
+    'Rögzítse a képernyő egy területét, lássa el annotációkkal, és ossza meg a képet egy kattintással.',
   prendreCapture: 'Képernyőkép készítése',
   ouRaccourci: 'vagy {keys}',
   supprimerCapture: '„{title}” törlése',
@@ -36,10 +37,12 @@ export default {
   outilsAnnotation: 'Annotációs eszközök',
   couleur: 'Szín: {name}',
   annotations: 'Annotációk',
-  aucuneAnnotation: 'Válasszon egy eszközt a bal oldalon, majd rajzoljon a képre. Az elmosás elrejti a bizalmas adatokat.',
+  aucuneAnnotation:
+    'Válasszon egy eszközt a bal oldalon, majd rajzoljon a képre. Az elmosás elrejti a bizalmas adatokat.',
   supprimerAnnotation: '„{title}” annotáció törlése',
   transformerVideo: 'Átalakítás videóvá',
-  transformerVideoTexte: 'Magyarázza el hangosan ezt a képernyőképet: a Sargo Clip teljes képernyőn megjeleníti a képet, és megnyitja a felvevőt.',
+  transformerVideoTexte:
+    'Magyarázza el hangosan ezt a képernyőképet: a Sargo Clip teljes képernyőn megjeleníti a képet, és megnyitja a felvevőt.',
   commenterVideo: 'Magyarázat videóban',
   nouvelleCapture: 'Új képernyőkép',
   texteAnnotation: 'Annotáció szövege',

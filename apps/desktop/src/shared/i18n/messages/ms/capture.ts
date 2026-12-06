@@ -6,8 +6,7 @@ export default {
   nbAnnotations: { other: '{count} anotasi' },
   captureSupprimee: 'Tangkapan skrin dialihkan ke Tong Sampah',
   aucuneCapture: 'Tiada tangkapan skrin',
-  aucuneCaptureTexte:
-    'Tangkap kawasan skrin, anotasikannya dan kongsi imej dengan satu klik.',
+  aucuneCaptureTexte: 'Tangkap kawasan skrin, anotasikannya dan kongsi imej dengan satu klik.',
   prendreCapture: 'Ambil tangkapan skrin',
   ouRaccourci: 'atau {keys}',
   supprimerCapture: 'Padam “{title}”',

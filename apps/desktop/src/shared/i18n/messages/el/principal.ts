@@ -34,7 +34,8 @@ export default {
   filtreImageAnimee: 'Κινούμενη εικόνα',
   filtreAudio: 'Ήχος',
   choisirDossierPartage: 'Επιλογή φακέλου κοινοποίησης',
-  choisirDossierPartageMessage: 'Επιλέξτε έναν συγχρονισμένο φάκελο (OneDrive, Google Drive, Dropbox, iCloud…).',
+  choisirDossierPartageMessage:
+    'Επιλέξτε έναν συγχρονισμένο φάκελο (OneDrive, Google Drive, Dropbox, iCloud…).',
   nomSousTitresDefaut: 'Υπότιτλοι',
   exporterSousTitres: 'Εξαγωγή υποτίτλων',
   filtreSousTitres: 'Υπότιτλοι SubRip',
@@ -62,7 +63,8 @@ export default {
   texteInvalide: 'Μη έγκυρο κείμενο.',
 
   // main/updates.ts
-  majServeurInjoignable: 'Δεν είναι δυνατή η σύνδεση με τον διακομιστή ενημερώσεων. Ελέγξτε τη σύνδεση.',
+  majServeurInjoignable:
+    'Δεν είναι δυνατή η σύνδεση με τον διακομιστή ενημερώσεων. Ελέγξτε τη σύνδεση.',
   majEchec: 'Ο έλεγχος για ενημερώσεις απέτυχε.',
 
   // main/transcription.ts
@@ -70,7 +72,8 @@ export default {
   modeleOccupe: 'Περιμένετε να ολοκληρωθεί η τρέχουσα μεταγραφή πριν διαγράψετε το μοντέλο.',
   modeleAbsent: 'Κάντε πρώτα λήψη του μοντέλου μεταγραφής.',
   transcriptionEchouee: 'Η μεταγραφή απέτυχε.',
-  telechargementModeleImpossible: 'Η λήψη απέτυχε. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.',
+  telechargementModeleImpossible:
+    'Η λήψη απέτυχε. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.',
 
   // main/whisper/model.ts
   modeleErreurHttp: 'Η λήψη απέτυχε (σφάλμα {status}).',

@@ -21,7 +21,8 @@ export default {
   dossiers: 'Mappák',
   dossierNbVideos: { one: 'Mappa · {count} videó', other: 'Mappa · {count} videó' },
   aucunResultat: 'Nincs találat: „{query}”',
-  aucunResultatAide: 'A keresés kiterjed a címekre, mappákra, fejezetekre, #címkékre és a videókban elhangzott szövegre.',
+  aucunResultatAide:
+    'A keresés kiterjed a címekre, mappákra, fejezetekre, #címkékre és a videókban elhangzott szövegre.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
   naviguer: 'navigálás',

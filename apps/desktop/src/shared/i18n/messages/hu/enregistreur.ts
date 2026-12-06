@@ -41,7 +41,8 @@ export default {
   fondNoir: 'Fekete háttér',
   imageArrierePlan: 'Háttérkép…',
   preparationDetourage: 'Háttérleválasztás előkészítése…',
-  arrierePlansIndisponibles: 'A hátterek nem érhetők el ezen a számítógépen (grafikus gyorsítás szükséges).',
+  arrierePlansIndisponibles:
+    'A hátterek nem érhetők el ezen a számítógépen (grafikus gyorsítás szükséges).',
   effetMiroir: 'Tükrözés',
 
   // CameraStage.tsx

@@ -1,7 +1,11 @@
 import type { Catalog } from '../../types'
 
 export default {
-  nbZoomsProposes: { one: '{count} zoom propus pe baza clicurilor dvs.', few: '{count} zoomuri propuse pe baza clicurilor dvs.', other: '{count} de zoomuri propuse pe baza clicurilor dvs.' },
+  nbZoomsProposes: {
+    one: '{count} zoom propus pe baza clicurilor dvs.',
+    few: '{count} zoomuri propuse pe baza clicurilor dvs.',
+    other: '{count} de zoomuri propuse pe baza clicurilor dvs.',
+  },
   placerSurOrigine: 'Plasați redarea pe videoclipul original.',
   placerAvantFin: 'Plasați redarea la mai mult de o secundă de final.',
   zoomDejaIci: 'Există deja un zoom în acest loc.',
@@ -34,10 +38,15 @@ export default {
   aideRognage: 'Decupați videoclipul trăgând de mânere, apoi folosiți „Împarte”.',
   enSavoirPlus: 'Aflați mai multe despre tăiere',
   couperSilences: 'Taie tăcerile',
-  nbMotsParasitesRetires: { one: '{count} cuvânt de umplutură eliminat', few: '{count} cuvinte de umplutură eliminate', other: '{count} de cuvinte de umplutură eliminate' },
+  nbMotsParasitesRetires: {
+    one: '{count} cuvânt de umplutură eliminat',
+    few: '{count} cuvinte de umplutură eliminate',
+    other: '{count} de cuvinte de umplutură eliminate',
+  },
   retirerMotsParasites: 'Elimină cuvintele de umplutură',
   fermerRecherche: 'Închide căutarea',
-  aideMots: 'Faceți clic pe un cuvânt pentru a-l tăia din videoclip; faceți clic din nou pentru a-l restaura.',
+  aideMots:
+    'Faceți clic pe un cuvânt pentru a-l tăia din videoclip; faceți clic din nou pentru a-l restaura.',
   silenceDe: 'Tăcere de {seconds} s',
   secondes: '{seconds} s',
   aideTitre: 'Tăierea unui videoclip',
@@ -46,7 +55,8 @@ export default {
   aideScinder: '„Împarte” taie clipul în punctul de redare.',
   aideSupprimer: '„Șterge clipul” elimină clipul selectat.',
   aideAjouter: '„Adaugă un clip” plasează la final un alt videoclip din bibliotecă.',
-  aideOriginal: 'Videoclipul original este păstrat: „Revino la original” anulează tot montajul, chiar și după salvare.',
+  aideOriginal:
+    'Videoclipul original este păstrat: „Revino la original” anulează tot montajul, chiar și după salvare.',
   rechercher: 'Caută',
   rechercherBibliotheque: 'Caută în bibliotecă',
   aucuneCorrespondance: 'Niciun videoclip nu corespunde.',

@@ -18,7 +18,10 @@ export default {
   nbRemplacements: { one: '{count} csere', other: '{count} csere' },
   toutRemplacer: 'Összes cseréje',
   nbResultats: { one: '{count} találat', other: '{count} találat' },
-  aideLignes: { one: '{count} sor · kattintson egy szövegre a javításhoz, a videó a megfelelő pontra ugrik.', other: '{count} sor · kattintson egy szövegre a javításhoz, a videó a megfelelő pontra ugrik.' },
+  aideLignes: {
+    one: '{count} sor · kattintson egy szövegre a javításhoz, a videó a megfelelő pontra ugrik.',
+    other: '{count} sor · kattintson egy szövegre a javításhoz, a videó a megfelelő pontra ugrik.',
+  },
   allerA: 'Ugrás ide: {time}',
   ligneN: '{n}. sor',
   scinderLigne: '{n}. sor felosztása',

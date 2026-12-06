@@ -5,7 +5,11 @@ export default {
   premiereVideoTexte: 'Arătați ecranul și explicați cu voce tare. Totul rămâne pe computer.',
   enregistrerVideo: 'Înregistrează un videoclip',
   importerVideo: 'Importă un videoclip',
-  videosImportees: { one: 'Videoclip importat', few: '{count} videoclipuri importate', other: '{count} de videoclipuri importate' },
+  videosImportees: {
+    one: 'Videoclip importat',
+    few: '{count} videoclipuri importate',
+    other: '{count} de videoclipuri importate',
+  },
   formatNonPrisEnCharge: 'Format neacceptat: {fichiers}',
   dernieresVideos: 'Videoclipurile recente',
   lireVideo: 'Redă „{title}”',

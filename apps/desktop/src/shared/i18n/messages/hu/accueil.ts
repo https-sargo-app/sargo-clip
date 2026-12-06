@@ -2,7 +2,8 @@ import type { Catalog } from '../../types'
 
 export default {
   premiereVideoTitre: 'Rögzítse első videóját',
-  premiereVideoTexte: 'Mutassa meg a képernyőjét, és magyarázzon hangosan. Minden a számítógépén marad.',
+  premiereVideoTexte:
+    'Mutassa meg a képernyőjét, és magyarázzon hangosan. Minden a számítógépén marad.',
   enregistrerVideo: 'Videó rögzítése',
   importerVideo: 'Videó importálása',
   videosImportees: { one: 'Videó importálva', other: '{count} videó importálva' },

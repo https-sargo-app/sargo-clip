@@ -40,7 +40,10 @@ export default {
   terminerChapitres: 'A fejezetek szerkesztésének befejezése',
   aideSansChapitre: 'Ossza részekre a videót. Felvétel közben ezzel helyezhet el jelölőt: {keys}.',
   raccourciRepere: 'Ctrl+Shift+M',
-  chapitresMasques: { one: '{count} fejezet rejtve: a szerkesztéskor kivágott részbe esik.', other: '{count} fejezet rejtve: a szerkesztéskor kivágott részbe esnek.' },
+  chapitresMasques: {
+    one: '{count} fejezet rejtve: a szerkesztéskor kivágott részbe esik.',
+    other: '{count} fejezet rejtve: a szerkesztéskor kivágott részbe esnek.',
+  },
   aideChapitres: 'Kattintson egy időpontra, hogy odaugorjon.',
   allerAChapitre: 'Ugrás ide: {time}, {title}',
   titreChapitreA: 'Fejezet címe ({time})',

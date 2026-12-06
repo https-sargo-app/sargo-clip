@@ -6,7 +6,8 @@ export default {
   nbAnnotations: { one: '{count} adnotare', few: '{count} adnotări', other: '{count} de adnotări' },
   captureSupprimee: 'Captură mutată în coș',
   aucuneCapture: 'Nicio captură de ecran',
-  aucuneCaptureTexte: 'Capturați o zonă a ecranului, adnotați-o și partajați imaginea cu un singur clic.',
+  aucuneCaptureTexte:
+    'Capturați o zonă a ecranului, adnotați-o și partajați imaginea cu un singur clic.',
   prendreCapture: 'Fă o captură',
   ouRaccourci: 'sau {keys}',
   supprimerCapture: 'Șterge „{title}”',
@@ -36,10 +37,12 @@ export default {
   outilsAnnotation: 'Instrumente de adnotare',
   couleur: 'Culoare: {name}',
   annotations: 'Adnotări',
-  aucuneAnnotation: 'Alegeți un instrument din stânga, apoi desenați pe imagine. Estomparea ascunde informațiile sensibile.',
+  aucuneAnnotation:
+    'Alegeți un instrument din stânga, apoi desenați pe imagine. Estomparea ascunde informațiile sensibile.',
   supprimerAnnotation: 'Șterge adnotarea „{title}”',
   transformerVideo: 'Transformă în videoclip',
-  transformerVideoTexte: 'Explicați această captură cu voce tare: Sargo Clip afișează imaginea pe tot ecranul și deschide înregistratorul.',
+  transformerVideoTexte:
+    'Explicați această captură cu voce tare: Sargo Clip afișează imaginea pe tot ecranul și deschide înregistratorul.',
   commenterVideo: 'Comentează în videoclip',
   nouvelleCapture: 'Captură nouă',
   texteAnnotation: 'Textul adnotării',

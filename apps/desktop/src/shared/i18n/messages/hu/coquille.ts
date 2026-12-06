@@ -13,7 +13,8 @@ export default {
   enregistrerVideo: 'Videó rögzítése',
   rechercher: 'Videók, mappák és átiratok keresése',
   aLInstant: 'épp most',
-  erreurAutorisations: 'A Sargo Clip nem fér hozzá a képernyőhöz, a kamerához vagy a mikrofonhoz. Ellenőrizze az engedélyeket.',
+  erreurAutorisations:
+    'A Sargo Clip nem fér hozzá a képernyőhöz, a kamerához vagy a mikrofonhoz. Ellenőrizze az engedélyeket.',
   erreurIntrouvable: 'A kiválasztott kamera vagy mikrofon nem található. Válasszon másikat.',
   erreurOccupe: 'A kamerát vagy a mikrofont már egy másik alkalmazás használja.',
   erreurDemarrage: 'A felvétel nem indult el.',

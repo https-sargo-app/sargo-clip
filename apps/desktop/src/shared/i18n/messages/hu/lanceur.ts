@@ -14,10 +14,12 @@ export default {
   permissionCamera: 'Kamera',
   permissionMicro: 'Mikrofon',
   autorisationsTitre: 'Engedélyek szükségesek',
-  autorisationsTexte: 'A rendszer az Ön jóváhagyását kéri, mielőtt a Sargo Clip felvételt készíthetne. Semmi sem kerül rögzítésre, amíg nem kattint a „Felvétel” gombra.',
+  autorisationsTexte:
+    'A rendszer az Ön jóváhagyását kéri, mielőtt a Sargo Clip felvételt készíthetne. Semmi sem kerül rögzítésre, amíg nem kattint a „Felvétel” gombra.',
   ouvrirReglages: 'Beállítások megnyitása',
   autoriser: 'Engedélyezés',
-  relancerApresEcran: 'A képernyőfelvétel engedélyezése után lépjen ki, majd indítsa újra a Sargo Clip alkalmazást.',
+  relancerApresEcran:
+    'A képernyőfelvétel engedélyezése után lépjen ki, majd indítsa újra a Sargo Clip alkalmazást.',
 
   // Lanceur.tsx — panneaux et barre
   nouvelEnregistrement: 'Új felvétel',
@@ -65,7 +67,8 @@ export default {
   fondCouleur: 'Szín',
   fondImage: 'Kép',
   fondAucun: 'Nincs',
-  fondExplication: 'A háttér a rögzített ablak vagy terület mögött jelenik meg, 16:9 arányú videóban.',
+  fondExplication:
+    'A háttér a rögzített ablak vagy terület mögött jelenik meg, 16:9 arányú videóban.',
   choisirImage: 'Kép…',
   images: 'Képek',
   degrades: 'Színátmenetek',
@@ -87,7 +90,8 @@ export default {
   coinsArrondis: 'Lekerekített sarkok',
   pourcentage: '{value}%',
   pixels: '{value} px',
-  studioExplication: 'Az ablakai alatt jelenik meg, amíg a Sargo Clip nyitva van, és Képernyő módban rögzül.',
+  studioExplication:
+    'Az ablakai alatt jelenik meg, amíg a Sargo Clip nyitva van, és Képernyő módban rögzül.',
 
   // OptionsPanels.tsx — réglages d’enregistrement
   optionCompteARebours: '3 mp-es visszaszámlálás',
@@ -96,7 +100,8 @@ export default {
   optionZoomClics: 'Nagyítás kattintásra',
   zoomsAuMontage: 'A nagyításokat a videó szerkesztésekor javasoljuk.',
   clicsSuivis: 'A kattintásokat Képernyő vagy Terület módban követjük.',
-  macosSurveillanceEntree: 'A macOS az első felvételkor kéri a „Bemenetfigyelés” engedélyt (Rendszerbeállítások › Adatvédelem és biztonság).',
+  macosSurveillanceEntree:
+    'A macOS az első felvételkor kéri a „Bemenetfigyelés” engedélyt (Rendszerbeállítások › Adatvédelem és biztonság).',
   optionMasquerIcones: 'Asztali ikonok elrejtése',
   qualiteVideo: 'Videóminőség',
   tousLesReglages: 'Minden beállítás…',

@@ -34,7 +34,8 @@ export default {
   filtreImageAnimee: 'Animált kép',
   filtreAudio: 'Hang',
   choisirDossierPartage: 'Megosztási mappa kiválasztása',
-  choisirDossierPartageMessage: 'Válasszon egy szinkronizált mappát (OneDrive, Google Drive, Dropbox, iCloud…).',
+  choisirDossierPartageMessage:
+    'Válasszon egy szinkronizált mappát (OneDrive, Google Drive, Dropbox, iCloud…).',
   nomSousTitresDefaut: 'Feliratok',
   exporterSousTitres: 'Feliratok exportálása',
   filtreSousTitres: 'SubRip-feliratok',
@@ -70,7 +71,8 @@ export default {
   modeleOccupe: 'A modell törlése előtt várja meg, amíg a folyamatban lévő átírás befejeződik.',
   modeleAbsent: 'Előbb töltse le az átírási modellt.',
   transcriptionEchouee: 'Az átírás sikertelen.',
-  telechargementModeleImpossible: 'A letöltés sikertelen. Ellenőrizze az internetkapcsolatot, majd próbálja újra.',
+  telechargementModeleImpossible:
+    'A letöltés sikertelen. Ellenőrizze az internetkapcsolatot, majd próbálja újra.',
 
   // main/whisper/model.ts
   modeleErreurHttp: 'A letöltés sikertelen (hiba: {status}).',

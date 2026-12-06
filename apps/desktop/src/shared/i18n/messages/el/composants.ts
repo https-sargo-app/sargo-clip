@@ -33,7 +33,8 @@ export default {
 
   // TranscribePrompt.tsx
   pasDeSousTitres: 'Δεν υπάρχουν ακόμη υπότιτλοι',
-  transcriptionLocale: 'Η μεταγραφή γίνεται στον υπολογιστή σας. Στη συνέχεια μπορείτε να διορθώσετε κάθε γραμμή και να την εξαγάγετε σε .srt.',
+  transcriptionLocale:
+    'Η μεταγραφή γίνεται στον υπολογιστή σας. Στη συνέχεια μπορείτε να διορθώσετε κάθε γραμμή και να την εξαγάγετε σε .srt.',
   transcription: 'Μεταγραφή',
   enAttenteModele: 'Αναμονή για το μοντέλο…',
   enAttente: 'Σε αναμονή…',
@@ -43,12 +44,14 @@ export default {
   // ModelDialog.tsx
   transcriptionActivee: 'Η μεταγραφή ενεργοποιήθηκε',
   activerTranscription: 'Ενεργοποίηση μεταγραφής',
-  activerTranscriptionDescription: 'Οι υπότιτλοι δημιουργούνται στον υπολογιστή σας. Τα βίντεό σας δεν αποστέλλονται ποτέ στο διαδίκτυο.',
+  activerTranscriptionDescription:
+    'Οι υπότιτλοι δημιουργούνται στον υπολογιστή σας. Τα βίντεό σας δεν αποστέλλονται ποτέ στο διαδίκτυο.',
   continuerArrierePlan: 'Συνέχεια στο παρασκήνιο',
   annulerTelechargement: 'Ακύρωση λήψης',
   plusTard: 'Αργότερα',
   telechargerTaille: 'Λήψη ({size})',
-  modeleUneFois: 'Το μοντέλο αναγνώρισης ομιλίας Whisper (OpenAI, ανοιχτού κώδικα) λαμβάνεται μία φορά και μετά όλα λειτουργούν εκτός σύνδεσης.',
+  modeleUneFois:
+    'Το μοντέλο αναγνώρισης ομιλίας Whisper (OpenAI, ανοιχτού κώδικα) λαμβάνεται μία φορά και μετά όλα λειτουργούν εκτός σύνδεσης.',
   modeleLangue: 'Αυτόματος εντοπισμός γλώσσας· οι υπότιτλοι επεξεργάζονται και εξάγονται σε .srt.',
   modeleDuree: 'Ένα βίντεο 5 λεπτών μεταγράφεται σε λίγα λεπτά, ανάλογα με τον υπολογιστή σας.',
   telechargementModele: 'Λήψη μοντέλου',
@@ -56,7 +59,10 @@ export default {
 
   // useVideoActions.tsx
   videosArchivees: { one: 'Το βίντεο αρχειοθετήθηκε', other: 'Αρχειοθετήθηκαν {count} βίντεο' },
-  videosDesarchivees: { one: 'Καταργήθηκε η αρχειοθέτηση του βίντεο', other: 'Καταργήθηκε η αρχειοθέτηση {count} βίντεο' },
+  videosDesarchivees: {
+    one: 'Καταργήθηκε η αρχειοθέτηση του βίντεο',
+    other: 'Καταργήθηκε η αρχειοθέτηση {count} βίντεο',
+  },
   videosSupprimees: { one: 'Το βίντεο διαγράφηκε', other: 'Διαγράφηκαν {count} βίντεο' },
   videoRenommee: 'Το βίντεο μετονομάστηκε',
   videoDupliquee: 'Δημιουργήθηκε διπλότυπο του βίντεο',

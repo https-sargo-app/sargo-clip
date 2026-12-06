@@ -21,7 +21,8 @@ export default {
 
   // screens/reglages/Reglages.tsx — General › Sharing folder
   partageTitre: 'Dosar de partajare',
-  partageLead: 'Dosar sincronizat (OneDrive, Google Drive, Dropbox, iCloud…) în care „Trimite în dosarul de partajare” copiază videoclipurile.',
+  partageLead:
+    'Dosar sincronizat (OneDrive, Google Drive, Dropbox, iCloud…) în care „Trimite în dosarul de partajare” copiază videoclipurile.',
   aucunDossier: 'Niciun dosar ales.',
   changerDossier: 'Schimbă dosarul…',
   choisirDossier: 'Alege un dosar…',
@@ -46,7 +47,8 @@ export default {
   sonOrdinateur: 'Sunetul computerului',
   sonOrdinateurAide: 'Înregistrat împreună cu microfonul (videoclipuri, muzică, notificări)',
   surlignerClics: 'Evidențiază clicurile',
-  surlignerClicsAideMac: 'În modul Ecran sau Zonă. macOS cere permisiunea „Monitorizarea intrărilor”.',
+  surlignerClicsAideMac:
+    'În modul Ecran sau Zonă. macOS cere permisiunea „Monitorizarea intrărilor”.',
   surlignerClicsAide: 'În modul Ecran sau Zonă: un cerc roșu la fiecare clic',
   zoomClics: 'Zoom pe clicuri',
   zoomClicsAide: 'În modul Ecran sau Zonă: vi se propun zoomuri la montaj',
@@ -86,15 +88,21 @@ export default {
   modeleNonInstalle: 'Neinstalat · {size} de descărcat',
   telechargerModele: 'Descarcă modelul',
   supprimerModeleTitre: 'Ștergeți modelul de transcriere?',
-  supprimerModeleTexte: 'Subtitrările deja create se păstrează. Va trebui să descărcați din nou modelul ({size}) pentru a transcrie videoclipuri noi.',
+  supprimerModeleTexte:
+    'Subtitrările deja create se păstrează. Va trebui să descărcați din nou modelul ({size}) pentru a transcrie videoclipuri noi.',
 
   // screens/reglages/Reglages.tsx — Data
   stockageTitre: 'Stocare',
   stockageLead: 'Videoclipurile rămân pe acest computer.',
-  stockageUtilise: { one: 'Utilizat: {size} · {count} videoclip', few: 'Utilizat: {size} · {count} videoclipuri', other: 'Utilizat: {size} · {count} de videoclipuri' },
+  stockageUtilise: {
+    one: 'Utilizat: {size} · {count} videoclip',
+    few: 'Utilizat: {size} · {count} videoclipuri',
+    other: 'Utilizat: {size} · {count} de videoclipuri',
+  },
   ouvrirDossier: 'Deschide dosarul',
   conservationTitre: 'Păstrare',
-  conservationLead: 'Videoclipurile arhivate ajung în coș după această perioadă, apoi sunt șterse 30 de zile mai târziu.',
+  conservationLead:
+    'Videoclipurile arhivate ajung în coș după această perioadă, apoi sunt șterse 30 de zile mai târziu.',
   conservationLabel: 'Păstrarea videoclipurilor arhivate',
   conservation6Mois: '6 luni',
   conservation1An: '1 an',
@@ -108,11 +116,13 @@ export default {
   ouvrirPageProjet: 'Deschide pagina proiectului',
   rechercherMaj: 'Caută actualizări',
   licencesTitre: 'Licențe și cod sursă',
-  licencesLead: 'Sargo Clip se bazează pe software liber, inclusiv Electron, FFmpeg (licență GPL) și ONNX Runtime. Codul sursă al aplicației și cel al FFmpeg sunt disponibile.',
+  licencesLead:
+    'Sargo Clip se bazează pe software liber, inclusiv Electron, FFmpeg (licență GPL) și ONNX Runtime. Codul sursă al aplicației și cel al FFmpeg sunt disponibile.',
   voirLicences: 'Vezi licențele',
   codeSource: 'Cod sursă',
   confidentialiteTitre: 'Confidențialitate',
-  confidentialiteLead: 'Fără cont, fără statistici de utilizare. Videoclipurile, transcrierile și setările dvs. rămân pe acest computer. Internetul este folosit doar pentru a descărca modelul de transcriere (dacă acceptați) și pentru a căuta actualizări (se poate dezactiva).',
+  confidentialiteLead:
+    'Fără cont, fără statistici de utilizare. Videoclipurile, transcrierile și setările dvs. rămân pe acest computer. Internetul este folosit doar pentru a descărca modelul de transcriere (dacă acceptați) și pentru a căuta actualizări (se poate dezactiva).',
 
   // settings/useUpdates.ts — update status
   majEtatAucune: 'Nicio căutare de actualizări de la pornire.',
@@ -121,5 +131,6 @@ export default {
   majEtatDisponible: 'Versiunea {version} este disponibilă, se descarcă…',
   majEtatTelechargement: 'Se descarcă versiunea {version}: {percent}%',
   majEtatPrete: 'Versiunea {version} este pregătită. Reporniți pentru a o instala.',
-  majEtatNonPrisEnCharge: 'Actualizările automate sunt disponibile în aplicația instalată. Versiunile noi se descarcă de pe pagina proiectului.',
+  majEtatNonPrisEnCharge:
+    'Actualizările automate sunt disponibile în aplicația instalată. Versiunile noi se descarcă de pe pagina proiectului.',
 } satisfies Catalog['reglages']

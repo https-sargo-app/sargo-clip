@@ -13,7 +13,8 @@ export default {
   enregistrerVideo: 'Înregistrează un videoclip',
   rechercher: 'Căutați videoclipuri, dosare și transcrieri',
   aLInstant: 'chiar acum',
-  erreurAutorisations: 'Sargo Clip nu are acces la ecran, cameră sau microfon. Verificați permisiunile.',
+  erreurAutorisations:
+    'Sargo Clip nu are acces la ecran, cameră sau microfon. Verificați permisiunile.',
   erreurIntrouvable: 'Camera sau microfonul ales nu a fost găsit. Alegeți altul.',
   erreurOccupe: 'Camera sau microfonul este deja folosit de altă aplicație.',
   erreurDemarrage: 'Înregistrarea nu a putut porni.',

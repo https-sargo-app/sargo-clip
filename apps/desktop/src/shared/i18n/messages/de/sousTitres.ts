@@ -2,7 +2,7 @@ import type { Catalog } from '../../types'
 
 export default {
   statutEnregistre: 'Untertitel · Gespeichert',
-  statutNonEnregistre: 'Untertitel · Ungesicherte Änderungen',
+  statutNonEnregistre: 'Untertitel · Nicht gespeicherte Änderungen',
   statutEchec: 'Untertitel · Speichern fehlgeschlagen',
   exporterSrt: '.srt exportieren',
   sousTitresExportes: 'Untertitel exportiert',

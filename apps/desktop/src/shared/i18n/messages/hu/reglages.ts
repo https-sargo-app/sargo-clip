@@ -21,7 +21,8 @@ export default {
 
   // screens/reglages/Reglages.tsx — General › Sharing folder
   partageTitre: 'Megosztási mappa',
-  partageLead: 'Szinkronizált mappa (OneDrive, Google Drive, Dropbox, iCloud…), ahová a „Küldés a megosztási mappába” a videókat másolja.',
+  partageLead:
+    'Szinkronizált mappa (OneDrive, Google Drive, Dropbox, iCloud…), ahová a „Küldés a megosztási mappába” a videókat másolja.',
   aucunDossier: 'Nincs kiválasztott mappa.',
   changerDossier: 'Másik mappa…',
   choisirDossier: 'Mappa kiválasztása…',
@@ -38,7 +39,8 @@ export default {
   recLead: 'Minden új felvételre érvényes beállítások.',
   qualiteVideo: 'Videóminőség',
   qualiteAuto: 'Automatikus',
-  qualiteAide: 'Automatikus: a képernyő felbontása, legfeljebb 1440p. A 4K nagyobb fájlokat eredményez.',
+  qualiteAide:
+    'Automatikus: a képernyő felbontása, legfeljebb 1440p. A 4K nagyobb fájlokat eredményez.',
   compteARebours: 'Visszaszámlálás',
   compteAReboursAide: 'Három másodperc a kezdés előtt',
   inverserCamera: 'Kamera tükrözése',
@@ -86,15 +88,20 @@ export default {
   modeleNonInstalle: 'Nincs telepítve · {size} letöltendő',
   telechargerModele: 'Modell letöltése',
   supprimerModeleTitre: 'Törli az átírási modellt?',
-  supprimerModeleTexte: 'A már elkészült feliratok megmaradnak. Új videók átírásához újra le kell tölteni a modellt ({size}).',
+  supprimerModeleTexte:
+    'A már elkészült feliratok megmaradnak. Új videók átírásához újra le kell tölteni a modellt ({size}).',
 
   // screens/reglages/Reglages.tsx — Data
   stockageTitre: 'Tárhely',
   stockageLead: 'A videói ezen a számítógépen maradnak.',
-  stockageUtilise: { one: '{size} foglalt · {count} videó', other: '{size} foglalt · {count} videó' },
+  stockageUtilise: {
+    one: '{size} foglalt · {count} videó',
+    other: '{size} foglalt · {count} videó',
+  },
   ouvrirDossier: 'Mappa megnyitása',
   conservationTitre: 'Megőrzés',
-  conservationLead: 'Az archivált videók ennyi idő után a kukába kerülnek, majd 30 nappal később véglegesen törlődnek.',
+  conservationLead:
+    'Az archivált videók ennyi idő után a kukába kerülnek, majd 30 nappal később véglegesen törlődnek.',
   conservationLabel: 'Archivált videók megőrzése',
   conservation6Mois: '6 hónap',
   conservation1An: '1 év',
@@ -103,16 +110,19 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Verzió: {version}',
-  licenceTexte: 'Szabad és ingyenes alkalmazás, amelyet a Sargo Digital ad ki az Apache 2.0 licenc alatt.',
+  licenceTexte:
+    'Szabad és ingyenes alkalmazás, amelyet a Sargo Digital ad ki az Apache 2.0 licenc alatt.',
   redemarrerInstaller: 'Újraindítás és telepítés',
   ouvrirPageProjet: 'Projektoldal megnyitása',
   rechercherMaj: 'Frissítések keresése',
   licencesTitre: 'Licencek és forráskód',
-  licencesLead: 'A Sargo Clip szabad szoftverekre épül, többek között az Electronra, az FFmpegre (GPL-licenc) és az ONNX Runtime-ra. Az alkalmazás és az FFmpeg forráskódja elérhető.',
+  licencesLead:
+    'A Sargo Clip szabad szoftverekre épül, többek között az Electronra, az FFmpegre (GPL-licenc) és az ONNX Runtime-ra. Az alkalmazás és az FFmpeg forráskódja elérhető.',
   voirLicences: 'Licencek megtekintése',
   codeSource: 'Forráskód',
   confidentialiteTitre: 'Adatvédelem',
-  confidentialiteLead: 'Nincs fiók, nincs használati statisztika. A videói, átiratai és beállításai ezen a számítógépen maradnak. Az internetet csak az átírási modell letöltésére (ha elfogadja) és a frissítések keresésére (kikapcsolható) használjuk.',
+  confidentialiteLead:
+    'Nincs fiók, nincs használati statisztika. A videói, átiratai és beállításai ezen a számítógépen maradnak. Az internetet csak az átírási modell letöltésére (ha elfogadja) és a frissítések keresésére (kikapcsolható) használjuk.',
 
   // settings/useUpdates.ts — update status
   majEtatAucune: 'Indítás óta nem volt frissítéskeresés.',
@@ -121,5 +131,6 @@ export default {
   majEtatDisponible: 'Elérhető új verzió: {version}, letöltés…',
   majEtatTelechargement: 'Verzió letöltése ({version}): {percent}%',
   majEtatPrete: 'Telepítésre kész verzió: {version}. A telepítéshez indítsa újra az alkalmazást.',
-  majEtatNonPrisEnCharge: 'Az automatikus frissítés a telepített alkalmazásban érhető el. Az új verziók a projektoldalról tölthetők le.',
+  majEtatNonPrisEnCharge:
+    'Az automatikus frissítés a telepített alkalmazásban érhető el. Az új verziók a projektoldalról tölthetők le.',
 } satisfies Catalog['reglages']

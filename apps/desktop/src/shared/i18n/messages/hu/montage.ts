@@ -1,7 +1,10 @@
 import type { Catalog } from '../../types'
 
 export default {
-  nbZoomsProposes: { one: '{count} javasolt nagyítás a kattintásai alapján', other: '{count} javasolt nagyítás a kattintásai alapján' },
+  nbZoomsProposes: {
+    one: '{count} javasolt nagyítás a kattintásai alapján',
+    other: '{count} javasolt nagyítás a kattintásai alapján',
+  },
   placerSurOrigine: 'Állítsa a lejátszási pozíciót az eredeti videóra.',
   placerAvantFin: 'Állítsa a lejátszási pozíciót legalább egy másodperccel a vége elé.',
   zoomDejaIci: 'Ezen a ponton már van nagyítás.',
@@ -34,7 +37,10 @@ export default {
   aideRognage: 'Vágja meg a videót a fogantyúk húzásával, majd használja a „Felosztás” gombot.',
   enSavoirPlus: 'További tudnivalók a vágásról',
   couperSilences: 'Csendek kivágása',
-  nbMotsParasitesRetires: { one: '{count} töltelékszó eltávolítva', other: '{count} töltelékszó eltávolítva' },
+  nbMotsParasitesRetires: {
+    one: '{count} töltelékszó eltávolítva',
+    other: '{count} töltelékszó eltávolítva',
+  },
   retirerMotsParasites: 'Töltelékszavak eltávolítása',
   fermerRecherche: 'Keresés bezárása',
   aideMots: 'Kattintson egy szóra, hogy kivágja a videóból; újabb kattintással visszaállíthatja.',
@@ -46,7 +52,8 @@ export default {
   aideScinder: 'A „Felosztás” a lejátszási pozíciónál kettévágja a klipet.',
   aideSupprimer: 'A „Klip törlése” eltávolítja a kijelölt klipet.',
   aideAjouter: 'A „Klip hozzáadása” egy másik videót tesz a könyvtárból a végére.',
-  aideOriginal: 'Az eredeti videó megmarad: a „Vissza az eredetihez” a teljes szerkesztést visszavonja, mentés után is.',
+  aideOriginal:
+    'Az eredeti videó megmarad: a „Vissza az eredetihez” a teljes szerkesztést visszavonja, mentés után is.',
   rechercher: 'Keresés',
   rechercherBibliotheque: 'Keresés a könyvtárban',
   aucuneCorrespondance: 'Nincs egyező videó.',

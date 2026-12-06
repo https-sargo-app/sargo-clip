@@ -19,7 +19,11 @@ export default {
   flouChoisirZones: 'Alegeți zonele de estompat',
   zoneFloutee: 'Zonă estompată',
   retirerZoneFloutee: 'Elimină zona estompată {number}',
-  flouMaximum: { one: 'Cel mult {count} zonă', few: 'Cel mult {count} zone', other: 'Cel mult {count} de zone' },
+  flouMaximum: {
+    one: 'Cel mult {count} zonă',
+    few: 'Cel mult {count} zone',
+    other: 'Cel mult {count} de zone',
+  },
   flouConsigne: 'Trageți pentru a alege zonele de estompat',
   toutEffacer: 'Șterge tot',
 
@@ -41,7 +45,8 @@ export default {
   fondNoir: 'Fundal negru',
   imageArrierePlan: 'Imagine de fundal…',
   preparationDetourage: 'Se pregătește separarea fundalului…',
-  arrierePlansIndisponibles: 'Fundalurile nu sunt disponibile pe acest computer (necesită accelerare grafică).',
+  arrierePlansIndisponibles:
+    'Fundalurile nu sunt disponibile pe acest computer (necesită accelerare grafică).',
   effetMiroir: 'Efect de oglindă',
 
   // CameraStage.tsx
@@ -57,7 +62,8 @@ export default {
   pause: 'Pauză',
   revenirEtRogner: 'Înapoi și decupează',
   dureeEnregistree: 'Durata înregistrată',
-  microMuetDetail: 'Nu se captează sunet: verificați dacă microfonul nu este dezactivat sau deconectat.',
+  microMuetDetail:
+    'Nu se captează sunet: verificați dacă microfonul nu este dezactivat sau deconectat.',
   microMuet: 'Microfon fără sunet?',
   ajouterRepere: 'Adaugă un marcaj',
   ajouterRepereRaccourci: 'Adaugă un marcaj ({keys})',

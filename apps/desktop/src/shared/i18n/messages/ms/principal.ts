@@ -71,8 +71,7 @@ export default {
   modeleOccupe: 'Tunggu sehingga transkripsi semasa selesai sebelum memadam model.',
   modeleAbsent: 'Muat turun model transkripsi dahulu.',
   transcriptionEchouee: 'Transkripsi gagal.',
-  telechargementModeleImpossible:
-    'Muat turun gagal. Semak sambungan Internet anda dan cuba lagi.',
+  telechargementModeleImpossible: 'Muat turun gagal. Semak sambungan Internet anda dan cuba lagi.',
 
   // main/whisper/model.ts
   modeleErreurHttp: 'Muat turun gagal (ralat {status}).',

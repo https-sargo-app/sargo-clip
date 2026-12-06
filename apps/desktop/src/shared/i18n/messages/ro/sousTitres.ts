@@ -15,10 +15,19 @@ export default {
   detecterAuto: 'Detectează automat',
   rechercherRemplacer: 'Caută și înlocuiește',
   remplacerPar: 'Înlocuiește cu',
-  nbRemplacements: { one: '{count} înlocuire', few: '{count} înlocuiri', other: '{count} de înlocuiri' },
+  nbRemplacements: {
+    one: '{count} înlocuire',
+    few: '{count} înlocuiri',
+    other: '{count} de înlocuiri',
+  },
   toutRemplacer: 'Înlocuiește tot',
   nbResultats: { one: '{count} rezultat', few: '{count} rezultate', other: '{count} de rezultate' },
-  aideLignes: { one: '{count} rând · faceți clic pe un text pentru a-l corecta; videoclipul sare la momentul potrivit.', few: '{count} rânduri · faceți clic pe un text pentru a-l corecta; videoclipul sare la momentul potrivit.', other: '{count} de rânduri · faceți clic pe un text pentru a-l corecta; videoclipul sare la momentul potrivit.' },
+  aideLignes: {
+    one: '{count} rând · faceți clic pe un text pentru a-l corecta; videoclipul sare la momentul potrivit.',
+    few: '{count} rânduri · faceți clic pe un text pentru a-l corecta; videoclipul sare la momentul potrivit.',
+    other:
+      '{count} de rânduri · faceți clic pe un text pentru a-l corecta; videoclipul sare la momentul potrivit.',
+  },
   allerA: 'Salt la {time}',
   ligneN: 'Rândul {n}',
   scinderLigne: 'Împarte rândul {n}',
@@ -45,7 +54,8 @@ export default {
   video: 'Video',
   pisteAudio: 'Audio',
   retranscrireTitre: 'Transcrieți din nou?',
-  retranscrireLangue: 'Videoclipul va fi transcris din nou (limba: {language}). Corecturile dvs. vor fi înlocuite.',
+  retranscrireLangue:
+    'Videoclipul va fi transcris din nou (limba: {language}). Corecturile dvs. vor fi înlocuite.',
   retranscrireAuto: 'Limba va fi detectată automat. Corecturile dvs. vor fi înlocuite.',
   transcrire: 'Transcrie',
 } satisfies Catalog['sousTitres']

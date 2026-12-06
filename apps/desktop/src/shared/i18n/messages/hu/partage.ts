@@ -15,7 +15,8 @@ export default {
   // ShareDialog.tsx — messages
   preparationEchouee: 'A fájlt nem sikerült előkészíteni. {message}',
   partageEchoue: 'A megosztás sikertelen.',
-  copieDansDossier: 'Átmásolva ide: „{folder}”. A hivatkozást a tárhelyszolgáltatásából másolhatja ki.',
+  copieDansDossier:
+    'Átmásolva ide: „{folder}”. A hivatkozást a tárhelyszolgáltatásából másolhatja ki.',
   videoCopiee: 'Videó másolva: illessze be egy e-mailbe vagy beszélgetésbe.',
   gifCopie: 'GIF másolva: illessze be egy e-mailbe vagy beszélgetésbe.',
   audioCopie: 'Hangfájl másolva: illessze be egy e-mailbe vagy beszélgetésbe.',
@@ -37,10 +38,12 @@ export default {
   aideOptimisee: '„Optimalizált”: könnyebb, 720p-s változat e-mailhez és üzenetküldőkhöz.',
   cadrage: 'Képkivágás',
   aideVerticaleEntiere: 'Történetekhez és rövid videókhoz: a teljes kép, elmosott háttér előtt.',
-  aideVerticaleRecadree: 'Történetekhez és rövid videókhoz: a kép körbe van vágva, válassza ki a megtartandó részt.',
+  aideVerticaleRecadree:
+    'Történetekhez és rövid videókhoz: a kép körbe van vágva, válassza ki a megtartandó részt.',
   aideCarreeEntiere: 'Hírfolyamokhoz: a teljes kép, elmosott háttér előtt.',
   aideCarreeRecadree: 'Hírfolyamokhoz: a kép körbe van vágva, válassza ki a megtartandó részt.',
-  aideGif: 'Részlet: {seconds} mp, kezdete: {position} (lejátszási pozíció), hang nélkül. E-mailbe vagy hibajegybe illesztéshez.',
+  aideGif:
+    'Részlet: {seconds} mp, kezdete: {position} (lejátszási pozíció), hang nélkül. E-mailbe vagy hibajegybe illesztéshez.',
   pasDeSon: 'Ennek a videónak nincs hangja.',
   sonSeul: 'Csak a hang, M4A (AAC) formátumban.',
   sousTitresIncrustes: 'Beégetett feliratok',
@@ -52,8 +55,10 @@ export default {
   preparationVideoPourcentage: 'Videó előkészítése… {percent}%',
   preparationGifPourcentage: 'GIF előkészítése… {percent}%',
   preparationAudioPourcentage: 'Hang előkészítése… {percent}%',
-  tropLourde: 'Túl nagy a legtöbb e-mailhez (kb. 25 MB a korlát). Válassza az „Optimalizált” lehetőséget, vagy használja a megosztási mappát.',
-  depasseLimite: 'A fájl nagyobb 25 MB-nál: hivatkozás készítéséhez inkább a megosztási mappát használja.',
+  tropLourde:
+    'Túl nagy a legtöbb e-mailhez (kb. 25 MB a korlát). Válassza az „Optimalizált” lehetőséget, vagy használja a megosztási mappát.',
+  depasseLimite:
+    'A fájl nagyobb 25 MB-nál: hivatkozás készítéséhez inkább a megosztási mappát használja.',
 
   // ShareDialog.tsx — actions
   copierVideo: 'Videó másolása',
@@ -71,6 +76,7 @@ export default {
   envoyerDossierPartage: 'Küldés a megosztási mappába',
   envoyerDossierPartageAide: '{folder} · majd másolja ki a hivatkozást a szolgáltatásból',
   choisirDossierPartage: 'Megosztási mappa kiválasztása…',
-  choisirDossierPartageAide: 'Szinkronizált mappa (OneDrive, Google Drive, Dropbox, iCloud) hivatkozás készítéséhez',
+  choisirDossierPartageAide:
+    'Szinkronizált mappa (OneDrive, Google Drive, Dropbox, iCloud) hivatkozás készítéséhez',
   changerDossier: 'Másik mappa',
 } satisfies Catalog['partage']

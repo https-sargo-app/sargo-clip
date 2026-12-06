@@ -6,10 +6,12 @@ export default {
   corbeille: 'Κάδος',
   viderCorbeille: 'Άδειασμα κάδου',
   onglets: 'Αρχείο και κάδος',
-  infoArchives: 'Ένα αρχειοθετημένο βίντεο εξαφανίζεται από τη βιβλιοθήκη και ο σύνδεσμός του σταματά να λειτουργεί, αλλά δεν διαγράφεται ποτέ.',
+  infoArchives:
+    'Ένα αρχειοθετημένο βίντεο εξαφανίζεται από τη βιβλιοθήκη και ο σύνδεσμός του σταματά να λειτουργεί, αλλά δεν διαγράφεται ποτέ.',
   infoCorbeille: 'Τα βίντεο μένουν 30 ημέρες στον κάδο και μετά διαγράφονται οριστικά.',
   videArchivesTitre: 'Κανένα αρχειοθετημένο βίντεο',
-  videArchivesTexte: 'Αρχειοθετήστε ένα βίντεο από το μενού «…» για να το φυλάξετε χωρίς να το διαγράψετε.',
+  videArchivesTexte:
+    'Αρχειοθετήστε ένα βίντεο από το μενού «…» για να το φυλάξετε χωρίς να το διαγράψετε.',
   videCorbeilleTitre: 'Ο κάδος είναι άδειος',
   videCorbeilleTexte: 'Τα διαγραμμένα βίντεο εμφανίζονται εδώ για 30 ημέρες.',
   tableauArchives: 'Αρχειοθετημένα βίντεο',
@@ -23,9 +25,15 @@ export default {
   selectionner: 'Επιλογή «{title}»',
   archiveeLe: 'Αρχειοθετήθηκε στις {date}',
   supprimeeAujourdhui: 'Διαγράφηκε σήμερα',
-  supprimeeIlYa: { one: 'Διαγράφηκε πριν από {count} ημέρα', other: 'Διαγράφηκε πριν από {count} ημέρες' },
+  supprimeeIlYa: {
+    one: 'Διαγράφηκε πριν από {count} ημέρα',
+    other: 'Διαγράφηκε πριν από {count} ημέρες',
+  },
   lienDesactive: 'Ο σύνδεσμος απενεργοποιήθηκε για τους πελάτες',
-  effaceeDans: { one: 'Οριστική διαγραφή σε {count} ημέρα', other: 'Οριστική διαγραφή σε {count} ημέρες' },
+  effaceeDans: {
+    one: 'Οριστική διαγραφή σε {count} ημέρα',
+    other: 'Οριστική διαγραφή σε {count} ημέρες',
+  },
   restaurer: 'Επαναφορά',
   supprimer: 'Διαγραφή',
   actionsGroupees: 'Μαζικές ενέργειες',
@@ -37,9 +45,16 @@ export default {
   deplaceeCorbeille: 'Το βίντεο μεταφέρθηκε στον κάδο',
   deplacees: { one: 'Μετακινήθηκε {count} βίντεο', other: 'Μετακινήθηκαν {count} βίντεο' },
   supprimeeDefinitivement: 'Το βίντεο διαγράφηκε οριστικά',
-  supprimeesDefinitivement: { one: 'Διαγράφηκε οριστικά {count} βίντεο', other: 'Διαγράφηκαν οριστικά {count} βίντεο' },
+  supprimeesDefinitivement: {
+    one: 'Διαγράφηκε οριστικά {count} βίντεο',
+    other: 'Διαγράφηκαν οριστικά {count} βίντεο',
+  },
   confirmerUne: 'Οριστική διαγραφή του «{title}»;',
-  confirmerPlusieurs: { one: 'Οριστική διαγραφή {count} βίντεο;', other: 'Οριστική διαγραφή {count} βίντεο;' },
-  confirmerDescription: 'Η ενέργεια δεν αναιρείται: το βίντεο και τα αρχεία του θα διαγραφούν από τον διακομιστή.',
+  confirmerPlusieurs: {
+    one: 'Οριστική διαγραφή {count} βίντεο;',
+    other: 'Οριστική διαγραφή {count} βίντεο;',
+  },
+  confirmerDescription:
+    'Η ενέργεια δεν αναιρείται: το βίντεο και τα αρχεία του θα διαγραφούν από τον διακομιστή.',
   annuler: 'Ακύρωση',
 } satisfies Catalog['archives']
