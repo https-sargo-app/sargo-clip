@@ -4,6 +4,7 @@
  * l'application vérifie la dernière version, la télécharge en arrière-plan et propose de
  * redémarrer pour l'installer. Aucune autre donnée n'est envoyée.
  */
+import { t } from '../shared/i18n'
 import type { UpdateState } from '../shared/settings'
 
 /** Sous-ensemble d'electron-updater utilisé (remplaçable dans les tests). */
@@ -75,6 +76,6 @@ export class UpdateService {
 function friendly(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err)
   if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|net::ERR_/i.test(msg))
-    return 'Impossible de joindre le serveur des mises à jour. Vérifiez la connexion.'
-  return 'La recherche de mise à jour a échoué.'
+    return t('principal.majServeurInjoignable')
+  return t('principal.majEchec')
 }

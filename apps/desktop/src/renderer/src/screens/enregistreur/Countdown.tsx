@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { t } from '../../../../shared/i18n'
 import { COUNTDOWN_SECONDS } from '../../../../shared/recorder'
 import { useRecorder } from '../../store'
 import s from './Enregistreur.module.css'
@@ -35,26 +36,28 @@ export function Countdown() {
   if (!state || state.phase !== 'countdown') return null
   const { remaining, paused } = state.countdown
   const waiting = remaining === 0 && !state.captureReady
-  const sub = waiting ? 'Préparation…' : paused ? 'En pause' : 'Passer'
+  const sub = waiting
+    ? t('compteARebours.preparation')
+    : paused
+      ? t('compteARebours.enPause')
+      : t('compteARebours.passer')
 
   return (
     <div ref={rootRef} tabIndex={-1} className={s.scrim} aria-describedby="cd-keys">
       <span id="cd-keys" className="sc-sr">
-        Entrée pour passer, Espace pour mettre en pause, Échap pour annuler.
+        {t('compteARebours.raccourcis')}
       </span>
       <button
         type="button"
         className={s.scrimButton}
-        aria-label={
-          paused ? 'Reprendre le compte à rebours' : 'Mettre en pause le compte à rebours'
-        }
+        aria-label={paused ? t('compteARebours.reprendre') : t('compteARebours.mettreEnPause')}
         onClick={() => void api.recorder.command('toggleCountdownPause')}
       />
       <div className={s.cdStack}>
         <button
           type="button"
           className={s.cdCircle}
-          aria-label="Passer le compte à rebours"
+          aria-label={t('compteARebours.passerCompte')}
           onClick={() => void api.recorder.command('skipCountdown')}
         >
           <svg
@@ -89,12 +92,10 @@ export function Countdown() {
           </span>
           <span className={s.cdSub}>{sub}</span>
         </button>
-        <div className={s.cdTip}>Continuez, vous pourrez corriger plus tard</div>
+        <div className={s.cdTip}>{t('compteARebours.conseil')}</div>
       </div>
       <div className={s.cdHint}>
-        {paused
-          ? 'Cliquez n’importe où pour reprendre'
-          : 'Cliquez n’importe où pour mettre le compte à rebours en pause'}
+        {paused ? t('compteARebours.cliquerReprendre') : t('compteARebours.cliquerPause')}
       </div>
     </div>
   )

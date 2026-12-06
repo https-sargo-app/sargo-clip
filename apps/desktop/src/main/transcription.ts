@@ -14,7 +14,9 @@ import {
   type Word,
 } from '../shared/transcript'
 import { NoAudioError } from './media-tools'
+import { t } from '../shared/i18n'
 import { LibraryError } from './library'
+import { ModelDownloadError } from './whisper/model'
 import type { RawWord } from './whisper/protocol'
 import { emptyDoc, type TranscriptStore } from './transcripts'
 
@@ -56,7 +58,7 @@ export interface TranscriptionDeps {
 
 export class CancelledError extends Error {
   constructor() {
-    super('Transcription annulée.')
+    super(t('principal.transcriptionAnnulee'))
   }
 }
 
@@ -151,11 +153,7 @@ export class TranscriptionService {
   async removeModel(): Promise<void> {
     await this.checked
     if (this.model.state === 'downloading' || this.current || this.queue.length) {
-      throw new LibraryError(
-        409,
-        'model_busy',
-        'Attendez la fin de la transcription en cours avant de supprimer le modèle.',
-      )
+      throw new LibraryError(409, 'model_busy', t('principal.modeleOccupe'))
     }
     await this.deps.model.remove()
     this.model = { ...this.model, state: 'absent', received: 0, error: null }
@@ -169,11 +167,7 @@ export class TranscriptionService {
   async start(videoId: string, language: string | null = null): Promise<void> {
     await this.checked
     if (this.model.state !== 'ready' && this.model.state !== 'downloading') {
-      throw new LibraryError(
-        409,
-        'model_missing',
-        'Téléchargez d’abord le modèle de transcription.',
-      )
+      throw new LibraryError(409, 'model_missing', t('principal.modeleAbsent'))
     }
     await this.deps.source(videoId)
     if (this.current?.videoId === videoId || this.queue.some((j) => j.videoId === videoId)) return
@@ -234,7 +228,7 @@ export class TranscriptionService {
       else
         set({
           state: 'error',
-          error: err instanceof Error ? err.message : 'La transcription a échoué.',
+          error: err instanceof Error ? err.message : t('principal.transcriptionEchouee'),
         })
       this.emit(true)
     } finally {
@@ -260,7 +254,6 @@ export class TranscriptionService {
 }
 
 function downloadMessage(err: unknown): string {
-  const msg = err instanceof Error ? err.message : ''
-  if (/altéré|interrompu|Téléchargement impossible/.test(msg)) return msg
-  return 'Téléchargement impossible. Vérifiez votre connexion à Internet puis réessayez.'
+  if (err instanceof ModelDownloadError && err.explained) return err.message
+  return t('principal.telechargementModeleImpossible')
 }

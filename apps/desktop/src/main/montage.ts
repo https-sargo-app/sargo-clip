@@ -2,6 +2,7 @@
  * Montage (écran 5) : rendu d'une liste de clips et de coupes en un nouveau MP4 avec ffmpeg.
  * Le fichier d'origine est gardé ; les sous-titres suivent le montage (voir shared/transcript).
  */
+import { t } from '../shared/i18n'
 import { spawn } from 'node:child_process'
 import { link, copyFile, mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -177,19 +178,19 @@ export class MontageService {
 
   /** Vérifie un montage reçu d'une fenêtre. */
   private validate(plan: unknown, durations: Record<string, number>): EditPlan {
-    if (!isObject(plan) || !Array.isArray(plan['clips'])) throw bad('Montage invalide.')
+    if (!isObject(plan) || !Array.isArray(plan['clips'])) throw bad(t('principal.montageInvalide'))
     const clips = plan['clips'] as unknown[]
-    if (!clips.length) throw bad('Gardez au moins un clip.')
-    if (clips.length > 500) throw bad('Trop de clips.')
+    if (!clips.length) throw bad(t('principal.garderUnClip'))
+    if (clips.length > 500) throw bad(t('principal.tropDeClips'))
     const out: EditPlan = {
       clips: clips.map((c) => {
         if (!isObject(c) || typeof c['id'] !== 'string' || typeof c['track'] !== 'string')
-          throw bad('Clip invalide.')
+          throw bad(t('principal.clipInvalide'))
         const max = durations[c['track']]
         const start = Number(c['start'])
         const end = Number(c['end'])
         if (max === undefined || !(start >= 0) || !(end > start) || end > max + 50)
-          throw bad('Clip invalide.')
+          throw bad(t('principal.clipInvalide'))
         return { id: c['id'].slice(0, 64), track: c['track'], start, end: Math.min(end, max) }
       }),
       cutWords: Array.isArray(plan['cutWords'])
@@ -207,7 +208,7 @@ export class MontageService {
     for (const c of out.clips) {
       if (c.track === SELF || out.sources[c.track]) continue
       const s = sources[c.track]
-      if (!isObject(s)) throw bad('Clip invalide.')
+      if (!isObject(s)) throw bad(t('principal.clipInvalide'))
       out.sources[c.track] = {
         videoId: String(s['videoId'] ?? ''),
         title: String(s['title'] ?? '').slice(0, 200),
@@ -222,7 +223,7 @@ export class MontageService {
    * le dossier interne de la vidéo, sa transcription devient une nouvelle piste.
    */
   async addClip(videoId: string, otherId: string): Promise<{ track: string; source: ClipSource }> {
-    if (videoId === otherId) throw bad('Choisissez une autre vidéo.')
+    if (videoId === otherId) throw bad(t('principal.choisirAutreVideo'))
     const other = await this.deps.library.editInfo(otherId)
     await this.deps.library.editInfo(videoId)
     const track = `k${newId().replace(/-/g, '').slice(0, 12)}`
@@ -234,10 +235,13 @@ export class MontageService {
     const otherSegments = other.edit
       ? planSegments(other.edit, otherDoc?.tracks ?? {})
       : identitySegments(other.durationMs)
-    const t: Track = otherDoc
+    const clipTrack: Track = otherDoc
       ? flattenTracks(otherDoc.tracks, otherSegments)
       : { words: [], lines: [] }
-    await this.deps.transcripts.save(videoId, { ...doc, tracks: { ...doc.tracks, [track]: t } })
+    await this.deps.transcripts.save(videoId, {
+      ...doc,
+      tracks: { ...doc.tracks, [track]: clipTrack },
+    })
     await this.deps.library.addClipFile(videoId, track, target)
     return { track, source: { videoId: otherId, title: other.title, durationMs: other.durationMs } }
   }
@@ -248,14 +252,15 @@ export class MontageService {
 
   /** Applique un montage : rendu, puis remplacement du fichier (l'original est gardé). */
   async apply(videoId: string, rawPlan: unknown): Promise<VideoDto> {
-    if (this.running.has(videoId)) throw new LibraryError(409, 'busy', 'Montage déjà en cours.')
+    if (this.running.has(videoId))
+      throw new LibraryError(409, 'busy', t('principal.montageEnCours'))
     this.running.add(videoId)
     try {
       const { info, durations } = await this.trackDurations(videoId, rawPlan as EditPlan)
       const plan = this.validate(rawPlan, durations)
       const doc = await this.deps.transcripts.get(videoId)
       const segments = planSegments(plan, doc?.tracks ?? {})
-      if (!segments.length) throw bad('Le montage est vide.')
+      if (!segments.length) throw bad(t('principal.montageVide'))
       const identity =
         segments.length === 1 &&
         segments[0]!.track === SELF &&
@@ -267,7 +272,7 @@ export class MontageService {
       const files = new Map<string, { path: string; hasAudio: boolean }>()
       for (const track of new Set(segments.map((s) => s.track))) {
         const path = track === SELF ? info.sourcePath : info.clipFiles[track]
-        if (!path) throw bad('Un clip du montage est introuvable.')
+        if (!path) throw bad(t('principal.clipIntrouvable'))
         files.set(track, {
           path,
           hasAudio: (await this.deps.probe(path)).hasAudio,
@@ -322,7 +327,11 @@ export class MontageService {
       child.on('close', (code) =>
         code === 0
           ? resolve()
-          : reject(new Error(`Le montage a échoué : ${stderr.trim().split('\n').pop() ?? ''}`)),
+          : reject(
+              new Error(
+                t('principal.montageEchec', { detail: stderr.trim().split('\n').pop() ?? '' }),
+              ),
+            ),
       )
     })
   }

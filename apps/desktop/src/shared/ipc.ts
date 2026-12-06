@@ -248,6 +248,8 @@ type Unsubscribe = () => void
 /** API exposée aux fenêtres sous `window.sargo`. */
 export interface SargoApi {
   platform: string
+  /** Langue de l'interface choisie par le processus principal (« fr », « pt-BR »…). */
+  locale: string
   shortcuts: {
     record: Shortcut
     capture: Shortcut

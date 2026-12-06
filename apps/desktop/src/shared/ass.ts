@@ -1,3 +1,4 @@
+import { upperText } from './i18n'
 import { wrapCaption, type CaptionLine, type CaptionStyle } from './transcript'
 
 /**
@@ -156,7 +157,7 @@ export function toAss(
   for (const l of sorted) {
     const raw = clean(l.text.replace(/\s+/g, ' ').trim())
     if (!raw) continue
-    const text = look.upper ? raw.toLocaleUpperCase('fr-FR') : raw
+    const text = look.upper ? upperText(raw) : raw
     const end = Math.max(l.end, l.start + 100)
     const rows = wrapCaption(text, style.maxChars)
     if (!look.highlight) {

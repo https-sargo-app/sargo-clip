@@ -1,3 +1,5 @@
+import { numberFormat, t } from './i18n'
+
 /**
  * Partage local (étape 3, décision du 2 déc. 2026) : la vidéo est transmise sous forme
  * de fichier — copier, glisser, feuille de partage du système, export, dossier synchronisé.
@@ -110,14 +112,14 @@ export function shareFileName(title: string, format: ShareFormat): string {
       .replace(/\s+/g, ' ')
       .trim()
       .replace(/[. ]+$/, '')
-      .slice(0, 120) || 'Vidéo'
+      .slice(0, 120) || t('commun.nomVideoDefaut')
   const spec = parseFormat(format) ?? parseFormat('original')!
   if (spec.kind === 'audio') return `${base}.m4a`
-  if (spec.kind === 'gif') return `${base} (extrait).gif`
+  if (spec.kind === 'gif') return `${base} (${t('commun.fichierExtrait')}).gif`
   const tags = [
-    spec.shape === 'vertical' ? '9x16' : spec.shape === 'square' ? 'carré' : null,
+    spec.shape === 'vertical' ? '9x16' : spec.shape === 'square' ? t('commun.fichierCarre') : null,
     spec.quality === 'optimized' ? '720p' : null,
-    spec.captions ? 'sous-titres' : null,
+    spec.captions ? t('commun.fichierSousTitres') : null,
   ].filter(Boolean)
   return tags.length ? `${base} (${tags.join(', ')}).mp4` : `${base}.mp4`
 }
@@ -125,6 +127,8 @@ export function shareFileName(title: string, format: ShareFormat): string {
 /** « 18,4 Mo », « 1,2 Go ». */
 export function formatSize(bytes: number): string {
   const mb = bytes / (1024 * 1024)
-  const fmt = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: n < 10 ? 1 : 0 })
-  return mb >= 1024 ? `${fmt(mb / 1024)} Go` : `${fmt(Math.max(mb, 0.1))} Mo`
+  const fmt = (n: number) => numberFormat({ maximumFractionDigits: n < 10 ? 1 : 0 }).format(n)
+  return mb >= 1024
+    ? t('commun.tailleGo', { size: fmt(mb / 1024) })
+    : t('commun.tailleMo', { size: fmt(Math.max(mb, 0.1)) })
 }

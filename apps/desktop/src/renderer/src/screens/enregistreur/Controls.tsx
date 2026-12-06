@@ -10,6 +10,7 @@ import {
   IconTrash,
 } from '@sargo/ui'
 import { useEffect, useRef, useState } from 'react'
+import { t } from '../../../../shared/i18n'
 import { MIC_BARS, micBars, MUTE_AFTER_MS, nextSilence } from '../../../../shared/mic'
 import { formatDuration, recordedMs } from '../../../../shared/recorder'
 import { useFitWindow } from '../../hooks/useFitWindow'
@@ -60,11 +61,15 @@ export function Controls() {
 
   return (
     <div ref={ref} className={s.controlsFrame}>
-      <div role="toolbar" aria-label="Contrôles d’enregistrement" className={s.toolbar}>
+      <div
+        role="toolbar"
+        aria-label={t('enregistreur.controlesEnregistrement')}
+        className={s.toolbar}
+      >
         <button
           type="button"
           className={`${s.pc} ${s.stop}`}
-          aria-label="Arrêter et terminer"
+          aria-label={t('enregistreur.arreterEtTerminer')}
           onClick={cmd('stop')}
         >
           <span className={s.stopSquare} />
@@ -72,7 +77,7 @@ export function Controls() {
         <button
           type="button"
           className={s.pc}
-          aria-label={paused ? 'Reprendre' : 'Pause'}
+          aria-label={paused ? t('enregistreur.reprendre') : t('enregistreur.pause')}
           onClick={cmd(paused ? 'resume' : 'pause')}
         >
           {paused ? <IconPlay size={18} /> : <IconPause size={18} />}
@@ -80,18 +85,22 @@ export function Controls() {
         <button
           type="button"
           className={s.pc}
-          aria-label="Revenir en arrière et rogner"
+          aria-label={t('enregistreur.revenirEtRogner')}
           onClick={() => void api.trim.open()}
         >
           <IconRewind size={18} />
         </button>
-        <span className={`${s.time} sc-num`} role="timer" aria-label="Durée enregistrée">
+        <span
+          className={`${s.time} sc-num`}
+          role="timer"
+          aria-label={t('enregistreur.dureeEnregistree')}
+        >
           {formatDuration(recordedMs(state, now))}
         </span>
         {hasMic && !muted && (
           <span
             role="meter"
-            aria-label="Niveau du micro"
+            aria-label={t('enregistreur.niveauMicro')}
             aria-valuemin={0}
             aria-valuemax={MIC_BARS}
             aria-valuenow={bars}
@@ -106,9 +115,7 @@ export function Controls() {
           {muted && (
             <>
               <IconMic size={14} />
-              <span title="Aucun son capté : vérifiez que le micro n’est pas coupé ou débranché.">
-                Micro muet ?
-              </span>
+              <span title={t('enregistreur.microMuetDetail')}>{t('enregistreur.microMuet')}</span>
             </>
           )}
         </span>
@@ -117,8 +124,8 @@ export function Controls() {
           <button
             type="button"
             className={s.pc}
-            aria-label="Ajouter un repère"
-            title={`Ajouter un repère (${markerKeys})`}
+            aria-label={t('enregistreur.ajouterRepere')}
+            title={t('enregistreur.ajouterRepereRaccourci', { keys: markerKeys })}
             onClick={() => void api.recorder.marker()}
           >
             <IconFlag size={18} />
@@ -130,13 +137,13 @@ export function Controls() {
           )}
         </span>
         <span role="status" className={s.visuallyHidden}>
-          {markerCount > 0 ? `Repère ${markerCount} ajouté` : ''}
+          {markerCount > 0 ? t('enregistreur.repereAjoute', { number: markerCount }) : ''}
         </span>
         {canDraw && (
           <button
             type="button"
             className={s.pc}
-            aria-label="Dessiner à l’écran"
+            aria-label={t('enregistreur.dessinerEcran')}
             aria-pressed={drawing}
             onClick={() => void api.draw.toggle()}
           >
@@ -146,19 +153,24 @@ export function Controls() {
         <button
           type="button"
           className={s.pc}
-          aria-label="Notes de l’orateur"
+          aria-label={t('enregistreur.notesOrateur')}
           aria-pressed={notesOpen}
           onClick={() => void api.notes.toggle()}
         >
           <IconNotes size={18} />
         </button>
-        <button type="button" className={s.pc} aria-label="Recommencer" onClick={cmd('restart')}>
+        <button
+          type="button"
+          className={s.pc}
+          aria-label={t('enregistreur.recommencer')}
+          onClick={cmd('restart')}
+        >
           <IconRestart size={18} />
         </button>
         <button
           type="button"
           className={s.pc}
-          aria-label="Annuler et supprimer"
+          aria-label={t('enregistreur.annulerEtSupprimer')}
           onClick={cmd('cancel')}
         >
           <IconTrash size={18} />

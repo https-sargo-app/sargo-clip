@@ -36,6 +36,7 @@ function on<C extends IpcEventChannel>(
 
 const api: SargoApi = {
   platform: process.platform,
+  locale: String(ipcRenderer.sendSync('i18n:locale') ?? 'fr'),
   shortcuts: {
     record: recordShortcut(process.platform),
     capture: captureShortcut(process.platform),

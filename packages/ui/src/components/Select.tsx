@@ -10,6 +10,7 @@ import {
 import { cx } from '../cx'
 import { IconCheck, IconChevronDown } from '../icons'
 import { useDismiss, useOpenState } from './focus'
+import { uiStrings } from '../strings'
 import s from './Select.module.css'
 
 export interface SelectOption<T extends string = string> {
@@ -39,7 +40,7 @@ export function Select<T extends string>({
   options,
   onChange,
   icon,
-  placeholder = 'Aucun',
+  placeholder = uiStrings.none,
   disabled,
   open: openProp,
   onOpenChange,

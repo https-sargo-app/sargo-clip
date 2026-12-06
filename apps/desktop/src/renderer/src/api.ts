@@ -1,4 +1,5 @@
 import type { ApiFailure, ApiOperation, ApiOperations } from '../../shared/api-ops'
+import { t } from '../../shared/i18n'
 
 /** Erreur d'API côté fenêtre : `message` est prêt à afficher. */
 export class ApiError extends Error implements ApiFailure {
@@ -22,4 +23,4 @@ export async function api<K extends ApiOperation>(
 }
 
 export const errorMessage = (err: unknown) =>
-  err instanceof Error ? err.message : 'Une erreur est survenue. Réessayez dans un instant.'
+  err instanceof Error ? err.message : t('coquille.erreurInconnue')

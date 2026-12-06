@@ -281,6 +281,8 @@ export interface CaptureSource {
   kind: 'screen' | 'window'
   /** Libellé affiché : « Plein écran · Écran intégré », « Fenêtre · Notes ». */
   label: string
+  /** Nom seul, sans le préfixe du libellé : « Écran intégré », « Notes ». */
+  name: string
   /** Écran sur lequel afficher les contrôles. */
   displayId: number | null
   /** Vignette (data URL PNG), seulement si elle a été demandée. */

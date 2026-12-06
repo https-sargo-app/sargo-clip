@@ -1,5 +1,6 @@
 import { Button, CardLink, Chip, IconClose, IconFolder, Tabs } from '@sargo/ui'
 import { useState, type DragEvent } from 'react'
+import { listFormat, t } from '../../../../shared/i18n'
 import type { VideoDto } from '../../../../shared/library'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api'
@@ -13,7 +14,7 @@ import { CaptureList, captureCount } from '../capture/Captures'
 import s from './Page.module.css'
 
 type Tab = 'videos' | 'archive' | 'captures'
-const count = (n: number) => `${n} vidéo${n > 1 ? 's' : ''}`
+const count = (n: number) => t('bibliotheque.nbVideos', { count: n })
 
 /** Écran 1 — Ma bibliothèque. */
 export function Bibliotheque() {
@@ -42,8 +43,8 @@ export function Bibliotheque() {
     navigate(`${routes.bibliotheque}${qs ? `?${qs}` : ''}`)
   }
   const tagList = [
-    ...(tag && !tags.data?.some((t) => t.tag === tag) ? [tag] : []),
-    ...(tags.data ?? []).slice(0, 15).map((t) => t.tag),
+    ...(tag && !tags.data?.some((x) => x.tag === tag) ? [tag] : []),
+    ...(tags.data ?? []).slice(0, 15).map((x) => x.tag),
   ]
   const folders = useAsync(() => api('folders.list'), [])
   const shots = useAsync(() => api('captures.list'), [])
@@ -68,9 +69,9 @@ export function Bibliotheque() {
       e.preventDefault()
       setDropping(false)
       void importVideos([...e.dataTransfer.files]).then((res) => {
-        if (res.imported > 0)
-          toast(res.imported > 1 ? `${res.imported} vidéos importées` : 'Vidéo importée')
-        if (res.rejected.length > 0) toast(`Format non pris en charge : ${res.rejected.join(', ')}`)
+        if (res.imported > 0) toast(t('bibliotheque.videosImportees', { count: res.imported }))
+        if (res.rejected.length > 0)
+          toast(t('bibliotheque.formatNonPrisEnCharge', { fichiers: listFormat(res.rejected) }))
       })
     },
   }
@@ -83,51 +84,55 @@ export function Bibliotheque() {
   const title = folder
     ? folder.name
     : tab === 'archive'
-      ? 'Archives'
+      ? t('bibliotheque.archives')
       : tab === 'captures'
-        ? 'Captures d’écran'
-        : 'Vidéos'
+        ? t('bibliotheque.capturesEcran')
+        : t('bibliotheque.videos')
   const emptyTitle =
     tab === 'archive'
-      ? 'Aucune vidéo archivée'
+      ? t('bibliotheque.videArchivesTitre')
       : q || folder || tag
-        ? 'Aucune vidéo trouvée'
-        : 'Aucune vidéo pour l’instant'
+        ? t('bibliotheque.videFiltreTitre')
+        : t('bibliotheque.videTitre')
   const emptyText =
     tab === 'archive'
-      ? 'Les vidéos archivées restent accessibles par leur lien, sans encombrer la bibliothèque.'
+      ? t('bibliotheque.videArchivesTexte')
       : q || folder || tag
-        ? 'Essayez un autre filtre ou une autre recherche.'
-        : 'Vos enregistrements apparaissent ici dès qu’ils sont terminés. Vous pouvez aussi glisser un fichier vidéo sur cette page.'
+        ? t('bibliotheque.videFiltreTexte')
+        : t('bibliotheque.videTexte')
 
   return (
     <div className={s.page} {...drop} data-dropping={dropping || undefined}>
       <div className={s.head}>
         <div className={s.titles}>
           <div className={s.eyebrow}>
-            {folder ? <a href={`#${routes.bibliotheque}`}>Ma bibliothèque</a> : 'Ma bibliothèque'}
+            {folder ? (
+              <a href={`#${routes.bibliotheque}`}>{t('bibliotheque.maBibliotheque')}</a>
+            ) : (
+              t('bibliotheque.maBibliotheque')
+            )}
           </div>
           <h1 className={s.h1}>{title}</h1>
         </div>
         <div className={s.actions}>
           <Button variant="secondary" shape="pill" onClick={bulk.newFolder}>
-            Nouveau dossier
+            {t('bibliotheque.nouveauDossier')}
           </Button>
           <Button
             variant="primary"
             shape="pill"
             onClick={() => void window.sargo.window.openLauncher()}
           >
-            Nouvelle vidéo
+            {t('bibliotheque.nouvelleVideo')}
           </Button>
         </div>
       </div>
 
       <Tabs
-        label="Contenus"
+        label={t('bibliotheque.contenus')}
         value={tab}
-        onChange={(t) => {
-          setTab(t)
+        onChange={(next) => {
+          setTab(next)
           clearSel()
         }}
         trailing={
@@ -137,14 +142,22 @@ export function Bibliotheque() {
               href={`#${routes.corbeille}`}
               style={{ marginLeft: 16, color: 'var(--sc-color-text-muted)' }}
             >
-              Corbeille
+              {t('bibliotheque.corbeille')}
             </a>
           </>
         }
         items={[
-          { value: 'videos', label: 'Vidéos', count: active.data?.length ?? 0 },
-          { value: 'archive', label: 'Archives', count: archived.data?.length ?? 0 },
-          { value: 'captures', label: 'Captures d’écran', count: shots.data?.length ?? 0 },
+          { value: 'videos', label: t('bibliotheque.videos'), count: active.data?.length ?? 0 },
+          {
+            value: 'archive',
+            label: t('bibliotheque.archives'),
+            count: archived.data?.length ?? 0,
+          },
+          {
+            value: 'captures',
+            label: t('bibliotheque.capturesEcran'),
+            count: shots.data?.length ?? 0,
+          },
         ]}
       >
         {tab === 'captures' ? (
@@ -165,7 +178,7 @@ export function Bibliotheque() {
             {tab === 'videos' && !q && !folder && !tag && (folders.data?.length ?? 0) > 0 && (
               <section aria-labelledby="h-dossiers" className={s.section}>
                 <h2 id="h-dossiers" className={s.h2}>
-                  Dossiers
+                  {t('bibliotheque.dossiers')}
                 </h2>
                 <div className={s.folders}>
                   {folders.data!.map((f) => (
@@ -186,18 +199,22 @@ export function Bibliotheque() {
             )}
             <section aria-labelledby="h-videos" className={s.section}>
               <h2 id="h-videos" className={s.h2}>
-                Vidéos
+                {t('bibliotheque.videos')}
               </h2>
               {tagList.length > 0 && (
-                <div role="group" aria-label="Filtrer par tag" className={s.tagFilter}>
-                  {tagList.map((t) => (
+                <div
+                  role="group"
+                  aria-label={t('bibliotheque.filtrerParTag')}
+                  className={s.tagFilter}
+                >
+                  {tagList.map((name) => (
                     <Chip
-                      key={t}
+                      key={name}
                       size="sm"
-                      pressed={t === tag}
-                      onClick={() => filterTag(t === tag ? null : t)}
+                      pressed={name === tag}
+                      onClick={() => filterTag(name === tag ? null : name)}
                     >
-                      #{t}
+                      #{name}
                     </Chip>
                   ))}
                 </div>
@@ -206,7 +223,7 @@ export function Bibliotheque() {
                 <EmptyState title={emptyTitle} text={emptyText}>
                   {(folder || tag) && (
                     <Button variant="ghost" size="sm" onClick={() => navigate(routes.bibliotheque)}>
-                      Toutes mes vidéos
+                      {t('bibliotheque.toutesMesVideos')}
                     </Button>
                   )}
                 </EmptyState>
@@ -229,11 +246,13 @@ export function Bibliotheque() {
       </Tabs>
 
       {selectedVideos.length > 0 && (
-        <div role="toolbar" aria-label="Actions groupées" className={s.bulk}>
-          <span className={`${s.bulkCount} sc-num`}>{selectedVideos.length} sélectionnée(s)</span>
+        <div role="toolbar" aria-label={t('bibliotheque.actionsGroupees')} className={s.bulk}>
+          <span className={`${s.bulkCount} sc-num`}>
+            {t('bibliotheque.selectionnees', { count: selectedVideos.length })}
+          </span>
           <span aria-hidden="true" className={s.bulkSep} />
           <Button size="sm" className={s.bulkBtn} onClick={() => bulk.move(selectedVideos)}>
-            Déplacer
+            {t('bibliotheque.deplacer')}
           </Button>
           {tab === 'videos' && (
             <Button
@@ -241,7 +260,7 @@ export function Bibliotheque() {
               className={s.bulkBtn}
               onClick={() => (bulk.archive(selectedVideos), clearSel())}
             >
-              Archiver
+              {t('bibliotheque.archiver')}
             </Button>
           )}
           <Button
@@ -249,13 +268,13 @@ export function Bibliotheque() {
             className={`${s.bulkBtn} ${s.bulkDanger}`}
             onClick={() => bulk.trash(selectedVideos)}
           >
-            Supprimer
+            {t('bibliotheque.supprimer')}
           </Button>
           <span aria-hidden="true" className={s.bulkSep} />
           <button
             type="button"
             className={s.bulkClose}
-            aria-label="Annuler la sélection"
+            aria-label={t('bibliotheque.annulerSelection')}
             onClick={clearSel}
           >
             <IconClose />

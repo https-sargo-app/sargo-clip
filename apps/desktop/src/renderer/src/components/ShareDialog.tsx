@@ -9,7 +9,8 @@ import {
   Switch,
 } from '@sargo/ui'
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react'
-import { BRAND_CREDIT } from '../../../shared/brand'
+import { brandCredit } from '../../../shared/brand'
+import { t } from '../../../shared/i18n'
 import type { VideoDto } from '../../../shared/library'
 import { formatDuration } from '../../../shared/recorder'
 import {
@@ -31,19 +32,20 @@ import s from './ShareDialog.module.css'
 const folderName = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() ?? path
 
 type Kind = 'video' | 'vertical' | 'square' | 'gif' | 'audio'
-const KINDS: { value: Kind; label: string }[] = [
-  { value: 'video', label: 'Vidéo' },
-  { value: 'vertical', label: 'Verticale 9:16' },
-  { value: 'square', label: 'Carrée' },
-  { value: 'gif', label: 'GIF' },
-  { value: 'audio', label: 'Audio' },
+const kinds = (): { value: Kind; label: string }[] => [
+  { value: 'video', label: t('partage.formatVideo') },
+  { value: 'vertical', label: t('partage.formatVerticale') },
+  { value: 'square', label: t('partage.formatCarree') },
+  { value: 'gif', label: t('partage.formatGif') },
+  { value: 'audio', label: t('partage.formatAudio') },
 ]
-const FRAMING_LABELS: Record<Framing, string> = {
-  center: 'Centre',
-  left: 'Gauche',
-  right: 'Droite',
-  fit: 'Image entière',
-}
+const framingLabel = (f: Framing): string =>
+  ({
+    center: t('partage.cadrageCentre'),
+    left: t('partage.cadrageGauche'),
+    right: t('partage.cadrageDroite'),
+    fit: t('partage.cadrageImageEntiere'),
+  })[f]
 
 /**
  * Étape 3 — partage local : la vidéo part sous forme de fichier (copier, glisser, feuille de
@@ -124,7 +126,7 @@ export function ShareDialog({
       (err: Error) => {
         if (!alive) return
         setProgress((p) => ({ ...p, [missing]: undefined }))
-        toast(`Le fichier n’a pas pu être préparé. ${err.message}`)
+        toast(t('partage.preparationEchouee', { message: err.message }))
       },
     )
     return () => {
@@ -142,8 +144,33 @@ export function ShareDialog({
   const sizeBytes =
     file?.sizeBytes ?? (plain && quality === 'original' ? info?.sourceBytes : undefined)
   const tooBig = isVideo && sizeBytes !== undefined && sizeBytes > EMAIL_LIMIT_BYTES
-  const noun = kind === 'gif' ? 'GIF' : 'Fichier audio'
-  const what = kind === 'gif' ? 'du GIF' : kind === 'audio' ? 'de l’audio' : 'de la vidéo'
+  // Textes propres au type de fichier (phrases entières, accords selon la langue).
+  const txt = isVideo
+    ? {
+        preparing: t('partage.preparationVideo'),
+        preparingPct: (percent: number) => t('partage.preparationVideoPourcentage', { percent }),
+        copy: t('partage.copierVideo'),
+        copyHelp: t('partage.copierVideoAide'),
+        copied: t('partage.videoCopiee'),
+        exported: (folder: string) => t('partage.videoExportee', { folder }),
+      }
+    : kind === 'gif'
+      ? {
+          preparing: t('partage.preparationGif'),
+          preparingPct: (percent: number) => t('partage.preparationGifPourcentage', { percent }),
+          copy: t('partage.copierGif'),
+          copyHelp: t('partage.copierGifAide'),
+          copied: t('partage.gifCopie'),
+          exported: (folder: string) => t('partage.gifExporte', { folder }),
+        }
+      : {
+          preparing: t('partage.preparationAudio'),
+          preparingPct: (percent: number) => t('partage.preparationAudioPourcentage', { percent }),
+          copy: t('partage.copierAudio'),
+          copyHelp: t('partage.copierAudioAide'),
+          copied: t('partage.audioCopie'),
+          exported: (folder: string) => t('partage.audioExporte', { folder }),
+        }
 
   const run = async (
     action: () => Promise<ShareResult>,
@@ -156,7 +183,7 @@ export function ShareDialog({
       if (res.ok) {
         const message = success(res)
         if (message) toast(message)
-      } else if (res.reason === 'failed') toast(res.message ?? 'Le partage a échoué.')
+      } else if (res.reason === 'failed') toast(res.message ?? t('partage.partageEchoue'))
     } finally {
       setBusy(false)
     }
@@ -171,8 +198,7 @@ export function ShareDialog({
     }
     await run(
       () => api.toFolder(video.id, format),
-      () =>
-        `Copié dans « ${folderName(folder)} » : copiez le lien depuis votre service de stockage.`,
+      () => t('partage.copieDansDossier', { folder: folderName(folder) }),
     )
   }
 
@@ -187,23 +213,29 @@ export function ShareDialog({
   }
 
   const optimizedLabel = files['optimized']
-    ? `Optimisée · 720p · ${formatSize(files['optimized'].sizeBytes)}`
-    : 'Optimisée · 720p'
+    ? t('partage.qualiteOptimiseeTaille', { size: formatSize(files['optimized'].sizeBytes) })
+    : t('partage.qualiteOptimisee')
   const originalLabel = files['original']
-    ? `Originale · ${formatSize(files['original'].sizeBytes)}`
+    ? t('partage.qualiteOriginaleTaille', { size: formatSize(files['original'].sizeBytes) })
     : info
-      ? `Originale · ${formatSize(info.sourceBytes)}`
-      : 'Originale'
+      ? t('partage.qualiteOriginaleTaille', { size: formatSize(info.sourceBytes) })
+      : t('partage.qualiteOriginale')
 
   return (
-    <Dialog open onClose={onClose} title="Partager la vidéo" width={520} closeLabel="Fermer">
+    <Dialog
+      open
+      onClose={onClose}
+      title={t('partage.titre')}
+      width={520}
+      closeLabel={t('partage.fermer')}
+    >
       <div className={s.preview}>
         <div
           className={s.thumb}
           draggable={ready}
           onDragStart={onDragStart}
           aria-disabled={!ready}
-          title="Faites glisser vers un e-mail ou une conversation"
+          title={t('partage.glisserVers')}
         >
           {video.thumbnailUrl && <img src={video.thumbnailUrl} alt="" />}
         </div>
@@ -213,19 +245,17 @@ export function ShareDialog({
             {file ? file.fileName : formatDuration(video.durationMs)}
             {sizeBytes !== undefined ? ` · ${formatSize(sizeBytes)}` : ''}
           </span>
-          <span className={s.hint}>
-            Faites glisser la miniature vers un e-mail ou une conversation.
-          </span>
+          <span className={s.hint}>{t('partage.glisserMiniature')}</span>
         </div>
       </div>
 
       <div className={s.quality}>
-        <span className={s.label}>Format</span>
-        <Seg label="Format" value={kind} onChange={setKind} options={KINDS} />
+        <span className={s.label}>{t('partage.format')}</span>
+        <Seg label={t('partage.format')} value={kind} onChange={setKind} options={kinds()} />
         {kind === 'video' && (
           <>
             <Seg
-              label="Qualité"
+              label={t('partage.qualite')}
               value={quality}
               onChange={setQuality}
               options={[
@@ -233,61 +263,56 @@ export function ShareDialog({
                 { value: 'optimized', label: optimizedLabel },
               ]}
             />
-            <span className={s.hint}>
-              « Optimisée » : version 720p plus légère, pensée pour l’e-mail et les messageries.
-            </span>
+            <span className={s.hint}>{t('partage.aideOptimisee')}</span>
           </>
         )}
         {(kind === 'vertical' || kind === 'square') && (
           <>
             <Seg
-              label="Cadrage"
+              label={t('partage.cadrage')}
               value={framing}
               onChange={setFraming}
-              options={FRAMINGS.map((f) => ({ value: f, label: FRAMING_LABELS[f] }))}
+              options={FRAMINGS.map((f) => ({ value: f, label: framingLabel(f) }))}
             />
             <span className={s.hint}>
               {kind === 'vertical'
-                ? 'Pour les stories et vidéos courtes'
-                : 'Pour les fils d’actualité'}
-              {framing === 'fit'
-                ? ' : toute l’image, sur un fond flou.'
-                : ' : l’image est recadrée, choisissez la partie gardée.'}
+                ? framing === 'fit'
+                  ? t('partage.aideVerticaleEntiere')
+                  : t('partage.aideVerticaleRecadree')
+                : framing === 'fit'
+                  ? t('partage.aideCarreeEntiere')
+                  : t('partage.aideCarreeRecadree')}
             </span>
           </>
         )}
         {kind === 'gif' && (
           <span className={`${s.hint} sc-num`}>
-            Extrait de {GIF_MS / 1000} s à partir de {formatDuration(gifStart)} (position de
-            lecture), sans son. Pour l’insérer dans un e-mail ou un ticket.
+            {t('partage.aideGif', {
+              seconds: GIF_MS / 1000,
+              position: formatDuration(gifStart),
+            })}
           </span>
         )}
         {kind === 'audio' && (
-          <span className={s.hint}>
-            {noAudio ? 'Cette vidéo n’a pas de son.' : 'Le son seul, au format M4A (AAC).'}
-          </span>
+          <span className={s.hint}>{noAudio ? t('partage.pasDeSon') : t('partage.sonSeul')}</span>
         )}
         {isVideo && video.hasCaptions && (
           <div className={s.switchRow}>
             <span className={s.switchText}>
-              <span id="share-cc">Sous-titres incrustés</span>
-              <span className={s.hint}>
-                Avec le style de l’écran Sous-titres, toujours visibles.
-              </span>
+              <span id="share-cc">{t('partage.sousTitresIncrustes')}</span>
+              <span className={s.hint}>{t('partage.sousTitresIncrustesAide')}</span>
             </span>
             <Switch labelledBy="share-cc" checked={captions} onCheckedChange={setCaptions} />
           </div>
         )}
         {kind !== 'audio' && (
-          <span className={s.hint}>
-            La mention « {BRAND_CREDIT} » est ajoutée au fichier partagé.
-          </span>
+          <span className={s.hint}>{t('partage.mention', { credit: brandCredit() })}</span>
         )}
         {preparing !== null && (
           <div className={s.progress} role="status">
             <div
               role="progressbar"
-              aria-label={`Préparation ${what}`}
+              aria-label={txt.preparing}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(preparing * 100)}
@@ -295,16 +320,12 @@ export function ShareDialog({
             >
               <div className={s.fill} style={{ width: `${Math.round(preparing * 100)}%` }} />
             </div>
-            <span className="sc-num">
-              Préparation {what}… {Math.round(preparing * 100)} %
-            </span>
+            <span className="sc-num">{txt.preparingPct(Math.round(preparing * 100))}</span>
           </div>
         )}
         {tooBig && (
           <div className={s.warning} role="note">
-            {plain && quality === 'original'
-              ? 'Trop lourde pour la plupart des e-mails (limite d’environ 25 Mo). Choisissez « Optimisée » ou passez par votre dossier de partage.'
-              : 'Le fichier dépasse 25 Mo : préférez votre dossier de partage pour obtenir un lien.'}
+            {plain && quality === 'original' ? t('partage.tropLourde') : t('partage.depasseLimite')}
           </div>
         )}
       </div>
@@ -312,26 +333,21 @@ export function ShareDialog({
       <div className={s.actions}>
         <Row
           icon={<IconCopy />}
-          title={isVideo ? 'Copier la vidéo' : kind === 'gif' ? 'Copier le GIF' : 'Copier l’audio'}
-          help={`Puis collez-${isVideo ? 'la' : 'le'} dans un e-mail ou une messagerie`}
+          title={txt.copy}
+          help={txt.copyHelp}
           disabled={!ready}
           onClick={() =>
             void run(
               () => api.copy(video.id, format),
-              () =>
-                isVideo
-                  ? 'Vidéo copiée : collez-la dans un e-mail ou une conversation.'
-                  : `${noun} copié : collez-le dans un e-mail ou une conversation.`,
+              () => txt.copied,
             )
           }
         />
         <Row
           icon={<IconShare />}
-          title={info?.systemShare ? 'Partager…' : 'Afficher dans le dossier'}
+          title={info?.systemShare ? t('partage.partager') : t('partage.afficherDansDossier')}
           help={
-            info?.systemShare
-              ? 'AirDrop, Mail, Messages et vos autres applications'
-              : 'Pour la joindre ou la glisser depuis l’explorateur de fichiers'
+            info?.systemShare ? t('partage.partagerAide') : t('partage.afficherDansDossierAide')
           }
           disabled={!ready}
           onClick={() =>
@@ -343,16 +359,14 @@ export function ShareDialog({
         />
         <Row
           icon={<IconDownload />}
-          title="Exporter…"
-          help="Enregistrer une copie où vous voulez"
+          title={t('partage.exporter')}
+          help={t('partage.exporterAide')}
           disabled={!ready}
           onClick={() =>
             void run(
               () => api.exportFile(video.id, format),
               (r) =>
-                r.path
-                  ? `${isVideo ? 'Vidéo exportée' : `${noun} exporté`} dans « ${folderName(r.path.replace(/[\\/][^\\/]+$/, ''))} »`
-                  : null,
+                r.path ? txt.exported(folderName(r.path.replace(/[\\/][^\\/]+$/, ''))) : null,
             )
           }
         />
@@ -360,13 +374,13 @@ export function ShareDialog({
           icon={<IconFolder />}
           title={
             info?.shareFolder
-              ? 'Envoyer vers mon dossier de partage'
-              : 'Choisir un dossier de partage…'
+              ? t('partage.envoyerDossierPartage')
+              : t('partage.choisirDossierPartage')
           }
           help={
             info?.shareFolder
-              ? `${folderName(info.shareFolder)} · puis copiez le lien depuis votre service`
-              : 'Un dossier synchronisé (OneDrive, Google Drive, Dropbox, iCloud) pour obtenir un lien'
+              ? t('partage.envoyerDossierPartageAide', { folder: folderName(info.shareFolder) })
+              : t('partage.choisirDossierPartageAide')
           }
           disabled={!ready}
           onClick={() => void sendToFolder()}
@@ -378,7 +392,7 @@ export function ShareDialog({
             className={s.change}
             onClick={() => void changeFolder()}
           >
-            Changer de dossier
+            {t('partage.changerDossier')}
           </Button>
         )}
       </div>

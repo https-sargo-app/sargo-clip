@@ -1,13 +1,19 @@
 import type { CSSProperties } from 'react'
+import { t } from '../../../shared/i18n'
 import type { CaptionPosition, CaptionPreset } from '../../../shared/transcript'
 
-/** Préréglages de l'écran 4 (SousTitres.dc.html, onglet Style). */
+/**
+ * Préréglages de l'écran 4 (SousTitres.dc.html, onglet Style). Les libellés sont lus à la
+ * demande (accesseurs) : la langue n'est connue qu'au démarrage.
+ */
 export const PRESETS: Record<
   CaptionPreset,
   { label: string; box: CSSProperties; highlight: CSSProperties | null }
 > = {
   box: {
-    label: 'Classique',
+    get label() {
+      return t('composants.styleClassique')
+    },
     box: {
       background: 'rgba(10,10,10,0.82)',
       color: '#FFFFFF',
@@ -18,7 +24,9 @@ export const PRESETS: Record<
     highlight: null,
   },
   outline: {
-    label: 'Contour',
+    get label() {
+      return t('composants.styleContour')
+    },
     box: {
       color: '#FFFFFF',
       fontWeight: 800,
@@ -28,7 +36,9 @@ export const PRESETS: Record<
     highlight: null,
   },
   karaoke: {
-    label: 'Mot à mot',
+    get label() {
+      return t('composants.styleMotAMot')
+    },
     box: {
       background: 'rgba(10,10,10,0.82)',
       color: '#8A8A8A',
@@ -39,7 +49,9 @@ export const PRESETS: Record<
     highlight: { color: '#FFFFFF' },
   },
   social: {
-    label: 'Réseaux',
+    get label() {
+      return t('composants.styleReseaux')
+    },
     box: {
       color: '#FFFFFF',
       fontWeight: 800,
@@ -56,12 +68,16 @@ export const PRESETS: Record<
     },
   },
   minimal: {
-    label: 'Minimal',
+    get label() {
+      return t('composants.styleMinimal')
+    },
     box: { color: '#FFFFFF', fontWeight: 400, textShadow: '0 1px 3px rgba(0,0,0,0.9)' },
     highlight: null,
   },
   band: {
-    label: 'Bandeau',
+    get label() {
+      return t('composants.styleBandeau')
+    },
     box: {
       background: '#FFFFFF',
       color: '#0A0A0A',
@@ -83,9 +99,24 @@ export const PRESET_ORDER: CaptionPreset[] = [
 ]
 
 export const POSITIONS: { value: CaptionPosition; label: string }[] = [
-  { value: 'top', label: 'Haut' },
-  { value: 'middle', label: 'Milieu' },
-  { value: 'bottom', label: 'Bas' },
+  {
+    value: 'top',
+    get label() {
+      return t('composants.positionHaut')
+    },
+  },
+  {
+    value: 'middle',
+    get label() {
+      return t('composants.positionMilieu')
+    },
+  },
+  {
+    value: 'bottom',
+    get label() {
+      return t('composants.positionBas')
+    },
+  },
 ]
 
 /** Aperçu réduit d'un préréglage (vignettes de l'onglet Style). */

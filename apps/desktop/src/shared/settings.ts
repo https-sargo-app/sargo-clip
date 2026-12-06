@@ -13,11 +13,15 @@ import {
   type BackdropSettings,
 } from './backdrop'
 import { DEFAULT_BUBBLE, mergeBubble, type BubbleSettings } from './bubble'
+import { numberFormat, t } from './i18n'
+import { isLocale, type LocaleSetting } from './i18n/locales'
 
 export type VideoQuality = 'auto' | '720' | '1080' | '4k'
 export type ArchiveRetention = 'never' | '6' | '12' | '24'
 
 export interface AppSettings {
+  /** Langue de l'interface (« system » : celle de l'ordinateur). Appliquée au redémarrage. */
+  language: LocaleSetting
   /** Dossier synchronisé où « Envoyer vers mon dossier de partage » copie les vidéos. */
   shareFolder: string | null
   /** Vérifier au démarrage si une nouvelle version est publiée (GitHub Releases). */
@@ -54,6 +58,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  language: 'system',
   shareFolder: null,
   checkUpdates: true,
   quality: 'auto',
@@ -112,6 +117,8 @@ export function mergeSettings(base: AppSettings, raw: unknown): AppSettings {
     out.quality = raw['quality'] as VideoQuality
   if (RETENTIONS.includes(raw['archiveRetention'] as ArchiveRetention))
     out.archiveRetention = raw['archiveRetention'] as ArchiveRetention
+  const ui = raw['language']
+  if (ui === 'system' || isLocale(ui)) out.language = ui
   const lang = raw['transcriptionLanguage']
   if (lang === null || (typeof lang === 'string' && /^[a-z]{2,3}$/.test(lang)))
     out.transcriptionLanguage = lang
@@ -126,9 +133,12 @@ export function qualityMaxHeight(q: VideoQuality): number {
 /** Taille lisible : « 38 Go », « 512 Mo ». */
 export function formatBytes(bytes: number): string {
   if (bytes >= 1e9)
-    return `${(bytes / 1e9).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Go`
-  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} Mo`
-  return `${Math.max(0, Math.round(bytes / 1e3))} ko`
+    return t('commun.tailleGo', {
+      size: numberFormat({ maximumFractionDigits: 1 }).format(bytes / 1e9),
+    })
+  const whole = (n: number) => numberFormat({ useGrouping: false }).format(n)
+  if (bytes >= 1e6) return t('commun.tailleMo', { size: whole(Math.round(bytes / 1e6)) })
+  return t('commun.tailleKo', { size: whole(Math.max(0, Math.round(bytes / 1e3))) })
 }
 
 /** État des mises à jour (GitHub Releases). */

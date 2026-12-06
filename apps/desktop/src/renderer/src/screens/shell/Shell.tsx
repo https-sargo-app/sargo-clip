@@ -13,7 +13,8 @@ import {
   SidebarNav,
 } from '@sargo/ui'
 import { Outlet, useLocation } from 'react-router-dom'
-import { BRAND_CREDIT, BRAND_CTA, DOWNLOAD_URL } from '../../../../shared/brand'
+import { brandCredit, brandCta, DOWNLOAD_URL } from '../../../../shared/brand'
+import { t } from '../../../../shared/i18n'
 import { api } from '../../api'
 import { modKey, openSearch } from '../../components/SearchDialog'
 import { routes } from '../../routes'
@@ -30,48 +31,50 @@ export function Shell() {
     <div className={s.layout}>
       <Sidebar className={s.sidebar}>
         <SidebarBrand href={`#${routes.accueil}`} />
-        <SidebarNav label="Navigation principale">
+        <SidebarNav label={t('coquille.navigationPrincipale')}>
           <SidebarItem
             href={`#${routes.accueil}`}
             icon={<IconHome size={18} />}
             current={at(routes.accueil)}
           >
-            Accueil
+            {t('coquille.accueil')}
           </SidebarItem>
           <SidebarItem
             href={`#${routes.bibliotheque}`}
             icon={<IconLibrary size={18} />}
             current={at(routes.bibliotheque) || at(routes.archives) || at(routes.corbeille)}
           >
-            Ma bibliothèque
+            {t('coquille.maBibliotheque')}
           </SidebarItem>
           <SidebarItem
             href={`#${routes.plusTard}`}
             icon={<IconBookmark size={18} />}
             current={at(routes.plusTard)}
           >
-            À regarder plus tard
+            {t('coquille.aRegarderPlusTard')}
           </SidebarItem>
           <SidebarItem
             href={`#${routes.historique}`}
             icon={<IconClock size={18} />}
             current={at(routes.historique)}
           >
-            Historique
+            {t('coquille.historique')}
           </SidebarItem>
           <SidebarItem
             href={`#${routes.reglages}`}
             icon={<IconSettings size={18} />}
             current={at(routes.reglages)}
           >
-            Réglages
+            {t('coquille.reglages')}
           </SidebarItem>
         </SidebarNav>
         {update.state === 'ready' && (
           <div className={s.update} role="status">
             <span className={s.updateText}>
-              <span className={s.updateTitle}>Mise à jour prête</span>
-              <span className={`${s.updateMeta} sc-num`}>Version {update.version}</span>
+              <span className={s.updateTitle}>{t('coquille.miseAJourPrete')}</span>
+              <span className={`${s.updateMeta} sc-num`}>
+                {t('coquille.version', { version: update.version })}
+              </span>
             </span>
             <Button
               size="sm"
@@ -79,14 +82,14 @@ export function Shell() {
               variant="primary"
               onClick={() => void api('updates.install')}
             >
-              Redémarrer
+              {t('coquille.redemarrer')}
             </Button>
           </div>
         )}
         <p className={s.credit}>
-          <span>{BRAND_CREDIT}</span>
+          <span>{brandCredit()}</span>
           <a href={DOWNLOAD_URL} target="_blank" rel="noreferrer" className={s.creditLink}>
-            {BRAND_CTA}
+            {brandCta()}
           </a>
         </p>
       </Sidebar>
@@ -97,14 +100,14 @@ export function Shell() {
         onClick={() => void window.sargo.window.openLauncher()}
       >
         <span className={s.fabDot} aria-hidden="true" />
-        Enregistrer une vidéo
+        {t('coquille.enregistrerVideo')}
       </button>
 
       <div className={s.main}>
         <header className={s.header}>
           <button type="button" className={s.search} onClick={openSearch}>
             <IconSearch size={16} />
-            <span className={s.searchText}>Rechercher des vidéos, dossiers et transcriptions</span>
+            <span className={s.searchText}>{t('coquille.rechercher')}</span>
             <KbdCombo keys={[modKey(), 'K']} className={s.searchKeys} />
           </button>
         </header>

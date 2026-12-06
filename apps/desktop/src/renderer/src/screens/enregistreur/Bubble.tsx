@@ -32,6 +32,7 @@ import {
   type BubbleSettings,
   type BubbleShape,
 } from '../../../../shared/bubble'
+import { t, type Key } from '../../../../shared/i18n'
 import { isBusyPhase, type RecordingSetup } from '../../../../shared/recorder'
 import type { SegmentationState } from '../../capture/bubbleFx'
 import { BubblePreview, loadBubbleImage } from '../../capture/bubblePreview'
@@ -193,17 +194,17 @@ export function Bubble() {
   return (
     <main
       ref={frameRef}
-      aria-label="Caméra"
+      aria-label={t('enregistreur.camera')}
       className={cx(s.bubbleFrame, panel && s.bubbleOpen)}
       data-hidden={hidden}
       onKeyDown={onKeyDown}
     >
-      <h1 className={s.visuallyHidden}>Bulle caméra</h1>
+      <h1 className={s.visuallyHidden}>{t('enregistreur.bulleTitre')}</h1>
       {hidden && (
         <button
           type="button"
           className={s.bubbleShow}
-          aria-label="Afficher la caméra"
+          aria-label={t('enregistreur.afficherCamera')}
           onClick={() => void api.recorder.setBubbleHidden(false)}
         >
           <IconCamera size={20} />
@@ -215,18 +216,22 @@ export function Bubble() {
           className={s.bubbleFace}
           style={{ borderRadius: radius }}
           role="img"
-          aria-label="Aperçu de la caméra"
+          aria-label={t('enregistreur.apercuCamera')}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
         />
       </div>
-      <section className={s.bubbleTools} aria-label="Taille et forme de la bulle" hidden={hidden}>
+      <section
+        className={s.bubbleTools}
+        aria-label={t('enregistreur.tailleEtFormeBulle')}
+        hidden={hidden}
+      >
         <input
           type="range"
           className={s.bubbleRange}
-          aria-label="Taille de la bulle"
+          aria-label={t('enregistreur.tailleBulle')}
           min={BUBBLE_MIN}
           max={BUBBLE_MAX}
           step={BUBBLE_STEP}
@@ -238,7 +243,7 @@ export function Bubble() {
             ref={panelButton}
             type="button"
             className={s.bubbleTool}
-            aria-label="Réglages de la caméra"
+            aria-label={t('enregistreur.reglagesCamera')}
             aria-expanded={panel}
             onClick={() => setPanel((v) => !v)}
           >
@@ -308,7 +313,7 @@ function ShapePicker({
     refs.current[next]?.focus()
   }
   return (
-    <div role="radiogroup" aria-label="Forme" className={s.shapes}>
+    <div role="radiogroup" aria-label={t('enregistreur.forme')} className={s.shapes}>
       {SHAPE_ORDER.map((shape, i) => (
         <button
           key={shape}
@@ -359,7 +364,7 @@ function BubblePanel({
 }) {
   const api = window.sargo
   const devices = useMediaDevices()
-  const cameras = deviceOptions(devices, 'videoinput', 'Caméra')
+  const cameras = deviceOptions(devices, 'videoinput', t('enregistreur.camera'))
   const bg = bubble.background
   const setBackground = (background: BubbleBackground) => onChange({ background })
   const customColor =
@@ -369,16 +374,16 @@ function BubblePanel({
   return (
     <div className={s.bubblePanel}>
       <div className={s.panelHead}>
-        <span className={s.panelTitle}>Réglages de la caméra</span>
+        <span className={s.panelTitle}>{t('enregistreur.reglagesCamera')}</span>
         <CloseButton
-          label="Fermer le panneau de la caméra"
+          label={t('enregistreur.fermerPanneauCamera')}
           className={s.panelClose}
           onClick={onClose}
         />
       </div>
       <div className={s.panelField}>
         <label className={s.panelLabel} htmlFor="bulle-camera">
-          Caméra
+          {t('enregistreur.camera')}
         </label>
         <span className={s.panelSelect}>
           <select
@@ -387,7 +392,7 @@ function BubblePanel({
             disabled={cameras.length === 0}
             onChange={(e) => void api.recorder.setCamera(e.target.value)}
           >
-            {cameras.length === 0 && <option value="">Aucune caméra détectée</option>}
+            {cameras.length === 0 && <option value="">{t('enregistreur.aucuneCamera')}</option>}
             {cameras.map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
@@ -400,7 +405,7 @@ function BubblePanel({
 
       <div className={s.panelField}>
         <label className={s.panelLabel} htmlFor="bulle-filtre">
-          Filtre
+          {t('enregistreur.filtre')}
         </label>
         <span className={s.panelSelect}>
           <select
@@ -420,11 +425,11 @@ function BubblePanel({
 
       <div className={s.panelField}>
         <span className={s.panelLabel} id="bulle-fond">
-          Arrière-plan
+          {t('enregistreur.arrierePlan')}
         </span>
         <div role="group" aria-labelledby="bulle-fond" className={s.swatches}>
           <Swatch
-            label="Aucun arrière-plan"
+            label={t('enregistreur.aucunArrierePlan')}
             pressed={bg.kind === 'none'}
             className={s.swatchNone}
             onClick={() => setBackground({ kind: 'none' })}
@@ -432,7 +437,7 @@ function BubblePanel({
           {BLURS.map((b) => (
             <Swatch
               key={b.value}
-              label={b.label}
+              label={t(b.label)}
               pressed={bg.kind === 'blur' && bg.strength === b.value}
               className={b.value === 'light' ? s.swatchBlurLight : s.swatchBlurStrong}
               onClick={() => setBackground({ kind: 'blur', strength: b.value })}
@@ -443,7 +448,7 @@ function BubblePanel({
           {BUBBLE_COLORS.map((c) => (
             <Swatch
               key={c.value}
-              label={`Fond ${c.label.toLowerCase()}`}
+              label={colorLabel(c)}
               pressed={bg.kind === 'color' && bg.color === c.value}
               style={{ background: c.value }}
               onClick={() => setBackground({ kind: 'color', color: c.value })}
@@ -454,7 +459,7 @@ function BubblePanel({
             data-pressed={customColor !== null}
             style={customColor ? { background: customColor } : undefined}
           >
-            <span className={s.visuallyHidden}>Couleur libre</span>
+            <span className={s.visuallyHidden}>{t('enregistreur.couleurLibre')}</span>
             <IconPipette size={16} />
             <input
               type="color"
@@ -465,7 +470,7 @@ function BubblePanel({
             />
           </label>
           <Swatch
-            label="Image d’arrière-plan…"
+            label={t('enregistreur.imageArrierePlan')}
             pressed={bg.kind === 'image'}
             className={s.swatchImage}
             onClick={() => void api.bubble.pickImage()}
@@ -474,18 +479,17 @@ function BubblePanel({
           </Swatch>
         </div>
         {segmentation === 'loading' && bg.kind !== 'none' && (
-          <p className={s.panelNote}>Préparation du détourage…</p>
+          <p className={s.panelNote}>{t('enregistreur.preparationDetourage')}</p>
         )}
         {segmentation === 'failed' && (
           <p className={s.panelNote} role="status">
-            Les arrière-plans ne sont pas disponibles sur cet ordinateur (accélération graphique
-            requise).
+            {t('enregistreur.arrierePlansIndisponibles')}
           </p>
         )}
       </div>
 
       <div className={s.panelSwitch}>
-        <span id="bulle-miroir">Effet miroir</span>
+        <span id="bulle-miroir">{t('enregistreur.effetMiroir')}</span>
         <button
           type="button"
           role="switch"
@@ -528,7 +532,19 @@ function Swatch({
   )
 }
 
-const BLURS: { value: 'light' | 'strong'; label: string }[] = [
-  { value: 'light', label: 'Flou léger' },
-  { value: 'strong', label: 'Flou fort' },
+const BLURS: { value: 'light' | 'strong'; label: Key }[] = [
+  { value: 'light', label: 'enregistreur.flouLeger' },
+  { value: 'strong', label: 'enregistreur.flouFort' },
 ]
+
+/** Noms des pastilles de couleur (phrases entières : l'ordre des mots change selon la langue). */
+const COLOR_LABEL: Partial<Record<string, Key>> = {
+  '#F5F5F5': 'enregistreur.fondGrisClair',
+  '#E7E7E7': 'enregistreur.fondGris',
+  '#0A0A0A': 'enregistreur.fondNoir',
+}
+
+function colorLabel(c: { value: string; label: string }) {
+  const key = COLOR_LABEL[c.value]
+  return key ? t(key) : c.label
+}

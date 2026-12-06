@@ -2,6 +2,7 @@
  * Captures d'écran (écran 13) : images PNG dans « Images/Sargo Clip », index et annotations
  * dans le profil (`captures.json`), aperçus annotés pour la bibliothèque.
  */
+import { t } from '../shared/i18n'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { CaptureOperations } from '../shared/api-ops'
@@ -82,7 +83,7 @@ export class CaptureStore {
 
   private find(id: string): CaptureRecord {
     const c = this.data.captures.find((x) => x.id === id)
-    if (!c) throw new LibraryError(404, 'not_found', 'Cette capture n’existe plus.')
+    if (!c) throw new LibraryError(404, 'not_found', t('principal.captureIntrouvable'))
     return c
   }
 

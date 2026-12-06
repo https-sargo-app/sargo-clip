@@ -18,6 +18,7 @@ import {
 } from '@sargo/ui'
 import { useMemo, useState } from 'react'
 import type { CaptionsDto } from '../../../../shared/api-ops'
+import { t } from '../../../../shared/i18n'
 import {
   findMatches,
   initialPlan,
@@ -59,13 +60,13 @@ export function VideoPanel({
   return (
     <aside className={s.aside}>
       <Tabs
-        label="Panneau"
+        label={t('video.panneau')}
         className={s.tabs}
         value={tab}
         onChange={setTab}
         items={[
-          { value: 'edit', label: 'Modifier' },
-          { value: 'transcript', label: 'Transcription' },
+          { value: 'edit', label: t('video.modifier') },
+          { value: 'transcript', label: t('video.transcription') },
         ]}
       >
         {tab === 'edit' ? (
@@ -133,57 +134,65 @@ function EditTab({
       ) : (
         <Card className={s.toolCard}>
           <div className={s.toolRow}>
-            <span className={s.toolLabel}>Sous-titres</span>
-            <Pill tone="success">Ajoutés</Pill>
+            <span className={s.toolLabel}>{t('video.sousTitres')}</span>
+            <Pill tone="success">{t('video.ajoutes')}</Pill>
           </div>
           <div className={s.toolRow}>
             <span className={s.toolLabel}>
-              Retirer les mots parasites <span className={s.count}>· {stats?.fillers ?? 0}</span>
+              {t('video.retirerMotsParasites')}{' '}
+              <span className={s.count}>
+                {t('video.nbMotsParasites', { n: stats?.fillers ?? 0 })}
+              </span>
             </span>
             <Switch
-              label="Retirer les mots parasites"
+              label={t('video.retirerMotsParasites')}
               checked={!!captions?.plan?.cutFillers}
               disabled={busy || (!stats?.fillers && !captions?.plan?.cutFillers)}
               onCheckedChange={(on) =>
                 void apply(
                   { cutFillers: on },
-                  on ? 'Mots parasites retirés' : 'Mots parasites rétablis',
+                  on ? t('video.motsParasitesRetires') : t('video.motsParasitesRetablis'),
                 )
               }
             />
           </div>
           <div className={s.toolRow}>
             <span className={s.toolLabel}>
-              Couper les silences{' '}
+              {t('video.couperSilences')}{' '}
               <span className={`${s.count} sc-num`}>
-                · −{Math.round((stats?.silencesMs ?? 0) / 1000)} s
+                {t('video.dureeSilences', {
+                  seconds: Math.round((stats?.silencesMs ?? 0) / 1000),
+                })}
               </span>
             </span>
             <Switch
-              label="Couper les silences"
+              label={t('video.couperSilences')}
               checked={!!captions?.plan?.cutSilences}
               disabled={busy || (!stats?.silencesMs && !captions?.plan?.cutSilences)}
               onCheckedChange={(on) =>
-                void apply({ cutSilences: on }, on ? 'Silences coupés' : 'Silences rétablis')
+                void apply(
+                  { cutSilences: on },
+                  on ? t('video.silencesCoupes') : t('video.silencesRetablis'),
+                )
               }
             />
           </div>
           {busy && (
             <div className={`${s.busy} sc-num`} role="status">
-              Montage en cours… {Math.round((rendering ?? 0) * 100)} %
+              {t('video.montageEnCours', { percent: Math.round((rendering ?? 0) * 100) })}
             </div>
           )}
         </Card>
       )}
       <Card className={s.linksCard}>
-        <div className={s.linksLabel}>Modifier et améliorer</div>
+        <div className={s.linksLabel}>{t('video.modifierAmeliorer')}</div>
         <a href={`#${routes.sousTitres(videoId)}`} className={s.menuRow}>
           <span className={s.tile}>
             <IconCaptions size={16} />
           </span>
           <span className={s.rowText}>
-            <span className={s.rowTitle}>Sous-titres</span>
-            <span className={s.rowHelp}>Corriger, styliser, exporter</span>
+            <span className={s.rowTitle}>{t('video.sousTitres')}</span>
+            <span className={s.rowHelp}>{t('video.sousTitresAide')}</span>
           </span>
           <IconChevronRight size={16} className={s.chevron} />
         </a>
@@ -192,8 +201,8 @@ function EditTab({
             <IconScissors size={16} />
           </span>
           <span className={s.rowText}>
-            <span className={s.rowTitle}>Couper et assembler</span>
-            <span className={s.rowHelp}>Rogner, scinder, ajouter un clip</span>
+            <span className={s.rowTitle}>{t('video.couperAssembler')}</span>
+            <span className={s.rowHelp}>{t('video.couperAssemblerAide')}</span>
           </span>
           <IconChevronRight size={16} className={s.chevron} />
         </a>
@@ -202,8 +211,8 @@ function EditTab({
             <IconTextCut size={16} />
           </span>
           <span className={s.rowText}>
-            <span className={s.rowTitle}>Modifier par la transcription</span>
-            <span className={s.rowHelp}>Supprimez un mot, la vidéo suit</span>
+            <span className={s.rowTitle}>{t('video.modifierTranscription')}</span>
+            <span className={s.rowHelp}>{t('video.modifierTranscriptionAide')}</span>
           </span>
           <IconChevronRight size={16} className={s.chevron} />
         </a>
@@ -241,16 +250,14 @@ function TranscriptTab({
   return (
     <div className={s.panelTranscript}>
       <div className={s.banner}>
-        <span className={s.bannerText}>
-          Vous pouvez maintenant modifier la vidéo depuis la transcription.
-        </span>
+        <span className={s.bannerText}>{t('video.bandeauTranscription')}</span>
         <ButtonLink
           href={`#${routes.montage(videoId)}?mode=transcription`}
           variant="secondary"
           size="sm"
           shape="pill"
         >
-          Essayer
+          {t('video.essayer')}
         </ButtonLink>
       </div>
       <div className={s.actionsRow}>
@@ -265,7 +272,7 @@ function TranscriptTab({
           }}
         >
           <IconSearch size={14} strokeWidth={2} />
-          Rechercher
+          {t('video.rechercher')}
         </Button>
         <Button
           variant="secondary"
@@ -274,11 +281,11 @@ function TranscriptTab({
           onClick={() =>
             void navigator.clipboard
               .writeText(plainText(lines))
-              .then(() => toast('Transcription copiée'))
+              .then(() => toast(t('video.transcriptionCopiee')))
           }
         >
           <IconCopy size={14} strokeWidth={2} />
-          Copier
+          {t('video.copier')}
         </Button>
         <ButtonLink
           href={`#${routes.sousTitres(videoId)}`}
@@ -287,7 +294,7 @@ function TranscriptTab({
           shape="pill"
         >
           <IconPencil size={14} strokeWidth={2} />
-          Corriger
+          {t('video.corriger')}
         </ButtonLink>
         <Button
           variant="secondary"
@@ -295,20 +302,20 @@ function TranscriptTab({
           shape="pill"
           onClick={() =>
             void window.sargo.media.exportSrt(videoId).then((res) => {
-              if (res.ok) toast('Sous-titres exportés')
-              else if (res.reason === 'failed') toast(res.message ?? 'Export impossible.')
+              if (res.ok) toast(t('video.sousTitresExportes'))
+              else if (res.reason === 'failed') toast(res.message ?? t('video.exportImpossible'))
             })
           }
         >
           <IconDownload size={14} strokeWidth={2} />
-          Télécharger
+          {t('video.telecharger')}
         </Button>
       </div>
       {searching && (
         <Field
-          label="Rechercher dans la transcription"
+          label={t('video.rechercherTranscription')}
           hideLabel
-          placeholder="Rechercher dans la transcription"
+          placeholder={t('video.rechercherTranscription')}
           icon={<IconSearch size={14} strokeWidth={2} />}
           value={query}
           autoFocus
@@ -322,7 +329,7 @@ function TranscriptTab({
           }}
           end={
             <CloseButton
-              label="Fermer la recherche"
+              label={t('video.fermerRecherche')}
               onClick={() => {
                 setSearching(false)
                 setQuery('')

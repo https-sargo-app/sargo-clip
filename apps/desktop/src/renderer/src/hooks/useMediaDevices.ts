@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../../shared/i18n'
 
 export interface DeviceOption {
   value: string
@@ -15,7 +16,10 @@ export function deviceOptions(
 ): DeviceOption[] {
   return devices
     .filter((d) => d.kind === kind && d.deviceId && !PSEUDO.has(d.deviceId))
-    .map((d, i) => ({ value: d.deviceId, label: d.label || `${fallback} ${i + 1}` }))
+    .map((d, i) => ({
+      value: d.deviceId,
+      label: d.label || t('coquille.peripheriqueNumerote', { nom: fallback, numero: i + 1 }),
+    }))
 }
 
 /** Caméras et micros, mis à jour quand un périphérique est branché ou retiré. */

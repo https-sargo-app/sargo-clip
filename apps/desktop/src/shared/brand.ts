@@ -3,9 +3,12 @@
  * vidéos partagées (filigrane et carton de fin) et sur les captures exportées. Toujours
  * présente, sans réglage pour la retirer.
  */
+import { t } from './i18n'
 
-export const BRAND_CREDIT = 'Créé par Sargo Digital'
-export const BRAND_CTA = 'Téléchargez le vôtre gratuitement'
+/** « Créé par Sargo Digital », dans la langue courante. */
+export const brandCredit = () => t('commun.mentionCredit')
+/** « Téléchargez le vôtre gratuitement », dans la langue courante. */
+export const brandCta = () => t('commun.mentionAppel')
 
 /** Landing page de téléchargement (GitHub Pages). */
 export const DOWNLOAD_URL = 'https://https-sargo-app.github.io/sargo-clip/'

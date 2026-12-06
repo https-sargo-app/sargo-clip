@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
+import { t } from '../../../shared/i18n'
 import type { UpdateState } from '../../../shared/settings'
 import { api } from '../api'
 
@@ -29,20 +30,23 @@ export async function checkForUpdates() {
 export function updateLabel(u: UpdateState): string {
   switch (u.state) {
     case 'idle':
-      return 'Aucune recherche de mise à jour depuis le démarrage.'
+      return t('reglages.majEtatAucune')
     case 'checking':
-      return 'Recherche d’une nouvelle version…'
+      return t('reglages.majEtatRecherche')
     case 'none':
-      return 'Vous avez la dernière version.'
+      return t('reglages.majEtatAJour')
     case 'available':
-      return `Version ${u.version} disponible, téléchargement…`
+      return t('reglages.majEtatDisponible', { version: u.version })
     case 'downloading':
-      return `Téléchargement de la version ${u.version} : ${Math.round(u.ratio * 100)} %`
+      return t('reglages.majEtatTelechargement', {
+        version: u.version,
+        percent: Math.round(u.ratio * 100),
+      })
     case 'ready':
-      return `La version ${u.version} est prête. Redémarrez pour l’installer.`
+      return t('reglages.majEtatPrete', { version: u.version })
     case 'error':
       return u.message
     case 'unsupported':
-      return 'Les mises à jour automatiques sont disponibles dans l’application installée. Les nouvelles versions se téléchargent depuis la page du projet.'
+      return t('reglages.majEtatNonPrisEnCharge')
   }
 }
