@@ -2,31 +2,35 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'nosaukums',
+  trouveTag: 'birka',
+  trouveChapitre: 'nodaļa',
+  trouveTranscription: 'transkripcija',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  rechercher: 'Meklēt',
+  placeholder: 'Meklēt video, mapes un transkripcijas',
+  effacer: 'Notīrīt',
+  fermer: 'Aizvērt',
+  filtreTout: 'Visi',
+  filtreVideos: 'Video',
+  filtreDossiers: 'Mapes',
+  resultats: 'Rezultāti',
+  videos: 'Video',
+  recentes: 'Nesenie',
+  dossiers: 'Mapes',
+  dossierNbVideos: {
+    zero: 'Mape · {count} video',
+    one: 'Mape · {count} video',
+    other: 'Mape · {count} video',
+  },
+  aucunResultat: 'Nav rezultātu vaicājumam „{query}”',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+    'Meklēšana aptver nosaukumus, mapes, nodaļas, #birkas un video izrunāto tekstu.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'pārvietoties',
+  ouvrir: 'atvērt',
+  lireAuMoment: 'atskaņot atrasto vietu',
+  fermerRaccourci: 'aizvērt',
 } satisfies Catalog['recherche']

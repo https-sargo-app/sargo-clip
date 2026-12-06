@@ -1,13 +1,13 @@
 import type { Catalog } from '../../types'
 
 export default {
-  retourVideo: 'Back to video',
-  annuler: 'Cancel',
-  enregistrerEtQuitter: 'Save and exit',
-  fermer: 'Close',
-  lire: 'Play',
-  pause: 'Pause',
-  dezoomerFrise: 'Zoom out timeline',
-  zoomerFrise: 'Zoom in timeline',
+  retourVideo: 'Atpakaļ uz video',
+  annuler: 'Atcelt',
+  enregistrerEtQuitter: 'Saglabāt un iziet',
+  fermer: 'Aizvērt',
+  lire: 'Atskaņot',
+  pause: 'Pauze',
+  dezoomerFrise: 'Tālināt laika joslu',
+  zoomerFrise: 'Tuvināt laika joslu',
   facteurZoom: '{zoom}×',
 } satisfies Catalog['editeur']
