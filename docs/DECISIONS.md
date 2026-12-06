@@ -485,3 +485,18 @@ La maquette `design/landing/Landing.dc.html` n'est pas modifiée ; elle ne décr
 - dialogues « Renommer la vidéo », « Déplacer vers un dossier », « Nouveau dossier », « Transcrire à nouveau ? » et « Découper une vidéo ».
 
 Non modifiés : les menus d'actions (fermés en choisissant, Échap ou clic à côté), les confirmations de suppression (bouton « Annuler »), la barre d'outils de dessin (bouton « Terminé ») et les fenêtres qui avaient déjà leur ×.
+
+## 6 décembre 2026 — Application traduite : socle multilingue, français source, anglais
+
+**Demande de l'utilisateur :** « met le projet en anglais, espagnol, etc toutes les langues du monde. » Précisions : l'application, la landing page, la documentation et le README ; une quarantaine de langues ; traductions rédigées par Claude, avec une note invitant les locuteurs natifs à proposer des corrections.
+
+**Choix :**
+- Le **français reste la langue source** (maquettes, cahier des charges) et la langue de secours : une clé absente d'une traduction s'affiche en français.
+- Socle maison sans dépendance (`apps/desktop/src/shared/i18n`) : `t('espace.cle', { variables })`, pluriels CLDR (`Intl.PluralRules`), dates, nombres, tris et casse selon la langue (`Intl`). Les catalogues sont typés à partir du français : TypeScript refuse une traduction incomplète, et `i18n.test.ts` vérifie les clés, les variables et les formes de pluriel de chaque langue.
+- Le français est inclus dans l'application ; les autres langues sont chargées à la demande. Tout reste hors connexion.
+- Langue choisie par le processus principal : Réglages › Général › Langue (« Langue de l'ordinateur » par défaut), sinon la langue du système, sinon l'anglais. Le changement s'applique au redémarrage (bouton « Redémarrer »). Les tests de bout en bout tournent en français ; `SARGO_LOCALE` force une langue.
+- Les traductions ne sont pas relues par des locuteurs natifs : `docs/TRADUCTION.md` l'indique et explique comment proposer une correction.
+
+**Découpage :** 1) socle, extraction de tous les textes français, anglais, sélecteur de langue (cette étape) ; 2) les 38 autres langues de l'application, dont l'arabe, l'hébreu et le persan (de droite à gauche) ; 3) landing page multilingue ; 4) README et notes de version traduits.
+
+**Limites connues :** le filigrane et le carton de fin incrustés dans les vidéos partagées sont des images pré-rendues en français (`scripts/marque.mjs`) ; les tags restent en minuscules indépendamment de la langue ; les textes déjà enregistrés (titres par défaut des vidéos existantes) gardent la langue de leur création.

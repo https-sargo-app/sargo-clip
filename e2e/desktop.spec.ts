@@ -18,7 +18,10 @@ test.beforeAll(async () => {
   const args = [resolve(__dirname, '../apps/desktop')]
   // Sous Linux en conteneur (root), le bac à sable de Chromium ne peut pas démarrer.
   if (process.platform === 'linux' && process.getuid?.() === 0) args.unshift('--no-sandbox')
-  app = await electron.launch({ args, env: { ...process.env, SARGO_USER_DATA: dataDir } })
+  app = await electron.launch({
+    args,
+    env: { ...process.env, SARGO_USER_DATA: dataDir, SARGO_LOCALE: 'fr' },
+  })
 })
 
 test.afterAll(async () => {
