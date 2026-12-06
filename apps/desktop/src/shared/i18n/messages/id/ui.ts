@@ -1,11 +1,11 @@
 import type { Catalog } from '../../types'
 
 export default {
-  fermer: 'Close',
-  aucun: 'None',
-  inviter: 'Invite colleagues',
-  changerEspace: ', switch workspace',
-  ajouterA: 'Add — {title}',
+  fermer: 'Tutup',
+  aucun: 'Tidak ada',
+  inviter: 'Undang rekan kerja',
+  changerEspace: ', ganti ruang kerja',
+  ajouterA: 'Tambah — {title}',
   toucheCommande: 'Command',
   toucheOption: 'Option',
   toucheMaj: 'Shift',

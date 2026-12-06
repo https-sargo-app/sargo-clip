@@ -2,31 +2,30 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'titlu',
+  trouveTag: 'etichetă',
+  trouveChapitre: 'capitol',
+  trouveTranscription: 'transcriere',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
-  aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+  rechercher: 'Caută',
+  placeholder: 'Căutați videoclipuri, dosare și transcrieri',
+  effacer: 'Golește',
+  fermer: 'Închide',
+  filtreTout: 'Tot',
+  filtreVideos: 'Videoclipuri',
+  filtreDossiers: 'Dosare',
+  resultats: 'Rezultate',
+  videos: 'Videoclipuri',
+  recentes: 'Recente',
+  dossiers: 'Dosare',
+  dossierNbVideos: { one: 'Dosar · {count} videoclip', few: 'Dosar · {count} videoclipuri', other: 'Dosar · {count} de videoclipuri' },
+  aucunResultat: 'Niciun rezultat pentru „{query}”',
+  aucunResultatAide: 'Căutarea acoperă titlurile, dosarele, capitolele, #etichetele și cuvintele rostite în videoclipuri.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'navighează',
+  ouvrir: 'deschide',
+  lireAuMoment: 'redă de la potrivire',
+  fermerRaccourci: 'închide',
 } satisfies Catalog['recherche']

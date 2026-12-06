@@ -1,14 +1,14 @@
 import type { Catalog } from '../../types'
 
 export default {
-  raccourcis: 'Enter to skip, Space to pause, Esc to cancel.',
-  reprendre: 'Resume the countdown',
-  mettreEnPause: 'Pause the countdown',
-  passerCompte: 'Skip the countdown',
-  preparation: 'Getting ready…',
-  enPause: 'Paused',
-  passer: 'Skip',
-  conseil: 'Keep going, you can fix things later',
-  cliquerReprendre: 'Click anywhere to resume',
-  cliquerPause: 'Click anywhere to pause the countdown',
+  raccourcis: 'Enter για παράλειψη, Διάστημα για παύση, Esc για ακύρωση.',
+  reprendre: 'Συνέχιση αντίστροφης μέτρησης',
+  mettreEnPause: 'Παύση αντίστροφης μέτρησης',
+  passerCompte: 'Παράλειψη αντίστροφης μέτρησης',
+  preparation: 'Προετοιμασία…',
+  enPause: 'Σε παύση',
+  passer: 'Παράλειψη',
+  conseil: 'Συνεχίστε, μπορείτε να διορθώσετε αργότερα',
+  cliquerReprendre: 'Κάντε κλικ οπουδήποτε για συνέχεια',
+  cliquerPause: 'Κάντε κλικ οπουδήποτε για παύση της αντίστροφης μέτρησης',
 } satisfies Catalog['compteARebours']

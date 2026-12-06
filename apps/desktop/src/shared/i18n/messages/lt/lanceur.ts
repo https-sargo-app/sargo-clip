@@ -66,8 +66,7 @@ export default {
   fondCouleur: 'Spalva',
   fondImage: 'Vaizdas',
   fondAucun: 'Nėra',
-  fondExplication:
-    'Fonas rodomas už įrašomo lango ar srities, 16:9 formato vaizdo įraše.',
+  fondExplication: 'Fonas rodomas už įrašomo lango ar srities, 16:9 formato vaizdo įraše.',
   choisirImage: 'Vaizdas…',
   images: 'Vaizdai',
   degrades: 'Gradientai',

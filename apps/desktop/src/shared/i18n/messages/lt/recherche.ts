@@ -1,32 +1,37 @@
 import type { Catalog } from '../../types'
 
 export default {
-  // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  // SearchDialog.tsx — where the video was found (joined as a list)
+  trouveTitre: 'pavadinimas',
+  trouveTag: 'žyma',
+  trouveChapitre: 'skyrius',
+  trouveTranscription: 'transkripcija',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  rechercher: 'Ieškoti',
+  placeholder: 'Ieškoti vaizdo įrašų, aplankų ir transkripcijų',
+  effacer: 'Išvalyti',
+  fermer: 'Uždaryti',
+  filtreTout: 'Visi',
+  filtreVideos: 'Vaizdo įrašai',
+  filtreDossiers: 'Aplankai',
+  resultats: 'Rezultatai',
+  videos: 'Vaizdo įrašai',
+  recentes: 'Naujausi',
+  dossiers: 'Aplankai',
+  dossierNbVideos: {
+    one: 'Aplankas · {count} vaizdo įrašas',
+    few: 'Aplankas · {count} vaizdo įrašai',
+    many: 'Aplankas · {count} vaizdo įrašo',
+    other: 'Aplankas · {count} vaizdo įrašų',
+  },
+  aucunResultat: 'Pagal „{query}“ nieko nerasta',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+    'Ieškoma pavadinimuose, aplankuose, skyriuose, #žymose ir vaizdo įrašuose ištartame tekste.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'naršyti',
+  ouvrir: 'atidaryti',
+  lireAuMoment: 'leisti nuo rastos vietos',
+  fermerRaccourci: 'uždaryti',
 } satisfies Catalog['recherche']

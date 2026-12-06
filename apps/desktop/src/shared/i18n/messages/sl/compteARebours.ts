@@ -1,14 +1,14 @@
 import type { Catalog } from '../../types'
 
 export default {
-  raccourcis: 'Enter to skip, Space to pause, Esc to cancel.',
-  reprendre: 'Resume the countdown',
-  mettreEnPause: 'Pause the countdown',
-  passerCompte: 'Skip the countdown',
-  preparation: 'Getting ready…',
-  enPause: 'Paused',
-  passer: 'Skip',
-  conseil: 'Keep going, you can fix things later',
-  cliquerReprendre: 'Click anywhere to resume',
-  cliquerPause: 'Click anywhere to pause the countdown',
+  raccourcis: 'Enter za preskok, preslednica za premor, Esc za preklic.',
+  reprendre: 'Nadaljuj odštevanje',
+  mettreEnPause: 'Začasno ustavi odštevanje',
+  passerCompte: 'Preskoči odštevanje',
+  preparation: 'Priprava…',
+  enPause: 'Začasno ustavljeno',
+  passer: 'Preskoči',
+  conseil: 'Kar nadaljujte, popravite lahko pozneje',
+  cliquerReprendre: 'Kliknite kjer koli za nadaljevanje',
+  cliquerPause: 'Kliknite kjer koli, da začasno ustavite odštevanje',
 } satisfies Catalog['compteARebours']

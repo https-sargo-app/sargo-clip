@@ -46,8 +46,7 @@ export default {
   fondNoir: 'Juodas fonas',
   imageArrierePlan: 'Fono vaizdas…',
   preparationDetourage: 'Ruošiamas fono šalinimas…',
-  arrierePlansIndisponibles:
-    'Fonai šiame kompiuteryje nepasiekiami (reikia grafikos spartinimo).',
+  arrierePlansIndisponibles: 'Fonai šiame kompiuteryje nepasiekiami (reikia grafikos spartinimo).',
   effetMiroir: 'Veidrodinis vaizdas',
 
   // CameraStage.tsx
@@ -63,8 +62,7 @@ export default {
   pause: 'Pristabdyti',
   revenirEtRogner: 'Atsukti ir apkirpti',
   dureeEnregistree: 'Įrašyta trukmė',
-  microMuetDetail:
-    'Garso negaunama: patikrinkite, ar mikrofonas neišjungtas ir neatjungtas.',
+  microMuetDetail: 'Garso negaunama: patikrinkite, ar mikrofonas neišjungtas ir neatjungtas.',
   microMuet: 'Mikrofonas nutildytas?',
   ajouterRepere: 'Pridėti žymeklį',
   ajouterRepereRaccourci: 'Pridėti žymeklį ({keys})',

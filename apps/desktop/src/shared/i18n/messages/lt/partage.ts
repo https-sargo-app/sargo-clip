@@ -34,8 +34,7 @@ export default {
   qualiteOriginaleTaille: 'Originali · {size}',
   qualiteOptimisee: 'Optimizuota · 720p',
   qualiteOptimiseeTaille: 'Optimizuota · 720p · {size}',
-  aideOptimisee:
-    '„Optimizuota“: lengvesnė 720p versija, skirta el. paštui ir pokalbių programoms.',
+  aideOptimisee: '„Optimizuota“: lengvesnė 720p versija, skirta el. paštui ir pokalbių programoms.',
   cadrage: 'Kadravimas',
   aideVerticaleEntiere: 'Istorijoms ir trumpiems vaizdo įrašams: visas kadras ant sulieto fono.',
   aideVerticaleRecadree:

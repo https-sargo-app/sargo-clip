@@ -2,31 +2,31 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'pealkiri',
+  trouveTag: 'silt',
+  trouveChapitre: 'peatükk',
+  trouveTranscription: 'transkriptsioon',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  rechercher: 'Otsi',
+  placeholder: 'Otsi videoid, kaustu ja transkriptsioone',
+  effacer: 'Tühjenda',
+  fermer: 'Sulge',
+  filtreTout: 'Kõik',
+  filtreVideos: 'Videod',
+  filtreDossiers: 'Kaustad',
+  resultats: 'Tulemused',
+  videos: 'Videod',
+  recentes: 'Hiljutised',
+  dossiers: 'Kaustad',
+  dossierNbVideos: { one: 'Kaust · {count} video', other: 'Kaust · {count} videot' },
+  aucunResultat: 'Päringule „{query}“ pole tulemusi',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+    'Otsing hõlmab pealkirju, kaustu, peatükke, #silte ja videotes räägitud teksti.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'liigu',
+  ouvrir: 'ava',
+  lireAuMoment: 'esita leitud kohast',
+  fermerRaccourci: 'sulge',
 } satisfies Catalog['recherche']

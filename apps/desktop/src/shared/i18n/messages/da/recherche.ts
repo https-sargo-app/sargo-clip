@@ -2,31 +2,31 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
+  trouveTitre: 'titel',
   trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveChapitre: 'kapitel',
+  trouveTranscription: 'transskription',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  rechercher: 'Søg',
+  placeholder: 'Søg i videoer, mapper og transskriptioner',
+  effacer: 'Ryd',
+  fermer: 'Luk',
+  filtreTout: 'Alle',
+  filtreVideos: 'Videoer',
+  filtreDossiers: 'Mapper',
+  resultats: 'Resultater',
+  videos: 'Videoer',
+  recentes: 'Seneste',
+  dossiers: 'Mapper',
+  dossierNbVideos: { one: 'Mappe · {count} video', other: 'Mappe · {count} videoer' },
+  aucunResultat: 'Ingen resultater for »{query}«',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+    'Søgningen omfatter titler, mapper, kapitler, #tags og det, der bliver sagt i videoerne.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'naviger',
+  ouvrir: 'åbn',
+  lireAuMoment: 'afspil ved fundet',
+  fermerRaccourci: 'luk',
 } satisfies Catalog['recherche']

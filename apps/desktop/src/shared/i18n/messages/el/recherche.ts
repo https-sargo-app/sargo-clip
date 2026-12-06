@@ -2,31 +2,30 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'τίτλος',
+  trouveTag: 'ετικέτα',
+  trouveChapitre: 'κεφάλαιο',
+  trouveTranscription: 'μεταγραφή',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
-  aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+  rechercher: 'Αναζήτηση',
+  placeholder: 'Αναζήτηση βίντεο, φακέλων και μεταγραφών',
+  effacer: 'Απαλοιφή',
+  fermer: 'Κλείσιμο',
+  filtreTout: 'Όλα',
+  filtreVideos: 'Βίντεο',
+  filtreDossiers: 'Φάκελοι',
+  resultats: 'Αποτελέσματα',
+  videos: 'Βίντεο',
+  recentes: 'Πρόσφατα',
+  dossiers: 'Φάκελοι',
+  dossierNbVideos: { one: 'Φάκελος · {count} βίντεο', other: 'Φάκελος · {count} βίντεο' },
+  aucunResultat: 'Κανένα αποτέλεσμα για «{query}»',
+  aucunResultatAide: 'Η αναζήτηση καλύπτει τίτλους, φακέλους, κεφάλαια, #ετικέτες και ό,τι λέγεται στα βίντεο.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'πλοήγηση',
+  ouvrir: 'άνοιγμα',
+  lireAuMoment: 'αναπαραγωγή από το σημείο',
+  fermerRaccourci: 'κλείσιμο',
 } satisfies Catalog['recherche']

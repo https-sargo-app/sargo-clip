@@ -1,13 +1,13 @@
 import type { Catalog } from '../../types'
 
 export default {
-  retourVideo: 'Back to video',
-  annuler: 'Cancel',
-  enregistrerEtQuitter: 'Save and exit',
-  fermer: 'Close',
-  lire: 'Play',
-  pause: 'Pause',
-  dezoomerFrise: 'Zoom out timeline',
-  zoomerFrise: 'Zoom in timeline',
+  retourVideo: 'Kembali ke video',
+  annuler: 'Batal',
+  enregistrerEtQuitter: 'Simpan dan keluar',
+  fermer: 'Tutup',
+  lire: 'Main',
+  pause: 'Jeda',
+  dezoomerFrise: 'Zum keluar garis masa',
+  zoomerFrise: 'Zum masuk garis masa',
   facteurZoom: '{zoom}×',
 } satisfies Catalog['editeur']
