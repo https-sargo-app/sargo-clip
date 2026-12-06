@@ -6,8 +6,7 @@ export default {
   corbeille: 'سطل زباله',
   viderCorbeille: 'خالی کردن سطل زباله',
   onglets: 'بایگانی و سطل زباله',
-  infoArchives:
-    'ویدیوی بایگانی‌شده از کتابخانه پنهان می‌شود و پیوندش دیگر کار نمی‌کند، اما هرگز پاک نمی‌شود.',
+  infoArchives: 'ویدیوی بایگانی‌شده از کتابخانه پنهان می‌شود، اما روی رایانهٔ شما می‌ماند.',
   infoCorbeille: 'ویدیوها ۳۰ روز در سطل زباله می‌مانند و سپس برای همیشه پاک می‌شوند.',
   videArchivesTitre: 'هیچ ویدیوی بایگانی‌شده‌ای نیست',
   videArchivesTexte: 'ویدیو را از منوی «…» آن بایگانی کنید تا بدون حذف کنار گذاشته شود.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: 'بایگانی‌شده در {date}',
   supprimeeAujourdhui: 'امروز حذف شد',
   supprimeeIlYa: { one: '{count} روز پیش حذف شد', other: '{count} روز پیش حذف شد' },
-  lienDesactive: 'پیوند برای مشتریان غیرفعال است',
   effaceeDans: { one: 'تا {count} روز دیگر پاک می‌شود', other: 'تا {count} روز دیگر پاک می‌شود' },
   restaurer: 'بازیابی',
   supprimer: 'حذف',
@@ -47,6 +45,6 @@ export default {
     one: '{count} ویدیو برای همیشه حذف شود؟',
     other: '{count} ویدیو برای همیشه حذف شود؟',
   },
-  confirmerDescription: 'این کار برگشت‌پذیر نیست: ویدیو و فایل‌هایش از سرور پاک می‌شوند.',
+  confirmerDescription: 'این کار برگشت‌پذیر نیست: ویدیو و فایل‌هایش از رایانهٔ شما پاک می‌شوند.',
   annuler: 'لغو',
 } satisfies Catalog['archives']

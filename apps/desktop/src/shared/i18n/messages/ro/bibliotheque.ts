@@ -25,7 +25,7 @@ export default {
   toutesMesVideos: 'Toate videoclipurile mele',
   videArchivesTitre: 'Niciun videoclip arhivat',
   videArchivesTexte:
-    'Videoclipurile arhivate rămân accesibile prin link, fără să aglomereze biblioteca.',
+    'Videoclipurile arhivate rămân pe computerul dvs., fără să aglomereze biblioteca.',
   videFiltreTitre: 'Niciun videoclip găsit',
   videFiltreTexte: 'Încercați alt filtru sau altă căutare.',
   videTitre: 'Încă niciun videoclip',

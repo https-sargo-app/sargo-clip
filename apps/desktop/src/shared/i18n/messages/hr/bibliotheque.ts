@@ -20,8 +20,7 @@ export default {
   filtrerParTag: 'Filtriraj po oznaci',
   toutesMesVideos: 'Svi moji videozapisi',
   videArchivesTitre: 'Nema arhiviranih videozapisa',
-  videArchivesTexte:
-    'Arhivirani videozapisi ostaju dostupni putem poveznice, a ne zatrpavaju biblioteku.',
+  videArchivesTexte: 'Arhivirani videozapisi ostaju na vašem računalu, a ne zatrpavaju biblioteku.',
   videFiltreTitre: 'Nije pronađen nijedan videozapis',
   videFiltreTexte: 'Pokušajte s drugim filtrom ili pretraživanjem.',
   videTitre: 'Još nema videozapisa',

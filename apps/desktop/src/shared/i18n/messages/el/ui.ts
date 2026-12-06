@@ -3,8 +3,6 @@ import type { Catalog } from '../../types'
 export default {
   fermer: 'Κλείσιμο',
   aucun: 'Κανένα',
-  inviter: 'Πρόσκληση συναδέλφων',
-  changerEspace: ', αλλαγή χώρου εργασίας',
   ajouterA: 'Προσθήκη — {title}',
   toucheCommande: 'Command',
   toucheOption: 'Option',

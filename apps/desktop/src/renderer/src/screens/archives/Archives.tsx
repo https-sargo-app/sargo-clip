@@ -187,11 +187,11 @@ export function Archives({ tab }: { tab: Tab }) {
                               })
                             : deletedAgo(v.trashedAt!)}
                         </span>
-                        <span className={cx(s.warn, tab === 'trash' && left < 7 && s.warnSoon)}>
-                          {tab === 'archive'
-                            ? t('archives.lienDesactive')
-                            : t('archives.effaceeDans', { count: left })}
-                        </span>
+                        {tab === 'trash' && (
+                          <span className={cx(s.warn, left < 7 && s.warnSoon)}>
+                            {t('archives.effaceeDans', { count: left })}
+                          </span>
+                        )}
                       </span>
                       <span role="cell" className={s.by}>
                         {formatDuration(v.durationMs)}

@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'Szűrés címke szerint',
   toutesMesVideos: 'Összes videóm',
   videArchivesTitre: 'Nincs archivált videó',
-  videArchivesTexte:
-    'Az archivált videók a hivatkozásukon keresztül elérhetők maradnak, de nem zsúfolják a könyvtárat.',
+  videArchivesTexte: 'Az archivált videók a számítógépén maradnak, de nem zsúfolják a könyvtárat.',
   videFiltreTitre: 'Nem található videó',
   videFiltreTexte: 'Próbáljon másik szűrőt vagy keresést.',
   videTitre: 'Még nincs videó',

@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'Suodata tunnisteen mukaan',
   toutesMesVideos: 'Kaikki videoni',
   videArchivesTitre: 'Ei arkistoituja videoita',
-  videArchivesTexte:
-    'Arkistoidut videot ovat yhä saatavilla linkin kautta, mutta ne eivät täytä kirjastoa.',
+  videArchivesTexte: 'Arkistoidut videot säilyvät tietokoneellasi, mutta ne eivät täytä kirjastoa.',
   videFiltreTitre: 'Videoita ei löytynyt',
   videFiltreTexte: 'Kokeile toista suodatinta tai hakua.',
   videTitre: 'Ei vielä videoita',

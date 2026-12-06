@@ -6,8 +6,7 @@ export default {
   corbeille: 'Papirkurv',
   viderCorbeille: 'Tøm papirkurven',
   onglets: 'Arkiv og papirkurv',
-  infoArchives:
-    'En arkiveret video forsvinder fra biblioteket, og dens link virker ikke længere, men den bliver aldrig slettet.',
+  infoArchives: 'En arkiveret video forsvinder fra biblioteket, men bliver på din computer.',
   infoCorbeille: 'Videoer ligger i papirkurven i 30 dage og slettes derefter permanent.',
   videArchivesTitre: 'Ingen arkiverede videoer',
   videArchivesTexte: 'Arkivér en video via dens menu »…« for at lægge den væk uden at slette den.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: 'Arkiveret {date}',
   supprimeeAujourdhui: 'Slettet i dag',
   supprimeeIlYa: { one: 'Slettet for {count} dag siden', other: 'Slettet for {count} dage siden' },
-  lienDesactive: 'Link deaktiveret for kunder',
   effaceeDans: { one: 'Slettes om {count} dag', other: 'Slettes om {count} dage' },
   restaurer: 'Gendan',
   supprimer: 'Slet',
@@ -48,6 +46,6 @@ export default {
     other: 'Slet {count} videoer permanent?',
   },
   confirmerDescription:
-    'Handlingen kan ikke fortrydes: Videoen og dens filer bliver slettet fra serveren.',
+    'Handlingen kan ikke fortrydes: Videoen og dens filer bliver slettet fra din computer.',
   annuler: 'Annuller',
 } satisfies Catalog['archives']

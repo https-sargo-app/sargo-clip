@@ -19,7 +19,7 @@ export default {
   toutesMesVideos: 'Toutes mes vidéos',
   videArchivesTitre: 'Aucune vidéo archivée',
   videArchivesTexte:
-    'Les vidéos archivées restent accessibles par leur lien, sans encombrer la bibliothèque.',
+    'Les vidéos archivées restent sur votre ordinateur, sans encombrer la bibliothèque.',
   videFiltreTitre: 'Aucune vidéo trouvée',
   videFiltreTexte: 'Essayez un autre filtre ou une autre recherche.',
   videTitre: 'Aucune vidéo pour l’instant',

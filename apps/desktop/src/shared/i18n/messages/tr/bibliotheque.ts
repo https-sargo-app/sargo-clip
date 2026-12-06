@@ -17,7 +17,7 @@ export default {
   toutesMesVideos: 'Tüm videolarım',
   videArchivesTitre: 'Arşivlenmiş video yok',
   videArchivesTexte:
-    'Arşivlenen videolara bağlantıları üzerinden erişilebilir; kitaplığınızı kalabalıklaştırmazlar.',
+    'Arşivlenen videolar bilgisayarınızda kalır; kitaplığınızı kalabalıklaştırmazlar.',
   videFiltreTitre: 'Video bulunamadı',
   videFiltreTexte: 'Başka bir filtre veya arama deneyin.',
   videTitre: 'Henüz video yok',

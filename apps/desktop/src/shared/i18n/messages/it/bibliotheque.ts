@@ -20,8 +20,7 @@ export default {
   filtrerParTag: 'Filtra per tag',
   toutesMesVideos: 'Tutti i miei video',
   videArchivesTitre: 'Nessun video archiviato',
-  videArchivesTexte:
-    'I video archiviati restano accessibili dal loro link, senza ingombrare la libreria.',
+  videArchivesTexte: 'I video archiviati restano sul tuo computer, senza ingombrare la libreria.',
   videFiltreTitre: 'Nessun video trovato',
   videFiltreTexte: 'Prova un altro filtro o un’altra ricerca.',
   videTitre: 'Ancora nessun video',

@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'Filter menurut tag',
   toutesMesVideos: 'Semua video saya',
   videArchivesTitre: 'Tidak ada video yang diarsipkan',
-  videArchivesTexte:
-    'Video yang diarsipkan tetap dapat diakses lewat tautannya tanpa memenuhi pustaka.',
+  videArchivesTexte: 'Video yang diarsipkan tetap ada di komputer Anda tanpa memenuhi pustaka.',
   videFiltreTitre: 'Tidak ada video yang ditemukan',
   videFiltreTexte: 'Coba filter atau pencarian lain.',
   videTitre: 'Belum ada video',

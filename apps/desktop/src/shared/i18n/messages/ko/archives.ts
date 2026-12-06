@@ -6,8 +6,7 @@ export default {
   corbeille: '휴지통',
   viderCorbeille: '휴지통 비우기',
   onglets: '보관함 및 휴지통',
-  infoArchives:
-    '보관한 동영상은 라이브러리에서 사라지고 링크도 작동하지 않지만, 삭제되지는 않습니다.',
+  infoArchives: '보관한 동영상은 라이브러리에서 사라지지만 컴퓨터에는 그대로 남아 있습니다.',
   infoCorbeille: '휴지통의 동영상은 30일 동안 보관된 후 영구적으로 삭제됩니다.',
   videArchivesTitre: '보관한 동영상 없음',
   videArchivesTexte: '동영상의 ‘…’ 메뉴에서 보관하면 삭제하지 않고 정리할 수 있습니다.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: '{date}에 보관됨',
   supprimeeAujourdhui: '오늘 삭제됨',
   supprimeeIlYa: { other: '{count}일 전 삭제됨' },
-  lienDesactive: '클라이언트용 링크 비활성화됨',
   effaceeDans: { other: '{count}일 후 영구 삭제' },
   restaurer: '복원',
   supprimer: '삭제',
@@ -41,6 +39,6 @@ export default {
   supprimeesDefinitivement: { other: '동영상 {count}개를 영구적으로 삭제했습니다' },
   confirmerUne: '‘{title}’을(를) 영구적으로 삭제하시겠습니까?',
   confirmerPlusieurs: { other: '동영상 {count}개를 영구적으로 삭제하시겠습니까?' },
-  confirmerDescription: '이 작업은 되돌릴 수 없습니다. 동영상과 관련 파일이 서버에서 삭제됩니다.',
+  confirmerDescription: '이 작업은 되돌릴 수 없습니다. 동영상과 관련 파일이 컴퓨터에서 삭제됩니다.',
   annuler: '취소',
 } satisfies Catalog['archives']

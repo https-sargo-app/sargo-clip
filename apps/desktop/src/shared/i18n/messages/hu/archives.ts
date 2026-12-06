@@ -6,8 +6,7 @@ export default {
   corbeille: 'Kuka',
   viderCorbeille: 'Kuka ürítése',
   onglets: 'Archívum és kuka',
-  infoArchives:
-    'Az archivált videó eltűnik a könyvtárból, és a hivatkozása nem működik többé, de sosem törlődik.',
+  infoArchives: 'Az archivált videó eltűnik a könyvtárból, de a számítógépén marad.',
   infoCorbeille: 'A videók 30 napig maradnak a kukában, utána véglegesen törlődnek.',
   videArchivesTitre: 'Nincs archivált videó',
   videArchivesTexte: 'Archiváljon egy videót a „…” menüjéből, hogy törlés nélkül félretegye.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: 'Archiválva: {date}',
   supprimeeAujourdhui: 'Ma törölve',
   supprimeeIlYa: { one: '{count} napja törölve', other: '{count} napja törölve' },
-  lienDesactive: 'Hivatkozás letiltva az ügyfelek számára',
   effaceeDans: { one: '{count} nap múlva törlődik', other: '{count} nap múlva törlődik' },
   restaurer: 'Visszaállítás',
   supprimer: 'Törlés',
@@ -48,6 +46,6 @@ export default {
     other: '{count} videó végleges törlése?',
   },
   confirmerDescription:
-    'Ez a művelet nem vonható vissza: a videó és a fájljai törlődnek a szerverről.',
+    'Ez a művelet nem vonható vissza: a videó és a fájljai törlődnek a számítógépéről.',
   annuler: 'Mégse',
 } satisfies Catalog['archives']

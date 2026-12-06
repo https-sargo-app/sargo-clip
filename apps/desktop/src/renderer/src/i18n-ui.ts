@@ -6,8 +6,6 @@ export function applyUiStrings() {
   setUiStrings({
     close: t('ui.fermer'),
     none: t('ui.aucun'),
-    invite: t('ui.inviter'),
-    switchWorkspace: t('ui.changerEspace'),
     addTo: t('ui.ajouterA'),
     keys: {
       '⌘': t('ui.toucheCommande'),

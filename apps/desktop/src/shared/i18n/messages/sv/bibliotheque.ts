@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'Filtrera efter tagg',
   toutesMesVideos: 'Alla mina videor',
   videArchivesTitre: 'Inga arkiverade videor',
-  videArchivesTexte:
-    'Arkiverade videor går fortfarande att nå via sin länk, utan att belamra biblioteket.',
+  videArchivesTexte: 'Arkiverade videor finns kvar på din dator, utan att belamra biblioteket.',
   videFiltreTitre: 'Inga videor hittades',
   videFiltreTexte: 'Prova ett annat filter eller en annan sökning.',
   videTitre: 'Inga videor än',

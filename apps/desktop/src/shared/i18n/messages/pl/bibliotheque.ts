@@ -26,8 +26,7 @@ export default {
   filtrerParTag: 'Filtruj według tagu',
   toutesMesVideos: 'Wszystkie moje filmy',
   videArchivesTitre: 'Brak zarchiwizowanych filmów',
-  videArchivesTexte:
-    'Zarchiwizowane filmy są nadal dostępne przez link i nie zaśmiecają biblioteki.',
+  videArchivesTexte: 'Zarchiwizowane filmy pozostają na komputerze i nie zaśmiecają biblioteki.',
   videFiltreTitre: 'Nie znaleziono filmów',
   videFiltreTexte: 'Wypróbuj inny filtr lub inne wyszukiwanie.',
   videTitre: 'Na razie brak filmów',

@@ -6,8 +6,7 @@ export default {
   corbeille: 'Corbeille',
   viderCorbeille: 'Vider la corbeille',
   onglets: 'Archives et corbeille',
-  infoArchives:
-    'Une vidéo archivée disparaît de la bibliothèque et son lien ne fonctionne plus, mais elle n’est jamais effacée.',
+  infoArchives: 'Une vidéo archivée disparaît de la bibliothèque mais reste sur votre ordinateur.',
   infoCorbeille:
     'Les vidéos restent 30 jours dans la corbeille, puis sont effacées définitivement.',
   // Listes vides
@@ -28,7 +27,6 @@ export default {
   archiveeLe: 'Archivée le {date}',
   supprimeeAujourdhui: 'Supprimée aujourd’hui',
   supprimeeIlYa: { one: 'Supprimée il y a {count} j', other: 'Supprimée il y a {count} j' },
-  lienDesactive: 'Lien désactivé pour les clients',
   effaceeDans: { one: 'Effacée dans {count} jours', other: 'Effacée dans {count} jours' },
   restaurer: 'Restaurer',
   supprimer: 'Supprimer',
@@ -54,6 +52,6 @@ export default {
     other: 'Supprimer définitivement {count} vidéos ?',
   },
   confirmerDescription:
-    'Cette action est irréversible : la vidéo et ses fichiers seront effacés du serveur.',
+    'Cette action est irréversible : la vidéo et ses fichiers seront effacés de votre ordinateur.',
   annuler: 'Annuler',
 }

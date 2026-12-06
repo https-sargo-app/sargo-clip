@@ -17,7 +17,7 @@ export default {
   toutesMesVideos: 'Alle meine Videos',
   videArchivesTitre: 'Keine archivierten Videos',
   videArchivesTexte:
-    'Archivierte Videos bleiben über ihren Link erreichbar, ohne die Bibliothek zu überladen.',
+    'Archivierte Videos bleiben auf Ihrem Computer, ohne die Bibliothek zu überladen.',
   videFiltreTitre: 'Keine Videos gefunden',
   videFiltreTexte: 'Versuchen Sie einen anderen Filter oder eine andere Suche.',
   videTitre: 'Noch keine Videos',

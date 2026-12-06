@@ -6,8 +6,7 @@ export default {
   corbeille: 'Cestino',
   viderCorbeille: 'Svuota cestino',
   onglets: 'Archivio e cestino',
-  infoArchives:
-    'Un video archiviato scompare dalla libreria e il suo link smette di funzionare, ma non viene mai cancellato.',
+  infoArchives: 'Un video archiviato scompare dalla libreria, ma resta sul tuo computer.',
   infoCorbeille: 'I video restano 30 giorni nel cestino, poi vengono eliminati definitivamente.',
   videArchivesTitre: 'Nessun video archiviato',
   videArchivesTexte: 'Archivia un video dal suo menu «…» per metterlo da parte senza eliminarlo.',
@@ -29,7 +28,6 @@ export default {
     many: 'Eliminato {count} giorni fa',
     other: 'Eliminato {count} giorni fa',
   },
-  lienDesactive: 'Link disattivato per i clienti',
   effaceeDans: {
     one: 'Cancellato tra {count} giorno',
     many: 'Cancellato tra {count} giorni',
@@ -70,6 +68,6 @@ export default {
     other: 'Eliminare definitivamente {count} video?',
   },
   confirmerDescription:
-    'Questa azione è irreversibile: il video e i suoi file verranno cancellati dal server.',
+    'Questa azione è irreversibile: il video e i suoi file verranno cancellati dal tuo computer.',
   annuler: 'Annulla',
 } satisfies Catalog['archives']

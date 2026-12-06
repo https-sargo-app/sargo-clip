@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'پالایش بر اساس برچسب',
   toutesMesVideos: 'همهٔ ویدیوهای من',
   videArchivesTitre: 'هیچ ویدیوی بایگانی‌شده‌ای نیست',
-  videArchivesTexte:
-    'ویدیوهای بایگانی‌شده از طریق پیوندشان در دسترس می‌مانند، بدون شلوغ کردن کتابخانه.',
+  videArchivesTexte: 'ویدیوهای بایگانی‌شده روی رایانهٔ شما می‌مانند، بدون شلوغ کردن کتابخانه.',
   videFiltreTitre: 'هیچ ویدیویی پیدا نشد',
   videFiltreTexte: 'پالایه یا جستجوی دیگری را امتحان کنید.',
   videTitre: 'هنوز ویدیویی نیست',

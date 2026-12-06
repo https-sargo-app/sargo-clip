@@ -3,8 +3,6 @@ import type { Catalog } from '../../types'
 export default {
   fermer: 'Zapri',
   aucun: 'Brez',
-  inviter: 'Povabi sodelavce',
-  changerEspace: ', zamenjaj delovni prostor',
   ajouterA: 'Dodaj — {title}',
   toucheCommande: 'Command',
   toucheOption: 'Option',

@@ -3,8 +3,6 @@ import type { Catalog } from '../../types'
 export default {
   fermer: 'Chiudi',
   aucun: 'Nessuno',
-  inviter: 'Invita colleghi',
-  changerEspace: ', cambia spazio di lavoro',
   ajouterA: 'Aggiungi — {title}',
   toucheCommande: 'Comando',
   toucheOption: 'Opzione',

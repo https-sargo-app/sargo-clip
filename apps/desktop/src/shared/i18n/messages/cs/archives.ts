@@ -6,8 +6,7 @@ export default {
   corbeille: 'Koš',
   viderCorbeille: 'Vysypat koš',
   onglets: 'Archiv a koš',
-  infoArchives:
-    'Archivované video zmizí z knihovny a jeho odkaz přestane fungovat, ale nikdy se nesmaže.',
+  infoArchives: 'Archivované video zmizí z knihovny, ale zůstane ve vašem počítači.',
   infoCorbeille: 'Videa zůstávají v koši 30 dní, pak se trvale smažou.',
   videArchivesTitre: 'Žádná archivovaná videa',
   videArchivesTexte: 'Archivujte video z jeho nabídky „…“ a uklidíte ho, aniž byste ho smazali.',
@@ -30,7 +29,6 @@ export default {
     many: 'Smazáno před {count} dne',
     other: 'Smazáno před {count} dny',
   },
-  lienDesactive: 'Odkaz pro klienty je vypnutý',
   effaceeDans: {
     one: 'Smazání za {count} den',
     few: 'Smazání za {count} dny',
@@ -77,6 +75,6 @@ export default {
     other: 'Trvale smazat {count} videí?',
   },
   confirmerDescription:
-    'Tuto akci nelze vrátit zpět: video a jeho soubory budou smazány ze serveru.',
+    'Tuto akci nelze vrátit zpět: video a jeho soubory budou smazány z vašeho počítače.',
   annuler: 'Zrušit',
 } satisfies Catalog['archives']

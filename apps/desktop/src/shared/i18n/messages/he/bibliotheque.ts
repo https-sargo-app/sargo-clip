@@ -20,7 +20,7 @@ export default {
   filtrerParTag: 'סינון לפי תגית',
   toutesMesVideos: 'כל הסרטונים שלי',
   videArchivesTitre: 'אין סרטונים בארכיון',
-  videArchivesTexte: 'סרטונים בארכיון נשארים זמינים דרך הקישור שלהם, בלי להעמיס על הספרייה.',
+  videArchivesTexte: 'סרטונים בארכיון נשארים במחשב שלך, בלי להעמיס על הספרייה.',
   videFiltreTitre: 'לא נמצאו סרטונים',
   videFiltreTexte: 'כדאי לנסות סינון או חיפוש אחר.',
   videTitre: 'אין עדיין סרטונים',

@@ -6,8 +6,7 @@ export default {
   corbeille: 'Kosz',
   viderCorbeille: 'Opróżnij kosz',
   onglets: 'Archiwum i kosz',
-  infoArchives:
-    'Zarchiwizowany film znika z biblioteki, a jego link przestaje działać, ale film nigdy nie jest usuwany.',
+  infoArchives: 'Zarchiwizowany film znika z biblioteki, ale pozostaje na komputerze.',
   infoCorbeille: 'Filmy pozostają w koszu przez 30 dni, a potem są trwale usuwane.',
   videArchivesTitre: 'Brak zarchiwizowanych filmów',
   videArchivesTexte: 'Zarchiwizuj film z jego menu „…”, aby go odłożyć bez usuwania.',
@@ -30,7 +29,6 @@ export default {
     many: 'Usunięto {count} dni temu',
     other: 'Usunięto {count} dnia temu',
   },
-  lienDesactive: 'Link wyłączony dla klientów',
   effaceeDans: {
     one: 'Usunięcie za {count} dzień',
     few: 'Usunięcie za {count} dni',
@@ -77,6 +75,6 @@ export default {
     other: 'Trwale usunąć {count} filmu?',
   },
   confirmerDescription:
-    'Tej operacji nie można cofnąć: film i jego pliki zostaną usunięte z serwera.',
+    'Tej operacji nie można cofnąć: film i jego pliki zostaną usunięte z komputera.',
   annuler: 'Anuluj',
 } satisfies Catalog['archives']

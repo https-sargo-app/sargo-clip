@@ -16,7 +16,7 @@ export default {
   filtrerParTag: '按标签筛选',
   toutesMesVideos: '我的全部视频',
   videArchivesTitre: '没有归档的视频',
-  videArchivesTexte: '归档的视频仍可通过链接访问，又不会占据资料库。',
+  videArchivesTexte: '归档的视频仍保存在你的电脑上，又不会占据资料库。',
   videFiltreTitre: '未找到视频',
   videFiltreTexte: '请尝试其他筛选条件或搜索词。',
   videTitre: '还没有视频',

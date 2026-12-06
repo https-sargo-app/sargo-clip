@@ -20,8 +20,7 @@ export default {
   filtrerParTag: 'Filtrēt pēc birkas',
   toutesMesVideos: 'Visi mani video',
   videArchivesTitre: 'Nav arhivētu video',
-  videArchivesTexte:
-    'Arhivētie video joprojām ir pieejami, izmantojot saiti, un nepārblīvē bibliotēku.',
+  videArchivesTexte: 'Arhivētie video paliek jūsu datorā un nepārblīvē bibliotēku.',
   videFiltreTitre: 'Nav atrasts neviens video',
   videFiltreTexte: 'Izmēģiniet citu filtru vai meklēšanu.',
   videTitre: 'Vēl nav neviena video',

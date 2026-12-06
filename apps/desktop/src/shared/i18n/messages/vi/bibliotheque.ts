@@ -16,7 +16,8 @@ export default {
   filtrerParTag: 'Lọc theo thẻ',
   toutesMesVideos: 'Tất cả video của tôi',
   videArchivesTitre: 'Không có video đã lưu trữ',
-  videArchivesTexte: 'Video đã lưu trữ vẫn mở được qua liên kết mà không làm thư viện bị lộn xộn.',
+  videArchivesTexte:
+    'Video đã lưu trữ vẫn nằm trên máy tính của bạn mà không làm thư viện bị lộn xộn.',
   videFiltreTitre: 'Không tìm thấy video',
   videFiltreTexte: 'Hãy thử bộ lọc hoặc từ khóa tìm kiếm khác.',
   videTitre: 'Chưa có video nào',

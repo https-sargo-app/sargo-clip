@@ -6,8 +6,7 @@ export default {
   corbeille: 'Tong Sampah',
   viderCorbeille: 'Kosongkan Tong Sampah',
   onglets: 'Arkib dan Tong Sampah',
-  infoArchives:
-    'Video yang diarkibkan hilang daripada pustaka dan pautannya tidak lagi berfungsi, tetapi ia tidak pernah dipadam.',
+  infoArchives: 'Video yang diarkibkan hilang daripada pustaka, tetapi kekal pada komputer anda.',
   infoCorbeille: 'Video kekal dalam Tong Sampah selama 30 hari, kemudian dipadam secara kekal.',
   videArchivesTitre: 'Tiada video diarkibkan',
   videArchivesTexte: 'Arkibkan video daripada menu “…” untuk menyimpannya tanpa memadamnya.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: 'Diarkibkan {date}',
   supprimeeAujourdhui: 'Dipadam hari ini',
   supprimeeIlYa: { other: 'Dipadam {count} hari lalu' },
-  lienDesactive: 'Pautan dinyahdayakan untuk pelanggan',
   effaceeDans: { other: 'Dipadam kekal dalam {count} hari' },
   restaurer: 'Pulihkan',
   supprimer: 'Padam',
@@ -42,6 +40,6 @@ export default {
   confirmerUne: 'Padam “{title}” secara kekal?',
   confirmerPlusieurs: { other: 'Padam {count} video secara kekal?' },
   confirmerDescription:
-    'Tindakan ini tidak boleh dibuat asal: video dan fail-failnya akan dipadam daripada pelayan.',
+    'Tindakan ini tidak boleh dibuat asal: video dan fail-failnya akan dipadam daripada komputer anda.',
   annuler: 'Batal',
 } satisfies Catalog['archives']

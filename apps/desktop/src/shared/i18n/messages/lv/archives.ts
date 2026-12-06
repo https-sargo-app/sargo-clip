@@ -6,8 +6,7 @@ export default {
   corbeille: 'Atkritne',
   viderCorbeille: 'Iztukšot atkritni',
   onglets: 'Arhīvs un atkritne',
-  infoArchives:
-    'Arhivēts video pazūd no bibliotēkas, un tā saite vairs nedarbojas, taču tas nekad netiek izdzēsts.',
+  infoArchives: 'Arhivēts video pazūd no bibliotēkas, taču paliek jūsu datorā.',
   infoCorbeille: 'Video atkritnē paliek 30 dienas, pēc tam tie tiek neatgriezeniski izdzēsti.',
   videArchivesTitre: 'Nav arhivētu video',
   videArchivesTexte: 'Arhivējiet video tā izvēlnē „…”, lai to noliktu malā, neizdzēšot.',
@@ -29,7 +28,6 @@ export default {
     one: 'Izdzēsts pirms {count} dienas',
     other: 'Izdzēsts pirms {count} dienām',
   },
-  lienDesactive: 'Saite klientiem atspējota',
   effaceeDans: {
     zero: 'Tiks izdzēsts pēc {count} dienām',
     one: 'Tiks izdzēsts pēc {count} dienas',
@@ -65,6 +63,6 @@ export default {
     one: 'Vai neatgriezeniski dzēst {count} video?',
     other: 'Vai neatgriezeniski dzēst {count} video?',
   },
-  confirmerDescription: 'Šo darbību nevar atsaukt: video un tā faili tiks izdzēsti no servera.',
+  confirmerDescription: 'Šo darbību nevar atsaukt: video un tā faili tiks izdzēsti no jūsu datora.',
   annuler: 'Atcelt',
 } satisfies Catalog['archives']

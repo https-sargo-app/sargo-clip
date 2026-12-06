@@ -16,7 +16,7 @@ export default {
   filtrerParTag: 'กรองตามแท็ก',
   toutesMesVideos: 'วิดีโอทั้งหมดของฉัน',
   videArchivesTitre: 'ไม่มีวิดีโอที่เก็บถาวร',
-  videArchivesTexte: 'วิดีโอที่เก็บถาวรยังเปิดได้ผ่านลิงก์ โดยไม่ทำให้คลังรก',
+  videArchivesTexte: 'วิดีโอที่เก็บถาวรยังอยู่ในคอมพิวเตอร์ของคุณ โดยไม่ทำให้คลังรก',
   videFiltreTitre: 'ไม่พบวิดีโอ',
   videFiltreTexte: 'ลองใช้ตัวกรองหรือคำค้นหาอื่น',
   videTitre: 'ยังไม่มีวิดีโอ',

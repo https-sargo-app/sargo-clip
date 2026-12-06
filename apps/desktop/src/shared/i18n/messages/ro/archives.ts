@@ -6,8 +6,7 @@ export default {
   corbeille: 'Coș',
   viderCorbeille: 'Golește coșul',
   onglets: 'Arhivă și coș',
-  infoArchives:
-    'Un videoclip arhivat dispare din bibliotecă și linkul său nu mai funcționează, dar nu este șters niciodată.',
+  infoArchives: 'Un videoclip arhivat dispare din bibliotecă, dar rămâne pe computerul dvs.',
   infoCorbeille: 'Videoclipurile rămân 30 de zile în coș, apoi sunt șterse definitiv.',
   videArchivesTitre: 'Niciun videoclip arhivat',
   videArchivesTexte:
@@ -30,7 +29,6 @@ export default {
     few: 'Șters acum {count} zile',
     other: 'Șters acum {count} de zile',
   },
-  lienDesactive: 'Link dezactivat pentru clienți',
   effaceeDans: {
     one: 'Se șterge peste {count} zi',
     few: 'Se șterge peste {count} zile',
@@ -71,6 +69,6 @@ export default {
     other: 'Ștergeți definitiv {count} de videoclipuri?',
   },
   confirmerDescription:
-    'Această acțiune este ireversibilă: videoclipul și fișierele sale vor fi șterse de pe server.',
+    'Această acțiune este ireversibilă: videoclipul și fișierele sale vor fi șterse de pe computerul dvs.',
   annuler: 'Anulează',
 } satisfies Catalog['archives']

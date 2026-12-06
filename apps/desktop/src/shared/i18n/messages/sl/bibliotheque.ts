@@ -26,7 +26,7 @@ export default {
   filtrerParTag: 'Filtriraj po oznaki',
   toutesMesVideos: 'Vsi moji videi',
   videArchivesTitre: 'Ni arhiviranih videov',
-  videArchivesTexte: 'Arhivirani videi ostanejo dostopni prek povezave in ne zasedajo knjižnice.',
+  videArchivesTexte: 'Arhivirani videi ostanejo v vašem računalniku in ne zasedajo knjižnice.',
   videFiltreTitre: 'Ni najdenih videov',
   videFiltreTexte: 'Poskusite z drugim filtrom ali iskanjem.',
   videTitre: 'Še ni videov',

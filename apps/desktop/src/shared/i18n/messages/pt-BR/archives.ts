@@ -6,8 +6,7 @@ export default {
   corbeille: 'Lixeira',
   viderCorbeille: 'Esvaziar lixeira',
   onglets: 'Arquivados e lixeira',
-  infoArchives:
-    'Um vídeo arquivado some da biblioteca e seu link para de funcionar, mas ele nunca é apagado.',
+  infoArchives: 'Um vídeo arquivado some da biblioteca, mas continua no seu computador.',
   infoCorbeille: 'Os vídeos ficam 30 dias na lixeira e depois são apagados definitivamente.',
   videArchivesTitre: 'Nenhum vídeo arquivado',
   videArchivesTexte: 'Arquive um vídeo pelo menu “…” para guardá-lo sem excluí-lo.',
@@ -29,7 +28,6 @@ export default {
     many: 'Excluído há {count} dias',
     other: 'Excluído há {count} dias',
   },
-  lienDesactive: 'Link desativado para os clientes',
   effaceeDans: {
     one: 'Será apagado em {count} dia',
     many: 'Será apagado em {count} dias',
@@ -70,6 +68,6 @@ export default {
     other: 'Excluir {count} vídeos definitivamente?',
   },
   confirmerDescription:
-    'Esta ação não pode ser desfeita: o vídeo e seus arquivos serão apagados do servidor.',
+    'Esta ação não pode ser desfeita: o vídeo e seus arquivos serão apagados do seu computador.',
   annuler: 'Cancelar',
 } satisfies Catalog['archives']

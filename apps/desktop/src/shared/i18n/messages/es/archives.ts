@@ -6,8 +6,7 @@ export default {
   corbeille: 'Papelera',
   viderCorbeille: 'Vaciar papelera',
   onglets: 'Archivados y papelera',
-  infoArchives:
-    'Un vídeo archivado desaparece de la biblioteca y su enlace deja de funcionar, pero nunca se borra.',
+  infoArchives: 'Un vídeo archivado desaparece de la biblioteca, pero se queda en tu ordenador.',
   infoCorbeille:
     'Los vídeos permanecen 30 días en la papelera y después se borran definitivamente.',
   videArchivesTitre: 'No hay vídeos archivados',
@@ -30,7 +29,6 @@ export default {
     many: 'Eliminado hace {count} días',
     other: 'Eliminado hace {count} días',
   },
-  lienDesactive: 'Enlace desactivado para los clientes',
   effaceeDans: {
     one: 'Se borrará en {count} día',
     many: 'Se borrará en {count} días',
@@ -71,6 +69,6 @@ export default {
     other: '¿Eliminar definitivamente {count} vídeos?',
   },
   confirmerDescription:
-    'Esta acción no se puede deshacer: el vídeo y sus archivos se borrarán del servidor.',
+    'Esta acción no se puede deshacer: el vídeo y sus archivos se borrarán de tu ordenador.',
   annuler: 'Cancelar',
 } satisfies Catalog['archives']

@@ -6,7 +6,7 @@ export default {
   corbeille: 'אשפה',
   viderCorbeille: 'ריקון האשפה',
   onglets: 'ארכיון ואשפה',
-  infoArchives: 'סרטון בארכיון נעלם מהספרייה והקישור שלו מפסיק לעבוד, אבל הוא אף פעם לא נמחק.',
+  infoArchives: 'סרטון בארכיון נעלם מהספרייה, אבל נשאר במחשב שלך.',
   infoCorbeille: 'סרטונים נשארים באשפה 30 יום, ואז נמחקים לצמיתות.',
   videArchivesTitre: 'אין סרטונים בארכיון',
   videArchivesTexte: 'אפשר להעביר סרטון לארכיון מהתפריט "…" שלו כדי לשמור אותו בצד בלי למחוק.',
@@ -28,7 +28,6 @@ export default {
     two: 'נמחק לפני {count} ימים',
     other: 'נמחק לפני {count} ימים',
   },
-  lienDesactive: 'הקישור מושבת עבור לקוחות',
   effaceeDans: {
     one: 'יימחק בעוד {count} יום',
     two: 'יימחק בעוד {count} ימים',
@@ -64,6 +63,6 @@ export default {
     two: 'למחוק {count} סרטונים לצמיתות?',
     other: 'למחוק {count} סרטונים לצמיתות?',
   },
-  confirmerDescription: 'אי אפשר לבטל את הפעולה: הסרטון והקבצים שלו יימחקו מהשרת.',
+  confirmerDescription: 'אי אפשר לבטל את הפעולה: הסרטון והקבצים שלו יימחקו מהמחשב שלך.',
   annuler: 'ביטול',
 } satisfies Catalog['archives']

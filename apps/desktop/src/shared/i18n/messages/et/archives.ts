@@ -6,8 +6,7 @@ export default {
   corbeille: 'Prügikast',
   viderCorbeille: 'Tühjenda prügikast',
   onglets: 'Arhiiv ja prügikast',
-  infoArchives:
-    'Arhiveeritud video kaob teegist ja selle link lakkab töötamast, kuid seda ei kustutata kunagi.',
+  infoArchives: 'Arhiveeritud video kaob teegist, kuid jääb sinu arvutisse alles.',
   infoCorbeille: 'Videod jäävad prügikasti 30 päevaks ja kustutatakse siis jäädavalt.',
   videArchivesTitre: 'Arhiveeritud videoid pole',
   videArchivesTexte: 'Arhiveeri video selle „…“ menüüst, et see kustutamata kõrvale panna.',
@@ -28,7 +27,6 @@ export default {
     one: 'Kustutatud {count} päev tagasi',
     other: 'Kustutatud {count} päeva tagasi',
   },
-  lienDesactive: 'Link on klientidele keelatud',
   effaceeDans: {
     one: 'Kustutatakse {count} päeva pärast',
     other: 'Kustutatakse {count} päeva pärast',
@@ -53,6 +51,7 @@ export default {
     one: 'Kas kustutada {count} video jäädavalt?',
     other: 'Kas kustutada {count} videot jäädavalt?',
   },
-  confirmerDescription: 'Seda ei saa tagasi võtta: video ja selle failid kustutatakse serverist.',
+  confirmerDescription:
+    'Seda ei saa tagasi võtta: video ja selle failid kustutatakse sinu arvutist.',
   annuler: 'Tühista',
 } satisfies Catalog['archives']

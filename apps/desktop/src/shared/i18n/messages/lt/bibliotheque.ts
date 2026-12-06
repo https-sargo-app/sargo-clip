@@ -26,8 +26,7 @@ export default {
   filtrerParTag: 'Filtruoti pagal žymą',
   toutesMesVideos: 'Visi mano vaizdo įrašai',
   videArchivesTitre: 'Archyvuotų vaizdo įrašų nėra',
-  videArchivesTexte:
-    'Archyvuoti vaizdo įrašai lieka pasiekiami per nuorodą ir neapkrauna bibliotekos.',
+  videArchivesTexte: 'Archyvuoti vaizdo įrašai lieka jūsų kompiuteryje ir neapkrauna bibliotekos.',
   videFiltreTitre: 'Vaizdo įrašų nerasta',
   videFiltreTexte: 'Pabandykite kitą filtrą arba paiešką.',
   videTitre: 'Vaizdo įrašų dar nėra',
