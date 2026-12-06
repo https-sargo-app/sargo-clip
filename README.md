@@ -1,5 +1,7 @@
 # Sargo Clip — dossier de transfert vers Claude Code
 
+**English:** [README.en.md](README.en.md)
+
 Enregistreur vidéo de bureau (Windows + macOS), open source et 100 % local, développé par Sargo Digital : enregistrer son écran et sa caméra, retrouver ses vidéos dans une bibliothèque sur son ordinateur.
 
 ## Contenu
@@ -10,6 +12,7 @@ Enregistreur vidéo de bureau (Windows + macOS), open source et 100 % local, dé
 | `docs/CAHIER_DES_CHARGES.md`     | Fonctions, inventaire des 18 écrans + landing, modèle de données, exigences.                       |
 | `docs/PLAN.md`                   | Développement en 6 étapes, avec critère « fini quand ».                                            |
 | `docs/QUESTIONS_OUVERTES.md`     | Décisions à prendre avant certaines étapes.                                                        |
+| `docs/TRADUCTION.md`             | Traduction de l'interface, et comment proposer une correction.                                     |
 | `design/app/`                    | Maquette d'origine de l'application (écrans 1 à 9).                                                |
 | `design/ecrans-complementaires/` | Écrans 10 à 18 conçus pour combler les manques.                                                    |
 | `design/landing/`                | Landing page de téléchargement.                                                                    |
@@ -52,7 +55,7 @@ pnpm --filter @sargo/desktop package:mac     # Sargo-Clip.dmg (+ .zip pour les m
 pnpm --filter @sargo/desktop package:linux   # Sargo-Clip.AppImage
 ```
 
-Publication : changer `version` dans `apps/desktop/package.json` et fusionner sur `main`, puis lancer **Actions › Publication › Run workflow** (ou pousser l'étiquette `v<version>`). Le workflow `.github/workflows/release.yml` crée un brouillon de version GitHub avec les trois installateurs ; le relire puis cliquer sur « Publish release » (l'étiquette est alors créée).
+Publication : changer `version` dans `apps/desktop/package.json` et fusionner sur `main`, puis lancer **Actions › Publication › Run workflow** (ou pousser l'étiquette `v<version>`). Le workflow `.github/workflows/release.yml` crée un brouillon de version GitHub avec les trois installateurs ; le relire puis cliquer sur « Publish release » (l'étiquette est alors créée). Les notes de version, en français et en anglais, sont dans `.github/notes-de-version.md`.
 
 Transcription réelle (lente, à la demande) : le test `e2e/whisper-reel.spec.ts` transcrit une vidéo parlée de plus de 6 minutes avec le vrai modèle.
 
@@ -84,11 +87,17 @@ SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav
 - Sous Linux sans écran, préfixer `pnpm e2e` par `xvfb-run -a`.
 - `design/tokens.json` est la source des couleurs, rayons, hauteurs et ombres : `pnpm tokens` régénère `packages/ui/src/tokens.css`. Les valeurs présentes dans les maquettes mais absentes de `tokens.json` sont isolées dans `packages/ui/tokens.extra.json`.
 
-| Dossier        | Rôle                                                                                                                                                                                                                                                                                      | État                                        |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue                                                                                                                                 | Étape 0 ✔                                   |
-| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15), partage local, sous-titres (4), montage (5), recherche ⌘K (10), réglages (9), captures annotées (13), mises à jour, installateurs | Étapes 1–5 — à valider sur Windows et macOS |
-| `web/landing`  | Landing page de téléchargement, mentions légales, politique de confidentialité                                                                                                                                                                                                            | Étape 5 — textes légaux à compléter         |
+| Dossier        | Rôle                                                                                                                                                                                                                                                                                                  | État                                        |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue                                                                                                                                             | Étape 0 ✔                                   |
+| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15), partage local, sous-titres (4), montage (5), recherche ⌘K (10), réglages (9), captures annotées (13), mises à jour, installateurs, 40 langues | Étapes 1–5 — à valider sur Windows et macOS |
+| `web/landing`  | Landing page de téléchargement (40 langues), mentions légales, politique de confidentialité                                                                                                                                                                                                           | Étape 5 — textes légaux à compléter         |
+
+## Langues
+
+L'application et la landing page sont proposées en 40 langues, dont l'arabe, l'hébreu et le persan, écrits de droite à gauche. Le français est la langue source ; l'application suit la langue de l'ordinateur, ou celle choisie dans Réglages › Général › Langue.
+
+Les traductions n'ont pas encore été relues par des locuteurs natifs. Si une traduction vous semble maladroite ou fausse, proposez une correction (ticket ou pull request) : voir [`docs/TRADUCTION.md`](docs/TRADUCTION.md) pour l'application et [`web/landing/README.md`](web/landing/README.md) pour la landing page.
 
 ## Licence
 

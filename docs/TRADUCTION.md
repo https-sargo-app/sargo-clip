@@ -1,5 +1,7 @@
 # Traduction de l'interface
 
+**English:** [TRANSLATION.md](TRANSLATION.md)
+
 Sargo Clip est traduit dans une quarantaine de langues. Le **français est la langue source** :
 tous les textes sont écrits d'abord en français, puis traduits.
 
