@@ -1,0 +1,32 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'سجّل أول فيديو لك',
+  premiereVideoTexte: 'اعرض شاشتك واشرح بصوت عالٍ. يبقى كل شيء على كمبيوترك.',
+  enregistrerVideo: 'تسجيل فيديو',
+  importerVideo: 'استيراد فيديو',
+  videosImportees: {
+    zero: 'تم استيراد {count} فيديو',
+    one: 'تم استيراد {count} فيديو',
+    two: 'تم استيراد {count} فيديو',
+    few: 'تم استيراد {count} فيديوهات',
+    many: 'تم استيراد {count} فيديو',
+    other: 'تم استيراد {count} فيديو',
+  },
+  formatNonPrisEnCharge: 'تنسيق غير مدعوم: {fichiers}',
+  dernieresVideos: 'أحدث فيديوهاتك',
+  lireVideo: 'تشغيل «{title}»',
+  bienDemarrer: 'خطوات البدء',
+  etapesFaites: '{fait} / {total}',
+  progression: 'التقدّم',
+  etapeFaite: '(تمّت)',
+  etapeAFaire: '(لم تتم بعد)',
+  etapeInstaller: 'تثبيت Sargo Clip',
+  etapeInstallerAide: 'تمّ ذلك، أهلًا بك!',
+  etapeEnregistrer: 'تسجيل فيديو',
+  etapeEnregistrerAide: 'دقيقة واحدة تكفي للبدء',
+  etapeRanger: 'وضع فيديو في مجلد',
+  etapeRangerAide: 'للعثور على فيديوهاتك بسهولة',
+  etapeRevoir: 'إعادة مشاهدة فيديو',
+  etapeRevoirAide: 'يحفظ السجل الموضع الذي توقفت عنده',
+} satisfies Catalog['accueil']

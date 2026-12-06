@@ -1,0 +1,30 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Запишіть своє перше відео',
+  premiereVideoTexte: 'Покажіть екран і поясніть уголос. Усе залишається на вашому комп’ютері.',
+  enregistrerVideo: 'Записати відео',
+  importerVideo: 'Імпортувати відео',
+  videosImportees: {
+    one: 'Імпортовано {count} відео',
+    few: 'Імпортовано {count} відео',
+    many: 'Імпортовано {count} відео',
+    other: 'Імпортовано {count} відео',
+  },
+  formatNonPrisEnCharge: 'Формат не підтримується: {fichiers}',
+  dernieresVideos: 'Ваші останні відео',
+  lireVideo: 'Відтворити «{title}»',
+  bienDemarrer: 'Початок роботи',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Прогрес',
+  etapeFaite: '(виконано)',
+  etapeAFaire: '(не виконано)',
+  etapeInstaller: 'Установити Sargo Clip',
+  etapeInstallerAide: 'Готово, ласкаво просимо!',
+  etapeEnregistrer: 'Записати відео',
+  etapeEnregistrerAide: 'Для початку досить однієї хвилини',
+  etapeRanger: 'Перемістити відео в папку',
+  etapeRangerAide: 'Щоб легко знаходити свої відео',
+  etapeRevoir: 'Переглянути відео ще раз',
+  etapeRevoirAide: 'Історія пам’ятає, де ви зупинилися',
+} satisfies Catalog['accueil']

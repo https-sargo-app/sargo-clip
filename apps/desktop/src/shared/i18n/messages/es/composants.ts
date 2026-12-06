@@ -1,0 +1,95 @@
+import type { Catalog } from '../../types'
+
+export default {
+  selectionnerVideo: 'Seleccionar «{title}»',
+  actions: 'Acciones',
+  actionsPour: 'Acciones de «{title}»',
+  partager: 'Compartir…',
+  renommer: 'Renombrar',
+  deplacerVers: 'Mover a…',
+  dupliquer: 'Duplicar',
+  afficherDansDossier: 'Mostrar en la carpeta',
+  desarchiver: 'Desarchivar',
+  archiver: 'Archivar',
+  supprimer: 'Eliminar',
+
+  annulerToast: 'Deshacer',
+
+  annuler: 'Cancelar',
+
+  styleClassique: 'Clásico',
+  styleContour: 'Contorno',
+  styleMotAMot: 'Palabra a palabra',
+  styleReseaux: 'Redes',
+  styleMinimal: 'Mínimo',
+  styleBandeau: 'Banda',
+  positionHaut: 'Arriba',
+  positionMilieu: 'Centro',
+  positionBas: 'Abajo',
+
+  pasDeSousTitres: 'Aún no hay subtítulos',
+  transcriptionLocale:
+    'La transcripción se hace en tu ordenador. Después podrás corregir cada línea y exportarla en .srt.',
+  transcription: 'Transcripción',
+  enAttenteModele: 'Esperando el modelo…',
+  enAttente: 'En espera…',
+  transcriptionPourcentage: 'Transcribiendo… {percent} %',
+  genererSousTitres: 'Generar subtítulos',
+
+  transcriptionActivee: 'Transcripción activada',
+  activerTranscription: 'Activar la transcripción',
+  activerTranscriptionDescription:
+    'Los subtítulos se crean en tu ordenador. Tus vídeos nunca se envían a internet.',
+  continuerArrierePlan: 'Continuar en segundo plano',
+  annulerTelechargement: 'Cancelar descarga',
+  plusTard: 'Más tarde',
+  telechargerTaille: 'Descargar ({size})',
+  modeleUneFois:
+    'El modelo de reconocimiento de voz Whisper (OpenAI, código abierto) se descarga una sola vez; después, todo funciona sin conexión.',
+  modeleLangue: 'Idioma detectado automáticamente; subtítulos editables y exportables en .srt.',
+  modeleDuree: 'Un vídeo de 5 minutos se transcribe en unos minutos, según tu ordenador.',
+  telechargementModele: 'Descargando el modelo',
+  telechargementAvancement: 'Descargando… {received} de {total}',
+
+  videosArchivees: {
+    one: 'Vídeo archivado',
+    many: '{count} vídeos archivados',
+    other: '{count} vídeos archivados',
+  },
+  videosDesarchivees: {
+    one: 'Vídeo desarchivado',
+    many: '{count} vídeos desarchivados',
+    other: '{count} vídeos desarchivados',
+  },
+  videosSupprimees: {
+    one: 'Vídeo eliminado',
+    many: '{count} vídeos eliminados',
+    other: '{count} vídeos eliminados',
+  },
+  videoRenommee: 'Vídeo renombrado',
+  videoDupliquee: 'Vídeo duplicado',
+  fermer: 'Cerrar',
+  enregistrer: 'Guardar',
+  renommerVideo: 'Renombrar vídeo',
+  titre: 'Título',
+  deplacerVersDossier: 'Mover a una carpeta',
+  nbVideosADeplacer: { one: '{count} vídeo', many: '{count} vídeos', other: '{count} vídeos' },
+  deplaceVers: 'Movido a «{name}»',
+  retireDuDossier: 'Quitado de la carpeta',
+  deplacer: 'Mover',
+  dossier: 'Carpeta',
+  aucunDossier: 'Sin carpeta',
+  creerDossierDabord: 'Primero crea una carpeta con «Nueva carpeta».',
+  supprimerVideo: '¿Eliminar «{title}»?',
+  supprimerVideos: {
+    one: '¿Eliminar {count} vídeo?',
+    many: '¿Eliminar {count} vídeos?',
+    other: '¿Eliminar {count} vídeos?',
+  },
+  supprimerDescription:
+    'El vídeo permanece 30 días en la papelera antes de eliminarse definitivamente.',
+  nouveauDossier: 'Nueva carpeta',
+  nomDossier: 'Nombre de la carpeta',
+  creer: 'Crear',
+  dossierCree: 'Carpeta creada',
+} satisfies Catalog['composants']

@@ -140,7 +140,7 @@ export function Bibliotheque() {
             {tab === 'captures' ? captureCount(shots.data?.length ?? 0) : count(videos.length)}
             <a
               href={`#${routes.corbeille}`}
-              style={{ marginLeft: 16, color: 'var(--sc-color-text-muted)' }}
+              style={{ marginInlineStart: 16, color: 'var(--sc-color-text-muted)' }}
             >
               {t('bibliotheque.corbeille')}
             </a>

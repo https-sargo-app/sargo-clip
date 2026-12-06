@@ -1,0 +1,108 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // Lanceur.tsx — modes de la barre
+  modeEcran: 'Képernyő',
+  modeFenetre: 'Ablak',
+  modeZone: 'Terület',
+  modeCameraSeule: 'Csak kamera',
+  modeAvecDetail: '{mode} · {detail}',
+  mode: 'Mód',
+
+  // Lanceur.tsx — autorisations
+  permissionEcran: 'Képernyőfelvétel',
+  permissionCamera: 'Kamera',
+  permissionMicro: 'Mikrofon',
+  autorisationsTitre: 'Engedélyek szükségesek',
+  autorisationsTexte:
+    'A rendszer az Ön jóváhagyását kéri, mielőtt a Sargo Clip felvételt készíthetne. Semmi sem kerül rögzítésre, amíg nem kattint a „Felvétel” gombra.',
+  ouvrirReglages: 'Beállítások megnyitása',
+  autoriser: 'Engedélyezés',
+  relancerApresEcran:
+    'A képernyőfelvétel engedélyezése után lépjen ki, majd indítsa újra a Sargo Clip alkalmazást.',
+
+  // Lanceur.tsx — panneaux et barre
+  nouvelEnregistrement: 'Új felvétel',
+  panneauSource: 'A rögzített tartalom kiválasztása',
+  camera: 'Kamera',
+  micro: 'Mikrofon',
+  plusOptions: 'További beállítások',
+  fond: 'Háttér',
+  reglagesEnregistrement: 'Felvételi beállítások',
+  fondEcran: 'Asztalháttér',
+  choisirZone: 'Terület kiválasztása',
+  choisirFenetre: 'Ablak kiválasztása',
+  choisirEcran: 'Képernyő kiválasztása',
+  ecranPrincipal: 'Fő képernyő',
+  aucuneCamera: 'Nem található kamera',
+  aucunMicro: 'Nem található mikrofon',
+  niveauMicro: 'Mikrofonszint',
+  reduireBruit: 'Háttérzaj csökkentése',
+  notesOrateur: 'Előadói jegyzetek',
+  flou: 'Elmosás',
+  bibliotheque: 'Könyvtár',
+  captureEcran: 'Képernyőkép',
+  reglages: 'Beállítások',
+  fermerPanneau: 'Panel bezárása',
+  barreEnregistrement: 'Felvételi sáv',
+  fermer: 'Bezárás',
+  ecranInfoBulle: 'Képernyő · {source}',
+  ecranSource: 'Képernyő: {source}',
+  desactiverCamera: 'Kamera kikapcsolása',
+  activerCamera: 'Kamera bekapcsolása',
+  choisirCamera: 'Kamera kiválasztása',
+  couperMicro: 'Mikrofon némítása',
+  activerMicro: 'Mikrofon bekapcsolása',
+  choisirMicro: 'Mikrofon kiválasztása',
+  enregistrementEnCours: 'Felvétel folyamatban',
+  enregistrer: 'Felvétel',
+  recherche: 'Keresés…',
+  aucuneFenetre: 'Nincs rögzíthető megnyitott ablak.',
+  aucunEcran: 'Nem található képernyő.',
+
+  // OptionsPanels.tsx — qualité
+  qualiteAuto: 'Automatikus',
+
+  // OptionsPanels.tsx — fond (résumé, panneaux Fond et Fond d’écran)
+  fondCouleur: 'Szín',
+  fondImage: 'Kép',
+  fondAucun: 'Nincs',
+  fondExplication:
+    'A háttér a rögzített ablak vagy terület mögött jelenik meg, 16:9 arányú videóban.',
+  choisirImage: 'Kép…',
+  images: 'Képek',
+  degrades: 'Színátmenetek',
+  couleurs: 'Színek',
+  couleurLibre: 'Egyéni szín',
+  pastilleDegradeCraie: 'Színátmenet: kréta',
+  pastilleDegradePapier: 'Színátmenet: papír',
+  pastilleDegradeArdoise: 'Színátmenet: pala',
+  pastilleDegradeBraise: 'Színátmenet: parázs',
+  pastilleImageTrame: 'Kép: szövet',
+  pastilleImageCiel: 'Kép: ég',
+  pastilleImageAcier: 'Kép: acél',
+  pastilleImagePeche: 'Kép: barack',
+  pastilleImageNuit: 'Kép: éjszaka',
+  pastilleFondBlanc: 'Fehér háttér',
+  pastilleFondGris: 'Szürke háttér',
+  pastilleFondNoir: 'Fekete háttér',
+  marge: 'Margó',
+  coinsArrondis: 'Lekerekített sarkok',
+  pourcentage: '{value}%',
+  pixels: '{value} px',
+  studioExplication:
+    'Az ablakai alatt jelenik meg, amíg a Sargo Clip nyitva van, és Képernyő módban rögzül.',
+
+  // OptionsPanels.tsx — réglages d’enregistrement
+  optionCompteARebours: '3 mp-es visszaszámlálás',
+  optionSonOrdinateur: 'Számítógép hangja',
+  optionSurlignerClics: 'Kattintások kiemelése',
+  optionZoomClics: 'Nagyítás kattintásra',
+  zoomsAuMontage: 'A nagyításokat a videó szerkesztésekor javasoljuk.',
+  clicsSuivis: 'A kattintásokat Képernyő vagy Terület módban követjük.',
+  macosSurveillanceEntree:
+    'A macOS az első felvételkor kéri a „Bemenetfigyelés” engedélyt (Rendszerbeállítások › Adatvédelem és biztonság).',
+  optionMasquerIcones: 'Asztali ikonok elrejtése',
+  qualiteVideo: 'Videóminőség',
+  tousLesReglages: 'Minden beállítás…',
+} satisfies Catalog['lanceur']

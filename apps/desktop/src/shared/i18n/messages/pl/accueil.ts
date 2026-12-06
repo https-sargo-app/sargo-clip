@@ -1,0 +1,30 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Nagraj swój pierwszy film',
+  premiereVideoTexte: 'Pokaż ekran i opowiadaj na głos. Wszystko zostaje na twoim komputerze.',
+  enregistrerVideo: 'Nagraj film',
+  importerVideo: 'Importuj film',
+  videosImportees: {
+    one: 'Zaimportowano film',
+    few: 'Zaimportowano {count} filmy',
+    many: 'Zaimportowano {count} filmów',
+    other: 'Zaimportowano {count} filmu',
+  },
+  formatNonPrisEnCharge: 'Nieobsługiwany format: {fichiers}',
+  dernieresVideos: 'Ostatnie filmy',
+  lireVideo: 'Odtwórz „{title}”',
+  bienDemarrer: 'Pierwsze kroki',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Postęp',
+  etapeFaite: '(gotowe)',
+  etapeAFaire: '(do zrobienia)',
+  etapeInstaller: 'Zainstaluj Sargo Clip',
+  etapeInstallerAide: 'Gotowe, witaj!',
+  etapeEnregistrer: 'Nagraj film',
+  etapeEnregistrerAide: 'Na początek wystarczy minuta',
+  etapeRanger: 'Umieść film w folderze',
+  etapeRangerAide: 'Aby łatwo odnajdywać filmy',
+  etapeRevoir: 'Obejrzyj film ponownie',
+  etapeRevoirAide: 'Historia pamięta, gdzie przerwano oglądanie',
+} satisfies Catalog['accueil']

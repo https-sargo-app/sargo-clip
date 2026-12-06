@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: '錄製你的第一部影片',
+  premiereVideoTexte: '展示螢幕，邊說邊錄。所有內容都保留在你的電腦上。',
+  enregistrerVideo: '錄製影片',
+  importerVideo: '匯入影片',
+  videosImportees: { other: '已匯入 {count} 部影片' },
+  formatNonPrisEnCharge: '不支援的格式：{fichiers}',
+  dernieresVideos: '最近的影片',
+  lireVideo: '播放「{title}」',
+  bienDemarrer: '快速入門',
+  etapesFaites: '{fait} / {total}',
+  progression: '進度',
+  etapeFaite: '（已完成）',
+  etapeAFaire: '（待完成）',
+  etapeInstaller: '安裝 Sargo Clip',
+  etapeInstallerAide: '已完成，歡迎使用！',
+  etapeEnregistrer: '錄製影片',
+  etapeEnregistrerAide: '一分鐘就能上手',
+  etapeRanger: '將影片放進資料夾',
+  etapeRangerAide: '方便日後找到你的影片',
+  etapeRevoir: '重看一部影片',
+  etapeRevoirAide: '觀看記錄會記住你上次停下的位置',
+} satisfies Catalog['accueil']

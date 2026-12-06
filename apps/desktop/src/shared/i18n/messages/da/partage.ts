@@ -1,0 +1,80 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // ShareDialog.tsx — formats and framing
+  formatVideo: 'Video',
+  formatVerticale: 'Stående 9:16',
+  formatCarree: 'Kvadratisk',
+  formatGif: 'GIF',
+  formatAudio: 'Lyd',
+  cadrageCentre: 'Midte',
+  cadrageGauche: 'Venstre',
+  cadrageDroite: 'Højre',
+  cadrageImageEntiere: 'Hele billedet',
+
+  // ShareDialog.tsx — messages
+  preparationEchouee: 'Filen kunne ikke klargøres. {message}',
+  partageEchoue: 'Deling mislykkedes.',
+  copieDansDossier: 'Kopieret til »{folder}«: Kopiér linket fra din lagringstjeneste.',
+  videoCopiee: 'Video kopieret: Indsæt den i en e-mail eller en samtale.',
+  gifCopie: 'GIF kopieret: Indsæt den i en e-mail eller en samtale.',
+  audioCopie: 'Lydfil kopieret: Indsæt den i en e-mail eller en samtale.',
+  videoExportee: 'Video eksporteret til »{folder}«',
+  gifExporte: 'GIF eksporteret til »{folder}«',
+  audioExporte: 'Lydfil eksporteret til »{folder}«',
+
+  // ShareDialog.tsx — dialog
+  titre: 'Del video',
+  fermer: 'Luk',
+  glisserVers: 'Træk til en e-mail eller en samtale',
+  glisserMiniature: 'Træk miniaturen til en e-mail eller en samtale.',
+  format: 'Format',
+  qualite: 'Kvalitet',
+  qualiteOriginale: 'Original',
+  qualiteOriginaleTaille: 'Original · {size}',
+  qualiteOptimisee: 'Optimeret · 720p',
+  qualiteOptimiseeTaille: 'Optimeret · 720p · {size}',
+  aideOptimisee: '»Optimeret«: en lettere 720p-version beregnet til e-mail og beskedapps.',
+  cadrage: 'Beskæring',
+  aideVerticaleEntiere: 'Til stories og korte videoer: hele billedet på en sløret baggrund.',
+  aideVerticaleRecadree:
+    'Til stories og korte videoer: Billedet beskæres, så vælg den del, der skal bevares.',
+  aideCarreeEntiere: 'Til feeds: hele billedet på en sløret baggrund.',
+  aideCarreeRecadree: 'Til feeds: Billedet beskæres, så vælg den del, der skal bevares.',
+  aideGif:
+    'Klip på {seconds} s fra {position} (afspilningsposition), uden lyd. Til at indsætte i en e-mail eller en sag.',
+  pasDeSon: 'Denne video har ingen lyd.',
+  sonSeul: 'Kun lyden i formatet M4A (AAC).',
+  sousTitresIncrustes: 'Indbrændte undertekster',
+  sousTitresIncrustesAide: 'Med stilen fra skærmen Undertekster, altid synlige.',
+  mention: 'Teksten »{credit}« føjes til den delte fil.',
+  preparationVideo: 'Klargør videoen',
+  preparationGif: 'Klargør GIF’en',
+  preparationAudio: 'Klargør lyden',
+  preparationVideoPourcentage: 'Klargør videoen… {percent} %',
+  preparationGifPourcentage: 'Klargør GIF’en… {percent} %',
+  preparationAudioPourcentage: 'Klargør lyden… {percent} %',
+  tropLourde:
+    'For stor til de fleste e-mails (grænse på ca. 25 MB). Vælg »Optimeret«, eller brug din delingsmappe.',
+  depasseLimite: 'Filen er større end 25 MB: Brug hellere din delingsmappe for at få et link.',
+
+  // ShareDialog.tsx — actions
+  copierVideo: 'Kopiér video',
+  copierGif: 'Kopiér GIF',
+  copierAudio: 'Kopiér lyd',
+  copierVideoAide: 'Indsæt den derefter i en e-mail eller en beskedapp',
+  copierGifAide: 'Indsæt den derefter i en e-mail eller en beskedapp',
+  copierAudioAide: 'Indsæt den derefter i en e-mail eller en beskedapp',
+  partager: 'Del…',
+  partagerAide: 'AirDrop, Mail, Beskeder og dine andre apps',
+  afficherDansDossier: 'Vis i mappe',
+  afficherDansDossierAide: 'For at vedhæfte den eller trække den fra filhåndteringen',
+  exporter: 'Eksportér…',
+  exporterAide: 'Gem en kopi, hvor du vil',
+  envoyerDossierPartage: 'Send til min delingsmappe',
+  envoyerDossierPartageAide: '{folder} · kopiér derefter linket fra din tjeneste',
+  choisirDossierPartage: 'Vælg en delingsmappe…',
+  choisirDossierPartageAide:
+    'En synkroniseret mappe (OneDrive, Google Drive, Dropbox, iCloud) for at få et link',
+  changerDossier: 'Skift mappe',
+} satisfies Catalog['partage']

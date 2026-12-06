@@ -117,7 +117,7 @@
 .bulkCount {
   font-size: 13px;
   font-weight: 500;
-  padding-right: 8px;
+  padding-inline-end: 8px;
 }
 .bulkSep {
   width: 1px;

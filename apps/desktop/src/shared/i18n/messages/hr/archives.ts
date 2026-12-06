@@ -1,0 +1,72 @@
+import type { Catalog } from '../../types'
+
+export default {
+  maBibliotheque: 'Moja biblioteka',
+  archives: 'Arhiva',
+  corbeille: 'Smeće',
+  viderCorbeille: 'Isprazni smeće',
+  onglets: 'Arhiva i smeće',
+  infoArchives:
+    'Arhivirani videozapis nestaje iz biblioteke i njegova poveznica više ne radi, ali nikad se ne briše.',
+  infoCorbeille: 'Videozapisi ostaju u smeću 30 dana, a zatim se trajno brišu.',
+  videArchivesTitre: 'Nema arhiviranih videozapisa',
+  videArchivesTexte:
+    'Arhivirajte videozapis iz njegova izbornika „…“ da biste ga spremili bez brisanja.',
+  videCorbeilleTitre: 'Smeće je prazno',
+  videCorbeilleTexte: 'Izbrisani videozapisi ovdje se prikazuju 30 dana.',
+  tableauArchives: 'Arhivirani videozapisi',
+  tableauCorbeille: 'Izbrisani videozapisi',
+  colonneSelection: 'Odabir',
+  colonneVideo: 'Videozapis',
+  colonneArchivee: 'Arhivirano',
+  colonneSupprimee: 'Izbrisano',
+  colonneDuree: 'Trajanje',
+  colonneActions: 'Radnje',
+  selectionner: 'Odaberi „{title}“',
+  archiveeLe: 'Arhivirano {date}',
+  supprimeeAujourdhui: 'Izbrisano danas',
+  supprimeeIlYa: {
+    one: 'Izbrisano prije {count} dan',
+    few: 'Izbrisano prije {count} dana',
+    other: 'Izbrisano prije {count} dana',
+  },
+  lienDesactive: 'Poveznica onemogućena za klijente',
+  effaceeDans: {
+    one: 'Briše se za {count} dan',
+    few: 'Briše se za {count} dana',
+    other: 'Briše se za {count} dana',
+  },
+  restaurer: 'Vrati',
+  supprimer: 'Izbriši',
+  actionsGroupees: 'Skupne radnje',
+  selectionnees: { one: '{count} odabran', few: '{count} odabrana', other: '{count} odabrano' },
+  supprimerDefinitivement: 'Trajno izbriši',
+  mettreCorbeille: 'Premjesti u smeće',
+  restauree: '„{title}“ vraćen u biblioteku',
+  restaurees: {
+    one: '{count} videozapis vraćen',
+    few: '{count} videozapisa vraćena',
+    other: '{count} videozapisa vraćeno',
+  },
+  deplaceeCorbeille: 'Videozapis premješten u smeće',
+  deplacees: {
+    one: '{count} videozapis premješten',
+    few: '{count} videozapisa premještena',
+    other: '{count} videozapisa premješteno',
+  },
+  supprimeeDefinitivement: 'Videozapis trajno izbrisan',
+  supprimeesDefinitivement: {
+    one: '{count} videozapis trajno izbrisan',
+    few: '{count} videozapisa trajno izbrisana',
+    other: '{count} videozapisa trajno izbrisano',
+  },
+  confirmerUne: 'Trajno izbrisati „{title}“?',
+  confirmerPlusieurs: {
+    one: 'Trajno izbrisati {count} videozapis?',
+    few: 'Trajno izbrisati {count} videozapisa?',
+    other: 'Trajno izbrisati {count} videozapisa?',
+  },
+  confirmerDescription:
+    'Ova se radnja ne može poništiti: videozapis i njegove datoteke bit će izbrisani s poslužitelja.',
+  annuler: 'Odustani',
+} satisfies Catalog['archives']

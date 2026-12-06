@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Εγγράψτε το πρώτο σας βίντεο',
+  premiereVideoTexte: 'Δείξτε την οθόνη σας και εξηγήστε φωναχτά. Όλα μένουν στον υπολογιστή σας.',
+  enregistrerVideo: 'Εγγραφή βίντεο',
+  importerVideo: 'Εισαγωγή βίντεο',
+  videosImportees: { one: 'Το βίντεο εισήχθη', other: 'Εισήχθησαν {count} βίντεο' },
+  formatNonPrisEnCharge: 'Μη υποστηριζόμενη μορφή: {fichiers}',
+  dernieresVideos: 'Τα πρόσφατα βίντεό σας',
+  lireVideo: 'Αναπαραγωγή «{title}»',
+  bienDemarrer: 'Πρώτα βήματα',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Πρόοδος',
+  etapeFaite: '(ολοκληρώθηκε)',
+  etapeAFaire: '(εκκρεμεί)',
+  etapeInstaller: 'Εγκατάσταση του Sargo Clip',
+  etapeInstallerAide: 'Έγινε, καλώς ήρθατε!',
+  etapeEnregistrer: 'Εγγραφή βίντεο',
+  etapeEnregistrerAide: 'Ένα λεπτό αρκεί για να ξεκινήσετε',
+  etapeRanger: 'Τοποθέτηση βίντεο σε φάκελο',
+  etapeRangerAide: 'Για να βρίσκετε εύκολα τα βίντεό σας',
+  etapeRevoir: 'Επαναπροβολή βίντεο',
+  etapeRevoirAide: 'Το ιστορικό θυμάται πού σταματήσατε',
+} satisfies Catalog['accueil']

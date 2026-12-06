@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Lindista oma esimene video',
+  premiereVideoTexte: 'Näita oma ekraani ja selgita valjusti. Kõik jääb sinu arvutisse.',
+  enregistrerVideo: 'Lindista video',
+  importerVideo: 'Impordi video',
+  videosImportees: { one: 'Video imporditud', other: '{count} videot imporditud' },
+  formatNonPrisEnCharge: 'Vormingut ei toetata: {fichiers}',
+  dernieresVideos: 'Sinu viimased videod',
+  lireVideo: 'Esita „{title}“',
+  bienDemarrer: 'Alustamine',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Edenemine',
+  etapeFaite: '(tehtud)',
+  etapeAFaire: '(tegemata)',
+  etapeInstaller: 'Installi Sargo Clip',
+  etapeInstallerAide: 'Tehtud, tere tulemast!',
+  etapeEnregistrer: 'Lindista video',
+  etapeEnregistrerAide: 'Alustamiseks piisab ühest minutist',
+  etapeRanger: 'Pane video kausta',
+  etapeRangerAide: 'Et oma videod hõlpsasti üles leida',
+  etapeRevoir: 'Vaata videot uuesti',
+  etapeRevoirAide: 'Ajalugu jätab meelde, kus pooleli jäid',
+} satisfies Catalog['accueil']

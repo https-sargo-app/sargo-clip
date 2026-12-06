@@ -1,0 +1,31 @@
+import type { Catalog } from '../../types'
+
+export default {
+  trouveTitre: 'назва',
+  trouveTag: 'тег',
+  trouveChapitre: 'розділ',
+  trouveTranscription: 'транскрипція',
+  rechercher: 'Пошук',
+  placeholder: 'Пошук відео, папок і транскрипцій',
+  effacer: 'Очистити',
+  fermer: 'Закрити',
+  filtreTout: 'Усе',
+  filtreVideos: 'Відео',
+  filtreDossiers: 'Папки',
+  resultats: 'Результати',
+  videos: 'Відео',
+  recentes: 'Нещодавні',
+  dossiers: 'Папки',
+  dossierNbVideos: {
+    one: 'Папка · {count} відео',
+    few: 'Папка · {count} відео',
+    many: 'Папка · {count} відео',
+    other: 'Папка · {count} відео',
+  },
+  aucunResultat: 'За запитом «{query}» нічого не знайдено',
+  aucunResultatAide: 'Пошук охоплює назви, папки, розділи, #теги й текст, промовлений у відео.',
+  naviguer: 'переміщення',
+  ouvrir: 'відкрити',
+  lireAuMoment: 'дивитися зі знайденого місця',
+  fermerRaccourci: 'закрити',
+} satisfies Catalog['recherche']

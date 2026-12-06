@@ -116,7 +116,7 @@
 }
 .dur {
   position: absolute;
-  right: 4px;
+  inset-inline-end: 4px;
   bottom: 4px;
   height: 18px;
   padding: 0 6px;
@@ -218,5 +218,5 @@
   gap: 6px;
 }
 .right {
-  margin-left: auto;
+  margin-inline-start: auto;
 }

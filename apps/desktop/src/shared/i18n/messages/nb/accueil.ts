@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Ta opp din første video',
+  premiereVideoTexte: 'Vis skjermen og forklar høyt. Alt blir værende på datamaskinen din.',
+  enregistrerVideo: 'Ta opp en video',
+  importerVideo: 'Importer en video',
+  videosImportees: { one: 'Video importert', other: '{count} videoer importert' },
+  formatNonPrisEnCharge: 'Formatet støttes ikke: {fichiers}',
+  dernieresVideos: 'Dine siste videoer',
+  lireVideo: 'Spill av «{title}»',
+  bienDemarrer: 'Kom i gang',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Fremdrift',
+  etapeFaite: '(fullført)',
+  etapeAFaire: '(gjenstår)',
+  etapeInstaller: 'Installer Sargo Clip',
+  etapeInstallerAide: 'Ferdig – velkommen!',
+  etapeEnregistrer: 'Ta opp en video',
+  etapeEnregistrerAide: 'Ett minutt er nok til å komme i gang',
+  etapeRanger: 'Legg en video i en mappe',
+  etapeRangerAide: 'Så finner du videoene dine lett',
+  etapeRevoir: 'Se en video på nytt',
+  etapeRevoirAide: 'Historikken husker hvor du stoppet',
+} satisfies Catalog['accueil']

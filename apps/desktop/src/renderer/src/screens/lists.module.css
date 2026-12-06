@@ -95,7 +95,7 @@
 }
 .thumbBadge {
   position: absolute;
-  right: 6px;
+  inset-inline-end: 6px;
   bottom: 10px;
 }
 .watched {

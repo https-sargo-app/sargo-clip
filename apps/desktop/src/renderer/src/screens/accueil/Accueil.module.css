@@ -96,7 +96,7 @@
 }
 .badge {
   position: absolute;
-  right: 10px;
+  inset-inline-end: 10px;
   bottom: 10px;
 }
 .body {
@@ -134,7 +134,7 @@
 /* « Bien démarrer » : en bas à gauche, au-dessus du bouton d'enregistrement. */
 .check {
   position: fixed;
-  left: 16px;
+  inset-inline-start: 16px;
   bottom: 72px;
   z-index: 41;
   width: 300px;
@@ -153,7 +153,7 @@
   border: 0;
   background: var(--sc-color-surface);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .checkTitle {

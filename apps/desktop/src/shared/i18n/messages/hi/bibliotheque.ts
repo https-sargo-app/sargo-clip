@@ -1,0 +1,31 @@
+import type { Catalog } from '../../types'
+
+export default {
+  maBibliotheque: 'मेरी लाइब्रेरी',
+  nouveauDossier: 'नया फ़ोल्डर',
+  nouvelleVideo: 'नया वीडियो',
+  contenus: 'सामग्री',
+  videos: 'वीडियो',
+  archives: 'संग्रह',
+  capturesEcran: 'स्क्रीनशॉट',
+  corbeille: 'ट्रैश',
+  nbVideos: { one: '{count} वीडियो', other: '{count} वीडियो' },
+  videosImportees: { one: '{count} वीडियो आयात किया गया', other: '{count} वीडियो आयात किए गए' },
+  formatNonPrisEnCharge: 'असमर्थित फ़ॉर्मेट: {fichiers}',
+  dossiers: 'फ़ोल्डर',
+  filtrerParTag: 'टैग से फ़िल्टर करें',
+  toutesMesVideos: 'मेरे सभी वीडियो',
+  videArchivesTitre: 'कोई संग्रहीत वीडियो नहीं',
+  videArchivesTexte: 'संग्रहीत वीडियो अपने लिंक से खुलते रहते हैं, और लाइब्रेरी में भीड़ नहीं बढ़ाते।',
+  videFiltreTitre: 'कोई वीडियो नहीं मिला',
+  videFiltreTexte: 'कोई दूसरा फ़िल्टर या खोज आज़माएँ।',
+  videTitre: 'अभी कोई वीडियो नहीं',
+  videTexte:
+    'आपकी रिकॉर्डिंग पूरी होते ही यहाँ दिखाई देती हैं। आप इस पेज पर कोई वीडियो फ़ाइल खींचकर भी छोड़ सकते हैं।',
+  actionsGroupees: 'सामूहिक कार्रवाइयाँ',
+  selectionnees: { one: '{count} चुना गया', other: '{count} चुने गए' },
+  deplacer: 'ले जाएँ',
+  archiver: 'संग्रहीत करें',
+  supprimer: 'हटाएँ',
+  annulerSelection: 'चयन रद्द करें',
+} satisfies Catalog['bibliotheque']

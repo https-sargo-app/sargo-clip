@@ -1,0 +1,46 @@
+import type { Catalog } from '../../types'
+
+export default {
+  maBibliotheque: 'Moje knihovna',
+  nouveauDossier: 'Nová složka',
+  nouvelleVideo: 'Nové video',
+  contenus: 'Obsah',
+  videos: 'Videa',
+  archives: 'Archiv',
+  capturesEcran: 'Snímky obrazovky',
+  corbeille: 'Koš',
+  nbVideos: {
+    one: '{count} video',
+    few: '{count} videa',
+    many: '{count} videa',
+    other: '{count} videí',
+  },
+  videosImportees: {
+    one: 'Video importováno',
+    few: '{count} videa importována',
+    many: '{count} videa importováno',
+    other: '{count} videí importováno',
+  },
+  formatNonPrisEnCharge: 'Nepodporovaný formát: {fichiers}',
+  dossiers: 'Složky',
+  filtrerParTag: 'Filtrovat podle štítku',
+  toutesMesVideos: 'Všechna moje videa',
+  videArchivesTitre: 'Žádná archivovaná videa',
+  videArchivesTexte: 'Archivovaná videa zůstávají dostupná přes odkaz a nezaplňují knihovnu.',
+  videFiltreTitre: 'Nenalezena žádná videa',
+  videFiltreTexte: 'Zkuste jiný filtr nebo jiné hledání.',
+  videTitre: 'Zatím žádná videa',
+  videTexte:
+    'Vaše nahrávky se tu zobrazí hned po dokončení. Na tuto stránku můžete také přetáhnout videosoubor.',
+  actionsGroupees: 'Hromadné akce',
+  selectionnees: {
+    one: 'Vybráno: {count}',
+    few: 'Vybráno: {count}',
+    many: 'Vybráno: {count}',
+    other: 'Vybráno: {count}',
+  },
+  deplacer: 'Přesunout',
+  archiver: 'Archivovat',
+  supprimer: 'Smazat',
+  annulerSelection: 'Zrušit výběr',
+} satisfies Catalog['bibliotheque']

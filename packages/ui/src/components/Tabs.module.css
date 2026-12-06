@@ -51,7 +51,7 @@
 }
 
 .trailing {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 13px;
   color: var(--sc-color-text-subtle);
 }

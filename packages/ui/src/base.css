@@ -31,6 +31,11 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* Icônes orientées retournées dans les langues écrites de droite à gauche. */
+.sc-mirror:dir(rtl) {
+  transform: scaleX(-1);
+}
+
 /* Texte réservé aux lecteurs d'écran. */
 .sc-sr {
   position: absolute;

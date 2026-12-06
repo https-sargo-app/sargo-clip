@@ -1,0 +1,108 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // Lanceur.tsx — modes de la barre
+  modeEcran: 'Zaslon',
+  modeFenetre: 'Prozor',
+  modeZone: 'Područje',
+  modeCameraSeule: 'Samo kamera',
+  modeAvecDetail: '{mode} · {detail}',
+  mode: 'Način',
+
+  // Lanceur.tsx — autorisations
+  permissionEcran: 'Snimanje zaslona',
+  permissionCamera: 'Kamera',
+  permissionMicro: 'Mikrofon',
+  autorisationsTitre: 'Potrebne dozvole',
+  autorisationsTexte:
+    'Vaš sustav traži vaš pristanak prije nego što Sargo Clip može snimati. Ništa se ne snima dok ne kliknete „Snimi“.',
+  ouvrirReglages: 'Otvori postavke',
+  autoriser: 'Dopusti',
+  relancerApresEcran:
+    'Nakon što dopustite snimanje zaslona, zatvorite i ponovno pokrenite Sargo Clip.',
+
+  // Lanceur.tsx — panneaux et barre
+  nouvelEnregistrement: 'Nova snimka',
+  panneauSource: 'Odaberite što se snima',
+  camera: 'Kamera',
+  micro: 'Mikrofon',
+  plusOptions: 'Više mogućnosti',
+  fond: 'Pozadina',
+  reglagesEnregistrement: 'Postavke snimanja',
+  fondEcran: 'Pozadina radne površine',
+  choisirZone: 'Odaberi područje',
+  choisirFenetre: 'Odaberi prozor',
+  choisirEcran: 'Odaberi zaslon',
+  ecranPrincipal: 'Glavni zaslon',
+  aucuneCamera: 'Nije pronađena kamera',
+  aucunMicro: 'Nije pronađen mikrofon',
+  niveauMicro: 'Razina mikrofona',
+  reduireBruit: 'Smanji pozadinsku buku',
+  notesOrateur: 'Bilješke govornika',
+  flou: 'Zamućenje',
+  bibliotheque: 'Biblioteka',
+  captureEcran: 'Snimka zaslona',
+  reglages: 'Postavke',
+  fermerPanneau: 'Zatvori ploču',
+  barreEnregistrement: 'Traka za snimanje',
+  fermer: 'Zatvori',
+  ecranInfoBulle: 'Zaslon · {source}',
+  ecranSource: 'Zaslon: {source}',
+  desactiverCamera: 'Isključi kameru',
+  activerCamera: 'Uključi kameru',
+  choisirCamera: 'Odaberi kameru',
+  couperMicro: 'Isključi mikrofon',
+  activerMicro: 'Uključi mikrofon',
+  choisirMicro: 'Odaberi mikrofon',
+  enregistrementEnCours: 'Snimanje u tijeku',
+  enregistrer: 'Snimi',
+  recherche: 'Traženje…',
+  aucuneFenetre: 'Nema otvorenih prozora za snimanje.',
+  aucunEcran: 'Nije pronađen zaslon.',
+
+  // OptionsPanels.tsx — qualité
+  qualiteAuto: 'Auto',
+
+  // OptionsPanels.tsx — fond (résumé, panneaux Fond et Fond d’écran)
+  fondCouleur: 'Boja',
+  fondImage: 'Slika',
+  fondAucun: 'Ništa',
+  fondExplication:
+    'Pozadina se prikazuje iza snimljenog prozora ili područja, u videozapisu formata 16:9.',
+  choisirImage: 'Slika…',
+  images: 'Slike',
+  degrades: 'Gradijenti',
+  couleurs: 'Boje',
+  couleurLibre: 'Prilagođena boja',
+  pastilleDegradeCraie: 'Gradijent „Kreda“',
+  pastilleDegradePapier: 'Gradijent „Papir“',
+  pastilleDegradeArdoise: 'Gradijent „Škriljevac“',
+  pastilleDegradeBraise: 'Gradijent „Žar“',
+  pastilleImageTrame: 'Slika „Tkanje“',
+  pastilleImageCiel: 'Slika „Nebo“',
+  pastilleImageAcier: 'Slika „Čelik“',
+  pastilleImagePeche: 'Slika „Breskva“',
+  pastilleImageNuit: 'Slika „Noć“',
+  pastilleFondBlanc: 'Bijela pozadina',
+  pastilleFondGris: 'Siva pozadina',
+  pastilleFondNoir: 'Crna pozadina',
+  marge: 'Margina',
+  coinsArrondis: 'Zaobljeni kutovi',
+  pourcentage: '{value} %',
+  pixels: '{value} px',
+  studioExplication:
+    'Prikazuje se ispod vaših prozora dok je Sargo Clip otvoren i snima se u načinu Zaslon.',
+
+  // OptionsPanels.tsx — réglages d’enregistrement
+  optionCompteARebours: 'Odbrojavanje od 3 s',
+  optionSonOrdinateur: 'Zvuk računala',
+  optionSurlignerClics: 'Istakni klikove',
+  optionZoomClics: 'Zumiranje na klikove',
+  zoomsAuMontage: 'Zumiranja vam se predlažu pri montaži videozapisa.',
+  clicsSuivis: 'Klikovi se prate u načinu Zaslon ili Područje.',
+  macosSurveillanceEntree:
+    'macOS pri prvom snimanju traži dozvolu „Nadzor unosa“ (Postavke sustava › Privatnost i sigurnost).',
+  optionMasquerIcones: 'Sakrij ikone radne površine',
+  qualiteVideo: 'Kvaliteta videozapisa',
+  tousLesReglages: 'Sve postavke…',
+} satisfies Catalog['lanceur']

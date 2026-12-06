@@ -1,0 +1,95 @@
+import type { Catalog } from '../../types'
+
+export default {
+  selectionnerVideo: 'Selecionar «{title}»',
+  actions: 'Ações',
+  actionsPour: 'Ações de «{title}»',
+  partager: 'Partilhar…',
+  renommer: 'Renomear',
+  deplacerVers: 'Mover para…',
+  dupliquer: 'Duplicar',
+  afficherDansDossier: 'Mostrar na pasta',
+  desarchiver: 'Desarquivar',
+  archiver: 'Arquivar',
+  supprimer: 'Eliminar',
+
+  annulerToast: 'Desfazer',
+
+  annuler: 'Cancelar',
+
+  styleClassique: 'Clássico',
+  styleContour: 'Contorno',
+  styleMotAMot: 'Palavra por palavra',
+  styleReseaux: 'Redes',
+  styleMinimal: 'Minimalista',
+  styleBandeau: 'Faixa',
+  positionHaut: 'Topo',
+  positionMilieu: 'Centro',
+  positionBas: 'Base',
+
+  pasDeSousTitres: 'Ainda não há legendas',
+  transcriptionLocale:
+    'A transcrição é feita no seu computador. Depois, pode corrigir cada linha e exportá-la em .srt.',
+  transcription: 'Transcrição',
+  enAttenteModele: 'A aguardar o modelo…',
+  enAttente: 'A aguardar…',
+  transcriptionPourcentage: 'A transcrever… {percent}%',
+  genererSousTitres: 'Gerar legendas',
+
+  transcriptionActivee: 'Transcrição ativada',
+  activerTranscription: 'Ativar a transcrição',
+  activerTranscriptionDescription:
+    'As legendas são criadas no seu computador. Os seus vídeos nunca são enviados para a internet.',
+  continuerArrierePlan: 'Continuar em segundo plano',
+  annulerTelechargement: 'Cancelar transferência',
+  plusTard: 'Mais tarde',
+  telechargerTaille: 'Transferir ({size})',
+  modeleUneFois:
+    'O modelo de reconhecimento de voz Whisper (OpenAI, código aberto) é transferido uma única vez; depois, tudo funciona sem ligação.',
+  modeleLangue: 'Idioma detetado automaticamente; legendas editáveis e exportáveis em .srt.',
+  modeleDuree:
+    'Um vídeo de 5 minutos é transcrito em poucos minutos, dependendo do seu computador.',
+  telechargementModele: 'A transferir o modelo',
+  telechargementAvancement: 'A transferir… {received} de {total}',
+
+  videosArchivees: {
+    one: 'Vídeo arquivado',
+    many: '{count} vídeos arquivados',
+    other: '{count} vídeos arquivados',
+  },
+  videosDesarchivees: {
+    one: 'Vídeo desarquivado',
+    many: '{count} vídeos desarquivados',
+    other: '{count} vídeos desarquivados',
+  },
+  videosSupprimees: {
+    one: 'Vídeo eliminado',
+    many: '{count} vídeos eliminados',
+    other: '{count} vídeos eliminados',
+  },
+  videoRenommee: 'Vídeo renomeado',
+  videoDupliquee: 'Vídeo duplicado',
+  fermer: 'Fechar',
+  enregistrer: 'Guardar',
+  renommerVideo: 'Renomear vídeo',
+  titre: 'Título',
+  deplacerVersDossier: 'Mover para uma pasta',
+  nbVideosADeplacer: { one: '{count} vídeo', many: '{count} vídeos', other: '{count} vídeos' },
+  deplaceVers: 'Movido para «{name}»',
+  retireDuDossier: 'Removido da pasta',
+  deplacer: 'Mover',
+  dossier: 'Pasta',
+  aucunDossier: 'Nenhuma pasta',
+  creerDossierDabord: 'Primeiro, crie uma pasta com «Nova pasta».',
+  supprimerVideo: 'Eliminar «{title}»?',
+  supprimerVideos: {
+    one: 'Eliminar {count} vídeo?',
+    many: 'Eliminar {count} vídeos?',
+    other: 'Eliminar {count} vídeos?',
+  },
+  supprimerDescription: 'O vídeo fica 30 dias no lixo antes de ser eliminado definitivamente.',
+  nouveauDossier: 'Nova pasta',
+  nomDossier: 'Nome da pasta',
+  creer: 'Criar',
+  dossierCree: 'Pasta criada',
+} satisfies Catalog['composants']

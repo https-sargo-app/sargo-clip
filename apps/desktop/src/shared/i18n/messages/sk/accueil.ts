@@ -1,0 +1,30 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Nahrajte svoje prvé video',
+  premiereVideoTexte: 'Ukážte obrazovku a rozprávajte nahlas. Všetko zostáva vo vašom počítači.',
+  enregistrerVideo: 'Nahrať video',
+  importerVideo: 'Importovať video',
+  videosImportees: {
+    one: 'Video importované',
+    few: 'Importované {count} videá',
+    many: 'Importované {count} videa',
+    other: 'Importovaných {count} videí',
+  },
+  formatNonPrisEnCharge: 'Nepodporovaný formát: {fichiers}',
+  dernieresVideos: 'Vaše posledné videá',
+  lireVideo: 'Prehrať „{title}“',
+  bienDemarrer: 'Začíname',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Priebeh',
+  etapeFaite: '(hotovo)',
+  etapeAFaire: '(zostáva)',
+  etapeInstaller: 'Nainštalovať Sargo Clip',
+  etapeInstallerAide: 'Hotovo, vitajte!',
+  etapeEnregistrer: 'Nahrať video',
+  etapeEnregistrerAide: 'Na začiatok stačí minúta',
+  etapeRanger: 'Uložiť video do priečinka',
+  etapeRangerAide: 'Aby ste videá ľahko našli',
+  etapeRevoir: 'Znova prehrať video',
+  etapeRevoirAide: 'História si pamätá, kde ste skončili',
+} satisfies Catalog['accueil']

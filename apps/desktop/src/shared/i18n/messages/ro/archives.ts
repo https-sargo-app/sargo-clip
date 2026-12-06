@@ -1,0 +1,76 @@
+import type { Catalog } from '../../types'
+
+export default {
+  maBibliotheque: 'Biblioteca mea',
+  archives: 'Arhivă',
+  corbeille: 'Coș',
+  viderCorbeille: 'Golește coșul',
+  onglets: 'Arhivă și coș',
+  infoArchives:
+    'Un videoclip arhivat dispare din bibliotecă și linkul său nu mai funcționează, dar nu este șters niciodată.',
+  infoCorbeille: 'Videoclipurile rămân 30 de zile în coș, apoi sunt șterse definitiv.',
+  videArchivesTitre: 'Niciun videoclip arhivat',
+  videArchivesTexte:
+    'Arhivați un videoclip din meniul său „…” pentru a-l pune deoparte fără a-l șterge.',
+  videCorbeilleTitre: 'Coșul este gol',
+  videCorbeilleTexte: 'Videoclipurile șterse apar aici timp de 30 de zile.',
+  tableauArchives: 'Videoclipuri arhivate',
+  tableauCorbeille: 'Videoclipuri șterse',
+  colonneSelection: 'Selecție',
+  colonneVideo: 'Videoclip',
+  colonneArchivee: 'Arhivat',
+  colonneSupprimee: 'Șters',
+  colonneDuree: 'Durată',
+  colonneActions: 'Acțiuni',
+  selectionner: 'Selectează „{title}”',
+  archiveeLe: 'Arhivat pe {date}',
+  supprimeeAujourdhui: 'Șters azi',
+  supprimeeIlYa: {
+    one: 'Șters acum {count} zi',
+    few: 'Șters acum {count} zile',
+    other: 'Șters acum {count} de zile',
+  },
+  lienDesactive: 'Link dezactivat pentru clienți',
+  effaceeDans: {
+    one: 'Se șterge peste {count} zi',
+    few: 'Se șterge peste {count} zile',
+    other: 'Se șterge peste {count} de zile',
+  },
+  restaurer: 'Restaurează',
+  supprimer: 'Șterge',
+  actionsGroupees: 'Acțiuni în bloc',
+  selectionnees: {
+    one: 'Selectat: {count}',
+    few: 'Selectate: {count}',
+    other: 'Selectate: {count}',
+  },
+  supprimerDefinitivement: 'Șterge definitiv',
+  mettreCorbeille: 'Mută în coș',
+  restauree: '„{title}” a fost restaurat în bibliotecă',
+  restaurees: {
+    one: '{count} videoclip restaurat',
+    few: '{count} videoclipuri restaurate',
+    other: '{count} de videoclipuri restaurate',
+  },
+  deplaceeCorbeille: 'Videoclip mutat în coș',
+  deplacees: {
+    one: '{count} videoclip mutat',
+    few: '{count} videoclipuri mutate',
+    other: '{count} de videoclipuri mutate',
+  },
+  supprimeeDefinitivement: 'Videoclip șters definitiv',
+  supprimeesDefinitivement: {
+    one: '{count} videoclip șters definitiv',
+    few: '{count} videoclipuri șterse definitiv',
+    other: '{count} de videoclipuri șterse definitiv',
+  },
+  confirmerUne: 'Ștergeți definitiv „{title}”?',
+  confirmerPlusieurs: {
+    one: 'Ștergeți definitiv {count} videoclip?',
+    few: 'Ștergeți definitiv {count} videoclipuri?',
+    other: 'Ștergeți definitiv {count} de videoclipuri?',
+  },
+  confirmerDescription:
+    'Această acțiune este ireversibilă: videoclipul și fișierele sale vor fi șterse de pe server.',
+  annuler: 'Anulează',
+} satisfies Catalog['archives']

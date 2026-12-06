@@ -1,0 +1,30 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Įrašykite pirmąjį vaizdo įrašą',
+  premiereVideoTexte: 'Rodykite ekraną ir aiškinkite balsu. Viskas lieka jūsų kompiuteryje.',
+  enregistrerVideo: 'Įrašyti vaizdo įrašą',
+  importerVideo: 'Importuoti vaizdo įrašą',
+  videosImportees: {
+    one: 'Importuotas {count} vaizdo įrašas',
+    few: 'Importuoti {count} vaizdo įrašai',
+    many: 'Importuota {count} vaizdo įrašo',
+    other: 'Importuota {count} vaizdo įrašų',
+  },
+  formatNonPrisEnCharge: 'Nepalaikomas formatas: {fichiers}',
+  dernieresVideos: 'Naujausi jūsų vaizdo įrašai',
+  lireVideo: 'Leisti „{title}“',
+  bienDemarrer: 'Pirmieji žingsniai',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Eiga',
+  etapeFaite: '(atlikta)',
+  etapeAFaire: '(neatlikta)',
+  etapeInstaller: 'Įdiegti Sargo Clip',
+  etapeInstallerAide: 'Atlikta, sveiki atvykę!',
+  etapeEnregistrer: 'Įrašyti vaizdo įrašą',
+  etapeEnregistrerAide: 'Pradžiai užtenka vienos minutės',
+  etapeRanger: 'Perkelti vaizdo įrašą į aplanką',
+  etapeRangerAide: 'Kad lengvai rastumėte savo vaizdo įrašus',
+  etapeRevoir: 'Peržiūrėti vaizdo įrašą dar kartą',
+  etapeRevoirAide: 'Istorija įsimena, kur sustojote',
+} satisfies Catalog['accueil']

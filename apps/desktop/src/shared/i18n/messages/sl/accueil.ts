@@ -1,0 +1,30 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Posnemite svoj prvi video',
+  premiereVideoTexte: 'Pokažite zaslon in razlagajte na glas. Vse ostane v vašem računalniku.',
+  enregistrerVideo: 'Posnemi video',
+  importerVideo: 'Uvozi video',
+  videosImportees: {
+    one: 'Uvožen {count} video',
+    two: 'Uvožena {count} videa',
+    few: 'Uvoženi {count} videi',
+    other: 'Uvoženih {count} videov',
+  },
+  formatNonPrisEnCharge: 'Nepodprta oblika: {fichiers}',
+  dernieresVideos: 'Vaši zadnji videi',
+  lireVideo: 'Predvajaj „{title}“',
+  bienDemarrer: 'Prvi koraki',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Napredek',
+  etapeFaite: '(opravljeno)',
+  etapeAFaire: '(še čaka)',
+  etapeInstaller: 'Namesti Sargo Clip',
+  etapeInstallerAide: 'Opravljeno, dobrodošli!',
+  etapeEnregistrer: 'Posnemi video',
+  etapeEnregistrerAide: 'Za začetek je dovolj minuta',
+  etapeRanger: 'Shrani video v mapo',
+  etapeRangerAide: 'Da boste videe hitro našli',
+  etapeRevoir: 'Ponovno si oglej video',
+  etapeRevoirAide: 'Zgodovina si zapomni, kje ste končali',
+} satisfies Catalog['accueil']

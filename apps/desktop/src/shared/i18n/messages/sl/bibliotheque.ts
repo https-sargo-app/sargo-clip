@@ -1,0 +1,46 @@
+import type { Catalog } from '../../types'
+
+export default {
+  maBibliotheque: 'Moja knjižnica',
+  nouveauDossier: 'Nova mapa',
+  nouvelleVideo: 'Nov video',
+  contenus: 'Vsebina',
+  videos: 'Videi',
+  archives: 'Arhiv',
+  capturesEcran: 'Posnetki zaslona',
+  corbeille: 'Koš',
+  nbVideos: {
+    one: '{count} video',
+    two: '{count} videa',
+    few: '{count} videi',
+    other: '{count} videov',
+  },
+  videosImportees: {
+    one: 'Uvožen {count} video',
+    two: 'Uvožena {count} videa',
+    few: 'Uvoženi {count} videi',
+    other: 'Uvoženih {count} videov',
+  },
+  formatNonPrisEnCharge: 'Nepodprta oblika: {fichiers}',
+  dossiers: 'Mape',
+  filtrerParTag: 'Filtriraj po oznaki',
+  toutesMesVideos: 'Vsi moji videi',
+  videArchivesTitre: 'Ni arhiviranih videov',
+  videArchivesTexte: 'Arhivirani videi ostanejo dostopni prek povezave in ne zasedajo knjižnice.',
+  videFiltreTitre: 'Ni najdenih videov',
+  videFiltreTexte: 'Poskusite z drugim filtrom ali iskanjem.',
+  videTitre: 'Še ni videov',
+  videTexte:
+    'Vaši posnetki se tukaj prikažejo takoj, ko so končani. Na to stran lahko tudi povlečete videodatoteko.',
+  actionsGroupees: 'Skupna dejanja',
+  selectionnees: {
+    one: 'Izbrano: {count}',
+    two: 'Izbrano: {count}',
+    few: 'Izbrano: {count}',
+    other: 'Izbrano: {count}',
+  },
+  deplacer: 'Premakni',
+  archiver: 'Arhiviraj',
+  supprimer: 'Izbriši',
+  annulerSelection: 'Prekliči izbor',
+} satisfies Catalog['bibliotheque']

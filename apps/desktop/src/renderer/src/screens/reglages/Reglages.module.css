@@ -141,7 +141,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   direction: rtl;
-  text-align: left;
+  text-align: start;
 }
 .stat {
   font-size: 13px;

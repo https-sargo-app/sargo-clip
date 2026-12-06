@@ -1,0 +1,80 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // ShareDialog.tsx — formats and framing
+  formatVideo: 'فيديو',
+  formatVerticale: 'عمودي 9:16',
+  formatCarree: 'مربع',
+  formatGif: 'GIF',
+  formatAudio: 'صوت',
+  cadrageCentre: 'الوسط',
+  cadrageGauche: 'اليسار',
+  cadrageDroite: 'اليمين',
+  cadrageImageEntiere: 'الصورة كاملة',
+
+  // ShareDialog.tsx — messages
+  preparationEchouee: 'تعذّر تحضير الملف. {message}',
+  partageEchoue: 'تعذّرت المشاركة.',
+  copieDansDossier: 'تم النسخ إلى «{folder}»: انسخ الرابط من خدمة التخزين لديك.',
+  videoCopiee: 'تم نسخ الفيديو: الصقه في بريد إلكتروني أو محادثة.',
+  gifCopie: 'تم نسخ GIF: الصقه في بريد إلكتروني أو محادثة.',
+  audioCopie: 'تم نسخ الملف الصوتي: الصقه في بريد إلكتروني أو محادثة.',
+  videoExportee: 'تم تصدير الفيديو إلى «{folder}»',
+  gifExporte: 'تم تصدير GIF إلى «{folder}»',
+  audioExporte: 'تم تصدير الملف الصوتي إلى «{folder}»',
+
+  // ShareDialog.tsx — dialog
+  titre: 'مشاركة الفيديو',
+  fermer: 'إغلاق',
+  glisserVers: 'اسحب إلى بريد إلكتروني أو محادثة',
+  glisserMiniature: 'اسحب الصورة المصغّرة إلى بريد إلكتروني أو محادثة.',
+  format: 'التنسيق',
+  qualite: 'الجودة',
+  qualiteOriginale: 'الأصلية',
+  qualiteOriginaleTaille: 'الأصلية · {size}',
+  qualiteOptimisee: 'محسّنة · 720p',
+  qualiteOptimiseeTaille: 'محسّنة · 720p · {size}',
+  aideOptimisee: '«محسّنة»: نسخة 720p أخف حجمًا، مصممة للبريد الإلكتروني وتطبيقات المراسلة.',
+  cadrage: 'التأطير',
+  aideVerticaleEntiere: 'للقصص والفيديوهات القصيرة: الصورة كاملة على خلفية مموّهة.',
+  aideVerticaleRecadree:
+    'للقصص والفيديوهات القصيرة: يُعاد تأطير الصورة، فاختر الجزء الذي تريد الاحتفاظ به.',
+  aideCarreeEntiere: 'لموجزات الأخبار: الصورة كاملة على خلفية مموّهة.',
+  aideCarreeRecadree: 'لموجزات الأخبار: يُعاد تأطير الصورة، فاختر الجزء الذي تريد الاحتفاظ به.',
+  aideGif:
+    'مقطع مدته {seconds} ث بدءًا من {position} (موضع التشغيل)، دون صوت. لإدراجه في بريد إلكتروني أو تذكرة دعم.',
+  pasDeSon: 'لا يحتوي هذا الفيديو على صوت.',
+  sonSeul: 'الصوت فقط، بتنسيق M4A (AAC).',
+  sousTitresIncrustes: 'ترجمة نصية مدمجة',
+  sousTitresIncrustesAide: 'بنمط شاشة الترجمة النصية، وظاهرة دائمًا.',
+  mention: 'تُضاف العبارة «{credit}» إلى الملف المُشارَك.',
+  preparationVideo: 'تحضير الفيديو',
+  preparationGif: 'تحضير GIF',
+  preparationAudio: 'تحضير الصوت',
+  preparationVideoPourcentage: 'جارٍ تحضير الفيديو… {percent}%',
+  preparationGifPourcentage: 'جارٍ تحضير GIF… {percent}%',
+  preparationAudioPourcentage: 'جارٍ تحضير الصوت… {percent}%',
+  tropLourde:
+    'حجمه كبير جدًا لمعظم رسائل البريد الإلكتروني (الحد نحو 25 م.ب). اختر «محسّنة» أو استخدم مجلد المشاركة.',
+  depasseLimite: 'يتجاوز الملف 25 م.ب: استخدم مجلد المشاركة للحصول على رابط.',
+
+  // ShareDialog.tsx — actions
+  copierVideo: 'نسخ الفيديو',
+  copierGif: 'نسخ GIF',
+  copierAudio: 'نسخ الصوت',
+  copierVideoAide: 'ثم الصقه في بريد إلكتروني أو تطبيق مراسلة',
+  copierGifAide: 'ثم الصقه في بريد إلكتروني أو تطبيق مراسلة',
+  copierAudioAide: 'ثم الصقه في بريد إلكتروني أو تطبيق مراسلة',
+  partager: 'مشاركة…',
+  partagerAide: 'AirDrop والبريد والرسائل وتطبيقاتك الأخرى',
+  afficherDansDossier: 'إظهار في المجلد',
+  afficherDansDossierAide: 'لإرفاقه أو سحبه من مستكشف الملفات',
+  exporter: 'تصدير…',
+  exporterAide: 'حفظ نسخة في أي مكان تريده',
+  envoyerDossierPartage: 'إرسال إلى مجلد المشاركة',
+  envoyerDossierPartageAide: '{folder} · ثم انسخ الرابط من خدمتك',
+  choisirDossierPartage: 'اختيار مجلد مشاركة…',
+  choisirDossierPartageAide:
+    'مجلد متزامن (OneDrive أو Google Drive أو Dropbox أو iCloud) للحصول على رابط',
+  changerDossier: 'تغيير المجلد',
+} satisfies Catalog['partage']

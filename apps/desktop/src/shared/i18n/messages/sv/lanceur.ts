@@ -1,0 +1,108 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // Lanceur.tsx — modes de la barre
+  modeEcran: 'Skärm',
+  modeFenetre: 'Fönster',
+  modeZone: 'Område',
+  modeCameraSeule: 'Endast kamera',
+  modeAvecDetail: '{mode} · {detail}',
+  mode: 'Läge',
+
+  // Lanceur.tsx — autorisations
+  permissionEcran: 'Skärminspelning',
+  permissionCamera: 'Kamera',
+  permissionMicro: 'Mikrofon',
+  autorisationsTitre: 'Behörigheter krävs',
+  autorisationsTexte:
+    'Ditt system ber om ditt medgivande innan Sargo Clip kan spela in. Inget spelas in förrän du klickar på ”Spela in”.',
+  ouvrirReglages: 'Öppna inställningarna',
+  autoriser: 'Tillåt',
+  relancerApresEcran:
+    'När du har tillåtit skärminspelning avslutar du Sargo Clip och öppnar det igen.',
+
+  // Lanceur.tsx — panneaux et barre
+  nouvelEnregistrement: 'Ny inspelning',
+  panneauSource: 'Välj vad som spelas in',
+  camera: 'Kamera',
+  micro: 'Mikrofon',
+  plusOptions: 'Fler alternativ',
+  fond: 'Bakgrund',
+  reglagesEnregistrement: 'Inspelningsinställningar',
+  fondEcran: 'Skrivbordsbakgrund',
+  choisirZone: 'Välj ett område',
+  choisirFenetre: 'Välj ett fönster',
+  choisirEcran: 'Välj en skärm',
+  ecranPrincipal: 'Huvudskärm',
+  aucuneCamera: 'Ingen kamera hittades',
+  aucunMicro: 'Ingen mikrofon hittades',
+  niveauMicro: 'Mikrofonnivå',
+  reduireBruit: 'Minska bakgrundsljud',
+  notesOrateur: 'Talaranteckningar',
+  flou: 'Oskärpa',
+  bibliotheque: 'Bibliotek',
+  captureEcran: 'Skärmbild',
+  reglages: 'Inställningar',
+  fermerPanneau: 'Stäng panelen',
+  barreEnregistrement: 'Inspelningsfält',
+  fermer: 'Stäng',
+  ecranInfoBulle: 'Skärm · {source}',
+  ecranSource: 'Skärm: {source}',
+  desactiverCamera: 'Stäng av kameran',
+  activerCamera: 'Slå på kameran',
+  choisirCamera: 'Välj kamera',
+  couperMicro: 'Stäng av mikrofonen',
+  activerMicro: 'Slå på mikrofonen',
+  choisirMicro: 'Välj mikrofon',
+  enregistrementEnCours: 'Inspelning pågår',
+  enregistrer: 'Spela in',
+  recherche: 'Söker…',
+  aucuneFenetre: 'Inga öppna fönster att spela in.',
+  aucunEcran: 'Ingen skärm hittades.',
+
+  // OptionsPanels.tsx — qualité
+  qualiteAuto: 'Auto',
+
+  // OptionsPanels.tsx — fond (résumé, panneaux Fond et Fond d’écran)
+  fondCouleur: 'Färg',
+  fondImage: 'Bild',
+  fondAucun: 'Ingen',
+  fondExplication:
+    'Bakgrunden visas bakom ett inspelat fönster eller område, i en video i formatet 16:9.',
+  choisirImage: 'Bild…',
+  images: 'Bilder',
+  degrades: 'Övertoningar',
+  couleurs: 'Färger',
+  couleurLibre: 'Egen färg',
+  pastilleDegradeCraie: 'Övertoning krita',
+  pastilleDegradePapier: 'Övertoning papper',
+  pastilleDegradeArdoise: 'Övertoning skiffer',
+  pastilleDegradeBraise: 'Övertoning glöd',
+  pastilleImageTrame: 'Bild raster',
+  pastilleImageCiel: 'Bild himmel',
+  pastilleImageAcier: 'Bild stål',
+  pastilleImagePeche: 'Bild persika',
+  pastilleImageNuit: 'Bild natt',
+  pastilleFondBlanc: 'Vit bakgrund',
+  pastilleFondGris: 'Grå bakgrund',
+  pastilleFondNoir: 'Svart bakgrund',
+  marge: 'Marginal',
+  coinsArrondis: 'Rundade hörn',
+  pourcentage: '{value} %',
+  pixels: '{value} px',
+  studioExplication:
+    'Visas under dina fönster så länge Sargo Clip är öppet och spelas in i läget Skärm.',
+
+  // OptionsPanels.tsx — réglages d’enregistrement
+  optionCompteARebours: 'Nedräkning på 3 s',
+  optionSonOrdinateur: 'Datorljud',
+  optionSurlignerClics: 'Framhäv klick',
+  optionZoomClics: 'Zooma på klick',
+  zoomsAuMontage: 'Zoomningar föreslås när du redigerar videon.',
+  clicsSuivis: 'Klick spåras i läget Skärm eller Område.',
+  macosSurveillanceEntree:
+    'macOS ber om behörigheten ”Övervakning av inmatning” första gången du spelar in (Systeminställningar › Integritet och säkerhet).',
+  optionMasquerIcones: 'Dölj skrivbordssymboler',
+  qualiteVideo: 'Videokvalitet',
+  tousLesReglages: 'Alla inställningar…',
+} satisfies Catalog['lanceur']

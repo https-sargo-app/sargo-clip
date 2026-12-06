@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'İlk videonuzu kaydedin',
+  premiereVideoTexte: 'Ekranınızı gösterin, yüksek sesle anlatın. Her şey bilgisayarınızda kalır.',
+  enregistrerVideo: 'Video kaydet',
+  importerVideo: 'Video içe aktar',
+  videosImportees: { one: 'Video içe aktarıldı', other: '{count} video içe aktarıldı' },
+  formatNonPrisEnCharge: 'Desteklenmeyen biçim: {fichiers}',
+  dernieresVideos: 'Son videolarınız',
+  lireVideo: 'Oynat: “{title}”',
+  bienDemarrer: 'Başlarken',
+  etapesFaites: '{fait} / {total}',
+  progression: 'İlerleme',
+  etapeFaite: '(tamamlandı)',
+  etapeAFaire: '(yapılacak)',
+  etapeInstaller: 'Sargo Clip’i yükleyin',
+  etapeInstallerAide: 'Tamamdır, hoş geldiniz!',
+  etapeEnregistrer: 'Bir video kaydedin',
+  etapeEnregistrerAide: 'Başlamak için bir dakika yeterli',
+  etapeRanger: 'Bir videoyu klasöre taşıyın',
+  etapeRangerAide: 'Videolarınızı kolayca bulmak için',
+  etapeRevoir: 'Bir videoyu yeniden izleyin',
+  etapeRevoirAide: 'Geçmiş, kaldığınız yeri hatırlar',
+} satisfies Catalog['accueil']

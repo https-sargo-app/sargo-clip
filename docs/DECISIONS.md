@@ -500,3 +500,35 @@ Non modifiés : les menus d'actions (fermés en choisissant, Échap ou clic à c
 **Découpage :** 1) socle, extraction de tous les textes français, anglais, sélecteur de langue (cette étape) ; 2) les 38 autres langues de l'application, dont l'arabe, l'hébreu et le persan (de droite à gauche) ; 3) landing page multilingue ; 4) README et notes de version traduits.
 
 **Limites connues :** le filigrane et le carton de fin incrustés dans les vidéos partagées sont des images pré-rendues en français (`scripts/marque.mjs`) ; les tags restent en minuscules indépendamment de la langue ; les textes déjà enregistrés (titres par défaut des vidéos existantes) gardent la langue de leur création.
+
+## 6 décembre 2026 — Application traduite : 40 langues, dont 3 écrites de droite à gauche
+
+**Suite de la décision précédente.** L'application est proposée en 40 langues :
+- **Europe occidentale :** français, anglais, espagnol, portugais (Brésil et Portugal), allemand, italien, néerlandais.
+- **Langues nordiques :** suédois, danois, norvégien bokmål, finnois.
+- **Europe centrale et orientale :** polonais, tchèque, slovaque, hongrois, roumain, bulgare, croate, serbe (cyrillique), slovène, russe, ukrainien.
+- **Pays baltes :** estonien, letton, lituanien.
+- **Méditerranée et Moyen-Orient :** grec, turc, arabe, hébreu, persan.
+- **Asie :** hindi, thaï, vietnamien, indonésien, malais, japonais, coréen, chinois simplifié et traditionnel.
+
+**Traductions :**
+- Rédigées par Claude à partir du français (l'anglais servant de contrôle), sans relecture par des locuteurs natifs. `docs/TRADUCTION.md` invite à proposer des corrections.
+- Chaque langue suit les usages des logiciels de bureau localisés (tutoiement ou vouvoiement, guillemets, noms des touches) et fournit toutes ses formes de pluriel (par exemple six en arabe, quatre en russe ou en polonais).
+- `i18n.test.ts` vérifie chaque langue : mêmes clés, mêmes variables, pluriels complets.
+
+**Langues écrites de droite à gauche (arabe, hébreu, persan) :** la page passe en `dir="rtl"`.
+- Les marges, alignements et positions de l'interface utilisent des propriétés logiques (`margin-inline-start`…) : rien ne change en français.
+- Les icônes orientées (chevrons, flèches, annuler/rétablir) et l'interrupteur sont retournés.
+- Les frises de lecture, de montage, de sous-titres et de rognage restent de gauche à droite, comme dans les lecteurs vidéo.
+- Les raccourcis clavier s'affichent dans l'ordre du clavier (« Ctrl K »).
+- Les zones de l'écran (sélection, flou, bulle) gardent leurs coordonnées physiques.
+
+**Liste des langues :** dans Réglages, les langues sont classées par ordre alphabétique de leur nom (alphabet latin, puis les autres écritures).
+
+**À corriger dans la source française (relevé pendant la traduction, non modifié ici) :** quelques textes datent de la version avec serveur et ne correspondent plus à l'application locale.
+- « effacés du serveur » ;
+- « Lien désactivé pour les clients » ;
+- « restent accessibles par leur lien », qui contredit « son lien ne fonctionne plus » ;
+- « Inviter des collègues » et « changer d'espace de travail ».
+
+Ils sont traduits tels quels pour garder toutes les langues alignées. À corriger dans toutes les langues en même temps.

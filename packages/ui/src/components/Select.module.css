@@ -17,7 +17,7 @@
   background: var(--sc-color-surface);
   color: var(--sc-color-ink);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
@@ -75,7 +75,7 @@
   background: transparent;
   font: 400 13px/18px var(--sc-font-family);
   color: var(--sc-color-ink);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .option:hover,

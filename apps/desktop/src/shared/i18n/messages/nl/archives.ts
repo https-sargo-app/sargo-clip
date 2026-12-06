@@ -1,0 +1,57 @@
+import type { Catalog } from '../../types'
+
+export default {
+  maBibliotheque: 'Mijn bibliotheek',
+  archives: 'Archief',
+  corbeille: 'Prullenmand',
+  viderCorbeille: 'Prullenmand legen',
+  onglets: 'Archief en prullenmand',
+  infoArchives:
+    'Een gearchiveerde video verdwijnt uit de bibliotheek en de link werkt niet meer, maar de video wordt nooit gewist.',
+  infoCorbeille: 'Video’s blijven 30 dagen in de prullenmand en worden daarna definitief gewist.',
+  videArchivesTitre: 'Geen gearchiveerde video’s',
+  videArchivesTexte:
+    'Archiveer een video via het menu “…” om hem op te bergen zonder hem te verwijderen.',
+  videCorbeilleTitre: 'De prullenmand is leeg',
+  videCorbeilleTexte: 'Verwijderde video’s staan hier 30 dagen.',
+  tableauArchives: 'Gearchiveerde video’s',
+  tableauCorbeille: 'Verwijderde video’s',
+  colonneSelection: 'Selectie',
+  colonneVideo: 'Video',
+  colonneArchivee: 'Gearchiveerd',
+  colonneSupprimee: 'Verwijderd',
+  colonneDuree: 'Duur',
+  colonneActions: 'Acties',
+  selectionner: '“{title}” selecteren',
+  archiveeLe: 'Gearchiveerd op {date}',
+  supprimeeAujourdhui: 'Vandaag verwijderd',
+  supprimeeIlYa: {
+    one: '{count} dag geleden verwijderd',
+    other: '{count} dagen geleden verwijderd',
+  },
+  lienDesactive: 'Link uitgeschakeld voor klanten',
+  effaceeDans: { one: 'Wordt over {count} dag gewist', other: 'Wordt over {count} dagen gewist' },
+  restaurer: 'Herstellen',
+  supprimer: 'Verwijderen',
+  actionsGroupees: 'Bulkacties',
+  selectionnees: { one: '{count} geselecteerd', other: '{count} geselecteerd' },
+  supprimerDefinitivement: 'Definitief verwijderen',
+  mettreCorbeille: 'Naar prullenmand',
+  restauree: '“{title}” hersteld in de bibliotheek',
+  restaurees: { one: '{count} video hersteld', other: '{count} video’s hersteld' },
+  deplaceeCorbeille: 'Video naar de prullenmand verplaatst',
+  deplacees: { one: '{count} video verplaatst', other: '{count} video’s verplaatst' },
+  supprimeeDefinitivement: 'Video definitief verwijderd',
+  supprimeesDefinitivement: {
+    one: '{count} video definitief verwijderd',
+    other: '{count} video’s definitief verwijderd',
+  },
+  confirmerUne: '“{title}” definitief verwijderen?',
+  confirmerPlusieurs: {
+    one: '{count} video definitief verwijderen?',
+    other: '{count} video’s definitief verwijderen?',
+  },
+  confirmerDescription:
+    'Dit kan niet ongedaan worden gemaakt: de video en de bijbehorende bestanden worden van de server gewist.',
+  annuler: 'Annuleren',
+} satisfies Catalog['archives']

@@ -15,7 +15,7 @@
   content: '';
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -28,6 +28,9 @@
 }
 .switch[aria-checked='true']::after {
   transform: translateX(16px);
+}
+.switch[aria-checked='true']:dir(rtl)::after {
+  transform: translateX(-16px);
 }
 .switch:disabled {
   cursor: not-allowed;

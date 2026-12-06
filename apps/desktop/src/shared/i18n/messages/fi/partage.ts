@@ -1,0 +1,80 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // ShareDialog.tsx — formats and framing
+  formatVideo: 'Video',
+  formatVerticale: 'Pysty 9:16',
+  formatCarree: 'Neliö',
+  formatGif: 'GIF',
+  formatAudio: 'Ääni',
+  cadrageCentre: 'Keskellä',
+  cadrageGauche: 'Vasen',
+  cadrageDroite: 'Oikea',
+  cadrageImageEntiere: 'Koko kuva',
+
+  // ShareDialog.tsx — messages
+  preparationEchouee: 'Tiedostoa ei voitu valmistella. {message}',
+  partageEchoue: 'Jakaminen epäonnistui.',
+  copieDansDossier: 'Kopioitu kansioon ”{folder}”: kopioi linkki tallennuspalvelustasi.',
+  videoCopiee: 'Video kopioitu: liitä se sähköpostiin tai keskusteluun.',
+  gifCopie: 'GIF kopioitu: liitä se sähköpostiin tai keskusteluun.',
+  audioCopie: 'Äänitiedosto kopioitu: liitä se sähköpostiin tai keskusteluun.',
+  videoExportee: 'Video viety kansioon ”{folder}”',
+  gifExporte: 'GIF viety kansioon ”{folder}”',
+  audioExporte: 'Äänitiedosto viety kansioon ”{folder}”',
+
+  // ShareDialog.tsx — dialog
+  titre: 'Jaa video',
+  fermer: 'Sulje',
+  glisserVers: 'Vedä sähköpostiin tai keskusteluun',
+  glisserMiniature: 'Vedä pikkukuva sähköpostiin tai keskusteluun.',
+  format: 'Muoto',
+  qualite: 'Laatu',
+  qualiteOriginale: 'Alkuperäinen',
+  qualiteOriginaleTaille: 'Alkuperäinen · {size}',
+  qualiteOptimisee: 'Optimoitu · 720p',
+  qualiteOptimiseeTaille: 'Optimoitu · 720p · {size}',
+  aideOptimisee: '”Optimoitu”: kevyempi 720p-versio sähköpostia ja viestisovelluksia varten.',
+  cadrage: 'Rajaus',
+  aideVerticaleEntiere: 'Tarinoihin ja lyhyisiin videoihin: koko kuva sumennetulla taustalla.',
+  aideVerticaleRecadree:
+    'Tarinoihin ja lyhyisiin videoihin: kuva rajataan, valitse säilytettävä osa.',
+  aideCarreeEntiere: 'Syötteisiin: koko kuva sumennetulla taustalla.',
+  aideCarreeRecadree: 'Syötteisiin: kuva rajataan, valitse säilytettävä osa.',
+  aideGif:
+    '{seconds} sekunnin katkelma kohdasta {position} (toistokohta) alkaen, ilman ääntä. Sähköpostiin tai tikettiin lisättäväksi.',
+  pasDeSon: 'Tässä videossa ei ole ääntä.',
+  sonSeul: 'Pelkkä ääni M4A-muodossa (AAC).',
+  sousTitresIncrustes: 'Poltettu tekstitys',
+  sousTitresIncrustesAide: 'Tekstitys-näkymän tyylillä, aina näkyvissä.',
+  mention: 'Jaettuun tiedostoon lisätään maininta ”{credit}”.',
+  preparationVideo: 'Valmistellaan videota',
+  preparationGif: 'Valmistellaan GIFiä',
+  preparationAudio: 'Valmistellaan ääntä',
+  preparationVideoPourcentage: 'Valmistellaan videota… {percent} %',
+  preparationGifPourcentage: 'Valmistellaan GIFiä… {percent} %',
+  preparationAudioPourcentage: 'Valmistellaan ääntä… {percent} %',
+  tropLourde:
+    'Liian suuri useimpiin sähköposteihin (raja noin 25 Mt). Valitse ”Optimoitu” tai käytä jakokansiotasi.',
+  depasseLimite: 'Tiedosto on yli 25 Mt: saat linkin helpommin jakokansion kautta.',
+
+  // ShareDialog.tsx — actions
+  copierVideo: 'Kopioi video',
+  copierGif: 'Kopioi GIF',
+  copierAudio: 'Kopioi ääni',
+  copierVideoAide: 'Liitä se sitten sähköpostiin tai viestisovellukseen',
+  copierGifAide: 'Liitä se sitten sähköpostiin tai viestisovellukseen',
+  copierAudioAide: 'Liitä se sitten sähköpostiin tai viestisovellukseen',
+  partager: 'Jaa…',
+  partagerAide: 'AirDrop, Mail, Viestit ja muut sovelluksesi',
+  afficherDansDossier: 'Näytä kansiossa',
+  afficherDansDossierAide: 'Liitä tai vedä se tiedostonhallinnasta',
+  exporter: 'Vie…',
+  exporterAide: 'Tallenna kopio haluamaasi paikkaan',
+  envoyerDossierPartage: 'Lähetä jakokansiooni',
+  envoyerDossierPartageAide: '{folder} · kopioi sitten linkki palvelustasi',
+  choisirDossierPartage: 'Valitse jakokansio…',
+  choisirDossierPartageAide:
+    'Synkronoitu kansio (OneDrive, Google Drive, Dropbox, iCloud) linkin saamiseksi',
+  changerDossier: 'Vaihda kansio',
+} satisfies Catalog['partage']

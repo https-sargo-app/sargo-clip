@@ -1,0 +1,108 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // Lanceur.tsx — modes de la barre
+  modeEcran: 'Bildschirm',
+  modeFenetre: 'Fenster',
+  modeZone: 'Bereich',
+  modeCameraSeule: 'Nur Kamera',
+  modeAvecDetail: '{mode} · {detail}',
+  mode: 'Modus',
+
+  // Lanceur.tsx — autorisations
+  permissionEcran: 'Bildschirmaufnahme',
+  permissionCamera: 'Kamera',
+  permissionMicro: 'Mikrofon',
+  autorisationsTitre: 'Berechtigungen erforderlich',
+  autorisationsTexte:
+    'Ihr System bittet um Ihre Zustimmung, bevor Sargo Clip aufnehmen kann. Nichts wird aufgenommen, bevor Sie auf „Aufnehmen“ klicken.',
+  ouvrirReglages: 'Einstellungen öffnen',
+  autoriser: 'Erlauben',
+  relancerApresEcran:
+    'Beenden Sie Sargo Clip nach dem Erlauben der Bildschirmaufnahme und starten Sie es neu.',
+
+  // Lanceur.tsx — panneaux et barre
+  nouvelEnregistrement: 'Neue Aufnahme',
+  panneauSource: 'Aufnahmequelle wählen',
+  camera: 'Kamera',
+  micro: 'Mikrofon',
+  plusOptions: 'Weitere Optionen',
+  fond: 'Hintergrund',
+  reglagesEnregistrement: 'Aufnahmeeinstellungen',
+  fondEcran: 'Hintergrundbild',
+  choisirZone: 'Bereich wählen',
+  choisirFenetre: 'Fenster wählen',
+  choisirEcran: 'Bildschirm wählen',
+  ecranPrincipal: 'Hauptbildschirm',
+  aucuneCamera: 'Keine Kamera gefunden',
+  aucunMicro: 'Kein Mikrofon gefunden',
+  niveauMicro: 'Mikrofonpegel',
+  reduireBruit: 'Hintergrundgeräusche reduzieren',
+  notesOrateur: 'Sprechernotizen',
+  flou: 'Unschärfe',
+  bibliotheque: 'Bibliothek',
+  captureEcran: 'Screenshot',
+  reglages: 'Einstellungen',
+  fermerPanneau: 'Panel schließen',
+  barreEnregistrement: 'Aufnahmeleiste',
+  fermer: 'Schließen',
+  ecranInfoBulle: 'Bildschirm · {source}',
+  ecranSource: 'Bildschirm: {source}',
+  desactiverCamera: 'Kamera ausschalten',
+  activerCamera: 'Kamera einschalten',
+  choisirCamera: 'Kamera wählen',
+  couperMicro: 'Mikrofon stummschalten',
+  activerMicro: 'Mikrofon einschalten',
+  choisirMicro: 'Mikrofon wählen',
+  enregistrementEnCours: 'Aufnahme läuft',
+  enregistrer: 'Aufnehmen',
+  recherche: 'Suche…',
+  aucuneFenetre: 'Kein geöffnetes Fenster zum Aufnehmen.',
+  aucunEcran: 'Kein Bildschirm gefunden.',
+
+  // OptionsPanels.tsx — qualité
+  qualiteAuto: 'Auto',
+
+  // OptionsPanels.tsx — fond (résumé, panneaux Fond et Fond d’écran)
+  fondCouleur: 'Farbe',
+  fondImage: 'Bild',
+  fondAucun: 'Keiner',
+  fondExplication:
+    'Der Hintergrund erscheint hinter einem aufgenommenen Fenster oder Bereich, in einem Video im Format 16:9.',
+  choisirImage: 'Bild…',
+  images: 'Bilder',
+  degrades: 'Verläufe',
+  couleurs: 'Farben',
+  couleurLibre: 'Eigene Farbe',
+  pastilleDegradeCraie: 'Verlauf Kreide',
+  pastilleDegradePapier: 'Verlauf Papier',
+  pastilleDegradeArdoise: 'Verlauf Schiefer',
+  pastilleDegradeBraise: 'Verlauf Glut',
+  pastilleImageTrame: 'Bild Raster',
+  pastilleImageCiel: 'Bild Himmel',
+  pastilleImageAcier: 'Bild Stahl',
+  pastilleImagePeche: 'Bild Pfirsich',
+  pastilleImageNuit: 'Bild Nacht',
+  pastilleFondBlanc: 'Weißer Hintergrund',
+  pastilleFondGris: 'Grauer Hintergrund',
+  pastilleFondNoir: 'Schwarzer Hintergrund',
+  marge: 'Rand',
+  coinsArrondis: 'Abgerundete Ecken',
+  pourcentage: '{value} %',
+  pixels: '{value} px',
+  studioExplication:
+    'Wird hinter Ihren Fenstern angezeigt, solange Sargo Clip geöffnet ist, und im Modus Bildschirm aufgenommen.',
+
+  // OptionsPanels.tsx — réglages d’enregistrement
+  optionCompteARebours: 'Countdown von 3 s',
+  optionSonOrdinateur: 'Computerton',
+  optionSurlignerClics: 'Klicks hervorheben',
+  optionZoomClics: 'Zoom auf Klicks',
+  zoomsAuMontage: 'Zooms werden Ihnen beim Schnitt des Videos vorgeschlagen.',
+  clicsSuivis: 'Klicks werden im Modus Bildschirm oder Bereich erfasst.',
+  macosSurveillanceEntree:
+    'macOS fragt bei der ersten Aufnahme nach der Berechtigung „Eingabeüberwachung“ (Systemeinstellungen › Datenschutz & Sicherheit).',
+  optionMasquerIcones: 'Desktopsymbole ausblenden',
+  qualiteVideo: 'Videoqualität',
+  tousLesReglages: 'Alle Einstellungen…',
+} satisfies Catalog['lanceur']

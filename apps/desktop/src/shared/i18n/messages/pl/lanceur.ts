@@ -1,0 +1,108 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // Lanceur.tsx — modes de la barre
+  modeEcran: 'Ekran',
+  modeFenetre: 'Okno',
+  modeZone: 'Obszar',
+  modeCameraSeule: 'Tylko kamera',
+  modeAvecDetail: '{mode} · {detail}',
+  mode: 'Tryb',
+
+  // Lanceur.tsx — autorisations
+  permissionEcran: 'Nagrywanie ekranu',
+  permissionCamera: 'Kamera',
+  permissionMicro: 'Mikrofon',
+  autorisationsTitre: 'Wymagane uprawnienia',
+  autorisationsTexte:
+    'System prosi o zgodę, zanim Sargo Clip będzie mógł nagrywać. Nic nie jest nagrywane, dopóki nie klikniesz „Nagraj”.',
+  ouvrirReglages: 'Otwórz ustawienia',
+  autoriser: 'Zezwól',
+  relancerApresEcran:
+    'Po zezwoleniu na nagrywanie ekranu zamknij Sargo Clip i uruchom go ponownie.',
+
+  // Lanceur.tsx — panneaux et barre
+  nouvelEnregistrement: 'Nowe nagranie',
+  panneauSource: 'Wybierz, co nagrywać',
+  camera: 'Kamera',
+  micro: 'Mikrofon',
+  plusOptions: 'Więcej opcji',
+  fond: 'Tło',
+  reglagesEnregistrement: 'Ustawienia nagrywania',
+  fondEcran: 'Tapeta',
+  choisirZone: 'Wybierz obszar',
+  choisirFenetre: 'Wybierz okno',
+  choisirEcran: 'Wybierz ekran',
+  ecranPrincipal: 'Ekran główny',
+  aucuneCamera: 'Nie wykryto kamery',
+  aucunMicro: 'Nie wykryto mikrofonu',
+  niveauMicro: 'Poziom mikrofonu',
+  reduireBruit: 'Redukuj szum tła',
+  notesOrateur: 'Notatki prelegenta',
+  flou: 'Rozmycie',
+  bibliotheque: 'Biblioteka',
+  captureEcran: 'Zrzut ekranu',
+  reglages: 'Ustawienia',
+  fermerPanneau: 'Zamknij panel',
+  barreEnregistrement: 'Pasek nagrywania',
+  fermer: 'Zamknij',
+  ecranInfoBulle: 'Ekran · {source}',
+  ecranSource: 'Ekran: {source}',
+  desactiverCamera: 'Wyłącz kamerę',
+  activerCamera: 'Włącz kamerę',
+  choisirCamera: 'Wybierz kamerę',
+  couperMicro: 'Wycisz mikrofon',
+  activerMicro: 'Włącz mikrofon',
+  choisirMicro: 'Wybierz mikrofon',
+  enregistrementEnCours: 'Trwa nagrywanie',
+  enregistrer: 'Nagraj',
+  recherche: 'Wyszukiwanie…',
+  aucuneFenetre: 'Brak otwartych okien do nagrania.',
+  aucunEcran: 'Nie wykryto ekranu.',
+
+  // OptionsPanels.tsx — qualité
+  qualiteAuto: 'Auto',
+
+  // OptionsPanels.tsx — fond (résumé, panneaux Fond et Fond d’écran)
+  fondCouleur: 'Kolor',
+  fondImage: 'Obraz',
+  fondAucun: 'Brak',
+  fondExplication:
+    'Tło jest wyświetlane za nagrywanym oknem lub obszarem, w filmie w formacie 16:9.',
+  choisirImage: 'Obraz…',
+  images: 'Obrazy',
+  degrades: 'Gradienty',
+  couleurs: 'Kolory',
+  couleurLibre: 'Własny kolor',
+  pastilleDegradeCraie: 'Gradient: kreda',
+  pastilleDegradePapier: 'Gradient: papier',
+  pastilleDegradeArdoise: 'Gradient: łupek',
+  pastilleDegradeBraise: 'Gradient: żar',
+  pastilleImageTrame: 'Obraz: splot',
+  pastilleImageCiel: 'Obraz: niebo',
+  pastilleImageAcier: 'Obraz: stal',
+  pastilleImagePeche: 'Obraz: brzoskwinia',
+  pastilleImageNuit: 'Obraz: noc',
+  pastilleFondBlanc: 'Białe tło',
+  pastilleFondGris: 'Szare tło',
+  pastilleFondNoir: 'Czarne tło',
+  marge: 'Margines',
+  coinsArrondis: 'Zaokrąglone rogi',
+  pourcentage: '{value}%',
+  pixels: '{value} px',
+  studioExplication:
+    'Wyświetlane pod oknami, gdy Sargo Clip jest otwarty, i nagrywane w trybie Ekran.',
+
+  // OptionsPanels.tsx — réglages d’enregistrement
+  optionCompteARebours: 'Odliczanie 3 s',
+  optionSonOrdinateur: 'Dźwięk komputera',
+  optionSurlignerClics: 'Wyróżniaj kliknięcia',
+  optionZoomClics: 'Zbliżenia na kliknięcia',
+  zoomsAuMontage: 'Zbliżenia zostaną zaproponowane podczas montażu filmu.',
+  clicsSuivis: 'Kliknięcia są śledzone w trybie Ekran lub Obszar.',
+  macosSurveillanceEntree:
+    'Przy pierwszym nagraniu macOS prosi o uprawnienie „Monitorowanie wprowadzania” (Ustawienia systemowe › Prywatność i ochrona).',
+  optionMasquerIcones: 'Ukryj ikony na biurku',
+  qualiteVideo: 'Jakość wideo',
+  tousLesReglages: 'Wszystkie ustawienia…',
+} satisfies Catalog['lanceur']

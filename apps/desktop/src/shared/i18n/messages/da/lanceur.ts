@@ -1,0 +1,108 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // Lanceur.tsx — modes de la barre
+  modeEcran: 'Skærm',
+  modeFenetre: 'Vindue',
+  modeZone: 'Område',
+  modeCameraSeule: 'Kun kamera',
+  modeAvecDetail: '{mode} · {detail}',
+  mode: 'Tilstand',
+
+  // Lanceur.tsx — autorisations
+  permissionEcran: 'Skærmoptagelse',
+  permissionCamera: 'Kamera',
+  permissionMicro: 'Mikrofon',
+  autorisationsTitre: 'Tilladelser påkrævet',
+  autorisationsTexte:
+    'Dit system beder om dit samtykke, før Sargo Clip kan optage. Intet bliver optaget, før du klikker på »Optag«.',
+  ouvrirReglages: 'Åbn indstillinger',
+  autoriser: 'Tillad',
+  relancerApresEcran:
+    'Når du har tilladt skærmoptagelse, skal du afslutte Sargo Clip og åbne det igen.',
+
+  // Lanceur.tsx — panneaux et barre
+  nouvelEnregistrement: 'Ny optagelse',
+  panneauSource: 'Vælg, hvad der optages',
+  camera: 'Kamera',
+  micro: 'Mikrofon',
+  plusOptions: 'Flere muligheder',
+  fond: 'Baggrund',
+  reglagesEnregistrement: 'Optagelsesindstillinger',
+  fondEcran: 'Skrivebordsbaggrund',
+  choisirZone: 'Vælg et område',
+  choisirFenetre: 'Vælg et vindue',
+  choisirEcran: 'Vælg en skærm',
+  ecranPrincipal: 'Hovedskærm',
+  aucuneCamera: 'Intet kamera fundet',
+  aucunMicro: 'Ingen mikrofon fundet',
+  niveauMicro: 'Mikrofonniveau',
+  reduireBruit: 'Reducer baggrundsstøj',
+  notesOrateur: 'Talernoter',
+  flou: 'Sløring',
+  bibliotheque: 'Bibliotek',
+  captureEcran: 'Skærmbillede',
+  reglages: 'Indstillinger',
+  fermerPanneau: 'Luk panelet',
+  barreEnregistrement: 'Optagelseslinje',
+  fermer: 'Luk',
+  ecranInfoBulle: 'Skærm · {source}',
+  ecranSource: 'Skærm: {source}',
+  desactiverCamera: 'Slå kameraet fra',
+  activerCamera: 'Slå kameraet til',
+  choisirCamera: 'Vælg kamera',
+  couperMicro: 'Slå mikrofonen fra',
+  activerMicro: 'Slå mikrofonen til',
+  choisirMicro: 'Vælg mikrofon',
+  enregistrementEnCours: 'Optager',
+  enregistrer: 'Optag',
+  recherche: 'Søger…',
+  aucuneFenetre: 'Ingen åbne vinduer at optage.',
+  aucunEcran: 'Ingen skærm fundet.',
+
+  // OptionsPanels.tsx — qualité
+  qualiteAuto: 'Auto',
+
+  // OptionsPanels.tsx — fond (résumé, panneaux Fond et Fond d’écran)
+  fondCouleur: 'Farve',
+  fondImage: 'Billede',
+  fondAucun: 'Ingen',
+  fondExplication:
+    'Baggrunden vises bag et optaget vindue eller område i en video i formatet 16:9.',
+  choisirImage: 'Billede…',
+  images: 'Billeder',
+  degrades: 'Overgange',
+  couleurs: 'Farver',
+  couleurLibre: 'Egen farve',
+  pastilleDegradeCraie: 'Overgang kridt',
+  pastilleDegradePapier: 'Overgang papir',
+  pastilleDegradeArdoise: 'Overgang skifer',
+  pastilleDegradeBraise: 'Overgang glød',
+  pastilleImageTrame: 'Billede raster',
+  pastilleImageCiel: 'Billede himmel',
+  pastilleImageAcier: 'Billede stål',
+  pastilleImagePeche: 'Billede fersken',
+  pastilleImageNuit: 'Billede nat',
+  pastilleFondBlanc: 'Hvid baggrund',
+  pastilleFondGris: 'Grå baggrund',
+  pastilleFondNoir: 'Sort baggrund',
+  marge: 'Margen',
+  coinsArrondis: 'Afrundede hjørner',
+  pourcentage: '{value} %',
+  pixels: '{value} px',
+  studioExplication:
+    'Vises under dine vinduer, så længe Sargo Clip er åben, og optages i tilstanden Skærm.',
+
+  // OptionsPanels.tsx — réglages d’enregistrement
+  optionCompteARebours: 'Nedtælling på 3 s',
+  optionSonOrdinateur: 'Computerlyd',
+  optionSurlignerClics: 'Fremhæv klik',
+  optionZoomClics: 'Zoom på klik',
+  zoomsAuMontage: 'Du får forslag til zoomninger, når du redigerer videoen.',
+  clicsSuivis: 'Klik registreres i tilstanden Skærm eller Område.',
+  macosSurveillanceEntree:
+    'macOS beder om tilladelsen »Inputovervågning« første gang, du optager (Systemindstillinger › Anonymitet & sikkerhed).',
+  optionMasquerIcones: 'Skjul skrivebordssymboler',
+  qualiteVideo: 'Videokvalitet',
+  tousLesReglages: 'Alle indstillinger…',
+} satisfies Catalog['lanceur']

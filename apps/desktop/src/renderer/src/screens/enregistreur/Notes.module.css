@@ -132,7 +132,7 @@
 }
 .speedValue {
   width: 18px;
-  text-align: right;
+  text-align: end;
   font: 500 13px/18px var(--sc-font-family);
   color: var(--sc-color-ink);
 }

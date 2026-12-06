@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'บันทึกวิดีโอแรกของคุณ',
+  premiereVideoTexte: 'แสดงหน้าจอของคุณและอธิบายด้วยเสียง ทุกอย่างอยู่ในคอมพิวเตอร์ของคุณเท่านั้น',
+  enregistrerVideo: 'บันทึกวิดีโอ',
+  importerVideo: 'นำเข้าวิดีโอ',
+  videosImportees: { other: 'นำเข้าวิดีโอแล้ว {count} รายการ' },
+  formatNonPrisEnCharge: 'ไม่รองรับรูปแบบ: {fichiers}',
+  dernieresVideos: 'วิดีโอล่าสุดของคุณ',
+  lireVideo: 'เล่น “{title}”',
+  bienDemarrer: 'เริ่มต้นใช้งาน',
+  etapesFaites: '{fait} / {total}',
+  progression: 'ความคืบหน้า',
+  etapeFaite: '(เสร็จแล้ว)',
+  etapeAFaire: '(ยังไม่ได้ทำ)',
+  etapeInstaller: 'ติดตั้ง Sargo Clip',
+  etapeInstallerAide: 'เรียบร้อยแล้ว ยินดีต้อนรับ!',
+  etapeEnregistrer: 'บันทึกวิดีโอ',
+  etapeEnregistrerAide: 'ใช้เวลาเพียงหนึ่งนาทีก็เริ่มได้',
+  etapeRanger: 'จัดวิดีโอลงในโฟลเดอร์',
+  etapeRangerAide: 'เพื่อให้หาวิดีโอได้ง่าย',
+  etapeRevoir: 'ดูวิดีโออีกครั้ง',
+  etapeRevoirAide: 'ประวัติจะจำตำแหน่งที่คุณดูค้างไว้',
+} satisfies Catalog['accueil']

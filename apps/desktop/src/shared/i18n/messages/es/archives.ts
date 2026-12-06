@@ -1,0 +1,76 @@
+import type { Catalog } from '../../types'
+
+export default {
+  maBibliotheque: 'Mi biblioteca',
+  archives: 'Archivados',
+  corbeille: 'Papelera',
+  viderCorbeille: 'Vaciar papelera',
+  onglets: 'Archivados y papelera',
+  infoArchives:
+    'Un vídeo archivado desaparece de la biblioteca y su enlace deja de funcionar, pero nunca se borra.',
+  infoCorbeille:
+    'Los vídeos permanecen 30 días en la papelera y después se borran definitivamente.',
+  videArchivesTitre: 'No hay vídeos archivados',
+  videArchivesTexte: 'Archiva un vídeo desde su menú «…» para guardarlo sin eliminarlo.',
+  videCorbeilleTitre: 'La papelera está vacía',
+  videCorbeilleTexte: 'Los vídeos eliminados aparecen aquí durante 30 días.',
+  tableauArchives: 'Vídeos archivados',
+  tableauCorbeille: 'Vídeos eliminados',
+  colonneSelection: 'Selección',
+  colonneVideo: 'Vídeo',
+  colonneArchivee: 'Archivado',
+  colonneSupprimee: 'Eliminado',
+  colonneDuree: 'Duración',
+  colonneActions: 'Acciones',
+  selectionner: 'Seleccionar «{title}»',
+  archiveeLe: 'Archivado el {date}',
+  supprimeeAujourdhui: 'Eliminado hoy',
+  supprimeeIlYa: {
+    one: 'Eliminado hace {count} día',
+    many: 'Eliminado hace {count} días',
+    other: 'Eliminado hace {count} días',
+  },
+  lienDesactive: 'Enlace desactivado para los clientes',
+  effaceeDans: {
+    one: 'Se borrará en {count} día',
+    many: 'Se borrará en {count} días',
+    other: 'Se borrará en {count} días',
+  },
+  restaurer: 'Restaurar',
+  supprimer: 'Eliminar',
+  actionsGroupees: 'Acciones en lote',
+  selectionnees: {
+    one: '{count} seleccionado',
+    many: '{count} seleccionados',
+    other: '{count} seleccionados',
+  },
+  supprimerDefinitivement: 'Eliminar definitivamente',
+  mettreCorbeille: 'Mover a la papelera',
+  restauree: '«{title}» se ha restaurado en la biblioteca',
+  restaurees: {
+    one: '{count} vídeo restaurado',
+    many: '{count} vídeos restaurados',
+    other: '{count} vídeos restaurados',
+  },
+  deplaceeCorbeille: 'Vídeo movido a la papelera',
+  deplacees: {
+    one: '{count} vídeo movido',
+    many: '{count} vídeos movidos',
+    other: '{count} vídeos movidos',
+  },
+  supprimeeDefinitivement: 'Vídeo eliminado definitivamente',
+  supprimeesDefinitivement: {
+    one: '{count} vídeo eliminado definitivamente',
+    many: '{count} vídeos eliminados definitivamente',
+    other: '{count} vídeos eliminados definitivamente',
+  },
+  confirmerUne: '¿Eliminar definitivamente «{title}»?',
+  confirmerPlusieurs: {
+    one: '¿Eliminar definitivamente {count} vídeo?',
+    many: '¿Eliminar definitivamente {count} vídeos?',
+    other: '¿Eliminar definitivamente {count} vídeos?',
+  },
+  confirmerDescription:
+    'Esta acción no se puede deshacer: el vídeo y sus archivos se borrarán del servidor.',
+  annuler: 'Cancelar',
+} satisfies Catalog['archives']

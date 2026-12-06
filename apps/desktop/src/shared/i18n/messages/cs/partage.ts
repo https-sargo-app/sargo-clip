@@ -1,0 +1,80 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // ShareDialog.tsx — formats and framing
+  formatVideo: 'Video',
+  formatVerticale: 'Na výšku 9:16',
+  formatCarree: 'Čtverec',
+  formatGif: 'GIF',
+  formatAudio: 'Zvuk',
+  cadrageCentre: 'Střed',
+  cadrageGauche: 'Vlevo',
+  cadrageDroite: 'Vpravo',
+  cadrageImageEntiere: 'Celý obraz',
+
+  // ShareDialog.tsx — messages
+  preparationEchouee: 'Soubor se nepodařilo připravit. {message}',
+  partageEchoue: 'Sdílení se nezdařilo.',
+  copieDansDossier: 'Zkopírováno do „{folder}“: odkaz zkopírujte ve své službě úložiště.',
+  videoCopiee: 'Video zkopírováno: vložte ho do e-mailu nebo konverzace.',
+  gifCopie: 'GIF zkopírován: vložte ho do e-mailu nebo konverzace.',
+  audioCopie: 'Zvukový soubor zkopírován: vložte ho do e-mailu nebo konverzace.',
+  videoExportee: 'Video exportováno do „{folder}“',
+  gifExporte: 'GIF exportován do „{folder}“',
+  audioExporte: 'Zvukový soubor exportován do „{folder}“',
+
+  // ShareDialog.tsx — dialog
+  titre: 'Sdílet video',
+  fermer: 'Zavřít',
+  glisserVers: 'Přetáhněte do e-mailu nebo konverzace',
+  glisserMiniature: 'Přetáhněte miniaturu do e-mailu nebo konverzace.',
+  format: 'Formát',
+  qualite: 'Kvalita',
+  qualiteOriginale: 'Původní',
+  qualiteOriginaleTaille: 'Původní · {size}',
+  qualiteOptimisee: 'Optimalizovaná · 720p',
+  qualiteOptimiseeTaille: 'Optimalizovaná · 720p · {size}',
+  aideOptimisee: '„Optimalizovaná“: lehčí verze 720p pro e-mail a chatovací aplikace.',
+  cadrage: 'Výřez',
+  aideVerticaleEntiere: 'Pro příběhy a krátká videa: celý obraz na rozmazaném pozadí.',
+  aideVerticaleRecadree:
+    'Pro příběhy a krátká videa: obraz se ořízne, vyberte část, která zůstane.',
+  aideCarreeEntiere: 'Pro kanály sociálních sítí: celý obraz na rozmazaném pozadí.',
+  aideCarreeRecadree: 'Pro kanály sociálních sítí: obraz se ořízne, vyberte část, která zůstane.',
+  aideGif:
+    'Ukázka {seconds} s od {position} (pozice přehrávání), bez zvuku. K vložení do e-mailu nebo tiketu.',
+  pasDeSon: 'Toto video nemá zvuk.',
+  sonSeul: 'Jen zvuk ve formátu M4A (AAC).',
+  sousTitresIncrustes: 'Vypálené titulky',
+  sousTitresIncrustesAide: 'Ve stylu z obrazovky Titulky, vždy viditelné.',
+  mention: 'Ke sdílenému souboru se přidá text „{credit}“.',
+  preparationVideo: 'Příprava videa',
+  preparationGif: 'Příprava GIFu',
+  preparationAudio: 'Příprava zvuku',
+  preparationVideoPourcentage: 'Příprava videa… {percent} %',
+  preparationGifPourcentage: 'Příprava GIFu… {percent} %',
+  preparationAudioPourcentage: 'Příprava zvuku… {percent} %',
+  tropLourde:
+    'Příliš velké pro většinu e-mailů (limit asi 25 MB). Zvolte „Optimalizovaná“ nebo použijte složku pro sdílení.',
+  depasseLimite: 'Soubor má víc než 25 MB: pro získání odkazu raději použijte složku pro sdílení.',
+
+  // ShareDialog.tsx — actions
+  copierVideo: 'Kopírovat video',
+  copierGif: 'Kopírovat GIF',
+  copierAudio: 'Kopírovat zvuk',
+  copierVideoAide: 'Pak ho vložte do e-mailu nebo chatu',
+  copierGifAide: 'Pak ho vložte do e-mailu nebo chatu',
+  copierAudioAide: 'Pak ho vložte do e-mailu nebo chatu',
+  partager: 'Sdílet…',
+  partagerAide: 'AirDrop, Mail, Zprávy a další aplikace',
+  afficherDansDossier: 'Zobrazit ve složce',
+  afficherDansDossierAide: 'Abyste ho mohli přiložit nebo přetáhnout ze správce souborů',
+  exporter: 'Exportovat…',
+  exporterAide: 'Uložit kopii kamkoli',
+  envoyerDossierPartage: 'Odeslat do mé složky pro sdílení',
+  envoyerDossierPartageAide: '{folder} · pak zkopírujte odkaz ve své službě',
+  choisirDossierPartage: 'Vybrat složku pro sdílení…',
+  choisirDossierPartageAide:
+    'Synchronizovaná složka (OneDrive, Google Drive, Dropbox, iCloud) pro získání odkazu',
+  changerDossier: 'Změnit složku',
+} satisfies Catalog['partage']

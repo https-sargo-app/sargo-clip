@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'अपना पहला वीडियो रिकॉर्ड करें',
+  premiereVideoTexte: 'अपनी स्क्रीन दिखाएँ और बोलकर समझाएँ। सब कुछ आपके कंप्यूटर पर ही रहता है।',
+  enregistrerVideo: 'वीडियो रिकॉर्ड करें',
+  importerVideo: 'वीडियो आयात करें',
+  videosImportees: { one: '{count} वीडियो आयात किया गया', other: '{count} वीडियो आयात किए गए' },
+  formatNonPrisEnCharge: 'असमर्थित फ़ॉर्मेट: {fichiers}',
+  dernieresVideos: 'आपके हाल के वीडियो',
+  lireVideo: '“{title}” चलाएँ',
+  bienDemarrer: 'शुरुआत करें',
+  etapesFaites: '{fait} / {total}',
+  progression: 'प्रगति',
+  etapeFaite: '(पूरा)',
+  etapeAFaire: '(बाकी)',
+  etapeInstaller: 'Sargo Clip इंस्टॉल करें',
+  etapeInstallerAide: 'हो गया, स्वागत है!',
+  etapeEnregistrer: 'वीडियो रिकॉर्ड करें',
+  etapeEnregistrerAide: 'शुरू करने के लिए एक मिनट काफ़ी है',
+  etapeRanger: 'वीडियो को फ़ोल्डर में रखें',
+  etapeRangerAide: 'ताकि आप अपने वीडियो आसानी से ढूँढ सकें',
+  etapeRevoir: 'वीडियो दोबारा देखें',
+  etapeRevoirAide: 'इतिहास याद रखता है कि आपने कहाँ तक देखा था',
+} satisfies Catalog['accueil']

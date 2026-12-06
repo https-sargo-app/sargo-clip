@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Nauhoita ensimmäinen videosi',
+  premiereVideoTexte: 'Näytä näyttösi ja selitä ääneen. Kaikki pysyy tietokoneellasi.',
+  enregistrerVideo: 'Nauhoita video',
+  importerVideo: 'Tuo video',
+  videosImportees: { one: 'Video tuotu', other: '{count} videota tuotu' },
+  formatNonPrisEnCharge: 'Muotoa ei tueta: {fichiers}',
+  dernieresVideos: 'Viimeisimmät videosi',
+  lireVideo: 'Toista ”{title}”',
+  bienDemarrer: 'Aloitus',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Edistyminen',
+  etapeFaite: '(tehty)',
+  etapeAFaire: '(tekemättä)',
+  etapeInstaller: 'Asenna Sargo Clip',
+  etapeInstallerAide: 'Valmista, tervetuloa!',
+  etapeEnregistrer: 'Nauhoita video',
+  etapeEnregistrerAide: 'Minuutti riittää alkuun',
+  etapeRanger: 'Siirrä video kansioon',
+  etapeRangerAide: 'Niin löydät videosi helposti',
+  etapeRevoir: 'Katso video uudelleen',
+  etapeRevoirAide: 'Historia muistaa, mihin jäit',
+} satisfies Catalog['accueil']

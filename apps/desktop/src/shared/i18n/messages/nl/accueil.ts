@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Neem je eerste video op',
+  premiereVideoTexte: 'Laat je scherm zien en leg hardop uit. Alles blijft op je computer.',
+  enregistrerVideo: 'Video opnemen',
+  importerVideo: 'Video importeren',
+  videosImportees: { one: 'Video geïmporteerd', other: '{count} video’s geïmporteerd' },
+  formatNonPrisEnCharge: 'Niet-ondersteunde indeling: {fichiers}',
+  dernieresVideos: 'Je nieuwste video’s',
+  lireVideo: '“{title}” afspelen',
+  bienDemarrer: 'Aan de slag',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Voortgang',
+  etapeFaite: '(klaar)',
+  etapeAFaire: '(te doen)',
+  etapeInstaller: 'Sargo Clip installeren',
+  etapeInstallerAide: 'Gedaan, welkom!',
+  etapeEnregistrer: 'Video opnemen',
+  etapeEnregistrerAide: 'Eén minuut is genoeg om te beginnen',
+  etapeRanger: 'Video in een map zetten',
+  etapeRangerAide: 'Zo vind je je video’s makkelijk terug',
+  etapeRevoir: 'Video opnieuw bekijken',
+  etapeRevoirAide: 'De geschiedenis onthoudt waar je gebleven bent',
+} satisfies Catalog['accueil']

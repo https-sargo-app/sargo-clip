@@ -1,0 +1,108 @@
+import type { Catalog } from '../../types'
+
+export default {
+  // Lanceur.tsx — modes de la barre
+  modeEcran: 'Scherm',
+  modeFenetre: 'Venster',
+  modeZone: 'Gebied',
+  modeCameraSeule: 'Alleen camera',
+  modeAvecDetail: '{mode} · {detail}',
+  mode: 'Modus',
+
+  // Lanceur.tsx — autorisations
+  permissionEcran: 'Schermopname',
+  permissionCamera: 'Camera',
+  permissionMicro: 'Microfoon',
+  autorisationsTitre: 'Toestemming vereist',
+  autorisationsTexte:
+    'Je systeem vraagt om toestemming voordat Sargo Clip kan opnemen. Er wordt niets opgenomen totdat je op “Opnemen” klikt.',
+  ouvrirReglages: 'Instellingen openen',
+  autoriser: 'Toestaan',
+  relancerApresEcran:
+    'Sluit Sargo Clip af en open het opnieuw nadat je schermopname hebt toegestaan.',
+
+  // Lanceur.tsx — panneaux et barre
+  nouvelEnregistrement: 'Nieuwe opname',
+  panneauSource: 'Kies wat je opneemt',
+  camera: 'Camera',
+  micro: 'Microfoon',
+  plusOptions: 'Meer opties',
+  fond: 'Achtergrond',
+  reglagesEnregistrement: 'Opname-instellingen',
+  fondEcran: 'Bureaubladachtergrond',
+  choisirZone: 'Kies een gebied',
+  choisirFenetre: 'Kies een venster',
+  choisirEcran: 'Kies een scherm',
+  ecranPrincipal: 'Hoofdscherm',
+  aucuneCamera: 'Geen camera gevonden',
+  aucunMicro: 'Geen microfoon gevonden',
+  niveauMicro: 'Microfoonniveau',
+  reduireBruit: 'Achtergrondgeluid verminderen',
+  notesOrateur: 'Sprekersnotities',
+  flou: 'Vervagen',
+  bibliotheque: 'Bibliotheek',
+  captureEcran: 'Schermafbeelding',
+  reglages: 'Instellingen',
+  fermerPanneau: 'Paneel sluiten',
+  barreEnregistrement: 'Opnamebalk',
+  fermer: 'Sluiten',
+  ecranInfoBulle: 'Scherm · {source}',
+  ecranSource: 'Scherm: {source}',
+  desactiverCamera: 'Camera uitschakelen',
+  activerCamera: 'Camera inschakelen',
+  choisirCamera: 'Camera kiezen',
+  couperMicro: 'Microfoon dempen',
+  activerMicro: 'Microfoon inschakelen',
+  choisirMicro: 'Microfoon kiezen',
+  enregistrementEnCours: 'Opname bezig',
+  enregistrer: 'Opnemen',
+  recherche: 'Zoeken…',
+  aucuneFenetre: 'Geen geopend venster om op te nemen.',
+  aucunEcran: 'Geen scherm gevonden.',
+
+  // OptionsPanels.tsx — qualité
+  qualiteAuto: 'Auto',
+
+  // OptionsPanels.tsx — fond (résumé, panneaux Fond et Fond d’écran)
+  fondCouleur: 'Kleur',
+  fondImage: 'Afbeelding',
+  fondAucun: 'Geen',
+  fondExplication:
+    'De achtergrond verschijnt achter een opgenomen venster of gebied, in een video van 16:9.',
+  choisirImage: 'Afbeelding…',
+  images: 'Afbeeldingen',
+  degrades: 'Verlopen',
+  couleurs: 'Kleuren',
+  couleurLibre: 'Aangepaste kleur',
+  pastilleDegradeCraie: 'Verloop krijt',
+  pastilleDegradePapier: 'Verloop papier',
+  pastilleDegradeArdoise: 'Verloop leisteen',
+  pastilleDegradeBraise: 'Verloop gloed',
+  pastilleImageTrame: 'Afbeelding raster',
+  pastilleImageCiel: 'Afbeelding lucht',
+  pastilleImageAcier: 'Afbeelding staal',
+  pastilleImagePeche: 'Afbeelding perzik',
+  pastilleImageNuit: 'Afbeelding nacht',
+  pastilleFondBlanc: 'Witte achtergrond',
+  pastilleFondGris: 'Grijze achtergrond',
+  pastilleFondNoir: 'Zwarte achtergrond',
+  marge: 'Marge',
+  coinsArrondis: 'Afgeronde hoeken',
+  pourcentage: '{value}%',
+  pixels: '{value} px',
+  studioExplication:
+    'Getoond onder je vensters zolang Sargo Clip open is, en opgenomen in de modus Scherm.',
+
+  // OptionsPanels.tsx — réglages d’enregistrement
+  optionCompteARebours: 'Aftellen van 3 s',
+  optionSonOrdinateur: 'Computergeluid',
+  optionSurlignerClics: 'Klikken accentueren',
+  optionZoomClics: 'Zoomen op klikken',
+  zoomsAuMontage: 'Zooms worden voorgesteld bij het bewerken van de video.',
+  clicsSuivis: 'Klikken worden gevolgd in de modus Scherm of Gebied.',
+  macosSurveillanceEntree:
+    'macOS vraagt bij de eerste opname om de toestemming “Invoerbewaking” (Systeeminstellingen › Privacy en beveiliging).',
+  optionMasquerIcones: 'Bureaubladsymbolen verbergen',
+  qualiteVideo: 'Videokwaliteit',
+  tousLesReglages: 'Alle instellingen…',
+} satisfies Catalog['lanceur']
