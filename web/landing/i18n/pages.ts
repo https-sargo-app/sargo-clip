@@ -66,6 +66,8 @@ const SKIP = new Set(['script', 'style', 'svg', 'template', 'noscript', 'select'
 // `data-title` : titre de fenêtre écrit par le script quand on change d'onglet (src/main.ts).
 const ATTRS = ['alt', 'title', 'aria-label', 'placeholder', 'data-title']
 const LETTER = /\p{L}/u
+/** Langues écrites sans espaces entre les mots. */
+const NO_SPACES = new Set<string>(['ja', 'zh-CN', 'zh-TW'])
 
 type Node = T.ChildNode | T.Document | T.Element
 const isElement = (n: Node): n is T.Element => 'tagName' in n
@@ -100,7 +102,11 @@ function describe(el: T.Element): string {
 type Visit = (unit: { key: string; context: string }, apply: (translation: string) => void) => void
 
 /** Parcourt les unités à traduire d'un document. */
-function walk(doc: T.Document, visit: Visit) {
+/**
+ * `spaces` : garder l'espace autour d'un texte isolé (« Dites-le en <span>vidéo</span> »). Faux
+ * pour les langues écrites sans espaces entre les mots (japonais, chinois).
+ */
+function walk(doc: T.Document, visit: Visit, spaces = true) {
   const rec = (node: Node, path: string) => {
     if (!isElement(node) && !('childNodes' in node)) return
     if (isElement(node)) {
@@ -139,8 +145,8 @@ function walk(doc: T.Document, visit: Visit) {
       for (const c of node.childNodes) {
         if (isText(c) && LETTER.test(c.value)) {
           visit({ key: normalize(c.value), context: `${here} (texte)` }, (t) => {
-            const lead = /^\s/.test(c.value) ? ' ' : ''
-            const tail = /\s$/.test(c.value) ? ' ' : ''
+            const lead = spaces && /^\s/.test(c.value) ? ' ' : ''
+            const tail = spaces && /\s$/.test(c.value) ? ' ' : ''
             c.value = lead + t + tail
           })
         } else rec(c, here)
@@ -194,10 +200,14 @@ export function localizePage(
   tr: LandingTranslation,
 ): string {
   const doc = parse(html)
-  walk(doc, (u, apply) => {
-    const t = tr.page[u.key]
-    if (t !== undefined) apply(t)
-  })
+  walk(
+    doc,
+    (u, apply) => {
+      const t = tr.page[u.key]
+      if (t !== undefined) apply(t)
+    },
+    !NO_SPACES.has(code),
+  )
   const rel = (n: Node) => {
     if (!isElement(n)) return
     for (const a of n.attrs) {
