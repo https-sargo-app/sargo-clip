@@ -15,6 +15,8 @@
 }
 
 .combo {
+  /* Raccourci lu dans l'ordre du clavier (« Ctrl K »), même en arabe, hébreu ou persan. */
+  direction: ltr;
   display: inline-flex;
   align-items: center;
   gap: 4px;

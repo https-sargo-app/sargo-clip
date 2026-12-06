@@ -530,7 +530,7 @@ export function SousTitres() {
             </div>
           </div>
 
-          <div className={e.card}>
+          <div className={`${e.card} ${e.timelineCard}`}>
             <div className={s.timeline} style={{ width: `${zoom * 100}%` }}>
               <div className={`${e.ticks} sc-num`}>
                 {ticks(duration, zoom).map((tick) => (

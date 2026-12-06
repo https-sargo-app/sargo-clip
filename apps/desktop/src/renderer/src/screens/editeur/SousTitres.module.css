@@ -265,6 +265,8 @@
   white-space: nowrap;
 }
 .timeline {
+  /* Frise : le temps s’écoule de gauche à droite, même en arabe, hébreu ou persan. */
+  direction: ltr;
   position: relative;
   min-width: 640px;
   display: flex;
