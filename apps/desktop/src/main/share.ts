@@ -313,7 +313,14 @@ export function runFfmpeg(
     child.on('close', (code) =>
       code === 0
         ? resolve()
-        : reject(new Error(`ffmpeg a échoué (code ${code}) : ${stderr.trim().split('\n').pop()}`)),
+        : reject(
+            new Error(
+              t('principal.ffmpegEchec', {
+                code: String(code),
+                detail: stderr.trim().split('\n').pop() ?? '',
+              }),
+            ),
+          ),
     )
   })
 }
