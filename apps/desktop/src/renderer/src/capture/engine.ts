@@ -1,5 +1,6 @@
 import { PRESET_PREFIX } from '../../../shared/backdrop'
 import { EMPTY_LAYOUT, type CompositionLayout } from '../../../shared/composition'
+import { t } from '../../../shared/i18n'
 import type { CaptureCommand } from '../../../shared/ipc'
 import { needsComposition, needsScreen, type RecordingSetup } from '../../../shared/recorder'
 import { mediaErrorMessage } from '../format'
@@ -260,7 +261,7 @@ export class CaptureEngine {
 
   private start() {
     const stream = this.stream
-    if (!stream) return this.bridge.failed('L’enregistrement n’a pas pu démarrer.')
+    if (!stream) return this.bridge.failed(t('capture.enregistrementNonDemarre'))
     const mimeType = pickMimeType((t) => MediaRecorder.isTypeSupported(t))
     const recorder = new MediaRecorder(stream, {
       ...(mimeType ? { mimeType } : {}),
@@ -276,7 +277,7 @@ export class CaptureEngine {
       void this.sending.then(() => this.bridge.stopped())
       this.release()
     }
-    recorder.onerror = () => this.bridge.failed('L’enregistrement a été interrompu.')
+    recorder.onerror = () => this.bridge.failed(t('capture.enregistrementInterrompu'))
     this.recorder = recorder
     recorder.start(TIMESLICE_MS)
     const sound = stream.getAudioTracks()[0]

@@ -3,8 +3,19 @@
  * vidéos partagées (filigrane et carton de fin) et sur les captures exportées. Toujours
  * présente, sans réglage pour la retirer.
  */
+import { t } from './i18n'
 
+/** « Créé par Sargo Digital », dans la langue courante. */
+export const brandCredit = () => t('commun.mentionCredit')
+/** « Téléchargez le vôtre gratuitement », dans la langue courante. */
+export const brandCta = () => t('commun.mentionAppel')
+
+/**
+ * @deprecated Texte français figé au chargement du module : utiliser `brandCredit()`.
+ * Gardé le temps que les écrans passent à la fonction.
+ */
 export const BRAND_CREDIT = 'Créé par Sargo Digital'
+/** @deprecated Texte français figé au chargement du module : utiliser `brandCta()`. */
 export const BRAND_CTA = 'Téléchargez le vôtre gratuitement'
 
 /** Landing page de téléchargement (GitHub Pages). */

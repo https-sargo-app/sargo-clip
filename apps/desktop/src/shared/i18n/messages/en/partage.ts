@@ -1,3 +1,80 @@
 import type { Catalog } from '../../types'
 
-export default {} satisfies Catalog['partage']
+export default {
+  // ShareDialog.tsx — formats and framing
+  formatVideo: 'Video',
+  formatVerticale: 'Vertical 9:16',
+  formatCarree: 'Square',
+  formatGif: 'GIF',
+  formatAudio: 'Audio',
+  cadrageCentre: 'Center',
+  cadrageGauche: 'Left',
+  cadrageDroite: 'Right',
+  cadrageImageEntiere: 'Full frame',
+
+  // ShareDialog.tsx — messages
+  preparationEchouee: 'The file couldn’t be prepared. {message}',
+  partageEchoue: 'Sharing failed.',
+  copieDansDossier: 'Copied to “{folder}”: copy the link from your storage service.',
+  videoCopiee: 'Video copied: paste it into an email or a conversation.',
+  gifCopie: 'GIF copied: paste it into an email or a conversation.',
+  audioCopie: 'Audio file copied: paste it into an email or a conversation.',
+  videoExportee: 'Video exported to “{folder}”',
+  gifExporte: 'GIF exported to “{folder}”',
+  audioExporte: 'Audio file exported to “{folder}”',
+
+  // ShareDialog.tsx — dialog
+  titre: 'Share video',
+  fermer: 'Close',
+  glisserVers: 'Drag into an email or a conversation',
+  glisserMiniature: 'Drag the thumbnail into an email or a conversation.',
+  format: 'Format',
+  qualite: 'Quality',
+  qualiteOriginale: 'Original',
+  qualiteOriginaleTaille: 'Original · {size}',
+  qualiteOptimisee: 'Optimized · 720p',
+  qualiteOptimiseeTaille: 'Optimized · 720p · {size}',
+  aideOptimisee: '“Optimized”: a lighter 720p version, made for email and messaging apps.',
+  cadrage: 'Framing',
+  aideVerticaleEntiere: 'For stories and short videos: the whole frame, on a blurred background.',
+  aideVerticaleRecadree:
+    'For stories and short videos: the frame is cropped; choose which part to keep.',
+  aideCarreeEntiere: 'For feeds: the whole frame, on a blurred background.',
+  aideCarreeRecadree: 'For feeds: the frame is cropped; choose which part to keep.',
+  aideGif:
+    'A {seconds}-second clip starting at {position} (playback position), without sound. To insert in an email or a ticket.',
+  pasDeSon: 'This video has no sound.',
+  sonSeul: 'Sound only, in M4A (AAC) format.',
+  sousTitresIncrustes: 'Burned-in captions',
+  sousTitresIncrustesAide: 'Using the style from the Captions screen, always visible.',
+  mention: 'The “{credit}” credit is added to the shared file.',
+  preparationVideo: 'Preparing the video',
+  preparationGif: 'Preparing the GIF',
+  preparationAudio: 'Preparing the audio',
+  preparationVideoPourcentage: 'Preparing the video… {percent}%',
+  preparationGifPourcentage: 'Preparing the GIF… {percent}%',
+  preparationAudioPourcentage: 'Preparing the audio… {percent}%',
+  tropLourde:
+    'Too large for most email (limit of about 25 MB). Choose “Optimized” or use your share folder.',
+  depasseLimite: 'The file is over 25 MB: use your share folder to get a link instead.',
+
+  // ShareDialog.tsx — actions
+  copierVideo: 'Copy video',
+  copierGif: 'Copy GIF',
+  copierAudio: 'Copy audio',
+  copierVideoAide: 'Then paste it into an email or a messaging app',
+  copierGifAide: 'Then paste it into an email or a messaging app',
+  copierAudioAide: 'Then paste it into an email or a messaging app',
+  partager: 'Share…',
+  partagerAide: 'AirDrop, Mail, Messages, and your other apps',
+  afficherDansDossier: 'Show in folder',
+  afficherDansDossierAide: 'To attach it or drag it from your file manager',
+  exporter: 'Export…',
+  exporterAide: 'Save a copy wherever you want',
+  envoyerDossierPartage: 'Send to my share folder',
+  envoyerDossierPartageAide: '{folder} · then copy the link from your service',
+  choisirDossierPartage: 'Choose a share folder…',
+  choisirDossierPartageAide:
+    'A synced folder (OneDrive, Google Drive, Dropbox, iCloud) to get a link',
+  changerDossier: 'Change folder',
+} satisfies Catalog['partage']

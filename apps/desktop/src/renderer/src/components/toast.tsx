@@ -1,5 +1,6 @@
 import { Button } from '@sargo/ui'
 import { create } from 'zustand'
+import { t } from '../../../shared/i18n'
 import s from './toast.module.css'
 
 interface ToastState {
@@ -33,7 +34,7 @@ export function Toaster() {
             useToast.setState({ text: null, undo: null })
           }}
         >
-          Annuler
+          {t('composants.annulerToast')}
         </Button>
       )}
     </div>

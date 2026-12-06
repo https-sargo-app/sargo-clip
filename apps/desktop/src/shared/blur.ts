@@ -5,6 +5,7 @@
  */
 
 import { clampNorm, normalizeRect, type NormRect, type Rect } from './composition'
+import { t } from './i18n'
 import type { RecordingZone } from './recorder'
 
 export type BlurZone = RecordingZone
@@ -56,6 +57,6 @@ export function zonesFromWindow(
 
 /** Libellé du menu « … » : « Aucune », « 1 zone », « 3 zones ». */
 export function blurSummary(count: number): string {
-  if (count === 0) return 'Aucune'
-  return count === 1 ? '1 zone' : `${count} zones`
+  if (count === 0) return t('commun.flouAucune')
+  return t('commun.flouZones', { count })
 }

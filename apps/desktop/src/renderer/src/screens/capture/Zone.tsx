@@ -1,6 +1,7 @@
 import { Button } from '@sargo/ui'
 import { useEffect, useState } from 'react'
 import { MIN_SHAPE_PX } from '../../../../shared/capture'
+import { t } from '../../../../shared/i18n'
 import { useZoneDrag } from '../../hooks/useZoneDrag'
 import s from './Zone.module.css'
 
@@ -37,7 +38,7 @@ export function Zone() {
     <div
       className={s.root}
       {...handlers}
-      aria-label="Choisir la zone à capturer"
+      aria-label={t('capture.choisirZone')}
       role="application"
     >
       {shot && <img className={s.shot} src={shot.url} alt="" />}
@@ -55,7 +56,7 @@ export function Zone() {
       )}
       {!dragging && (
         <div className={s.hint} role="status">
-          Faites glisser pour choisir une zone
+          {t('capture.glisserZone')}
           <Button
             size="sm"
             shape="pill"
@@ -63,7 +64,7 @@ export function Zone() {
             className={s.hintBtn}
             onClick={() => void window.sargo.shot.select(null)}
           >
-            Tout l’écran
+            {t('capture.toutEcran')}
           </Button>
           <Button
             size="sm"
@@ -72,7 +73,7 @@ export function Zone() {
             className={s.hintBtn}
             onClick={() => void window.sargo.shot.cancel()}
           >
-            Annuler
+            {t('capture.annuler')}
           </Button>
         </div>
       )}

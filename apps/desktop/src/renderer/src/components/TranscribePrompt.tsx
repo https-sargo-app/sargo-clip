@@ -1,5 +1,6 @@
 import { Button, IconCaptions } from '@sargo/ui'
 import { useState } from 'react'
+import { t } from '../../../shared/i18n'
 import { api, errorMessage } from '../api'
 import { useJob, useModel } from '../transcription-store'
 import { ModelDialog } from './ModelDialog'
@@ -21,17 +22,14 @@ export function TranscribePrompt({ videoId }: { videoId: string }) {
   const pct = Math.round((job?.progress ?? 0) * 100)
   return (
     <div className={s.box}>
-      <span className={s.title}>Pas encore de sous-titres</span>
-      <span>
-        La transcription est faite sur votre ordinateur. Vous pourrez ensuite corriger chaque ligne
-        et l’exporter en .srt.
-      </span>
+      <span className={s.title}>{t('composants.pasDeSousTitres')}</span>
+      <span>{t('composants.transcriptionLocale')}</span>
       {running ? (
         <div className={s.progress} role="status">
           <div
             className={s.bar}
             role="progressbar"
-            aria-label="Transcription"
+            aria-label={t('composants.transcription')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={pct}
@@ -42,16 +40,16 @@ export function TranscribePrompt({ videoId }: { videoId: string }) {
             <span className="sc-num">
               {job.state === 'queued'
                 ? model?.state === 'downloading'
-                  ? 'En attente du modèle…'
-                  : 'En attente…'
-                : `Transcription… ${pct} %`}
+                  ? t('composants.enAttenteModele')
+                  : t('composants.enAttente')
+                : t('composants.transcriptionPourcentage', { percent: pct })}
             </span>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => void api('transcription.cancel', videoId)}
             >
-              Annuler
+              {t('composants.annuler')}
             </Button>
           </span>
         </div>
@@ -64,7 +62,7 @@ export function TranscribePrompt({ videoId }: { videoId: string }) {
           )}
           <Button variant="primary" size="sm" shape="pill" onClick={generate}>
             <IconCaptions size={14} />
-            Générer les sous-titres
+            {t('composants.genererSousTitres')}
           </Button>
         </>
       )}

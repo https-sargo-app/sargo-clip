@@ -1,5 +1,6 @@
 import { Button, Chip, Dialog, Field, IconFolder, IconTrash } from '@sargo/ui'
 import { useRef, useState, type ReactNode } from 'react'
+import { t } from '../../../shared/i18n'
 import type { FolderDto, VideoDto } from '../../../shared/library'
 import { api, errorMessage } from '../api'
 import { refreshData } from '../hooks/useAsync'
@@ -57,13 +58,12 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
   }
   const each = (videos: VideoDto[], fn: (v: VideoDto) => Promise<unknown>) =>
     Promise.all(videos.map(fn))
-  const plural = (n: number, one: string, many: string) => (n > 1 ? `${n} ${many}` : one)
 
   const archive = (videos: VideoDto[]) => {
     remove(videos)
     void run(
       () => each(videos, (v) => api('videos.action', v.id, 'archive')),
-      plural(videos.length, 'Vidéo archivée', 'vidéos archivées'),
+      t('composants.videosArchivees', { count: videos.length }),
       () => each(videos, (v) => api('videos.action', v.id, 'unarchive')),
     )
   }
@@ -71,18 +71,18 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
     remove(videos)
     void run(
       () => each(videos, (v) => api('videos.action', v.id, 'unarchive')),
-      plural(videos.length, 'Vidéo désarchivée', 'vidéos désarchivées'),
+      t('composants.videosDesarchivees', { count: videos.length }),
       () => each(videos, (v) => api('videos.action', v.id, 'archive')),
     )
   }
   const rename = (v: VideoDto, title: string) =>
-    void run(() => api('videos.update', v.id, { title }), 'Vidéo renommée')
+    void run(() => api('videos.update', v.id, { title }), t('composants.videoRenommee'))
 
   const actions: VideoCardActions = {
     share: (v) => setSharing(v),
     rename: (v) => setDlg({ kind: 'rename', videos: [v], draft: v.title }),
     move: (v) => setDlg({ kind: 'move', videos: [v], folderId: v.folderId }),
-    duplicate: (v) => void run(() => api('videos.duplicate', v.id), 'Vidéo dupliquée'),
+    duplicate: (v) => void run(() => api('videos.duplicate', v.id), t('composants.videoDupliquee')),
     archive: (v) => archive([v]),
     unarchive: (v) => unarchive([v]),
     trash: (v) => setDlg({ kind: 'delete', videos: [v] }),
@@ -100,8 +100,10 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
     setDlg(null)
     setError(null)
   }
-  const label = (videos: VideoDto[]) =>
-    videos.length === 1 ? `« ${videos[0]!.title} »` : `${videos.length} vidéos`
+  const deleteTitle = (videos: VideoDto[]) =>
+    videos.length === 1
+      ? t('composants.supprimerVideo', { title: videos[0]!.title })
+      : t('composants.supprimerVideos', { count: videos.length })
 
   const dialogs: ReactNode = (
     <>
@@ -109,13 +111,13 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
       <Dialog
         open={dlg?.kind === 'rename'}
         onClose={close}
-        title="Renommer la vidéo"
-        closeLabel="Fermer"
+        title={t('composants.renommerVideo')}
+        closeLabel={t('composants.fermer')}
         initialFocusRef={inputRef}
         footer={
           <>
             <Button variant="secondary" onClick={close}>
-              Annuler
+              {t('composants.annuler')}
             </Button>
             <Button
               variant="primary"
@@ -123,7 +125,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
                 dlg?.kind === 'rename' && dlg.draft.trim() && rename(dlg.videos[0]!, dlg.draft)
               }
             >
-              Enregistrer
+              {t('composants.enregistrer')}
             </Button>
           </>
         }
@@ -131,7 +133,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
         {dlg?.kind === 'rename' && (
           <Field
             ref={inputRef}
-            label="Titre"
+            label={t('composants.titre')}
             hideLabel
             value={dlg.draft}
             onChange={(e) => setDlg({ ...dlg, draft: e.target.value })}
@@ -146,13 +148,17 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
       <Dialog
         open={dlg?.kind === 'move'}
         onClose={close}
-        title="Déplacer vers un dossier"
-        closeLabel="Fermer"
-        description={dlg?.kind === 'move' ? `${dlg.videos.length} vidéo(s)` : undefined}
+        title={t('composants.deplacerVersDossier')}
+        closeLabel={t('composants.fermer')}
+        description={
+          dlg?.kind === 'move'
+            ? t('composants.nbVideosADeplacer', { count: dlg.videos.length })
+            : undefined
+        }
         footer={
           <>
             <Button variant="secondary" onClick={close}>
-              Annuler
+              {t('composants.annuler')}
             </Button>
             <Button
               variant="primary"
@@ -163,7 +169,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
                 void run(
                   () =>
                     each(dlg.videos, (v) => api('videos.update', v.id, { folderId: dlg.folderId })),
-                  name ? `Déplacé vers « ${name} »` : 'Retiré du dossier',
+                  name ? t('composants.deplaceVers', { name }) : t('composants.retireDuDossier'),
                   () =>
                     Promise.all(
                       previous.map(([id, folderId]) => api('videos.update', id, { folderId })),
@@ -171,7 +177,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
                 )
               }}
             >
-              Déplacer
+              {t('composants.deplacer')}
             </Button>
           </>
         }
@@ -179,30 +185,32 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
         {dlg?.kind === 'move' && (
           <div
             role="radiogroup"
-            aria-label="Dossier"
+            aria-label={t('composants.dossier')}
             style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
           >
-            {[{ id: null as string | null, name: 'Aucun dossier' }, ...folders].map((f) => (
-              <Chip
-                key={f.id ?? 'aucun'}
-                role="radio"
-                aria-checked={dlg.folderId === f.id}
-                onClick={() => setDlg({ ...dlg, folderId: f.id })}
-                icon={<IconFolder />}
-                style={{
-                  height: 44,
-                  borderRadius: 10,
-                  justifyContent: 'flex-start',
-                  padding: '0 12px',
-                  gap: 10,
-                }}
-              >
-                {f.name}
-              </Chip>
-            ))}
+            {[{ id: null as string | null, name: t('composants.aucunDossier') }, ...folders].map(
+              (f) => (
+                <Chip
+                  key={f.id ?? 'aucun'}
+                  role="radio"
+                  aria-checked={dlg.folderId === f.id}
+                  onClick={() => setDlg({ ...dlg, folderId: f.id })}
+                  icon={<IconFolder />}
+                  style={{
+                    height: 44,
+                    borderRadius: 10,
+                    justifyContent: 'flex-start',
+                    padding: '0 12px',
+                    gap: 10,
+                  }}
+                >
+                  {f.name}
+                </Chip>
+              ),
+            )}
             {folders.length === 0 && (
               <span style={{ fontSize: 13, color: 'var(--sc-color-text-subtle)' }}>
-                Créez d’abord un dossier avec « Nouveau dossier ».
+                {t('composants.creerDossierDabord')}
               </span>
             )}
           </div>
@@ -220,12 +228,12 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
         role="alertdialog"
         tone="danger"
         icon={<IconTrash size={18} />}
-        title={dlg?.kind === 'delete' ? `Supprimer ${label(dlg.videos)} ?` : ''}
-        description="La vidéo reste 30 jours dans la corbeille avant suppression définitive."
+        title={dlg?.kind === 'delete' ? deleteTitle(dlg.videos) : ''}
+        description={t('composants.supprimerDescription')}
         footer={
           <>
             <Button variant="secondary" onClick={close}>
-              Annuler
+              {t('composants.annuler')}
             </Button>
             <Button
               variant="danger"
@@ -235,12 +243,12 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
                 remove(videos)
                 void run(
                   () => each(videos, (v) => api('videos.action', v.id, 'trash')),
-                  plural(videos.length, 'Vidéo supprimée', 'vidéos supprimées'),
+                  t('composants.videosSupprimees', { count: videos.length }),
                   () => each(videos, (v) => api('videos.action', v.id, 'restore')),
                 )
               }}
             >
-              Supprimer
+              {t('composants.supprimer')}
             </Button>
           </>
         }
@@ -249,22 +257,22 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
       <Dialog
         open={dlg?.kind === 'folder'}
         onClose={close}
-        title="Nouveau dossier"
-        closeLabel="Fermer"
+        title={t('composants.nouveauDossier')}
+        closeLabel={t('composants.fermer')}
         initialFocusRef={inputRef}
         footer={
           <>
             <Button variant="secondary" onClick={close}>
-              Annuler
+              {t('composants.annuler')}
             </Button>
             <Button
               variant="primary"
               onClick={() =>
                 dlg?.kind === 'folder' &&
-                void run(() => api('folders.create', dlg.draft), 'Dossier créé')
+                void run(() => api('folders.create', dlg.draft), t('composants.dossierCree'))
               }
             >
-              Créer
+              {t('composants.creer')}
             </Button>
           </>
         }
@@ -272,7 +280,7 @@ export function useVideoActions({ folders, update }: VideoActionsOptions) {
         {dlg?.kind === 'folder' && (
           <Field
             ref={inputRef}
-            label="Nom du dossier"
+            label={t('composants.nomDossier')}
             value={dlg.draft}
             onChange={(e) => setDlg({ ...dlg, draft: e.target.value })}
             error={error ?? undefined}

@@ -1,6 +1,7 @@
 import { Button, Dialog, IconTrash, Tabs, cx } from '@sargo/ui'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { dateFormat, t } from '../../../../shared/i18n'
 import type { VideoDto } from '../../../../shared/library'
 import { formatDuration } from '../../../../shared/recorder'
 import { api, errorMessage } from '../../api'
@@ -12,7 +13,6 @@ import page from '../bibliotheque/Page.module.css'
 
 type Tab = 'archive' | 'trash'
 const TRASH_DAYS = 30
-const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
 
 /** Jours restants avant l'effacement automatique d'une vidéo de la corbeille. */
 export function daysLeft(trashedAt: string, now = Date.now()): number {
@@ -22,7 +22,9 @@ export function daysLeft(trashedAt: string, now = Date.now()): number {
 
 function deletedAgo(iso: string, now = Date.now()) {
   const days = Math.floor((now - new Date(iso).getTime()) / 86_400_000)
-  return days === 0 ? 'Supprimée aujourd’hui' : `Supprimée il y a ${days} j`
+  return days === 0
+    ? t('archives.supprimeeAujourdhui')
+    : t('archives.supprimeeIlYa', { count: days })
 }
 
 /** Écran 15 — Archives et corbeille. */
@@ -59,8 +61,8 @@ export function Archives({ tab }: { tab: Tab }) {
       videos,
       (v) => api('videos.action', v.id, tab === 'archive' ? 'unarchive' : 'restore'),
       videos.length === 1
-        ? `« ${videos[0]!.title} » restaurée dans la bibliothèque`
-        : `${videos.length} vidéo(s) restaurée(s)`,
+        ? t('archives.restauree', { title: videos[0]!.title })
+        : t('archives.restaurees', { count: videos.length }),
       (v) => api('videos.action', v.id, tab === 'archive' ? 'archive' : 'trash'),
     )
   const toTrash = (videos: VideoDto[]) =>
@@ -68,8 +70,8 @@ export function Archives({ tab }: { tab: Tab }) {
       videos,
       (v) => api('videos.action', v.id, 'trash'),
       videos.length === 1
-        ? 'Vidéo déplacée dans la corbeille'
-        : `${videos.length} vidéo(s) déplacée(s)`,
+        ? t('archives.deplaceeCorbeille')
+        : t('archives.deplacees', { count: videos.length }),
       (v) => api('videos.action', v.id, 'restore'),
     )
   const purge = (videos: VideoDto[]) =>
@@ -77,50 +79,52 @@ export function Archives({ tab }: { tab: Tab }) {
       videos,
       (v) => api('videos.delete', v.id),
       videos.length === 1
-        ? 'Vidéo supprimée définitivement'
-        : `${videos.length} vidéo(s) supprimée(s) définitivement`,
+        ? t('archives.supprimeeDefinitivement')
+        : t('archives.supprimeesDefinitivement', { count: videos.length }),
     )
 
   return (
     <div className={s.page} style={{ maxWidth: 1040 }}>
       <div className={s.head}>
         <div className={s.titles}>
-          <span className={s.eyebrow}>Ma bibliothèque</span>
-          <h1 className={s.h1}>{tab === 'archive' ? 'Archives' : 'Corbeille'}</h1>
+          <span className={s.eyebrow}>{t('archives.maBibliotheque')}</span>
+          <h1 className={s.h1}>
+            {tab === 'archive' ? t('archives.archives') : t('archives.corbeille')}
+          </h1>
         </div>
         {tab === 'trash' && rows.length > 0 && (
           <Button variant="secondary" className={s.dangerText} onClick={() => setConfirm(rows)}>
-            Vider la corbeille
+            {t('archives.viderCorbeille')}
           </Button>
         )}
       </div>
       <Tabs
-        label="Archives et corbeille"
+        label={t('archives.onglets')}
         value={tab}
-        onChange={(t) => {
+        onChange={(next) => {
           setSel([])
-          navigate(t === 'archive' ? routes.archives : routes.corbeille)
+          navigate(next === 'archive' ? routes.archives : routes.corbeille)
         }}
         items={[
-          { value: 'archive', label: 'Archives', count: archived.data?.length ?? 0 },
-          { value: 'trash', label: 'Corbeille', count: trashed.data?.length ?? 0 },
+          { value: 'archive', label: t('archives.archives'), count: archived.data?.length ?? 0 },
+          { value: 'trash', label: t('archives.corbeille'), count: trashed.data?.length ?? 0 },
         ]}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingTop: 20 }}>
           <div className={s.info}>
-            {tab === 'archive'
-              ? 'Une vidéo archivée disparaît de la bibliothèque et son lien ne fonctionne plus, mais elle n’est jamais effacée.'
-              : 'Les vidéos restent 30 jours dans la corbeille, puis sont effacées définitivement.'}
+            {tab === 'archive' ? t('archives.infoArchives') : t('archives.infoCorbeille')}
           </div>
           {!current.loading && rows.length === 0 ? (
             <div className={s.empty}>
               <span className={s.emptyTitle}>
-                {tab === 'archive' ? 'Aucune vidéo archivée' : 'La corbeille est vide'}
+                {tab === 'archive'
+                  ? t('archives.videArchivesTitre')
+                  : t('archives.videCorbeilleTitre')}
               </span>
               <span className={s.emptyText}>
                 {tab === 'archive'
-                  ? 'Archivez une vidéo depuis son menu « … » pour la ranger sans la supprimer.'
-                  : 'Les vidéos supprimées apparaissent ici pendant 30 jours.'}
+                  ? t('archives.videArchivesTexte')
+                  : t('archives.videCorbeilleTexte')}
               </span>
             </div>
           ) : (
@@ -128,17 +132,23 @@ export function Archives({ tab }: { tab: Tab }) {
               <div
                 className={s.tableInner}
                 role="table"
-                aria-label={tab === 'archive' ? 'Vidéos archivées' : 'Vidéos supprimées'}
+                aria-label={
+                  tab === 'archive' ? t('archives.tableauArchives') : t('archives.tableauCorbeille')
+                }
               >
                 <div className={cx(s.tr, s.th)} role="row">
                   <span role="columnheader">
-                    <span className="sc-sr">Sélection</span>
+                    <span className="sc-sr">{t('archives.colonneSelection')}</span>
                   </span>
-                  <span role="columnheader">Vidéo</span>
-                  <span role="columnheader">{tab === 'archive' ? 'Archivée' : 'Supprimée'}</span>
-                  <span role="columnheader">Durée</span>
+                  <span role="columnheader">{t('archives.colonneVideo')}</span>
                   <span role="columnheader">
-                    <span className="sc-sr">Actions</span>
+                    {tab === 'archive'
+                      ? t('archives.colonneArchivee')
+                      : t('archives.colonneSupprimee')}
+                  </span>
+                  <span role="columnheader">{t('archives.colonneDuree')}</span>
+                  <span role="columnheader">
+                    <span className="sc-sr">{t('archives.colonneActions')}</span>
                   </span>
                 </div>
                 {rows.map((v) => {
@@ -147,7 +157,9 @@ export function Archives({ tab }: { tab: Tab }) {
                   return (
                     <div key={v.id} role="row" className={cx(s.tr, isSel && s.trSelected)}>
                       <label role="cell">
-                        <span className="sc-sr">Sélectionner « {v.title} »</span>
+                        <span className="sc-sr">
+                          {t('archives.selectionner', { title: v.title })}
+                        </span>
                         <input
                           type="checkbox"
                           className={s.check}
@@ -168,13 +180,17 @@ export function Archives({ tab }: { tab: Tab }) {
                       <span role="cell" className={s.whenCell}>
                         <span>
                           {tab === 'archive'
-                            ? `Archivée le ${dateFmt.format(new Date(v.archivedAt!))}`
+                            ? t('archives.archiveeLe', {
+                                date: dateFormat({ day: 'numeric', month: 'short' }).format(
+                                  new Date(v.archivedAt!),
+                                ),
+                              })
                             : deletedAgo(v.trashedAt!)}
                         </span>
                         <span className={cx(s.warn, tab === 'trash' && left < 7 && s.warnSoon)}>
                           {tab === 'archive'
-                            ? 'Lien désactivé pour les clients'
-                            : `Effacée dans ${left} jours`}
+                            ? t('archives.lienDesactive')
+                            : t('archives.effaceeDans', { count: left })}
                         </span>
                       </span>
                       <span role="cell" className={s.by}>
@@ -182,7 +198,7 @@ export function Archives({ tab }: { tab: Tab }) {
                       </span>
                       <span role="cell" className={s.rowActions}>
                         <Button variant="secondary" size="sm" onClick={() => void restore([v])}>
-                          Restaurer
+                          {t('archives.restaurer')}
                         </Button>
                         {tab === 'trash' ? (
                           <Button
@@ -191,11 +207,11 @@ export function Archives({ tab }: { tab: Tab }) {
                             className={s.dangerText}
                             onClick={() => setConfirm([v])}
                           >
-                            Supprimer
+                            {t('archives.supprimer')}
                           </Button>
                         ) : (
                           <Button variant="ghost" size="sm" onClick={() => void toTrash([v])}>
-                            Corbeille
+                            {t('archives.corbeille')}
                           </Button>
                         )}
                       </span>
@@ -209,18 +225,22 @@ export function Archives({ tab }: { tab: Tab }) {
       </Tabs>
 
       {selected.length > 0 && (
-        <div role="toolbar" aria-label="Actions groupées" className={page.bulk}>
-          <span className={`${page.bulkCount} sc-num`}>{selected.length} sélectionnée(s)</span>
+        <div role="toolbar" aria-label={t('archives.actionsGroupees')} className={page.bulk}>
+          <span className={`${page.bulkCount} sc-num`}>
+            {t('archives.selectionnees', { count: selected.length })}
+          </span>
           <span aria-hidden="true" className={page.bulkSep} />
           <Button size="sm" className={page.bulkBtn} onClick={() => void restore(selected)}>
-            Restaurer
+            {t('archives.restaurer')}
           </Button>
           <Button
             size="sm"
             className={`${page.bulkBtn} ${page.bulkDanger}`}
             onClick={() => (tab === 'trash' ? setConfirm(selected) : void toTrash(selected))}
           >
-            {tab === 'trash' ? 'Supprimer définitivement' : 'Mettre à la corbeille'}
+            {tab === 'trash'
+              ? t('archives.supprimerDefinitivement')
+              : t('archives.mettreCorbeille')}
           </Button>
         </div>
       )}
@@ -233,14 +253,14 @@ export function Archives({ tab }: { tab: Tab }) {
         icon={<IconTrash size={18} />}
         title={
           confirm && confirm.length === 1
-            ? `Supprimer définitivement « ${confirm[0]!.title} » ?`
-            : `Supprimer définitivement ${confirm?.length ?? 0} vidéos ?`
+            ? t('archives.confirmerUne', { title: confirm[0]!.title })
+            : t('archives.confirmerPlusieurs', { count: confirm?.length ?? 0 })
         }
-        description="Cette action est irréversible : la vidéo et ses fichiers seront effacés du serveur."
+        description={t('archives.confirmerDescription')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirm(null)}>
-              Annuler
+              {t('archives.annuler')}
             </Button>
             <Button
               variant="danger"
@@ -250,7 +270,7 @@ export function Archives({ tab }: { tab: Tab }) {
                 void purge(videos)
               }}
             >
-              Supprimer définitivement
+              {t('archives.supprimerDefinitivement')}
             </Button>
           </>
         }

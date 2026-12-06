@@ -13,6 +13,7 @@ import {
   type BackdropSettings,
 } from './backdrop'
 import { DEFAULT_BUBBLE, mergeBubble, type BubbleSettings } from './bubble'
+import { numberFormat, t } from './i18n'
 import { isLocale, type LocaleSetting } from './i18n/locales'
 
 export type VideoQuality = 'auto' | '720' | '1080' | '4k'
@@ -132,9 +133,12 @@ export function qualityMaxHeight(q: VideoQuality): number {
 /** Taille lisible : « 38 Go », « 512 Mo ». */
 export function formatBytes(bytes: number): string {
   if (bytes >= 1e9)
-    return `${(bytes / 1e9).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Go`
-  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} Mo`
-  return `${Math.max(0, Math.round(bytes / 1e3))} ko`
+    return t('commun.tailleGo', {
+      size: numberFormat({ maximumFractionDigits: 1 }).format(bytes / 1e9),
+    })
+  const whole = (n: number) => numberFormat({ useGrouping: false }).format(n)
+  if (bytes >= 1e6) return t('commun.tailleMo', { size: whole(Math.round(bytes / 1e6)) })
+  return t('commun.tailleKo', { size: whole(Math.max(0, Math.round(bytes / 1e3))) })
 }
 
 /** État des mises à jour (GitHub Releases). */

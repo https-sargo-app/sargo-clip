@@ -622,14 +622,30 @@ export function plainText(lines: CaptionLine[]): string {
 
 /** Code de langue → nom affiché. */
 export const LANGUAGES: Record<string, string> = {
-  fr: 'Français',
-  en: 'Anglais',
-  es: 'Espagnol',
-  de: 'Allemand',
-  it: 'Italien',
-  pt: 'Portugais',
-  nl: 'Néerlandais',
-  ar: 'Arabe',
+  get fr() {
+    return t('commun.langueFr')
+  },
+  get en() {
+    return t('commun.langueEn')
+  },
+  get es() {
+    return t('commun.langueEs')
+  },
+  get de() {
+    return t('commun.langueDe')
+  },
+  get it() {
+    return t('commun.langueIt')
+  },
+  get pt() {
+    return t('commun.languePt')
+  },
+  get nl() {
+    return t('commun.langueNl')
+  },
+  get ar() {
+    return t('commun.langueAr')
+  },
 }
 
 export function languageName(code: string): string {

@@ -4,13 +4,14 @@ import {
   BACKDROP_COLORS,
   BACKDROP_GRADIENTS,
   BACKDROP_IMAGES,
-  gradientOf,
-  imageOf,
   PADDING_MAX,
   RADIUS_MAX,
   type BackdropFill,
+  type BackdropGradient,
+  type BackdropImage,
   type BackdropSettings,
 } from '../../../../shared/backdrop'
+import { t, type Key } from '../../../../shared/i18n'
 import type { RecordingMode } from '../../../../shared/recorder'
 import type { VideoQuality } from '../../../../shared/settings'
 import { fillBackground } from '../../capture/backdropImages'
@@ -18,23 +19,60 @@ import { useCapabilities } from '../../hooks/useCapabilities'
 import { saveSettings, useSettings } from '../../settings/useSettings'
 import s from './Lanceur.module.css'
 
-export const QUALITIES: { value: VideoQuality; label: string }[] = [
-  { value: 'auto', label: 'Auto' },
+const qualities = (): { value: VideoQuality; label: string }[] => [
+  { value: 'auto', label: t('lanceur.qualiteAuto') },
   { value: '720', label: '720p' },
   { value: '1080', label: '1080p' },
   { value: '4k', label: '4K' },
 ]
+
+/** Noms des dégradés et des images fournis (résumé), et noms des pastilles. */
+const GRADIENT_NAME: Record<BackdropGradient, Key> = {
+  craie: 'lanceur.degradeCraie',
+  papier: 'lanceur.degradePapier',
+  ardoise: 'lanceur.degradeArdoise',
+  braise: 'lanceur.degradeBraise',
+}
+const IMAGE_NAME: Record<BackdropImage, Key> = {
+  trame: 'lanceur.imageTrame',
+  ciel: 'lanceur.imageCiel',
+  acier: 'lanceur.imageAcier',
+  peche: 'lanceur.imagePeche',
+  nuit: 'lanceur.imageNuit',
+}
+const GRADIENT_SWATCH: Record<BackdropGradient, Key> = {
+  craie: 'lanceur.pastilleDegradeCraie',
+  papier: 'lanceur.pastilleDegradePapier',
+  ardoise: 'lanceur.pastilleDegradeArdoise',
+  braise: 'lanceur.pastilleDegradeBraise',
+}
+const IMAGE_SWATCH: Record<BackdropImage, Key> = {
+  trame: 'lanceur.pastilleImageTrame',
+  ciel: 'lanceur.pastilleImageCiel',
+  acier: 'lanceur.pastilleImageAcier',
+  peche: 'lanceur.pastilleImagePeche',
+  nuit: 'lanceur.pastilleImageNuit',
+}
+const COLOR_SWATCH: Partial<Record<string, Key>> = {
+  '#FFFFFF': 'lanceur.pastilleFondBlanc',
+  '#E7E7E7': 'lanceur.pastilleFondGris',
+  '#0A0A0A': 'lanceur.pastilleFondNoir',
+}
+const colorSwatch = (c: { value: string; label: string }) => {
+  const key = COLOR_SWATCH[c.value]
+  return key ? t(key) : c.label
+}
 
 /** Fond CSS d'un remplissage (aperçu et pastilles). */
 const fillCss = (fill: BackdropFill) => fillBackground(fill, 'var(--sc-color-surface-muted)')
 
 /** Résumé du fond choisi, rappelé dans le menu « … ». */
 export function backdropSummary(fill: BackdropFill): string {
-  if (fill.kind === 'gradient') return gradientOf(fill.id).label
-  if (fill.kind === 'preset') return imageOf(fill.id).label
-  if (fill.kind === 'color') return 'Couleur'
-  if (fill.kind === 'image') return 'Image'
-  return 'Aucun'
+  if (fill.kind === 'gradient') return t(GRADIENT_NAME[fill.id])
+  if (fill.kind === 'preset') return t(IMAGE_NAME[fill.id])
+  if (fill.kind === 'color') return t('lanceur.fondCouleur')
+  if (fill.kind === 'image') return t('lanceur.fondImage')
+  return t('lanceur.fondAucun')
 }
 
 /** Fond derrière une fenêtre ou une zone : dégradés, couleurs, image ; marge et coins. */
@@ -57,13 +95,8 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
 
   return (
     <>
-      <span className={s.sheetTitle}>Fond</span>
-      {!applies && (
-        <p className={s.text}>
-          Le fond s’affiche derrière une fenêtre ou une zone enregistrée, dans une vidéo au format
-          16:9.
-        </p>
-      )}
+      <span className={s.sheetTitle}>{t('lanceur.fond')}</span>
+      {!applies && <p className={s.text}>{t('lanceur.fondExplication')}</p>}
       <div
         className={s.backdropPreview}
         aria-hidden="true"
@@ -76,13 +109,13 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
         />
       </div>
 
-      <div role="group" aria-label="Fond" className={s.chips}>
+      <div role="group" aria-label={t('lanceur.fond')} className={s.chips}>
         <Chip
           size="sm"
           pressed={fill.kind === 'none'}
           onClick={() => set({ fill: { kind: 'none' } })}
         >
-          Aucun
+          {t('lanceur.fondAucun')}
         </Chip>
         <Chip
           size="sm"
@@ -90,49 +123,49 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
           icon={<IconImage size={14} />}
           onClick={() => void api.backdrop.pickImage()}
         >
-          Image…
+          {t('lanceur.choisirImage')}
         </Chip>
       </div>
-      <div role="group" aria-label="Images" className={s.swatches}>
+      <div role="group" aria-label={t('lanceur.images')} className={s.swatches}>
         {BACKDROP_IMAGES.map((g) => (
           <button
             key={g.value}
             type="button"
             className={s.swatch}
             style={{ background: fillCss({ kind: 'preset', id: g.value }) }}
-            aria-label={`Image ${g.label.toLowerCase()}`}
+            aria-label={t(IMAGE_SWATCH[g.value])}
             aria-pressed={fill.kind === 'preset' && fill.id === g.value}
             onClick={() => set({ fill: { kind: 'preset', id: g.value } })}
           />
         ))}
       </div>
-      <div role="group" aria-label="Dégradés" className={s.swatches}>
+      <div role="group" aria-label={t('lanceur.degrades')} className={s.swatches}>
         {BACKDROP_GRADIENTS.map((g) => (
           <button
             key={g.value}
             type="button"
             className={s.swatch}
             style={{ background: fillCss({ kind: 'gradient', id: g.value }) }}
-            aria-label={`Dégradé ${g.label.toLowerCase()}`}
+            aria-label={t(GRADIENT_SWATCH[g.value])}
             aria-pressed={fill.kind === 'gradient' && fill.id === g.value}
             onClick={() => set({ fill: { kind: 'gradient', id: g.value } })}
           />
         ))}
       </div>
-      <div role="group" aria-label="Couleurs" className={s.swatches}>
+      <div role="group" aria-label={t('lanceur.couleurs')} className={s.swatches}>
         {BACKDROP_COLORS.map((c) => (
           <button
             key={c.value}
             type="button"
             className={s.swatch}
             style={{ background: c.value }}
-            aria-label={`Fond ${c.label.toLowerCase()}`}
+            aria-label={colorSwatch(c)}
             aria-pressed={fill.kind === 'color' && fill.color === c.value}
             onClick={() => set({ fill: { kind: 'color', color: c.value } })}
           />
         ))}
         <label className={s.swatchCustom} data-pressed={customColor !== null}>
-          <span className={s.visuallyHidden}>Couleur libre</span>
+          <span className={s.visuallyHidden}>{t('lanceur.couleurLibre')}</span>
           <input
             type="color"
             value={customColor ?? '#2563EB'}
@@ -142,7 +175,7 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
       </div>
 
       <label className={s.rangeRow}>
-        <span>Marge</span>
+        <span>{t('lanceur.marge')}</span>
         <input
           type="range"
           min={0}
@@ -151,10 +184,11 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
           value={backdrop.padding}
           onChange={(e) => set({ padding: Number(e.target.value) })}
         />
-        <span className={`${s.rangeValue} sc-num`}>{backdrop.padding} %</span>
+        <span className={`${s.rangeValue} sc-num`}>{t('lanceur.pourcentage', { value: backdrop.padding })}
+        </span>
       </label>
       <label className={s.rangeRow}>
-        <span>Coins arrondis</span>
+        <span>{t('lanceur.coinsArrondis')}</span>
         <input
           type="range"
           min={0}
@@ -163,7 +197,8 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
           value={backdrop.radius}
           onChange={(e) => set({ radius: Number(e.target.value) })}
         />
-        <span className={`${s.rangeValue} sc-num`}>{backdrop.radius} px</span>
+        <span className={`${s.rangeValue} sc-num`}>{t('lanceur.pixels', { value: backdrop.radius })}
+        </span>
       </label>
     </>
   )
@@ -184,55 +219,53 @@ export function StudioPanel() {
       : null
   return (
     <>
-      <span className={s.sheetTitle}>Fond d’écran</span>
-      <p className={s.text}>
-        Affiché sous vos fenêtres tant que Sargo Clip est ouvert, et filmé en mode Écran.
-      </p>
-      <div role="group" aria-label="Fond d’écran" className={s.chips}>
+      <span className={s.sheetTitle}>{t('lanceur.fondEcran')}</span>
+      <p className={s.text}>{t('lanceur.studioExplication')}</p>
+      <div role="group" aria-label={t('lanceur.fondEcran')} className={s.chips}>
         <Chip size="sm" pressed={fill.kind === 'none'} onClick={() => set({ kind: 'none' })}>
-          Aucun
+          {t('lanceur.fondAucun')}
         </Chip>
       </div>
-      <div role="group" aria-label="Images" className={s.swatches}>
+      <div role="group" aria-label={t('lanceur.images')} className={s.swatches}>
         {BACKDROP_IMAGES.map((g) => (
           <button
             key={g.value}
             type="button"
             className={s.swatch}
             style={{ background: fillCss({ kind: 'preset', id: g.value }) }}
-            aria-label={`Image ${g.label.toLowerCase()}`}
+            aria-label={t(IMAGE_SWATCH[g.value])}
             aria-pressed={fill.kind === 'preset' && fill.id === g.value}
             onClick={() => set({ kind: 'preset', id: g.value })}
           />
         ))}
       </div>
-      <div role="group" aria-label="Dégradés" className={s.swatches}>
+      <div role="group" aria-label={t('lanceur.degrades')} className={s.swatches}>
         {BACKDROP_GRADIENTS.map((g) => (
           <button
             key={g.value}
             type="button"
             className={s.swatch}
             style={{ background: fillCss({ kind: 'gradient', id: g.value }) }}
-            aria-label={`Dégradé ${g.label.toLowerCase()}`}
+            aria-label={t(GRADIENT_SWATCH[g.value])}
             aria-pressed={fill.kind === 'gradient' && fill.id === g.value}
             onClick={() => set({ kind: 'gradient', id: g.value })}
           />
         ))}
       </div>
-      <div role="group" aria-label="Couleurs" className={s.swatches}>
+      <div role="group" aria-label={t('lanceur.couleurs')} className={s.swatches}>
         {BACKDROP_COLORS.map((c) => (
           <button
             key={c.value}
             type="button"
             className={s.swatch}
             style={{ background: c.value }}
-            aria-label={`Fond ${c.label.toLowerCase()}`}
+            aria-label={colorSwatch(c)}
             aria-pressed={fill.kind === 'color' && fill.color === c.value}
             onClick={() => set({ kind: 'color', color: c.value })}
           />
         ))}
         <label className={s.swatchCustom} data-pressed={customColor !== null}>
-          <span className={s.visuallyHidden}>Couleur libre</span>
+          <span className={s.visuallyHidden}>{t('lanceur.couleurLibre')}</span>
           <input
             type="color"
             value={customColor ?? '#2563EB'}
@@ -266,32 +299,27 @@ export function RecordingPanel({ mode }: { mode: RecordingMode }) {
   const clicksIgnored = clicksOn && (mode === 'window' || mode === 'cam')
   return (
     <>
-      <span className={s.sheetTitle}>Réglages d’enregistrement</span>
-      {toggle('countdown', 'Compte à rebours de 3 s')}
-      {caps?.systemAudio && toggle('systemAudio', 'Son de l’ordinateur')}
-      {caps?.clicks && toggle('highlightClicks', 'Surligner les clics')}
-      {caps?.clicks && toggle('zoomClicks', 'Zoom sur les clics')}
+      <span className={s.sheetTitle}>{t('lanceur.reglagesEnregistrement')}</span>
+      {toggle('countdown', t('lanceur.optionCompteARebours'))}
+      {caps?.systemAudio && toggle('systemAudio', t('lanceur.optionSonOrdinateur'))}
+      {caps?.clicks && toggle('highlightClicks', t('lanceur.optionSurlignerClics'))}
+      {caps?.clicks && toggle('zoomClicks', t('lanceur.optionZoomClics'))}
       {caps?.clicks && settings.zoomClicks && (
-        <p className={s.text}>Les zooms vous sont proposés au montage de la vidéo.</p>
+        <p className={s.text}>{t('lanceur.zoomsAuMontage')}</p>
       )}
-      {caps?.clicks && clicksIgnored && (
-        <p className={s.text}>Les clics sont suivis en mode Écran ou Zone.</p>
-      )}
+      {caps?.clicks && clicksIgnored && <p className={s.text}>{t('lanceur.clicsSuivis')}</p>}
       {caps?.clicks && clicksOn && caps.platform === 'darwin' && (
-        <p className={s.text}>
-          macOS demande l’autorisation « Surveillance de l’entrée » au premier enregistrement
-          (Réglages Système › Confidentialité et sécurité).
-        </p>
+        <p className={s.text}>{t('lanceur.macosSurveillanceEntree')}</p>
       )}
-      {caps?.desktopIcons && toggle('hideDesktopIcons', 'Masquer les icônes du bureau')}
+      {caps?.desktopIcons && toggle('hideDesktopIcons', t('lanceur.optionMasquerIcones'))}
       <div className={s.field}>
         <span className={s.fieldLabel} aria-hidden="true">
-          Qualité vidéo
+          {t('lanceur.qualiteVideo')}
         </span>
         <Seg
-          label="Qualité vidéo"
+          label={t('lanceur.qualiteVideo')}
           shape="pill"
-          options={QUALITIES}
+          options={qualities()}
           value={settings.quality}
           onChange={(quality) => void saveSettings({ quality })}
         />
@@ -301,7 +329,7 @@ export function RecordingPanel({ mode }: { mode: RecordingMode }) {
         className={s.menuRow}
         onClick={() => void api.window.openRoute('/reglages')}
       >
-        Tous les réglages…
+        {t('lanceur.tousLesReglages')}
       </button>
     </>
   )

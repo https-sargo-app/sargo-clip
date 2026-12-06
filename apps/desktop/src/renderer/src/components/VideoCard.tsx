@@ -16,6 +16,7 @@ import {
   MenuSeparator,
 } from '@sargo/ui'
 import type { ReactNode } from 'react'
+import { t } from '../../../shared/i18n'
 import type { VideoDto } from '../../../shared/library'
 import { formatDuration } from '../../../shared/recorder'
 import { timeAgo } from '../format'
@@ -76,20 +77,20 @@ export function VideoCard({ video: v, actions = {}, selected, onToggleSelect }: 
             checked={!!selected}
             onChange={() => onToggleSelect(v)}
           />
-          <span className="sc-sr">Sélectionner « {v.title} »</span>
+          <span className="sc-sr">{t('composants.selectionnerVideo', { title: v.title })}</span>
         </label>
       )}
       {hasMenu && (
         <div className={cx(s.hover, s.menu)}>
           <Menu
-            label="Actions"
+            label={t('composants.actions')}
             trigger={(props) => (
               <Button
                 variant="secondary"
                 size="sm"
                 shape="pill"
                 iconOnly
-                aria-label={`Actions pour « ${v.title} »`}
+                aria-label={t('composants.actionsPour', { title: v.title })}
                 className={s.menuBtn}
                 {...props}
               >
@@ -99,44 +100,44 @@ export function VideoCard({ video: v, actions = {}, selected, onToggleSelect }: 
           >
             {actions.share && (
               <MenuItem icon={<IconShare />} onSelect={() => actions.share!(v)}>
-                Partager…
+                {t('composants.partager')}
               </MenuItem>
             )}
             {actions.rename && (
               <MenuItem icon={<IconPencil />} onSelect={() => actions.rename!(v)}>
-                Renommer
+                {t('composants.renommer')}
               </MenuItem>
             )}
             {actions.move && (
               <MenuItem icon={<IconFolderMove />} onSelect={() => actions.move!(v)}>
-                Déplacer vers…
+                {t('composants.deplacerVers')}
               </MenuItem>
             )}
             {actions.duplicate && (
               <MenuItem icon={<IconCopy />} onSelect={() => actions.duplicate!(v)}>
-                Dupliquer
+                {t('composants.dupliquer')}
               </MenuItem>
             )}
             {actions.reveal && (
               <MenuItem icon={<IconFolder />} onSelect={() => actions.reveal!(v)}>
-                Afficher dans le dossier
+                {t('composants.afficherDansDossier')}
               </MenuItem>
             )}
             <MenuSeparator />
             {v.archivedAt
               ? actions.unarchive && (
                   <MenuItem icon={<IconArchive />} onSelect={() => actions.unarchive!(v)}>
-                    Désarchiver
+                    {t('composants.desarchiver')}
                   </MenuItem>
                 )
               : actions.archive && (
                   <MenuItem icon={<IconArchive />} onSelect={() => actions.archive!(v)}>
-                    Archiver
+                    {t('composants.archiver')}
                   </MenuItem>
                 )}
             {actions.trash && (
               <MenuItem danger icon={<IconTrash />} onSelect={() => actions.trash!(v)}>
-                Supprimer
+                {t('composants.supprimer')}
               </MenuItem>
             )}
           </Menu>

@@ -19,6 +19,7 @@ import {
   type Chapter,
   type ShownChapter,
 } from '../../../../shared/chapters'
+import { t } from '../../../../shared/i18n'
 import type { VideoDto } from '../../../../shared/library'
 import type { Segment } from '../../../../shared/transcript'
 import { api, errorMessage } from '../../api'
@@ -77,14 +78,14 @@ function Chapters({
     void save(v.id, { chapters: fn(v.chapters) })
 
   const add = () => {
-    const t = segments ? sourceTimeAt(segments, timeMs) : null
-    if (t === null) return
-    if (v.chapters.some((c) => Math.abs(c.t - t) < CHAPTER_MIN_GAP_MS)) {
-      toast('Un chapitre commence déjà à cet endroit.')
+    const at = segments ? sourceTimeAt(segments, timeMs) : null
+    if (at === null) return
+    if (v.chapters.some((c) => Math.abs(c.t - at) < CHAPTER_MIN_GAP_MS)) {
+      toast(t('video.chapitreDejaIci'))
       return
     }
     const id = `c${Date.now().toString(36)}`
-    update((list) => [...list, { id, t, title: `Chapitre ${list.length + 1}` }])
+    update((list) => [...list, { id, t: at, title: t('video.chapitreN', { n: list.length + 1 }) }])
     setEditing(true)
     setFocusId(id)
   }
@@ -97,21 +98,21 @@ function Chapters({
 
   const copy = () =>
     void api('app.copyText', chaptersText(chapters)).then(
-      () => toast('Chapitres copiés'),
-      () => toast('Copie impossible.'),
+      () => toast(t('video.chapitresCopies')),
+      () => toast(t('video.copieImpossible')),
     )
 
   return (
     <div className={s.chapters}>
       <div className={s.detailsHead}>
         <h2 id="h-chapitres" className={s.h2}>
-          Chapitres
+          {t('video.chapitres')}
         </h2>
         <span className={s.spacer} />
         {chapters.length > 0 && (
           <Button variant="ghost" size="sm" shape="pill" onClick={copy}>
             <IconCopy size={14} />
-            Copier les chapitres
+            {t('video.copierChapitres')}
           </Button>
         )}
         {v.chapters.length > 0 && (
@@ -123,22 +124,22 @@ function Chapters({
             onClick={() => setEditing((on) => !on)}
           >
             <IconPencil size={14} />
-            Modifier
+            {t('video.modifier')}
           </Button>
         )}
         {editing && (
           <CloseButton
-            label="Terminer la modification des chapitres"
+            label={t('video.terminerChapitres')}
             onClick={() => setEditing(false)}
           />
         )}
       </div>
       <div className={s.detailsHelp}>
         {v.chapters.length === 0
-          ? `Découpez la vidéo en parties. Pendant l’enregistrement, ${markerKeys()} pose un repère.`
+          ? t('video.aideSansChapitre', { keys: markerKeys() })
           : hidden > 0
-            ? `${hidden} ${hidden > 1 ? 'chapitres masqués : ils sont' : 'chapitre masqué : il est'} dans un passage coupé au montage.`
-            : 'Cliquez sur un temps pour y aller.'}
+            ? t('video.chapitresMasques', { count: hidden })
+            : t('video.aideChapitres')}
       </div>
       {chapters.length > 0 && (
         <ol className={s.chapList}>
@@ -150,7 +151,7 @@ function Chapters({
                 <button
                   type="button"
                   className={`${s.ts} sc-num`}
-                  aria-label={`Aller à ${time} : ${c.title || 'Sans titre'}`}
+                  aria-label={t('video.allerAChapitre', { time, title: c.title || t('video.sansTitre') })}
                   onClick={() => onSeek(c.out)}
                 >
                   {time}
@@ -166,7 +167,7 @@ function Chapters({
                         }
                       }}
                       className={s.chapInput}
-                      aria-label={`Titre du chapitre à ${time}`}
+                      aria-label={t('video.titreChapitreA', { time })}
                       defaultValue={c.title}
                       maxLength={100}
                       onFocus={() => focusId === c.id && setFocusId(null)}
@@ -183,14 +184,14 @@ function Chapters({
                       variant="ghost"
                       size="sm"
                       iconOnly
-                      aria-label={`Supprimer le chapitre à ${time}`}
+                      aria-label={t('video.supprimerChapitreA', { time })}
                       onClick={() => update((list) => list.filter((x) => x.id !== c.id))}
                     >
                       <IconTrash size={14} />
                     </Button>
                   </>
                 ) : (
-                  <span className={cur ? s.chapCur : s.chapLabel}>{c.title || 'Sans titre'}</span>
+                  <span className={cur ? s.chapCur : s.chapLabel}>{c.title || t('video.sansTitre')}</span>
                 )}
               </li>
             )
@@ -206,19 +207,19 @@ function Chapters({
         onClick={add}
       >
         <IconPlus size={14} />
-        {`Ajouter un chapitre à ${at}`}
+        {t('video.ajouterChapitreA', { time: at })}
       </Button>
     </div>
   )
 }
 
-const markerKeys = () => (window.sargo?.platform === 'darwin' ? '⌥⇧M' : 'Ctrl+Maj+M')
+const markerKeys = () => (window.sargo?.platform === 'darwin' ? '⌥⇧M' : t('video.raccourciRepere'))
 
 function Tags({ video: v }: { video: VideoDto }) {
   const [adding, setAdding] = useState(false)
   const listId = useId()
   const known = useAsync(() => (adding ? api('tags.list') : Promise.resolve([])), [adding])
-  const suggestions = (known.data ?? []).filter((t) => !v.tags.includes(t.tag))
+  const suggestions = (known.data ?? []).filter((k) => !v.tags.includes(k.tag))
   // Dernière liste envoyée, tant que la vidéo n'a pas été rechargée : deux ajouts rapprochés partent
   // ainsi de la même base à jour (sinon le second écraserait le premier).
   const sent = useRef<{ from: string[]; tags: string[] } | null>(null)
@@ -260,21 +261,21 @@ function Tags({ video: v }: { video: VideoDto }) {
   }
 
   return (
-    <div role="group" aria-label="Tags" className={s.tags}>
+    <div role="group" aria-label={t('video.tags')} className={s.tags}>
       {v.tags.map((tag) => (
         <span key={tag} className={s.tag}>
           <a
             className={s.tagLink}
             href={`#${routes.bibliotheque}?tag=${encodeURIComponent(tag)}`}
-            aria-label={`#${tag} : voir les vidéos de ce tag`}
+            aria-label={t('video.voirTag', { tag })}
           >
             #{tag}
           </a>
           <button
             type="button"
             className={s.tagRemove}
-            aria-label={`Retirer le tag « ${tag} »`}
-            onClick={() => saveTags(current().filter((t) => t !== tag))}
+            aria-label={t('video.retirerTag', { tag })}
+            onClick={() => saveTags(current().filter((other) => other !== tag))}
           >
             <IconClose size={12} strokeWidth={2} />
           </button>
@@ -285,21 +286,21 @@ function Tags({ video: v }: { video: VideoDto }) {
           <input
             ref={(el) => el?.focus()}
             className={s.tagInput}
-            aria-label="Nouveau tag"
-            placeholder="nouveau-tag"
+            aria-label={t('video.nouveauTag')}
+            placeholder={t('video.nouveauTagExemple')}
             list={listId}
             maxLength={40}
             onKeyDown={onKey}
             onBlur={(e) => commit(e.currentTarget.value)}
           />
           <datalist id={listId}>
-            {suggestions.map((t) => (
-              <option key={t.tag} value={t.tag} />
+            {suggestions.map((k) => (
+              <option key={k.tag} value={k.tag} />
             ))}
           </datalist>
           {/* Annule sans ajouter : pas de perte de focus avant le clic (sinon le tag serait ajouté). */}
           <CloseButton
-            label="Annuler le nouveau tag"
+            label={t('video.annulerNouveauTag')}
             className={s.tagCancel}
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => setAdding(false)}
@@ -308,7 +309,7 @@ function Tags({ video: v }: { video: VideoDto }) {
       ) : (
         v.tags.length < TAGS_MAX && (
           <Chip size="sm" className={s.tagAdd} onClick={() => setAdding(true)}>
-            # ajouter un tag
+            {t('video.ajouterTag')}
           </Chip>
         )
       )}

@@ -1,6 +1,7 @@
 import { Badge, Button, Dialog, IconTrash, KbdCombo, cx } from '@sargo/ui'
 import { useState } from 'react'
 import type { CaptureDto } from '../../../../shared/capture'
+import { t } from '../../../../shared/i18n'
 import { api, errorMessage } from '../../api'
 import { toast } from '../../components/toast'
 import { VideoGrid } from '../../components/VideoCard'
@@ -9,7 +10,7 @@ import { timeAgo } from '../../format'
 import { routes } from '../../routes'
 import s from './Captures.module.css'
 
-export const captureCount = (n: number) => `${n} capture${n > 1 ? 's' : ''}`
+export const captureCount = (n: number) => t('capture.nbCaptures', { count: n })
 
 /** Onglet « Captures d'écran » : aperçus annotés, ouverture dans l'éditeur, suppression. */
 export function CaptureList({
@@ -29,13 +30,14 @@ export function CaptureList({
     try {
       await api('captures.delete', c.id)
       onRemoved(c.id)
-      toast('Capture envoyée à la corbeille')
+      toast(t('capture.captureSupprimee'))
     } catch (err) {
       toast(errorMessage(err))
     }
   }
 
-  if (!loading && captures.length === 0)
+  if (!loading && captures.length === 0) {
+    const [orBefore, orAfter] = t('capture.ouRaccourci').split('{keys}')
     return (
       <div className={s.empty}>
         <span className={s.emptyIcon} aria-hidden="true">
@@ -53,20 +55,21 @@ export function CaptureList({
             <circle cx="12" cy="12" r="3" />
           </svg>
         </span>
-        <div className={s.emptyTitle}>Aucune capture d’écran</div>
-        <div className={s.emptyText}>
-          Capturez une zone de l’écran, annotez-la et partagez l’image en un clic.
-        </div>
+        <div className={s.emptyTitle}>{t('capture.aucuneCapture')}</div>
+        <div className={s.emptyText}>{t('capture.aucuneCaptureTexte')}</div>
         <div className={s.emptyActions}>
           <Button variant="primary" shape="pill" onClick={() => void window.sargo.shot.take()}>
-            Prendre une capture
+            {t('capture.prendreCapture')}
           </Button>
           <span className={s.or}>
-            ou <KbdCombo keys={keys} />
+            {orBefore}
+            <KbdCombo keys={keys} />
+            {orAfter}
           </span>
         </div>
       </div>
     )
+  }
 
   return (
     <>
@@ -96,7 +99,7 @@ export function CaptureList({
               </a>
               <div className={v.meta}>
                 <span className={v.ago}>
-                  {timeAgo(c.createdAt)} · {n} {n > 1 ? 'annotations' : 'annotation'}
+                  {timeAgo(c.createdAt)} · {t('capture.nbAnnotations', { count: n })}
                 </span>
               </div>
               <div className={cx(v.hover, v.menu)}>
@@ -105,7 +108,7 @@ export function CaptureList({
                   size="sm"
                   shape="pill"
                   iconOnly
-                  aria-label={`Supprimer « ${c.title} »`}
+                  aria-label={t('capture.supprimerCapture', { title: c.title })}
                   className={v.menuBtn}
                   onClick={() => setConfirm(c)}
                 >
@@ -121,15 +124,15 @@ export function CaptureList({
         onClose={() => setConfirm(null)}
         role="alertdialog"
         tone="danger"
-        title="Supprimer cette capture ?"
-        description="L’image est envoyée à la corbeille de l’ordinateur, avec ses annotations."
+        title={t('capture.supprimerCaptureTitre')}
+        description={t('capture.supprimerCaptureTexte')}
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirm(null)}>
-              Annuler
+              {t('capture.annuler')}
             </Button>
             <Button variant="danger" onClick={() => confirm && void remove(confirm)}>
-              Supprimer
+              {t('capture.supprimer')}
             </Button>
           </>
         }

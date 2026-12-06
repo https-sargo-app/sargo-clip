@@ -18,15 +18,14 @@ import { useParams } from 'react-router-dom'
 import {
   boxFrom,
   CAPTURE_COLORS,
-  describeAnnotation,
   MIN_SHAPE_PX,
   moveAnnotation,
   nextNumber,
-  TOOL_LABELS,
   type Annotation,
   type CaptureDto,
   type Tool,
 } from '../../../../shared/capture'
+import { t, type Key } from '../../../../shared/i18n'
 import { api, errorMessage } from '../../api'
 import { toast } from '../../components/toast'
 import { useAsync } from '../../hooks/useAsync'
@@ -46,6 +45,23 @@ const TOOL_ICONS: Record<Tool, string> = {
   mark: 'M4 20h16M7 16l9-9 3 3-9 9H7z',
 }
 const TOOLS: Tool[] = ['select', 'arrow', 'rect', 'text', 'num', 'blur', 'mark']
+/** Libellés des outils (clés du catalogue, traduites au rendu). */
+const TOOL_LABELS: Record<Tool, Key> = {
+  select: 'capture.outilSelection',
+  arrow: 'capture.outilFleche',
+  rect: 'capture.outilCadre',
+  text: 'capture.outilTexte',
+  num: 'capture.outilNumero',
+  blur: 'capture.outilFlou',
+  mark: 'capture.outilSurligner',
+}
+/** Nom accessible des pastilles de couleur, selon `CAPTURE_COLORS[].name`. */
+const COLOR_LABELS: Record<(typeof CAPTURE_COLORS)[number]['name'], Key> = {
+  rouge: 'capture.couleurRouge',
+  bleu: 'capture.couleurBleu',
+  jaune: 'capture.couleurJaune',
+  noir: 'capture.couleurNoir',
+}
 const SAVE_DELAY_MS = 500
 /** Largeur des aperçus de la bibliothèque. */
 const PREVIEW_WIDTH = 640
@@ -67,6 +83,30 @@ type Drag =
   | { type: 'move'; id: string; x: number; y: number; origin: Annotation; base: Annotation[] }
 
 const newAnnotationId = () => Math.random().toString(36).slice(2, 10)
+
+/** Texte de la liste « Annotations » (titre et précision), dans la langue de l'interface. */
+function describeAnnotation(a: Annotation): { title: string; detail: string } {
+  switch (a.kind) {
+    case 'arrow':
+      return { title: t('capture.annotFleche'), detail: t('capture.annotFlecheDetail') }
+    case 'rect':
+      return { title: t('capture.annotCadre'), detail: t('capture.annotCadreDetail') }
+    case 'mark':
+      return { title: t('capture.annotSurlignage'), detail: t('capture.annotSurlignageDetail') }
+    case 'blur':
+      return {
+        title: t('capture.annotZoneMasquee'),
+        detail: t('capture.annotZoneMasqueeDetail'),
+      }
+    case 'text':
+      return {
+        title: a.text.trim() || t('capture.annotTexteVide'),
+        detail: t('capture.annotTexteDetail'),
+      }
+    case 'num':
+      return { title: t('capture.annotNumero', { n: a.n }), detail: t('capture.annotNumeroDetail') }
+  }
+}
 
 function ToolIcon({ tool, size = 18 }: { tool: Tool; size?: number }) {
   return (
@@ -94,7 +134,7 @@ export function CaptureEditor() {
   if (capture.error && !dto)
     return (
       <div className={s.error} role="alert">
-        {capture.error} <a href={`#${routes.bibliotheque}?onglet=captures`}>Retour aux captures</a>
+        {capture.error} <a href={`#${routes.bibliotheque}?onglet=captures`}>{t('capture.retourCaptures')}</a>
       </div>
     )
   if (!dto) return null
@@ -149,7 +189,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
   useEffect(() => {
     if (!dirty) return
     let alive = true
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       void (async () => {
         try {
           const preview = await renderCapturePng(dto, annotations, {
@@ -165,7 +205,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
     }, SAVE_DELAY_MS)
     return () => {
       alive = false
-      clearTimeout(t)
+      clearTimeout(timer)
     }
   }, [dirty, annotations, dto])
 
@@ -331,7 +371,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
   const copyImage = async () => {
     try {
       await window.sargo.shot.copyImage(await renderCapturePng(dto, annotations, { branded: true }))
-      toast('Image copiée dans le presse-papiers')
+      toast(t('capture.imageCopiee'))
     } catch (err) {
       toast(errorMessage(err))
     }
@@ -342,8 +382,8 @@ function Editor({ dto }: { dto: CaptureDto }) {
         dto.id,
         await renderCapturePng(dto, annotations, { branded: true }),
       )
-      if (res.ok) toast('Image téléchargée')
-      else if (res.reason === 'failed') toast(res.message ?? 'Le téléchargement a échoué.')
+      if (res.ok) toast(t('capture.imageTelechargee'))
+      else if (res.reason === 'failed') toast(res.message ?? t('capture.telechargementEchoue'))
     } catch (err) {
       toast(errorMessage(err))
     }
@@ -373,9 +413,9 @@ function Editor({ dto }: { dto: CaptureDto }) {
       <div className={s.present}>
         <AnnotationSvg {...svgProps} />
         <div className={s.presentHint}>
-          Échap pour revenir à l’éditeur
+          {t('capture.echapRevenir')}
           <Button size="sm" shape="pill" variant="ghost" onClick={stopPresenting}>
-            Quitter
+            {t('capture.quitter')}
           </Button>
         </div>
       </div>
@@ -387,21 +427,21 @@ function Editor({ dto }: { dto: CaptureDto }) {
         <a
           href={`#${routes.bibliotheque}?onglet=captures`}
           className={s.home}
-          aria-label="Retour à la bibliothèque"
+          aria-label={t('capture.retourBibliotheque')}
         />
         <div className={s.titles}>
           <h1 className={s.h1}>{dto.title}</h1>
           <span className={`${s.meta} sc-num`} role="status">
             <span className={s.dot} data-saving={saving} aria-hidden="true" />
-            {saving ? 'Enregistrement…' : 'Enregistrée'} · {dto.width} × {dto.height} · {count}{' '}
-            {count > 1 ? 'annotations' : 'annotation'}
+            {saving ? t('capture.enregistrementEnCours') : t('capture.enregistree')} · {dto.width} ×{' '}
+            {dto.height} · {t('capture.nbAnnotations', { count })}
           </span>
         </div>
         <Button
           variant="ghost"
           size="sm"
           iconOnly
-          aria-label="Annuler"
+          aria-label={t('capture.annuler')}
           disabled={!hist.past.length}
           onClick={undo}
         >
@@ -409,38 +449,38 @@ function Editor({ dto }: { dto: CaptureDto }) {
         </Button>
         <Button size="sm" className={s.headBtn} onClick={() => void api('captures.reveal', dto.id)}>
           <IconFolder size={14} />
-          Afficher dans le dossier
+          {t('capture.afficherDossier')}
         </Button>
         <Button size="sm" className={s.headBtn} onClick={() => void download()}>
           <IconDownload size={14} />
-          Télécharger .png
+          {t('capture.telechargerPng')}
         </Button>
         <Button variant="primary" size="sm" className={s.headBtn} onClick={() => void copyImage()}>
           <IconCopy size={14} />
-          Copier l’image
+          {t('capture.copierImage')}
         </Button>
       </header>
 
       <div className={s.body}>
         <div
           role="toolbar"
-          aria-label="Outils d’annotation"
+          aria-label={t('capture.outilsAnnotation')}
           aria-orientation="vertical"
           className={s.toolbar}
         >
-          {TOOLS.map((t) => (
+          {TOOLS.map((k) => (
             <button
-              key={t}
+              key={k}
               type="button"
               className={s.tool}
-              aria-pressed={tool === t}
+              aria-pressed={tool === k}
               onClick={() => {
-                setTool(t)
-                if (t !== 'select') setSelectedId(null)
+                setTool(k)
+                if (k !== 'select') setSelectedId(null)
               }}
             >
-              <ToolIcon tool={t} />
-              {TOOL_LABELS[t]}
+              <ToolIcon tool={k} />
+              {t(TOOL_LABELS[k])}
             </button>
           ))}
           <hr className={s.sep} />
@@ -449,7 +489,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
               key={c.hex}
               type="button"
               className={s.swatch}
-              aria-label={`Couleur ${c.name}`}
+              aria-label={t(COLOR_LABELS[c.name])}
               aria-pressed={color === c.hex}
               style={{ background: c.hex, ['--swatch' as string]: c.hex }}
               onClick={() => pickColor(c.hex)}
@@ -489,13 +529,10 @@ function Editor({ dto }: { dto: CaptureDto }) {
 
         <aside className={s.aside}>
           <span className={s.asideTitle} id="h-annotations">
-            Annotations
+            {t('capture.annotations')}
           </span>
           {count === 0 ? (
-            <p className={s.empty}>
-              Choisissez un outil à gauche, puis dessinez sur l’image. Le flou masque les
-              informations sensibles.
-            </p>
+            <p className={s.empty}>{t('capture.aucuneAnnotation')}</p>
           ) : (
             <ul className={s.list} aria-labelledby="h-annotations">
               {annotations.map((a) => {
@@ -530,7 +567,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
                       size="sm"
                       iconOnly
                       className={s.itemDelete}
-                      aria-label={`Supprimer l’annotation « ${title} »`}
+                      aria-label={t('capture.supprimerAnnotation', { title })}
                       onClick={() => remove(a.id)}
                     >
                       <IconTrash size={14} />
@@ -541,17 +578,14 @@ function Editor({ dto }: { dto: CaptureDto }) {
             </ul>
           )}
           <hr className={s.divider} />
-          <span className={s.asideTitle}>Transformer en vidéo</span>
-          <p className={s.lead}>
-            Expliquez cette capture à voix haute : Sargo Clip affiche l’image en plein écran et
-            ouvre l’enregistreur.
-          </p>
+          <span className={s.asideTitle}>{t('capture.transformerVideo')}</span>
+          <p className={s.lead}>{t('capture.transformerVideoTexte')}</p>
           <Button style={{ alignSelf: 'flex-start' }} onClick={() => void present()}>
             <span className={s.recDot} aria-hidden="true" />
-            Commenter en vidéo
+            {t('capture.commenterVideo')}
           </Button>
           <button type="button" className={s.newShot} onClick={() => void window.sargo.shot.take()}>
-            Nouvelle capture
+            {t('capture.nouvelleCapture')}
             <KbdCombo keys={window.sargo?.shortcuts.capture.keys ?? []} />
           </button>
         </aside>
@@ -592,8 +626,8 @@ function TextField({
     <textarea
       ref={ref}
       className={s.textInput}
-      aria-label="Texte de l’annotation"
-      placeholder="Votre texte"
+      aria-label={t('capture.texteAnnotation')}
+      placeholder={t('capture.votreTexte')}
       defaultValue={annotation.text}
       rows={1}
       style={{
