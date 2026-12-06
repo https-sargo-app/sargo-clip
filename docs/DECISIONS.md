@@ -532,3 +532,26 @@ Non modifiés : les menus d'actions (fermés en choisissant, Échap ou clic à c
 - « Inviter des collègues » et « changer d'espace de travail ».
 
 Ils sont traduits tels quels pour garder toutes les langues alignées. À corriger dans toutes les langues en même temps.
+
+## 6 décembre 2026 — Landing page dans les 40 langues de l'application
+
+**Choix :** la page française (`web/landing/index.html`) reste la source.
+
+**Pages générées :**
+- Au build, `web/landing/i18n/pages.ts` génère une page par langue (`en/`, `es/`, `ar/`…) à partir des traductions `web/landing/i18n/<langue>.json`.
+- Les textes à traduire sont repérés automatiquement dans le HTML, sans attribut à ajouter. Les balises doivent être reprises à l'identique.
+- Un texte français modifié sans traduction fait échouer le build.
+- Les messages écrits par le script (erreurs du formulaire, remerciement) sont dans `src/textes.ts`.
+
+**Choix de la langue :**
+- Le pied de page propose les 40 langues ; le choix est retenu par le navigateur.
+- La page française envoie le visiteur vers la langue de son navigateur (l'anglais à défaut), sauf s'il a déjà choisi une langue.
+- Liens `hreflang` entre toutes les pages pour les moteurs de recherche.
+
+**Droite à gauche :** arabe, hébreu et persan en `dir="rtl"`, avec des marges et alignements logiques.
+
+**Ce qui ne change pas :**
+- Les pages légales restent en français.
+- Le message « N champs sont à corriger » devient « Champs à corriger avant le téléchargement : N. », une tournure qui ne dépend pas des règles de pluriel.
+
+**Traductions :** rédigées par Claude, sans relecture par des locuteurs natifs. Les libellés des maquettes reprennent ceux de l'application dans chaque langue.

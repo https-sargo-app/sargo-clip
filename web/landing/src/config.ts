@@ -8,6 +8,8 @@ export const RELEASES_URL = 'https://github.com/https-sargo-app/sargo-clip/relea
 export const WINDOWS_URL = RELEASES_URL + '/download/Sargo-Clip-Setup.exe'
 export const MAC_URL = RELEASES_URL + '/download/Sargo-Clip.dmg'
 export const ISSUES_URL = REPO_URL + '/issues'
+/** Adresse publique du site (GitHub Pages) : liens `hreflang` entre les langues. */
+export const SITE_URL = 'https://https-sargo-app.github.io/sargo-clip/'
 
 /**
  * Outil qui reçoit les coordonnées du formulaire (CRM, e-mailing : décision Q6, outil non choisi).

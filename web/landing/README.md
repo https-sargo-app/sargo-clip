@@ -10,6 +10,27 @@ Grotesk, JetBrains Mono) sont servies par le site lui-même.
 | `index.html`                        | Landing, formulaire et téléchargement                     |
 | `politique-de-confidentialite.html` | Politique de confidentialité                              |
 | `mentions-legales.html`             | Mentions légales (bloc « À compléter par Sargo Digital ») |
+| `<langue>/index.html` (généré)      | Landing traduite : `en/`, `es/`, `ar/`… (voir ci-dessous) |
+
+## Langues
+
+La page française (`index.html`) est la source. Au build, `i18n/pages.ts` génère une page par
+langue traduite, `<langue>/index.html` (fichiers ignorés par git), à partir de
+`i18n/<langue>.json` :
+
+- `page` : texte français de chaque élément (espaces normalisés, balises comprises) → traduction.
+  Les balises et les commentaires `<!-- si:… -->` doivent être repris à l'identique ;
+- `textes` : messages écrits par le script (`src/textes.ts`).
+
+Un texte français modifié ou ajouté sans traduction fait échouer le build, avec la liste des
+textes à reprendre. Le pied de page propose toutes les langues ; la page française renvoie le
+visiteur vers la langue de son navigateur (l'anglais à défaut), sauf s'il a déjà choisi une
+langue. Les langues sont celles de l'application (`apps/desktop/src/shared/i18n/locales.ts`) ;
+l'arabe, l'hébreu et le persan sont écrits de droite à gauche. Les pages légales restent en
+français.
+
+Les traductions n'ont pas été relues par des locuteurs natifs : les corrections sont les
+bienvenues (voir `docs/TRADUCTION.md`).
 
 ## Développer et construire
 

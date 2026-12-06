@@ -2,6 +2,8 @@ import './styles.css'
 import { LEAD_ENDPOINT, SYSTEMS, type Os } from './config'
 import { sendLead, validate, type Lead, type LeadField } from './lead'
 import { detectOs } from './os'
+import { setupLanguage } from './langue'
+import { texte } from './textes'
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   root.querySelector<T>(sel)
@@ -183,8 +185,8 @@ function setupDownload() {
       if (alertBox) {
         alertBox.textContent =
           invalid.length === 1
-            ? 'Un champ est à corriger avant le téléchargement.'
-            : `${invalid.length} champs sont à corriger avant le téléchargement.`
+            ? texte('unChampACorriger')
+            : texte('champsACorriger', { count: invalid.length })
       }
       input(invalid[0] as LeadField).focus()
       return
@@ -199,7 +201,7 @@ function setupDownload() {
     submit?.removeAttribute('aria-disabled')
 
     const titleEl = $('[data-done-title]', done)
-    if (titleEl) titleEl.textContent = `Merci ${lead.prenom}, à vous de filmer.`
+    if (titleEl) titleEl.textContent = texte('merci', { prenom: lead.prenom })
     form.hidden = true
     done.hidden = false
     titleEl?.focus()
@@ -218,3 +220,4 @@ setupFits()
 setupScreens()
 setupFaq()
 setupDownload()
+setupLanguage()
