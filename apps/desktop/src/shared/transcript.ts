@@ -11,6 +11,7 @@
  *   de la vidéo finale. Les sous-titres suivent donc le montage sans être recalculés.
  */
 
+import { t } from './i18n'
 import type { Zoom } from './zoom'
 
 export interface Word {
