@@ -6,8 +6,7 @@ export default {
   corbeille: 'Šiukšlinė',
   viderCorbeille: 'Išvalyti šiukšlinę',
   onglets: 'Archyvas ir šiukšlinė',
-  infoArchives:
-    'Archyvuotas vaizdo įrašas dingsta iš bibliotekos, o jo nuoroda nebeveikia, tačiau jis niekada neištrinamas.',
+  infoArchives: 'Archyvuotas vaizdo įrašas dingsta iš bibliotekos, tačiau lieka jūsų kompiuteryje.',
   infoCorbeille: 'Vaizdo įrašai šiukšlinėje laikomi 30 dienų, tada ištrinami visam laikui.',
   videArchivesTitre: 'Archyvuotų vaizdo įrašų nėra',
   videArchivesTexte:
@@ -31,7 +30,6 @@ export default {
     many: 'Ištrinta prieš {count} dienos',
     other: 'Ištrinta prieš {count} dienų',
   },
-  lienDesactive: 'Nuoroda klientams išjungta',
   effaceeDans: {
     one: 'Bus ištrinta po {count} dienos',
     few: 'Bus ištrinta po {count} dienų',
@@ -78,6 +76,6 @@ export default {
     other: 'Ištrinti {count} vaizdo įrašų visam laikui?',
   },
   confirmerDescription:
-    'Šio veiksmo anuliuoti negalima: vaizdo įrašas ir jo failai bus ištrinti iš serverio.',
+    'Šio veiksmo anuliuoti negalima: vaizdo įrašas ir jo failai bus ištrinti iš jūsų kompiuterio.',
   annuler: 'Atšaukti',
 } satisfies Catalog['archives']

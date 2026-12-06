@@ -17,7 +17,7 @@ export default {
   toutesMesVideos: 'Al mijn video’s',
   videArchivesTitre: 'Geen gearchiveerde video’s',
   videArchivesTexte:
-    'Gearchiveerde video’s blijven bereikbaar via hun link, zonder je bibliotheek te vullen.',
+    'Gearchiveerde video’s blijven op je computer staan, zonder je bibliotheek te vullen.',
   videFiltreTitre: 'Geen video’s gevonden',
   videFiltreTexte: 'Probeer een ander filter of een andere zoekopdracht.',
   videTitre: 'Nog geen video’s',

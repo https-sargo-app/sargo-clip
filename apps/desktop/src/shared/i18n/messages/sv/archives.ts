@@ -6,8 +6,7 @@ export default {
   corbeille: 'Papperskorg',
   viderCorbeille: 'Töm papperskorgen',
   onglets: 'Arkiv och papperskorg',
-  infoArchives:
-    'En arkiverad video försvinner från biblioteket och länken slutar fungera, men den raderas aldrig.',
+  infoArchives: 'En arkiverad video försvinner från biblioteket men finns kvar på din dator.',
   infoCorbeille: 'Videor ligger kvar i papperskorgen i 30 dagar och raderas sedan permanent.',
   videArchivesTitre: 'Inga arkiverade videor',
   videArchivesTexte:
@@ -29,7 +28,6 @@ export default {
     one: 'Raderad för {count} dag sedan',
     other: 'Raderad för {count} dagar sedan',
   },
-  lienDesactive: 'Länk inaktiverad för kunder',
   effaceeDans: { one: 'Raderas om {count} dag', other: 'Raderas om {count} dagar' },
   restaurer: 'Återställ',
   supprimer: 'Radera',
@@ -51,6 +49,6 @@ export default {
     one: 'Radera {count} video permanent?',
     other: 'Radera {count} videor permanent?',
   },
-  confirmerDescription: 'Det går inte att ångra: videon och dess filer raderas från servern.',
+  confirmerDescription: 'Det går inte att ångra: videon och dess filer raderas från din dator.',
   annuler: 'Avbryt',
 } satisfies Catalog['archives']

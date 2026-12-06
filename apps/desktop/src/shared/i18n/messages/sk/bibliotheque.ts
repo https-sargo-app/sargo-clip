@@ -26,7 +26,7 @@ export default {
   filtrerParTag: 'Filtrovať podľa štítka',
   toutesMesVideos: 'Všetky moje videá',
   videArchivesTitre: 'Žiadne archivované videá',
-  videArchivesTexte: 'Archivované videá zostávajú dostupné cez odkaz a nezapĺňajú knižnicu.',
+  videArchivesTexte: 'Archivované videá zostávajú vo vašom počítači a nezapĺňajú knižnicu.',
   videFiltreTitre: 'Nenašli sa žiadne videá',
   videFiltreTexte: 'Skúste iný filter alebo iné vyhľadávanie.',
   videTitre: 'Zatiaľ žiadne videá',

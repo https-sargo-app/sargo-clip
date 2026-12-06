@@ -16,7 +16,8 @@ export default {
   filtrerParTag: '태그로 필터링',
   toutesMesVideos: '모든 동영상',
   videArchivesTitre: '보관한 동영상 없음',
-  videArchivesTexte: '보관한 동영상은 라이브러리를 어지럽히지 않으면서 링크로 계속 열 수 있습니다.',
+  videArchivesTexte:
+    '보관한 동영상은 라이브러리를 어지럽히지 않으면서 컴퓨터에 그대로 남아 있습니다.',
   videFiltreTitre: '동영상을 찾을 수 없음',
   videFiltreTexte: '다른 필터나 검색어를 사용해 보세요.',
   videTitre: '아직 동영상이 없습니다',

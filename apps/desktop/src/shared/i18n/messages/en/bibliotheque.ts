@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'Filter by tag',
   toutesMesVideos: 'All my videos',
   videArchivesTitre: 'No archived videos',
-  videArchivesTexte:
-    'Archived videos stay available through their link without cluttering your library.',
+  videArchivesTexte: 'Archived videos stay on your computer without cluttering your library.',
   videFiltreTitre: 'No videos found',
   videFiltreTexte: 'Try another filter or search.',
   videTitre: 'No videos yet',

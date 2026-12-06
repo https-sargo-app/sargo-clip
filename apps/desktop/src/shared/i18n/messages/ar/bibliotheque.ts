@@ -30,7 +30,7 @@ export default {
   filtrerParTag: 'التصفية حسب الوسم',
   toutesMesVideos: 'كل فيديوهاتي',
   videArchivesTitre: 'لا توجد فيديوهات مؤرشفة',
-  videArchivesTexte: 'تبقى الفيديوهات المؤرشفة متاحة عبر رابطها، دون أن تزدحم بها المكتبة.',
+  videArchivesTexte: 'تبقى الفيديوهات المؤرشفة على الكمبيوتر، دون أن تزدحم بها المكتبة.',
   videFiltreTitre: 'لم يُعثر على أي فيديو',
   videFiltreTexte: 'جرّب عامل تصفية آخر أو بحثًا آخر.',
   videTitre: 'لا توجد فيديوهات بعد',

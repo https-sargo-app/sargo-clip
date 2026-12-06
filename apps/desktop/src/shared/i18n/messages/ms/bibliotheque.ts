@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'Tapis mengikut tag',
   toutesMesVideos: 'Semua video saya',
   videArchivesTitre: 'Tiada video diarkibkan',
-  videArchivesTexte:
-    'Video yang diarkibkan kekal boleh diakses melalui pautannya tanpa menyemakkan pustaka.',
+  videArchivesTexte: 'Video yang diarkibkan kekal pada komputer anda tanpa menyemakkan pustaka.',
   videFiltreTitre: 'Tiada video ditemui',
   videFiltreTexte: 'Cuba penapis atau carian lain.',
   videTitre: 'Belum ada video',

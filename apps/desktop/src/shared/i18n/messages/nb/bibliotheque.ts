@@ -17,7 +17,7 @@ export default {
   toutesMesVideos: 'Alle videoene mine',
   videArchivesTitre: 'Ingen arkiverte videoer',
   videArchivesTexte:
-    'Arkiverte videoer er fortsatt tilgjengelige via lenken, uten å fylle opp biblioteket.',
+    'Arkiverte videoer blir liggende på datamaskinen din, uten å fylle opp biblioteket.',
   videFiltreTitre: 'Fant ingen videoer',
   videFiltreTexte: 'Prøv et annet filter eller et annet søk.',
   videTitre: 'Ingen videoer ennå',

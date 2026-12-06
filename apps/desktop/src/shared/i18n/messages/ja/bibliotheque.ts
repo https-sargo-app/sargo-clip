@@ -17,7 +17,7 @@ export default {
   toutesMesVideos: 'すべてのビデオ',
   videArchivesTitre: 'アーカイブしたビデオはありません',
   videArchivesTexte:
-    'アーカイブしたビデオはリンクから引き続き開けます。ライブラリはすっきりしたままです。',
+    'アーカイブしたビデオはコンピュータに残ります。ライブラリはすっきりしたままです。',
   videFiltreTitre: 'ビデオが見つかりません',
   videFiltreTexte: '別のフィルタまたは検索語をお試しください。',
   videTitre: 'まだビデオはありません',

@@ -7,7 +7,7 @@ export default {
   viderCorbeille: 'Papierkorb leeren',
   onglets: 'Archiv und Papierkorb',
   infoArchives:
-    'Ein archiviertes Video verschwindet aus der Bibliothek und sein Link funktioniert nicht mehr, aber es wird nie gelöscht.',
+    'Ein archiviertes Video verschwindet aus der Bibliothek, bleibt aber auf Ihrem Computer.',
   infoCorbeille: 'Videos bleiben 30 Tage im Papierkorb und werden dann endgültig gelöscht.',
   videArchivesTitre: 'Keine archivierten Videos',
   videArchivesTexte:
@@ -26,7 +26,6 @@ export default {
   archiveeLe: 'Archiviert am {date}',
   supprimeeAujourdhui: 'Heute gelöscht',
   supprimeeIlYa: { one: 'Vor {count} Tag gelöscht', other: 'Vor {count} Tagen gelöscht' },
-  lienDesactive: 'Link für Kunden deaktiviert',
   effaceeDans: { one: 'Wird in {count} Tag gelöscht', other: 'Wird in {count} Tagen gelöscht' },
   restaurer: 'Wiederherstellen',
   supprimer: 'Löschen',
@@ -49,6 +48,6 @@ export default {
     other: '{count} Videos endgültig löschen?',
   },
   confirmerDescription:
-    'Dies kann nicht rückgängig gemacht werden: Das Video und seine Dateien werden vom Server gelöscht.',
+    'Dies kann nicht rückgängig gemacht werden: Das Video und seine Dateien werden von Ihrem Computer gelöscht.',
   annuler: 'Abbrechen',
 } satisfies Catalog['archives']

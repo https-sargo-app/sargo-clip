@@ -20,8 +20,7 @@ export default {
   filtrerParTag: 'Filtrar por etiqueta',
   toutesMesVideos: 'Todos mis vídeos',
   videArchivesTitre: 'No hay vídeos archivados',
-  videArchivesTexte:
-    'Los vídeos archivados siguen accesibles por su enlace, sin llenar la biblioteca.',
+  videArchivesTexte: 'Los vídeos archivados se quedan en tu ordenador, sin llenar la biblioteca.',
   videFiltreTitre: 'No se han encontrado vídeos',
   videFiltreTexte: 'Prueba con otro filtro u otra búsqueda.',
   videTitre: 'Aún no hay vídeos',

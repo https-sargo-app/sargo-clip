@@ -6,8 +6,7 @@ export default {
   corbeille: 'Trash',
   viderCorbeille: 'Empty trash',
   onglets: 'Archive and trash',
-  infoArchives:
-    'An archived video disappears from the library and its link stops working, but it’s never deleted.',
+  infoArchives: 'An archived video disappears from the library but stays on your computer.',
   infoCorbeille: 'Videos stay in the trash for 30 days, then they’re permanently deleted.',
   videArchivesTitre: 'No archived videos',
   videArchivesTexte: 'Archive a video from its “…” menu to put it away without deleting it.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: 'Archived {date}',
   supprimeeAujourdhui: 'Deleted today',
   supprimeeIlYa: { one: 'Deleted {count} day ago', other: 'Deleted {count} days ago' },
-  lienDesactive: 'Link disabled for clients',
   effaceeDans: { one: 'Erased in {count} day', other: 'Erased in {count} days' },
   restaurer: 'Restore',
   supprimer: 'Delete',
@@ -48,6 +46,6 @@ export default {
     other: 'Permanently delete {count} videos?',
   },
   confirmerDescription:
-    'This can’t be undone: the video and its files will be erased from the server.',
+    'This can’t be undone: the video and its files will be erased from your computer.',
   annuler: 'Cancel',
 } satisfies Catalog['archives']

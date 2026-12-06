@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'Filtreeri sildi järgi',
   toutesMesVideos: 'Kõik minu videod',
   videArchivesTitre: 'Arhiveeritud videoid pole',
-  videArchivesTexte:
-    'Arhiveeritud videod on lingi kaudu endiselt kättesaadavad, kuid ei risusta teeki.',
+  videArchivesTexte: 'Arhiveeritud videod jäävad sinu arvutisse alles, kuid ei risusta teeki.',
   videFiltreTitre: 'Videoid ei leitud',
   videFiltreTexte: 'Proovi muud filtrit või otsingut.',
   videTitre: 'Videoid veel pole',

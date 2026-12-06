@@ -6,7 +6,7 @@ export default {
   corbeille: 'سلة المهملات',
   viderCorbeille: 'إفراغ سلة المهملات',
   onglets: 'الأرشيف وسلة المهملات',
-  infoArchives: 'يختفي الفيديو المؤرشف من المكتبة ويتوقف رابطه عن العمل، لكنه لا يُمحى أبدًا.',
+  infoArchives: 'يختفي الفيديو المؤرشف من المكتبة، لكنه يبقى على الكمبيوتر.',
   infoCorbeille: 'تبقى الفيديوهات في سلة المهملات 30 يومًا، ثم تُمحى نهائيًا.',
   videArchivesTitre: 'لا توجد فيديوهات مؤرشفة',
   videArchivesTexte: 'أرشِف فيديو من قائمته «…» لحفظه جانبًا دون حذفه.',
@@ -31,7 +31,6 @@ export default {
     many: 'حُذف منذ {count} يومًا',
     other: 'حُذف منذ {count} يوم',
   },
-  lienDesactive: 'الرابط معطّل للعملاء',
   effaceeDans: {
     zero: 'يُمحى بعد {count} يوم',
     one: 'يُمحى بعد {count} يوم',
@@ -89,6 +88,6 @@ export default {
     many: 'هل تريد حذف {count} فيديو نهائيًا؟',
     other: 'هل تريد حذف {count} فيديو نهائيًا؟',
   },
-  confirmerDescription: 'لا يمكن التراجع عن هذا الإجراء: سيُمحى الفيديو وملفاته من الخادم.',
+  confirmerDescription: 'لا يمكن التراجع عن هذا الإجراء: سيُمحى الفيديو وملفاته من الكمبيوتر.',
   annuler: 'إلغاء',
 } satisfies Catalog['archives']

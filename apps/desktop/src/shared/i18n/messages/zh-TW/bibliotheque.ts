@@ -16,7 +16,7 @@ export default {
   filtrerParTag: '依標籤篩選',
   toutesMesVideos: '我的所有影片',
   videArchivesTitre: '沒有封存的影片',
-  videArchivesTexte: '封存的影片仍可透過連結觀看，又不會佔據資料庫。',
+  videArchivesTexte: '封存的影片仍保留在你的電腦上，又不會佔據資料庫。',
   videFiltreTitre: '找不到影片',
   videFiltreTexte: '請試試其他篩選條件或搜尋字詞。',
   videTitre: '還沒有影片',

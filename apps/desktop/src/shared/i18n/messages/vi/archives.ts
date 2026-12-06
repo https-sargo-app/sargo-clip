@@ -6,8 +6,7 @@ export default {
   corbeille: 'Thùng rác',
   viderCorbeille: 'Dọn sạch thùng rác',
   onglets: 'Lưu trữ và thùng rác',
-  infoArchives:
-    'Video đã lưu trữ sẽ biến mất khỏi thư viện và liên kết của video không còn hoạt động, nhưng video không bao giờ bị xóa.',
+  infoArchives: 'Video đã lưu trữ sẽ biến mất khỏi thư viện nhưng vẫn nằm trên máy tính của bạn.',
   infoCorbeille: 'Video nằm trong thùng rác 30 ngày, sau đó bị xóa vĩnh viễn.',
   videArchivesTitre: 'Không có video đã lưu trữ',
   videArchivesTexte: 'Lưu trữ video từ menu “…” của video để cất đi mà không cần xóa.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: 'Lưu trữ ngày {date}',
   supprimeeAujourdhui: 'Đã xóa hôm nay',
   supprimeeIlYa: { other: 'Đã xóa {count} ngày trước' },
-  lienDesactive: 'Đã tắt liên kết cho khách hàng',
   effaceeDans: { other: 'Sẽ bị xóa sau {count} ngày' },
   restaurer: 'Khôi phục',
   supprimer: 'Xóa',
@@ -42,6 +40,6 @@ export default {
   confirmerUne: 'Xóa vĩnh viễn “{title}”?',
   confirmerPlusieurs: { other: 'Xóa vĩnh viễn {count} video?' },
   confirmerDescription:
-    'Không thể hoàn tác thao tác này: video và các tệp của video sẽ bị xóa khỏi máy chủ.',
+    'Không thể hoàn tác thao tác này: video và các tệp của video sẽ bị xóa khỏi máy tính của bạn.',
   annuler: 'Hủy',
 } satisfies Catalog['archives']

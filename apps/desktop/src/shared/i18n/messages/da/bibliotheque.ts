@@ -16,8 +16,7 @@ export default {
   filtrerParTag: 'Filtrér efter tag',
   toutesMesVideos: 'Alle mine videoer',
   videArchivesTitre: 'Ingen arkiverede videoer',
-  videArchivesTexte:
-    'Arkiverede videoer kan stadig nås via deres link uden at fylde i biblioteket.',
+  videArchivesTexte: 'Arkiverede videoer bliver på din computer uden at fylde i biblioteket.',
   videFiltreTitre: 'Ingen videoer fundet',
   videFiltreTexte: 'Prøv et andet filter eller en anden søgning.',
   videTitre: 'Ingen videoer endnu',

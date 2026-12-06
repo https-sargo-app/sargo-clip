@@ -2,8 +2,6 @@
 export default {
   fermer: 'Fermer',
   aucun: 'Aucun',
-  inviter: 'Inviter des collègues',
-  changerEspace: ', changer d’espace de travail',
   ajouterA: 'Ajouter — {title}',
   toucheCommande: 'Commande',
   toucheOption: 'Option',

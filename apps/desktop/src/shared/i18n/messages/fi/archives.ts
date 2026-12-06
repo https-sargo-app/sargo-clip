@@ -6,8 +6,7 @@ export default {
   corbeille: 'Roskakori',
   viderCorbeille: 'Tyhjennä roskakori',
   onglets: 'Arkisto ja roskakori',
-  infoArchives:
-    'Arkistoitu video katoaa kirjastosta eikä sen linkki enää toimi, mutta sitä ei koskaan poisteta.',
+  infoArchives: 'Arkistoitu video katoaa kirjastosta, mutta se säilyy tietokoneellasi.',
   infoCorbeille: 'Videot pysyvät roskakorissa 30 päivää, minkä jälkeen ne poistetaan pysyvästi.',
   videArchivesTitre: 'Ei arkistoituja videoita',
   videArchivesTexte: 'Arkistoi video sen ”…”-valikosta, niin saat sen pois näkyvistä poistamatta.',
@@ -28,7 +27,6 @@ export default {
     one: 'Poistettu {count} päivä sitten',
     other: 'Poistettu {count} päivää sitten',
   },
-  lienDesactive: 'Linkki poistettu asiakkailta käytöstä',
   effaceeDans: {
     one: 'Poistetaan {count} päivän kuluttua',
     other: 'Poistetaan {count} päivän kuluttua',
@@ -53,6 +51,7 @@ export default {
     one: 'Poistetaanko {count} video pysyvästi?',
     other: 'Poistetaanko {count} videota pysyvästi?',
   },
-  confirmerDescription: 'Toimintoa ei voi kumota: video ja sen tiedostot poistetaan palvelimelta.',
+  confirmerDescription:
+    'Toimintoa ei voi kumota: video ja sen tiedostot poistetaan tietokoneeltasi.',
   annuler: 'Peruuta',
 } satisfies Catalog['archives']

@@ -16,7 +16,7 @@ export default {
   filtrerParTag: 'टैग से फ़िल्टर करें',
   toutesMesVideos: 'मेरे सभी वीडियो',
   videArchivesTitre: 'कोई संग्रहीत वीडियो नहीं',
-  videArchivesTexte: 'संग्रहीत वीडियो अपने लिंक से खुलते रहते हैं, और लाइब्रेरी में भीड़ नहीं बढ़ाते।',
+  videArchivesTexte: 'संग्रहीत वीडियो आपके कंप्यूटर पर बने रहते हैं, और लाइब्रेरी में भीड़ नहीं बढ़ाते।',
   videFiltreTitre: 'कोई वीडियो नहीं मिला',
   videFiltreTexte: 'कोई दूसरा फ़िल्टर या खोज आज़माएँ।',
   videTitre: 'अभी कोई वीडियो नहीं',

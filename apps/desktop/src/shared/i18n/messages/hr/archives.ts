@@ -6,8 +6,7 @@ export default {
   corbeille: 'Smeće',
   viderCorbeille: 'Isprazni smeće',
   onglets: 'Arhiva i smeće',
-  infoArchives:
-    'Arhivirani videozapis nestaje iz biblioteke i njegova poveznica više ne radi, ali nikad se ne briše.',
+  infoArchives: 'Arhivirani videozapis nestaje iz biblioteke, ali ostaje na vašem računalu.',
   infoCorbeille: 'Videozapisi ostaju u smeću 30 dana, a zatim se trajno brišu.',
   videArchivesTitre: 'Nema arhiviranih videozapisa',
   videArchivesTexte:
@@ -30,7 +29,6 @@ export default {
     few: 'Izbrisano prije {count} dana',
     other: 'Izbrisano prije {count} dana',
   },
-  lienDesactive: 'Poveznica onemogućena za klijente',
   effaceeDans: {
     one: 'Briše se za {count} dan',
     few: 'Briše se za {count} dana',
@@ -67,6 +65,6 @@ export default {
     other: 'Trajno izbrisati {count} videozapisa?',
   },
   confirmerDescription:
-    'Ova se radnja ne može poništiti: videozapis i njegove datoteke bit će izbrisani s poslužitelja.',
+    'Ova se radnja ne može poništiti: videozapis i njegove datoteke bit će izbrisani s vašeg računala.',
   annuler: 'Odustani',
 } satisfies Catalog['archives']

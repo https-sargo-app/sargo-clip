@@ -7,7 +7,7 @@ export default {
   viderCorbeille: 'ゴミ箱を空にする',
   onglets: 'アーカイブとゴミ箱',
   infoArchives:
-    'アーカイブしたビデオはライブラリから非表示になり、リンクも無効になりますが、削除されることはありません。',
+    'アーカイブしたビデオはライブラリから非表示になりますが、コンピュータには残ります。',
   infoCorbeille: 'ゴミ箱のビデオは30日間保持された後、完全に削除されます。',
   videArchivesTitre: 'アーカイブしたビデオはありません',
   videArchivesTexte: 'ビデオの「…」メニューからアーカイブすると、削除せずに片付けられます。',
@@ -25,7 +25,6 @@ export default {
   archiveeLe: '{date}にアーカイブ',
   supprimeeAujourdhui: '今日削除',
   supprimeeIlYa: { other: '{count}日前に削除' },
-  lienDesactive: 'クライアント向けリンクは無効',
   effaceeDans: { other: '{count}日後に完全に削除' },
   restaurer: '復元',
   supprimer: '削除',
@@ -42,6 +41,6 @@ export default {
   confirmerUne: '「{title}」を完全に削除しますか？',
   confirmerPlusieurs: { other: '{count}本のビデオを完全に削除しますか？' },
   confirmerDescription:
-    'この操作は取り消せません。ビデオとそのファイルはサーバーから削除されます。',
+    'この操作は取り消せません。ビデオとそのファイルはコンピュータから削除されます。',
   annuler: 'キャンセル',
 } satisfies Catalog['archives']

@@ -6,8 +6,7 @@ export default {
   corbeille: 'Koš',
   viderCorbeille: 'Izprazni koš',
   onglets: 'Arhiv in koš',
-  infoArchives:
-    'Arhiviran video izgine iz knjižnice in njegova povezava ne deluje več, vendar se nikoli ne izbriše.',
+  infoArchives: 'Arhiviran video izgine iz knjižnice, vendar ostane v vašem računalniku.',
   infoCorbeille: 'Videi ostanejo v košu 30 dni, nato se trajno izbrišejo.',
   videArchivesTitre: 'Ni arhiviranih videov',
   videArchivesTexte:
@@ -31,7 +30,6 @@ export default {
     few: 'Izbrisano pred {count} dnevi',
     other: 'Izbrisano pred {count} dnevi',
   },
-  lienDesactive: 'Povezava za stranke je onemogočena',
   effaceeDans: {
     one: 'Izbris čez {count} dan',
     two: 'Izbris čez {count} dneva',
@@ -78,6 +76,6 @@ export default {
     other: 'Želite trajno izbrisati {count} videov?',
   },
   confirmerDescription:
-    'Tega dejanja ni mogoče razveljaviti: video in njegove datoteke bodo izbrisani s strežnika.',
+    'Tega dejanja ni mogoče razveljaviti: video in njegove datoteke bodo izbrisani iz vašega računalnika.',
   annuler: 'Prekliči',
 } satisfies Catalog['archives']

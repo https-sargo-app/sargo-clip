@@ -7,7 +7,7 @@ export default {
   viderCorbeille: 'Prullenmand legen',
   onglets: 'Archief en prullenmand',
   infoArchives:
-    'Een gearchiveerde video verdwijnt uit de bibliotheek en de link werkt niet meer, maar de video wordt nooit gewist.',
+    'Een gearchiveerde video verdwijnt uit de bibliotheek, maar blijft op je computer staan.',
   infoCorbeille: 'Video’s blijven 30 dagen in de prullenmand en worden daarna definitief gewist.',
   videArchivesTitre: 'Geen gearchiveerde video’s',
   videArchivesTexte:
@@ -29,7 +29,6 @@ export default {
     one: '{count} dag geleden verwijderd',
     other: '{count} dagen geleden verwijderd',
   },
-  lienDesactive: 'Link uitgeschakeld voor klanten',
   effaceeDans: { one: 'Wordt over {count} dag gewist', other: 'Wordt over {count} dagen gewist' },
   restaurer: 'Herstellen',
   supprimer: 'Verwijderen',
@@ -52,6 +51,6 @@ export default {
     other: '{count} video’s definitief verwijderen?',
   },
   confirmerDescription:
-    'Dit kan niet ongedaan worden gemaakt: de video en de bijbehorende bestanden worden van de server gewist.',
+    'Dit kan niet ongedaan worden gemaakt: de video en de bijbehorende bestanden worden van je computer gewist.',
   annuler: 'Annuleren',
 } satisfies Catalog['archives']

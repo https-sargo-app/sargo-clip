@@ -21,7 +21,7 @@ export default {
   toutesMesVideos: 'Todos os meus vídeos',
   videArchivesTitre: 'Nenhum vídeo arquivado',
   videArchivesTexte:
-    'Os vídeos arquivados continuam acessíveis pela ligação, sem sobrecarregar a biblioteca.',
+    'Os vídeos arquivados continuam no seu computador, sem sobrecarregar a biblioteca.',
   videFiltreTitre: 'Nenhum vídeo encontrado',
   videFiltreTexte: 'Tente outro filtro ou outra pesquisa.',
   videTitre: 'Nenhum vídeo por enquanto',

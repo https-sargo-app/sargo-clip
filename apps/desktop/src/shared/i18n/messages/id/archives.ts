@@ -6,8 +6,7 @@ export default {
   corbeille: 'Sampah',
   viderCorbeille: 'Kosongkan Sampah',
   onglets: 'Arsip dan Sampah',
-  infoArchives:
-    'Video yang diarsipkan hilang dari pustaka dan tautannya tidak lagi berfungsi, tetapi tidak pernah dihapus.',
+  infoArchives: 'Video yang diarsipkan hilang dari pustaka, tetapi tetap ada di komputer Anda.',
   infoCorbeille: 'Video tetap di Sampah selama 30 hari, lalu dihapus permanen.',
   videArchivesTitre: 'Tidak ada video yang diarsipkan',
   videArchivesTexte: 'Arsipkan video dari menu “…” untuk menyimpannya tanpa menghapusnya.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: 'Diarsipkan {date}',
   supprimeeAujourdhui: 'Dihapus hari ini',
   supprimeeIlYa: { other: 'Dihapus {count} hari lalu' },
-  lienDesactive: 'Tautan dinonaktifkan untuk klien',
   effaceeDans: { other: 'Dihapus permanen dalam {count} hari' },
   restaurer: 'Pulihkan',
   supprimer: 'Hapus',
@@ -42,6 +40,6 @@ export default {
   confirmerUne: 'Hapus permanen “{title}”?',
   confirmerPlusieurs: { other: 'Hapus permanen {count} video?' },
   confirmerDescription:
-    'Tindakan ini tidak dapat diurungkan: video dan berkasnya akan dihapus dari server.',
+    'Tindakan ini tidak dapat diurungkan: video dan berkasnya akan dihapus dari komputer Anda.',
   annuler: 'Batal',
 } satisfies Catalog['archives']

@@ -3,8 +3,6 @@ import type { Catalog } from '../../types'
 export default {
   fermer: 'Закрити',
   aucun: 'Немає',
-  inviter: 'Запросити колег',
-  changerEspace: ', змінити робочий простір',
   ajouterA: 'Додати — {title}',
   toucheCommande: 'Command',
   toucheOption: 'Option',

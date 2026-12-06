@@ -6,8 +6,7 @@ export default {
   corbeille: 'Çöp sepeti',
   viderCorbeille: 'Çöp sepetini boşalt',
   onglets: 'Arşiv ve çöp sepeti',
-  infoArchives:
-    'Arşivlenen video kitaplıktan kaybolur ve bağlantısı artık çalışmaz, ancak asla silinmez.',
+  infoArchives: 'Arşivlenen video kitaplıktan kaybolur ancak bilgisayarınızda kalır.',
   infoCorbeille: 'Videolar 30 gün boyunca çöp sepetinde kalır, ardından kalıcı olarak silinir.',
   videArchivesTitre: 'Arşivlenmiş video yok',
   videArchivesTexte: 'Bir videoyu silmeden kaldırmak için “…” menüsünden arşivleyin.',
@@ -25,7 +24,6 @@ export default {
   archiveeLe: 'Arşivlenme: {date}',
   supprimeeAujourdhui: 'Bugün silindi',
   supprimeeIlYa: { one: '{count} gün önce silindi', other: '{count} gün önce silindi' },
-  lienDesactive: 'Bağlantı müşteriler için devre dışı',
   effaceeDans: { one: '{count} gün sonra silinecek', other: '{count} gün sonra silinecek' },
   restaurer: 'Geri yükle',
   supprimer: 'Sil',
@@ -47,6 +45,6 @@ export default {
     one: '{count} video kalıcı olarak silinsin mi?',
     other: '{count} video kalıcı olarak silinsin mi?',
   },
-  confirmerDescription: 'Bu işlem geri alınamaz: video ve dosyaları sunucudan silinecek.',
+  confirmerDescription: 'Bu işlem geri alınamaz: video ve dosyaları bilgisayarınızdan silinecek.',
   annuler: 'İptal',
 } satisfies Catalog['archives']

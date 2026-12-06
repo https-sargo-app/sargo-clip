@@ -3,8 +3,6 @@ import type { Catalog } from '../../types'
 export default {
   fermer: '关闭',
   aucun: '无',
-  inviter: '邀请同事',
-  changerEspace: '，切换工作区',
   ajouterA: '添加 — {title}',
   toucheCommande: 'Command',
   toucheOption: 'Option',
