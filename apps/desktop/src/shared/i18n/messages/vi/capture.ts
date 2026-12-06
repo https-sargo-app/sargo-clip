@@ -49,7 +49,7 @@ export default {
 
   // screens/capture/exportPng.ts and brandBand.ts
   lectureImpossible: 'Không thể đọc',
-  canevasIndisponible: 'Không có canvas',
+  canevasIndisponible: 'Không có khung vẽ',
   exportImpossible: 'Không thể xuất',
   bandeauInvitation: 'Tải miễn phí: {url}',
 
