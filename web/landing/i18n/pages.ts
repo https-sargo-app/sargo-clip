@@ -119,7 +119,7 @@ function walk(doc: T.Document, visit: Visit) {
       if (node.childNodes.length && phrasingOnly(node) && LETTER.test(textOf(node))) {
         const key = normalize(serialize(node))
         visit({ key, context: here }, (t) => {
-          node.childNodes = parseFragment(node, t).childNodes
+          node.childNodes = parseFragment(node, t, {}).childNodes
           for (const c of node.childNodes) c.parentNode = node
         })
         // Attributs des balises intérieures (aria-label d'un lien…), après remplacement.

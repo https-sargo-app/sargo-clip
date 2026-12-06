@@ -22,10 +22,12 @@ export default defineConfig({
     {
       // Landing page construite (web/landing/dist) servie par `vite preview`.
       name: 'landing',
-      testMatch: /\/landing\.spec\.ts/,
+      testMatch: /\/landing(-langues)?\.spec\.ts/,
       use: {
         browserName: 'chromium',
         baseURL: LANDING_URL,
+        // Navigateur en français : la page racine (française) ne renvoie pas vers une autre langue.
+        locale: 'fr-FR',
         viewport: { width: 1440, height: 1000 },
       },
     },
@@ -36,6 +38,7 @@ export default defineConfig({
       use: {
         browserName: 'chromium',
         baseURL: LANDING_FORM_URL,
+        locale: 'fr-FR',
         viewport: { width: 1440, height: 1000 },
       },
     },
