@@ -14,3 +14,6 @@ playwright-report/
 # Licences rassemblées pour l’installateur (apps/desktop/scripts/licences.mjs)
 apps/desktop/build/licences/
 web/landing/dist-formulaire/
+
+# Pages de la landing dans les autres langues, générées au build depuis index.html (web/landing/i18n/pages.ts)
+web/landing/*/index.html

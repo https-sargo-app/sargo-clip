@@ -331,9 +331,13 @@ a:hover {
 }
 .scribble-pen {
   position: absolute;
-  right: -30px;
+  inset-inline-end: -30px;
   bottom: -10px;
   color: var(--subtle);
+}
+/* Langues de droite à gauche : le crayon termine le trait à gauche. */
+.scribble-pen:dir(rtl) {
+  transform: scaleX(-1);
 }
 .hero-lead {
   margin: 28px 0 0;
