@@ -4,6 +4,8 @@
  * (aperçu) et le compositeur (vidéo) : l'aperçu et la vidéo ont la même géométrie.
  */
 
+import { t } from './i18n'
+
 export type BubbleShape = 'circle' | 'rounded' | 'landscape' | 'portrait'
 export type BubbleFilter = 'none' | 'bright' | 'warm' | 'cool' | 'mono'
 export type BlurStrength = 'light' | 'strong'
@@ -35,18 +37,30 @@ export const DEFAULT_BUBBLE: BubbleSettings = {
 }
 
 export const BUBBLE_SHAPES: { value: BubbleShape; label: string }[] = [
-  { value: 'circle', get label() {
+  {
+    value: 'circle',
+    get label() {
       return t('commun.formeRond')
-    } },
-  { value: 'rounded', get label() {
+    },
+  },
+  {
+    value: 'rounded',
+    get label() {
       return t('commun.formeCarre')
-    } },
-  { value: 'landscape', get label() {
+    },
+  },
+  {
+    value: 'landscape',
+    get label() {
       return t('commun.formePaysage')
-    } },
-  { value: 'portrait', get label() {
+    },
+  },
+  {
+    value: 'portrait',
+    get label() {
       return t('commun.formePortrait')
-    } },
+    },
+  },
 ]
 
 /**
@@ -59,9 +73,14 @@ export const BUBBLE_FILTERS: {
   css: string
   tint: string | null
 }[] = [
-  { value: 'none', get label() {
+  {
+    value: 'none',
+    get label() {
       return t('commun.filtreAucun')
-    }, css: 'none', tint: null },
+    },
+    css: 'none',
+    tint: null,
+  },
   {
     value: 'bright',
     get label() {
@@ -70,28 +89,52 @@ export const BUBBLE_FILTERS: {
     css: 'brightness(1.12) contrast(1.05) saturate(1.1)',
     tint: null,
   },
-  { value: 'warm', get label() {
+  {
+    value: 'warm',
+    get label() {
       return t('commun.filtreChaud')
-    }, css: 'saturate(1.08)', tint: 'rgba(255, 138, 40, 0.28)' },
-  { value: 'cool', get label() {
+    },
+    css: 'saturate(1.08)',
+    tint: 'rgba(255, 138, 40, 0.28)',
+  },
+  {
+    value: 'cool',
+    get label() {
       return t('commun.filtreFroid')
-    }, css: 'saturate(0.94)', tint: 'rgba(40, 120, 255, 0.26)' },
-  { value: 'mono', get label() {
+    },
+    css: 'saturate(0.94)',
+    tint: 'rgba(40, 120, 255, 0.26)',
+  },
+  {
+    value: 'mono',
+    get label() {
       return t('commun.filtreNoirEtBlanc')
-    }, css: 'grayscale(1) contrast(1.08)', tint: null },
+    },
+    css: 'grayscale(1) contrast(1.08)',
+    tint: null,
+  },
 ]
 
 /** Couleurs de fond proposées (une couleur libre reste possible). */
 export const BUBBLE_COLORS: { value: string; label: string }[] = [
-  { value: '#F5F5F5', get label() {
+  {
+    value: '#F5F5F5',
+    get label() {
       return t('commun.couleurGrisClair')
-    } },
-  { value: '#E7E7E7', get label() {
+    },
+  },
+  {
+    value: '#E7E7E7',
+    get label() {
       return t('commun.couleurGris')
-    } },
-  { value: '#0A0A0A', get label() {
+    },
+  },
+  {
+    value: '#0A0A0A',
+    get label() {
       return t('commun.couleurNoir')
-    } },
+    },
+  },
 ]
 
 /** Flou du fond, en pixels pour une bulle de 184 px (taille par défaut). */

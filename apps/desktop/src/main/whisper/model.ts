@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { mkdir, open, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { t } from '../../shared/i18n'
 
 export interface ModelFile {
   path: string
@@ -80,7 +81,15 @@ type Fetch = (
   init?: { headers?: Record<string, string>; signal?: AbortSignal },
 ) => Promise<Response>
 
-export class ModelDownloadError extends Error {}
+export class ModelDownloadError extends Error {
+  /** Message assez précis pour être montré tel quel (sinon : message générique). */
+  constructor(
+    message: string,
+    readonly explained = true,
+  ) {
+    super(message)
+  }
+}
 
 async function sha256File(path: string, hash = createHash('sha256')) {
   for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer)
@@ -153,8 +162,8 @@ export class ModelStore {
     })
     if (res.status === 200) have = 0
     else if (res.status !== 206 || have === 0)
-      throw new ModelDownloadError(`Téléchargement impossible (erreur ${res.status}).`)
-    if (!res.body) throw new ModelDownloadError('Téléchargement impossible (réponse vide).')
+      throw new ModelDownloadError(t('principal.modeleErreurHttp', { status: String(res.status) }))
+    if (!res.body) throw new ModelDownloadError(t('principal.modeleReponseVide'))
     const fh = await open(part, have > 0 ? 'a' : 'w')
     let received = have
     onProgress(received)
@@ -165,17 +174,18 @@ export class ModelStore {
         if (done) break
         await fh.write(value)
         received += value.byteLength
-        if (received > f.size) throw new ModelDownloadError('Fichier du modèle inattendu.')
+        if (received > f.size)
+          throw new ModelDownloadError(t('principal.modeleFichierInattendu'), false)
         onProgress(received)
       }
     } finally {
       await fh.close()
     }
-    if (received !== f.size) throw new ModelDownloadError('Téléchargement interrompu. Réessayez.')
+    if (received !== f.size) throw new ModelDownloadError(t('principal.modeleInterrompu'))
     const digest = (await sha256File(part)).digest('hex')
     if (digest !== f.sha256) {
       await rm(part, { force: true })
-      throw new ModelDownloadError(`Le fichier ${f.path} du modèle est altéré. Réessayez.`)
+      throw new ModelDownloadError(t('principal.modeleAltere', { file: f.path }))
     }
     await rename(part, target)
   }

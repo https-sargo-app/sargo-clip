@@ -1,5 +1,6 @@
 import { Badge, Button, IconCheck, IconClose, IconFolder, IconShare } from '@sargo/ui'
 import { useEffect, useRef } from 'react'
+import { t } from '../../../../shared/i18n'
 import { formatDuration } from '../../../../shared/recorder'
 import { useFitWindow } from '../../hooks/useFitWindow'
 import { useRecorder } from '../../store'
@@ -53,7 +54,7 @@ export function Ready() {
               variant="ghost"
               iconOnly
               shape="pill"
-              aria-label="Fermer"
+              aria-label={t('enregistreur.fermer')}
               className={s.closeOnMedia}
               onClick={() => void api.recorder.command('dismiss')}
             >
@@ -69,10 +70,10 @@ export function Ready() {
                   <span className={s.check} aria-hidden="true">
                     <IconCheck size={12} strokeWidth={3} />
                   </span>
-                  Votre vidéo est prête
+                  {t('enregistreur.videoPrete')}
                 </h1>
                 <p id="ready-sub" className={s.readySub}>
-                  Enregistrée sur cet ordinateur, au format MP4.
+                  {t('enregistreur.enregistreeLocalement')}
                 </p>
               </div>
               <div className={s.fileField}>
@@ -85,7 +86,7 @@ export function Ready() {
                   size="sm"
                   onClick={() => void api.recordings.reveal(result.id)}
                 >
-                  Afficher dans le dossier
+                  {t('enregistreur.afficherDansDossier')}
                 </Button>
               </div>
               <Button
@@ -94,7 +95,7 @@ export function Ready() {
                 block
                 onClick={() => void api.recordings.open(result.id)}
               >
-                Ouvrir la vidéo
+                {t('enregistreur.ouvrirVideo')}
               </Button>
               <Button
                 variant="secondary"
@@ -102,7 +103,7 @@ export function Ready() {
                 onClick={() => void api.window.openRoute(`/video/${result.id}?partager=1`)}
               >
                 <IconShare />
-                Partager
+                {t('enregistreur.partager')}
               </Button>
               <Button
                 variant="ghost"
@@ -110,23 +111,23 @@ export function Ready() {
                 className={s.again}
                 onClick={() => void api.recorder.command('restart')}
               >
-                Refaire un enregistrement
+                {t('enregistreur.refaireEnregistrement')}
               </Button>
             </>
           ) : (
             <>
               <div className={s.readyHead}>
                 <h1 id="ready-title" className={s.readyTitle}>
-                  Finalisation de la vidéo…
+                  {t('enregistreur.finalisation')}
                 </h1>
                 <p id="ready-sub" className={s.readySub}>
-                  Conversion en MP4 sur cet ordinateur.
+                  {t('enregistreur.conversionLocale')}
                 </p>
               </div>
               <div className={s.progressRow}>
                 <div
                   role="progressbar"
-                  aria-label="Conversion de la vidéo"
+                  aria-label={t('enregistreur.conversionVideo')}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={percent}
@@ -134,7 +135,9 @@ export function Ready() {
                 >
                   <div className={s.progressFill} style={{ width: `${percent}%` }} />
                 </div>
-                <span className={`${s.progressText} sc-num`}>{percent} %</span>
+                <span className={`${s.progressText} sc-num`}>
+                  {t('enregistreur.pourcentage', { value: percent })}
+                </span>
               </div>
             </>
           )}

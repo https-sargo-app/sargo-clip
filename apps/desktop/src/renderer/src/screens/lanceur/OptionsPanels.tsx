@@ -184,7 +184,8 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
           value={backdrop.padding}
           onChange={(e) => set({ padding: Number(e.target.value) })}
         />
-        <span className={`${s.rangeValue} sc-num`}>{t('lanceur.pourcentage', { value: backdrop.padding })}
+        <span className={`${s.rangeValue} sc-num`}>
+          {t('lanceur.pourcentage', { value: backdrop.padding })}
         </span>
       </label>
       <label className={s.rangeRow}>
@@ -197,7 +198,8 @@ export function BackdropPanel({ mode }: { mode: RecordingMode }) {
           value={backdrop.radius}
           onChange={(e) => set({ radius: Number(e.target.value) })}
         />
-        <span className={`${s.rangeValue} sc-num`}>{t('lanceur.pixels', { value: backdrop.radius })}
+        <span className={`${s.rangeValue} sc-num`}>
+          {t('lanceur.pixels', { value: backdrop.radius })}
         </span>
       </label>
     </>

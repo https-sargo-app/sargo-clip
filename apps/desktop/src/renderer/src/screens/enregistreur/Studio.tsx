@@ -1,6 +1,7 @@
 import { Button } from '@sargo/ui'
 import { useEffect, useMemo, useState, type PointerEvent } from 'react'
 import { fillBackground } from '../../capture/backdropImages'
+import { t } from '../../../../shared/i18n'
 import type { PickableWindow } from '../../../../shared/ipc'
 import { useSettings } from '../../settings/useSettings'
 import s from './Studio.module.css'
@@ -16,7 +17,7 @@ export function StudioBackdrop() {
     <main
       className={s.backdrop}
       style={{ background: fillBackground(settings.studio) }}
-      aria-label="Fond du studio"
+      aria-label={t('enregistreur.fondStudio')}
     />
   )
 }
@@ -80,7 +81,7 @@ export function WindowPick() {
   return (
     <main aria-labelledby="fenetres-titre" className={s.pick}>
       <h1 id="fenetres-titre" className="sc-sr">
-        Choisir la fenêtre à enregistrer
+        {t('enregistreur.choisirFenetre')}
       </h1>
       <div
         className={s.surface}
@@ -101,26 +102,26 @@ export function WindowPick() {
           >
             <span className={s.label}>
               <span className={s.labelDot} />
-              <span className={s.labelText}>{`Choisir « ${hover.label} »`}</span>
+              <span className={s.labelText}>
+                {t('enregistreur.choisirFenetreNommee', { name: hover.label })}
+              </span>
             </span>
           </div>
         )}
       </div>
-      <ul className="sc-sr" aria-label="Fenêtres ouvertes">
+      <ul className="sc-sr" aria-label={t('enregistreur.fenetresOuvertes')}>
         {local.map((w) => (
           <li key={w.id}>
-            <button
-              type="button"
-              onFocus={() => setHover(w)}
-              onClick={() => pick(w)}
-            >{`Enregistrer la fenêtre « ${w.label} »`}</button>
+            <button type="button" onFocus={() => setHover(w)} onClick={() => pick(w)}>
+              {t('enregistreur.enregistrerFenetreNommee', { name: w.label })}
+            </button>
           </li>
         ))}
       </ul>
       <div className={s.hint} role="status">
         {local.length === 0
-          ? 'Recherche des fenêtres…'
-          : 'Survolez une fenêtre, puis cliquez pour l’enregistrer'}
+          ? t('enregistreur.rechercheFenetres')
+          : t('enregistreur.fenetreConsigne')}
         <Button
           size="sm"
           shape="pill"
@@ -128,7 +129,7 @@ export function WindowPick() {
           className={s.hintBtn}
           onClick={() => void api.windowPick.select(null)}
         >
-          Annuler
+          {t('enregistreur.annuler')}
         </Button>
       </div>
     </main>
@@ -146,7 +147,7 @@ export function WindowMark() {
     void api.windowPick.marked().then((w) => setLabel(w?.label ?? null))
   }, [api])
   return (
-    <main aria-label="Fenêtre choisie" className={s.mark}>
+    <main aria-label={t('enregistreur.fenetreChoisie')} className={s.mark}>
       <div className={s.markFrame} />
       {label && (
         <p className={s.markLabel}>

@@ -140,7 +140,9 @@ function EditTab({
           <div className={s.toolRow}>
             <span className={s.toolLabel}>
               {t('video.retirerMotsParasites')}{' '}
-              <span className={s.count}>{t('video.nbMotsParasites', { n: stats?.fillers ?? 0 })}</span>
+              <span className={s.count}>
+                {t('video.nbMotsParasites', { n: stats?.fillers ?? 0 })}
+              </span>
             </span>
             <Switch
               label={t('video.retirerMotsParasites')}
@@ -168,7 +170,10 @@ function EditTab({
               checked={!!captions?.plan?.cutSilences}
               disabled={busy || (!stats?.silencesMs && !captions?.plan?.cutSilences)}
               onCheckedChange={(on) =>
-                void apply({ cutSilences: on }, on ? t('video.silencesCoupes') : t('video.silencesRetablis'))
+                void apply(
+                  { cutSilences: on },
+                  on ? t('video.silencesCoupes') : t('video.silencesRetablis'),
+                )
               }
             />
           </div>

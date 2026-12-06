@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process'
 import ffmpegStatic from 'ffmpeg-static'
+import { t } from '../shared/i18n'
 
 /** Binaire ffmpeg embarqué (hors de l'archive asar une fois packagé). */
 export function ffmpegBinary(): string {
-  if (!ffmpegStatic) throw new Error('ffmpeg n’est pas disponible pour cette plateforme.')
+  if (!ffmpegStatic) throw new Error(t('principal.ffmpegIndisponible'))
   return ffmpegStatic.replace('app.asar', 'app.asar.unpacked')
 }
 
@@ -138,7 +139,14 @@ export function transcode({
         onProgress?.(1)
         resolve()
       } else
-        reject(new Error(`ffmpeg a échoué (code ${code}) : ${stderr.trim().split('\n').pop()}`))
+        reject(
+          new Error(
+            t('principal.ffmpegEchec', {
+              code: String(code),
+              detail: stderr.trim().split('\n').pop() ?? '',
+            }),
+          ),
+        )
     })
   })
 }

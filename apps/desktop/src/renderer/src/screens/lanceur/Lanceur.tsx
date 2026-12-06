@@ -38,24 +38,24 @@ import { useFitWindow } from '../../hooks/useFitWindow'
 import { deviceOptions, useMediaDevices } from '../../hooks/useMediaDevices'
 import { useMicLevel } from '../../hooks/useMicLevel'
 import { useSettings } from '../../settings/useSettings'
-import { blurSummary } from '../../../../shared/blur'
+import { t, type Key } from '../../../../shared/i18n'
 import { useRecorder } from '../../store'
 import s from './Lanceur.module.css'
 import { BackdropPanel, backdropSummary, RecordingPanel, StudioPanel } from './OptionsPanels'
 import { fillBackground } from '../../capture/backdropImages'
 
-/** Modes de la barre et pictogrammes (traits 24 × 24). */
-const MODES: Record<RecordingMode, { label: string; d: string }> = {
-  screen: { label: 'Écran', d: 'M3 4h18v12H3zM8 20h8M12 16v4' },
-  window: { label: 'Fenêtre', d: 'M3 5h18v14H3zM3 9h18M6 7h.01M8.5 7h.01' },
-  zone: { label: 'Zone', d: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4' },
-  cam: { label: 'Caméra seule', d: 'M3 6h13v12H3zM16 10l5-3v10l-5-3' },
+/** Modes de la barre (clé du nom) et pictogrammes (traits 24 × 24). */
+const MODES: Record<RecordingMode, { label: Key; d: string }> = {
+  screen: { label: 'lanceur.modeEcran', d: 'M3 4h18v12H3zM8 20h8M12 16v4' },
+  window: { label: 'lanceur.modeFenetre', d: 'M3 5h18v14H3zM3 9h18M6 7h.01M8.5 7h.01' },
+  zone: { label: 'lanceur.modeZone', d: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4' },
+  cam: { label: 'lanceur.modeCameraSeule', d: 'M3 6h13v12H3zM16 10l5-3v10l-5-3' },
 }
 
-const PERMISSION_LABEL: Record<PermissionKind, string> = {
-  screen: 'Enregistrement de l’écran',
-  camera: 'Caméra',
-  microphone: 'Micro',
+const PERMISSION_LABEL: Record<PermissionKind, Key> = {
+  screen: 'lanceur.permissionEcran',
+  camera: 'lanceur.permissionCamera',
+  microphone: 'lanceur.permissionMicro',
 }
 
 const METER_BARS = 20
@@ -105,8 +105,8 @@ export function Lanceur() {
     return api.blur.onChange((zones) => setBlurCount(zones.length))
   }, [api])
   const devices = useMediaDevices(permissions)
-  const cameras = deviceOptions(devices, 'videoinput', 'Caméra')
-  const mics = deviceOptions(devices, 'audioinput', 'Micro')
+  const cameras = deviceOptions(devices, 'videoinput', t('lanceur.camera'))
+  const mics = deviceOptions(devices, 'audioinput', t('lanceur.micro'))
 
   const current = setup ?? DEFAULT_SETUP
   const missing = permissions ? missingPermissions(current, permissions) : []
@@ -243,10 +243,10 @@ export function Lanceur() {
     current.mode === 'zone'
       ? current.zone
         ? `${current.zone.rect.width} × ${current.zone.rect.height}`
-        : 'Choisir une zone'
+        : t('lanceur.choisirZone')
       : current.mode === 'window'
-        ? (windowSource?.label.replace(/^Fenêtre · /, '') ?? 'Choisir une fenêtre')
-        : (screenSource?.label.replace(/^Plein écran · /, '') ?? 'Écran principal')
+        ? (windowSource?.label.replace(/^Fenêtre · /, '') ?? t('lanceur.choisirFenetre'))
+        : (screenSource?.label.replace(/^Plein écran · /, '') ?? t('lanceur.ecranPrincipal'))
   // Plusieurs écrans : choix de l'écran (Fenêtre et Zone se choisissent depuis leur mode).
   const showSource = current.mode === 'screen' && screens.length > 1
   const modeDetail = (mode: RecordingMode) =>
@@ -259,12 +259,12 @@ export function Lanceur() {
           : undefined
 
   return (
-    <main ref={rootRef} className={s.frame} aria-label="Nouvel enregistrement">
+    <main ref={rootRef} className={s.frame} aria-label={t('lanceur.nouvelEnregistrement')}>
       {panel && (
         <div
           id={panelId}
           role="dialog"
-          aria-label={PANEL_LABEL[panel]}
+          aria-label={t(PANEL_LABEL[panel])}
           className={cx(s.sheet, panel === 'source' && s.sheetWide)}
         >
           {panel === 'source' && (
@@ -281,29 +281,29 @@ export function Lanceur() {
           )}
           {panel === 'camera' && (
             <>
-              <span className={s.sheetTitle}>Caméra</span>
+              <span className={s.sheetTitle}>{t('lanceur.camera')}</span>
               <DeviceList
-                label="Caméra"
+                label={t('lanceur.camera')}
                 options={cameras}
                 value={cameraId}
-                empty="Aucune caméra détectée"
+                empty={t('lanceur.aucuneCamera')}
                 onSelect={(id) => update({ cameraId: id, camera: true })}
               />
             </>
           )}
           {panel === 'mic' && (
             <>
-              <span className={s.sheetTitle}>Micro</span>
+              <span className={s.sheetTitle}>{t('lanceur.micro')}</span>
               <DeviceList
-                label="Micro"
+                label={t('lanceur.micro')}
                 options={mics}
                 value={micOn ? micId : null}
-                empty="Aucun micro détecté"
+                empty={t('lanceur.aucunMicro')}
                 onSelect={(id) => update({ micId: id })}
               />
               <span
                 role="meter"
-                aria-label="Niveau du micro"
+                aria-label={t('lanceur.niveauMicro')}
                 aria-valuemin={0}
                 aria-valuemax={METER_BARS}
                 aria-valuenow={level}
@@ -317,7 +317,7 @@ export function Lanceur() {
                 ))}
               </span>
               <label className={s.switchRow}>
-                <span id="noise-label">Réduire le bruit de fond</span>
+                <span id="noise-label">{t('lanceur.reduireBruit')}</span>
                 <Switch
                   labelledBy="noise-label"
                   checked={current.noiseSuppression}
@@ -329,7 +329,7 @@ export function Lanceur() {
           {panel === 'backdrop' && <BackdropPanel mode={current.mode} />}
           {panel === 'studio' && <StudioPanel />}
           {panel === 'recording' && <RecordingPanel mode={current.mode} />}
-          {panel === 'more' && <span className={s.sheetTitle}>Plus d’options</span>}
+          {panel === 'more' && <span className={s.sheetTitle}>{t('lanceur.plusOptions')}</span>}
           {panel === 'more' && (
             <div className={s.menu}>
               <button
@@ -340,10 +340,10 @@ export function Lanceur() {
                   void api.notes.toggle(true)
                 }}
               >
-                Notes de l’orateur
+                {t('lanceur.notesOrateur')}
               </button>
               <button type="button" className={s.menuRow} onClick={() => setPanel('backdrop')}>
-                Fond
+                {t('lanceur.fond')}
                 <span className={s.menuValue}>
                   {settings ? backdropSummary(settings.backdrop.fill) : ''}
                 </span>
@@ -357,12 +357,16 @@ export function Lanceur() {
                     void api.blur.pick()
                   }}
                 >
-                  Flou
-                  <span className={s.menuValue}>{blurSummary(blurCount)}</span>
+                  {t('lanceur.flou')}
+                  <span className={s.menuValue}>
+                    {blurCount === 0
+                      ? t('lanceur.flouAucune')
+                      : t('lanceur.flouZones', { count: blurCount })}
+                  </span>
                 </button>
               )}
               <button type="button" className={s.menuRow} onClick={() => setPanel('recording')}>
-                Réglages d’enregistrement
+                {t('lanceur.reglagesEnregistrement')}
               </button>
               <span className={s.menuSep} aria-hidden="true" />
               <button
@@ -370,7 +374,7 @@ export function Lanceur() {
                 className={s.menuRow}
                 onClick={() => void api.window.openLibrary()}
               >
-                Bibliothèque
+                {t('lanceur.bibliotheque')}
               </button>
               <button
                 type="button"
@@ -380,7 +384,7 @@ export function Lanceur() {
                   void api.shot.take()
                 }}
               >
-                Capture d’écran
+                {t('lanceur.captureEcran')}
                 <KbdCombo keys={api.shortcuts.capture.keys} />
               </button>
               <button
@@ -388,12 +392,12 @@ export function Lanceur() {
                 className={s.menuRow}
                 onClick={() => void api.window.openRoute('/reglages')}
               >
-                Réglages
+                {t('lanceur.reglages')}
               </button>
             </div>
           )}
           <CloseButton
-            label="Fermer le panneau"
+            label={t('lanceur.fermerPanneau')}
             className={s.sheetClose}
             onClick={() => setPanel(null)}
           />
@@ -403,32 +407,27 @@ export function Lanceur() {
       {missing.length > 0 && permissions && (
         <section className={s.sheet} aria-labelledby="perms-title">
           <span id="perms-title" className={s.sheetTitle}>
-            Autorisations nécessaires
+            {t('lanceur.autorisationsTitre')}
           </span>
-          <p className={s.text}>
-            Votre système demande votre accord avant que Sargo Clip puisse filmer. Rien n’est
-            enregistré sans que vous cliquiez sur « Enregistrer ».
-          </p>
+          <p className={s.text}>{t('lanceur.autorisationsTexte')}</p>
           {missing.map((kind) => {
             const blocked = permissions[kind] === 'denied' || permissions[kind] === 'restricted'
             return (
               <div key={kind} className={s.permRow}>
-                <span>{PERMISSION_LABEL[kind]}</span>
+                <span>{t(PERMISSION_LABEL[kind])}</span>
                 <Button
                   variant="secondary"
                   size="sm"
                   shape="pill"
                   onClick={() => void askPermission(kind)}
                 >
-                  {blocked ? 'Ouvrir les réglages' : 'Autoriser'}
+                  {blocked ? t('lanceur.ouvrirReglages') : t('lanceur.autoriser')}
                 </Button>
               </div>
             )
           })}
           {missing.includes('screen') && (
-            <p className={s.text}>
-              Après avoir autorisé l’enregistrement de l’écran, quittez puis relancez Sargo Clip.
-            </p>
+            <p className={s.text}>{t('lanceur.relancerApresEcran')}</p>
           )}
         </section>
       )}
@@ -439,7 +438,7 @@ export function Lanceur() {
         </div>
       )}
 
-      <div role="toolbar" aria-label="Barre d’enregistrement" className={s.bar}>
+      <div role="toolbar" aria-label={t('lanceur.barreEnregistrement')} className={s.bar}>
         <span
           className={s.grip}
           aria-hidden="true"
@@ -448,28 +447,33 @@ export function Lanceur() {
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
         />
-        <Tip label="Fermer" keys={['Échap']}>
+        <Tip label={t('lanceur.fermer')} keys={[t('ui.toucheEchap')]}>
           <button
             type="button"
             className={s.icon}
-            aria-label="Fermer"
+            aria-label={t('lanceur.fermer')}
             onClick={() => void api.launcher.hide()}
           >
             <IconClose size={16} />
           </button>
         </Tip>
 
-        <div role="radiogroup" aria-label="Mode" className={s.modes}>
+        <div role="radiogroup" aria-label={t('lanceur.mode')} className={s.modes}>
           {RECORDING_MODES.map((mode, i) => (
             <Tip
               key={mode}
               label={
-                modeDetail(mode) ? `${MODES[mode].label} · ${modeDetail(mode)}` : MODES[mode].label
+                modeDetail(mode)
+                  ? t('lanceur.modeAvecDetail', {
+                      mode: t(MODES[mode].label),
+                      detail: modeDetail(mode) ?? '',
+                    })
+                  : t(MODES[mode].label)
               }
               keys={shortcutOf(mode)}
             >
               <button
-                aria-label={MODES[mode].label}
+                aria-label={t(MODES[mode].label)}
                 aria-describedby={modeDetail(mode) ? `${panelId}-${mode}` : undefined}
                 ref={(el) => {
                   modeRefs.current[i] = el
@@ -500,11 +504,11 @@ export function Lanceur() {
         </div>
 
         {showSource && (
-          <Tip label={`Écran · ${sourceLabel}`}>
+          <Tip label={t('lanceur.ecranInfoBulle', { source: sourceLabel })}>
             <button
               type="button"
               className={s.caret}
-              aria-label={`Écran : ${sourceLabel}`}
+              aria-label={t('lanceur.ecranSource', { source: sourceLabel })}
               disabled={picking}
               {...panelProps('source')}
             >
@@ -518,11 +522,13 @@ export function Lanceur() {
 
         {current.mode !== 'cam' && (
           <div className={s.pair}>
-            <Tip label={current.camera ? 'Désactiver la caméra' : 'Activer la caméra'}>
+            <Tip
+              label={current.camera ? t('lanceur.desactiverCamera') : t('lanceur.activerCamera')}
+            >
               <button
                 type="button"
                 className={cx(s.icon, !current.camera && s.off)}
-                aria-label="Caméra"
+                aria-label={t('lanceur.camera')}
                 aria-pressed={current.camera}
                 onClick={() => update({ camera: !current.camera })}
               >
@@ -532,7 +538,7 @@ export function Lanceur() {
             <button
               type="button"
               className={s.caret}
-              aria-label="Choisir la caméra"
+              aria-label={t('lanceur.choisirCamera')}
               {...panelProps('camera')}
             >
               <IconChevronDown size={12} />
@@ -543,7 +549,7 @@ export function Lanceur() {
           <button
             type="button"
             className={s.caret}
-            aria-label="Choisir la caméra"
+            aria-label={t('lanceur.choisirCamera')}
             {...panelProps('camera')}
           >
             <IconCamera size={18} />
@@ -551,11 +557,11 @@ export function Lanceur() {
           </button>
         )}
         <div className={s.pair}>
-          <Tip label={micOn ? 'Couper le micro' : 'Activer le micro'}>
+          <Tip label={micOn ? t('lanceur.couperMicro') : t('lanceur.activerMicro')}>
             <button
               type="button"
               className={cx(s.icon, !micOn && s.off)}
-              aria-label="Micro"
+              aria-label={t('lanceur.micro')}
               aria-pressed={micOn}
               onClick={() => update({ micId: micOn ? 'none' : (mics[0]?.value ?? null) })}
             >
@@ -565,18 +571,18 @@ export function Lanceur() {
           <button
             type="button"
             className={s.caret}
-            aria-label="Choisir le micro"
+            aria-label={t('lanceur.choisirMicro')}
             {...panelProps('mic')}
           >
             <IconChevronDown size={12} />
           </button>
         </div>
         {settings && (
-          <Tip label="Fond d’écran">
+          <Tip label={t('lanceur.fondEcran')}>
             <button
               type="button"
               className={s.icon}
-              aria-label="Fond d’écran"
+              aria-label={t('lanceur.fondEcran')}
               {...panelProps('studio')}
             >
               <span
@@ -588,11 +594,11 @@ export function Lanceur() {
             </button>
           </Tip>
         )}
-        <Tip label="Plus d’options">
+        <Tip label={t('lanceur.plusOptions')}>
           <button
             type="button"
             className={s.icon}
-            aria-label="Plus d’options"
+            aria-label={t('lanceur.plusOptions')}
             {...panelProps('more')}
           >
             <IconMore size={18} />
@@ -600,13 +606,13 @@ export function Lanceur() {
         </Tip>
 
         <Tip
-          label={busy ? 'Enregistrement en cours' : 'Enregistrer'}
+          label={busy ? t('lanceur.enregistrementEnCours') : t('lanceur.enregistrer')}
           keys={api.shortcuts.record.keys}
         >
           <button
             type="button"
             className={s.record}
-            aria-label={busy ? 'Enregistrement en cours' : 'Enregistrer'}
+            aria-label={busy ? t('lanceur.enregistrementEnCours') : t('lanceur.enregistrer')}
             onClick={() => void start()}
             disabled={busy || missing.length > 0 || setup === null || picking}
           >
@@ -618,14 +624,14 @@ export function Lanceur() {
   )
 }
 
-const PANEL_LABEL: Record<Panel, string> = {
-  source: 'Choisir ce qui est enregistré',
-  camera: 'Caméra',
-  mic: 'Micro',
-  more: 'Plus d’options',
-  backdrop: 'Fond',
-  recording: 'Réglages d’enregistrement',
-  studio: 'Fond d’écran',
+const PANEL_LABEL: Record<Panel, Key> = {
+  source: 'lanceur.panneauSource',
+  camera: 'lanceur.camera',
+  mic: 'lanceur.micro',
+  more: 'lanceur.plusOptions',
+  backdrop: 'lanceur.fond',
+  recording: 'lanceur.reglagesEnregistrement',
+  studio: 'lanceur.fondEcran',
 }
 
 function ModeIcon({ d }: { d: string }) {
@@ -720,14 +726,14 @@ function SourcePanel({
       alive = false
     }
   }, [kind])
-  const title = kind === 'window' ? 'Choisir une fenêtre' : 'Choisir un écran'
+  const title = kind === 'window' ? t('lanceur.choisirFenetre') : t('lanceur.choisirEcran')
   return (
     <>
       <span className={s.sheetTitle}>{title}</span>
-      {list === null && <p className={s.text}>Recherche…</p>}
+      {list === null && <p className={s.text}>{t('lanceur.recherche')}</p>}
       {list?.length === 0 && (
         <p className={s.text}>
-          {kind === 'window' ? 'Aucune fenêtre ouverte à enregistrer.' : 'Aucun écran détecté.'}
+          {kind === 'window' ? t('lanceur.aucuneFenetre') : t('lanceur.aucunEcran')}
         </p>
       )}
       {list && list.length > 0 && (

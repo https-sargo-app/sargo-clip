@@ -35,12 +35,7 @@ export function Zone() {
   }, [])
 
   return (
-    <div
-      className={s.root}
-      {...handlers}
-      aria-label={t('capture.choisirZone')}
-      role="application"
-    >
+    <div className={s.root} {...handlers} aria-label={t('capture.choisirZone')} role="application">
       {shot && <img className={s.shot} src={shot.url} alt="" />}
       {rect && rect.width > 0 ? (
         <div

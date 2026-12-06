@@ -1,4 +1,5 @@
 /** Opérations de l'étape 4 (sous-titres, transcription, montage, recherche) exposées aux fenêtres. */
+import { t } from '../shared/i18n'
 import type { CaptionsDto, MediaOperations, VideoHit } from '../shared/api-ops'
 import {
   DEFAULT_STYLE,
@@ -74,7 +75,7 @@ export function mediaOperations(deps: MediaApiDeps): {
     },
     'captions.save': async (id, body) => {
       if (!isTracks(body?.tracks) || !isStyle(body?.style))
-        throw new LibraryError(400, 'bad_request', 'Sous-titres invalides.')
+        throw new LibraryError(400, 'bad_request', t('principal.sousTitresInvalides'))
       await library.editInfo(id)
       const doc = (await transcripts.get(id)) ?? emptyDoc(now())
       // Les mots viennent de la transcription : seules les lignes et le style sont repris.
@@ -199,8 +200,7 @@ export async function srtFor(
     ? planSegments(info.edit, doc?.tracks ?? {})
     : identitySegments(info.durationMs)
   const lines = doc ? outputLines(doc.tracks, segments) : []
-  if (!lines.length)
-    throw new LibraryError(409, 'no_captions', 'Cette vidéo n’a pas encore de sous-titres.')
+  if (!lines.length) throw new LibraryError(409, 'no_captions', t('principal.pasDeSousTitres'))
   return { title: info.title, srt: toSrt(lines, doc?.style.maxChars) }
 }
 

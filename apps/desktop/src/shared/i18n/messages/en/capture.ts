@@ -34,17 +34,7 @@ export default {
   telechargerPng: 'Download .png',
   copierImage: 'Copy image',
   outilsAnnotation: 'Annotation tools',
-  outilSelection: 'Select',
-  outilFleche: 'Arrow',
-  outilCadre: 'Box',
-  outilTexte: 'Text',
-  outilNumero: 'Number',
-  outilFlou: 'Blur',
-  outilSurligner: 'Highlight',
-  couleurRouge: 'Red',
-  couleurBleu: 'Blue',
-  couleurJaune: 'Yellow',
-  couleurNoir: 'Black',
+  couleur: 'Color: {name}',
   annotations: 'Annotations',
   aucuneAnnotation:
     'Pick a tool on the left, then draw on the image. Blur hides sensitive information.',
@@ -57,25 +47,10 @@ export default {
   texteAnnotation: 'Annotation text',
   votreTexte: 'Your text',
 
-  // screens/capture/CaptureEditor.tsx — annotation list
-  annotFleche: 'Arrow',
-  annotFlecheDetail: 'Arrow',
-  annotCadre: 'Box',
-  annotCadreDetail: 'Rectangle',
-  annotSurlignage: 'Highlight',
-  annotSurlignageDetail: 'Highlighter',
-  annotZoneMasquee: 'Hidden area',
-  annotZoneMasqueeDetail: 'Blur · unreadable in the exported image',
-  annotTexteVide: 'Empty text',
-  annotTexteDetail: 'Text',
-  annotNumero: 'Number {n}',
-  annotNumeroDetail: 'Number',
-
   // screens/capture/exportPng.ts and brandBand.ts
   lectureImpossible: 'Couldn’t read the image',
   canevasIndisponible: 'Canvas unavailable',
   exportImpossible: 'Couldn’t export the image',
-  bandeauCredit: 'Made by Sargo Digital',
   bandeauInvitation: 'Get yours for free: {url}',
 
   // capture/engine.ts

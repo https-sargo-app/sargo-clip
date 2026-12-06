@@ -30,6 +30,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { t } from '../../../../shared/i18n'
 import type { VideoDto } from '../../../../shared/library'
 import {
   appendClip,
@@ -191,9 +192,7 @@ export function Montage() {
     const n = proposal?.zooms?.length ?? 0
     if (!n || announced.current) return
     announced.current = true
-    toast(
-      n > 1 ? `${n} zooms proposés à partir de vos clics` : '1 zoom proposé à partir de vos clics',
-    )
+    toast(t('montage.nbZoomsProposes', { count: n }))
   }, [proposal])
 
   const setZooms = (next: Zoom[], select?: string | null) => {
@@ -204,19 +203,18 @@ export function Montage() {
   const addZoom = () => {
     if (!plan) return
     const src = fromOutput(segments, timeMs)
-    if (!src || src.track !== SELF) return toast('Placez la lecture sur la vidéo d’origine.')
+    if (!src || src.track !== SELF) return toast(t('montage.placerSurOrigine'))
     const start = src.t
     const end = Math.min(original, start + 2000)
-    if (end - start < 1000) return toast('Placez la lecture à plus d’une seconde de la fin.')
-    if (zooms.some((z) => start < z.end && end > z.start))
-      return toast('Un zoom est déjà placé à cet endroit.')
+    if (end - start < 1000) return toast(t('montage.placerAvantFin'))
+    if (zooms.some((z) => start < z.end && end > z.start)) return toast(t('montage.zoomDejaIci'))
     const z: Zoom = { id: newZoomId(), start, end, x: 0.5, y: 0.5, scale: ZOOM_DEFAULT_SCALE }
     setZooms([...zooms, z], z.id)
   }
   const proposeZooms = () => {
     const list = autoZooms(clicks, original, () => newZoomId())
     setZooms(list, null)
-    toast(list.length ? 'Zooms proposés à partir de vos clics' : 'Aucun clic à zoomer')
+    toast(list.length ? t('montage.zoomsProposes') : t('montage.aucunClic'))
   }
   const patchZoom = (zid: string, patch: Partial<Zoom>) =>
     setZooms(zooms.map((z) => (z.id === zid ? { ...z, ...patch } : z)))
@@ -252,12 +250,12 @@ export function Montage() {
     if (!plan) return
     const r = splitAt(plan, segments, timeMs)
     if (r) push(r.plan, r.selected)
-    else toast('Placez la lecture à plus d’une seconde du bord du clip.')
+    else toast(t('montage.placerLoinBord'))
   }
   const remove = () => {
     if (!plan || !sel) return
     const next = removeClip(plan, sel)
-    if (!next) return toast('Le montage doit garder au moins un clip.')
+    if (!next) return toast(t('montage.garderUnClip'))
     push(next, next.clips[0]?.id)
     seek(0)
   }
@@ -271,12 +269,12 @@ export function Montage() {
     if (!plan) return
     try {
       const res = await api('montage.addClip', id, other.id)
-      setExtraTracks((t) => ({ ...t, [res.track]: res.data }))
+      setExtraTracks((prev) => ({ ...prev, [res.track]: res.data }))
       setExtraUrls((u) => ({ ...u, [res.track]: res.url }))
       const r = appendClip(plan, res.track, res.source)
       push(r.plan, r.selected)
       setAdding(false)
-      toast('Clip ajouté')
+      toast(t('montage.clipAjoute'))
     } catch (err) {
       toast(errorMessage(err))
     }
@@ -292,7 +290,7 @@ export function Montage() {
       // Zooms vus au montage (gardés, changés ou retirés) : ils ne seront plus proposés.
       await api('montage.apply', id, clicks.length ? { ...plan, zooms: zoomsOf(plan) } : plan)
       refreshData()
-      toast('Montage enregistré')
+      toast(t('montage.montageEnregistre'))
       navigate(routes.video(id))
     } catch (err) {
       toast(errorMessage(err))
@@ -356,7 +354,7 @@ export function Montage() {
     const segs = planSegments(neutral, tracks)
     const fillers = outputWords(tracks, segs).filter((w) => isFiller(w.text)).length
     const silences = paras.reduce(
-      (n, p) => n + p.tokens.filter((t) => t.kind === 'silence').length,
+      (n, p) => n + p.tokens.filter((tok) => tok.kind === 'silence').length,
       0,
     )
     return { fillers, silences }
@@ -368,18 +366,18 @@ export function Montage() {
 
   const v = video.data
   const busy = saving || rendering !== null
-  const doneLabel = mode === 'timeline' ? 'Enregistrer et quitter' : 'Terminé'
+  const doneLabel = mode === 'timeline' ? t('editeur.enregistrerEtQuitter') : t('montage.termine')
 
   return (
     <div className={e.page}>
       <header className={e.header}>
-        <a href={`#${routes.video(id)}`} className={e.back} aria-label="Retour à la vidéo" />
+        <a href={`#${routes.video(id)}`} className={e.back} aria-label={t('editeur.retourVideo')} />
         <h1 className={`${e.title} ${s.h1}`}>{v?.title ?? ''}</h1>
         {mode === 'transcript' && (
           <Button
             variant="ghost"
             iconOnly
-            aria-label="Rechercher dans la transcription"
+            aria-label={t('montage.rechercherTranscription')}
             aria-pressed={searching}
             onClick={() => {
               setSearching((on) => !on)
@@ -395,7 +393,7 @@ export function Montage() {
             size="sm"
             iconOnly
             className={s.histBtn}
-            aria-label="Annuler la dernière action"
+            aria-label={t('montage.annulerDerniereAction')}
             disabled={!shown?.past.length}
             onClick={undo}
           >
@@ -406,7 +404,7 @@ export function Montage() {
             size="sm"
             iconOnly
             className={s.histBtn}
-            aria-label="Rétablir"
+            aria-label={t('montage.retablir')}
             disabled={!shown?.future.length}
             onClick={redo}
           >
@@ -419,10 +417,10 @@ export function Montage() {
           className={e.h36}
           onClick={() => navigate(routes.video(id))}
         >
-          Annuler
+          {t('editeur.annuler')}
         </Button>
         <Button variant="secondary" size="sm" shape="pill" className={e.h36} onClick={revert}>
-          Revenir à l’original
+          {t('montage.revenirOriginal')}
         </Button>
         <Button
           variant="secondary"
@@ -431,7 +429,7 @@ export function Montage() {
           className={e.h36}
           onClick={() => setMode(mode === 'timeline' ? 'transcript' : 'timeline')}
         >
-          {mode === 'timeline' ? 'Modifier par la transcription' : 'Couper et assembler'}
+          {mode === 'timeline' ? t('montage.modifierTranscription') : t('montage.couperAssembler')}
         </Button>
         <Button
           variant="primary"
@@ -442,7 +440,9 @@ export function Montage() {
           onClick={() => void finish()}
         >
           {busy ? (
-            <span className="sc-num">Montage… {Math.round((rendering ?? 0) * 100)} %</span>
+            <span className="sc-num">
+              {t('montage.progression', { percent: Math.round((rendering ?? 0) * 100) })}
+            </span>
           ) : (
             doneLabel
           )}
@@ -461,12 +461,14 @@ export function Montage() {
                   preload="auto"
                   playsInline
                   onClick={onPreviewClick}
-                  aria-label="Aperçu du montage"
+                  aria-label={t('montage.apercu')}
                 />
               </div>
             )}
             <Badge className={`${s.clipNow} sc-num`}>
-              {at ? `Clip ${at.index + 1} · ${clock(at.offset)}` : 'Fin'}
+              {at
+                ? t('montage.clipPosition', { n: at.index + 1, time: clock(at.offset) })
+                : t('montage.fin')}
             </Badge>
           </div>
 
@@ -476,7 +478,7 @@ export function Montage() {
                 variant="primary"
                 iconOnly
                 className={e.round}
-                aria-label={playing ? 'Pause' : 'Lire'}
+                aria-label={playing ? t('editeur.pause') : t('editeur.lire')}
                 onClick={toggle}
               >
                 {playing ? (
@@ -489,7 +491,7 @@ export function Montage() {
                 variant="ghost"
                 size="sm"
                 iconOnly
-                aria-label="Reculer de 5 secondes"
+                aria-label={t('montage.reculer')}
                 onClick={() => seek(timeMs - 5000)}
               >
                 <IconRestart size={16} />
@@ -498,7 +500,7 @@ export function Montage() {
                 variant="ghost"
                 size="sm"
                 iconOnly
-                aria-label="Avancer de 5 secondes"
+                aria-label={t('montage.avancer')}
                 onClick={() => seek(timeMs + 5000)}
               >
                 <IconForward size={16} />
@@ -507,7 +509,7 @@ export function Montage() {
                 {clock(timeMs)} <span className={e.total}>/ {clock(outTotal)}</span>
               </span>
               <label className={s.seek}>
-                <span className="sc-sr">Position de lecture</span>
+                <span className="sc-sr">{t('montage.positionLecture')}</span>
                 <input
                   className={s.range}
                   type="range"
@@ -524,17 +526,19 @@ export function Montage() {
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    aria-label="Dézoomer la frise"
+                    aria-label={t('editeur.dezoomerFrise')}
                     onClick={() => setScale((z) => Math.max(1, z / 2))}
                   >
                     <IconZoomOut size={16} />
                   </Button>
-                  <span className={`${s.zoomLabel} sc-num`}>{scale}×</span>
+                  <span className={`${s.zoomLabel} sc-num`}>
+                    {t('editeur.facteurZoom', { zoom: scale })}
+                  </span>
                   <Button
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    aria-label="Zoomer la frise"
+                    aria-label={t('editeur.zoomerFrise')}
                     onClick={() => setScale((z) => Math.min(4, z * 2))}
                   >
                     <IconZoomIn size={16} />
@@ -566,7 +570,7 @@ export function Montage() {
                 <div className={s.tools}>
                   <Button variant="secondary" size="sm" shape="pill" onClick={split}>
                     <IconSplit size={14} strokeWidth={2} />
-                    Scinder à <span className="sc-num">{clock(timeMs)}</span>
+                    <span className="sc-num">{t('montage.scinderA', { time: clock(timeMs) })}</span>
                   </Button>
                   <Button
                     variant="secondary"
@@ -576,7 +580,7 @@ export function Montage() {
                     onClick={remove}
                   >
                     <IconTrash size={14} strokeWidth={2} />
-                    Supprimer le clip
+                    {t('montage.supprimerClip')}
                   </Button>
                   <span aria-hidden="true" className={s.toolSep} />
                   <Button
@@ -586,16 +590,16 @@ export function Montage() {
                     onClick={() => setAdding(true)}
                   >
                     <IconPlus size={14} strokeWidth={2} />
-                    Ajouter un clip
+                    {t('montage.ajouterClip')}
                   </Button>
                   <span aria-hidden="true" className={s.toolSep} />
                   <Button variant="secondary" size="sm" shape="pill" onClick={addZoom}>
                     <IconZoomIn size={14} strokeWidth={2} />
-                    Ajouter un zoom
+                    {t('montage.ajouterZoom')}
                   </Button>
                   {clicks.length > 0 && (
                     <Button variant="secondary" size="sm" shape="pill" onClick={proposeZooms}>
-                      Proposer les zooms des clics
+                      {t('montage.proposerZooms')}
                     </Button>
                   )}
                 </div>
@@ -608,13 +612,13 @@ export function Montage() {
               <div className={e.card}>
                 <div className={s.timeline} style={{ width: `${scale * 100}%` }}>
                   <div className={`${e.ticks} sc-num`}>
-                    {ticks(total, scale).map((t) => (
+                    {ticks(total, scale).map((tick) => (
                       <span
-                        key={t}
+                        key={tick}
                         className={e.tick}
-                        style={{ left: `${((t / total) * 100).toFixed(2)}%` }}
+                        style={{ left: `${((tick / total) * 100).toFixed(2)}%` }}
                       >
-                        {clock(t)}
+                        {clock(tick)}
                       </span>
                     ))}
                   </div>
@@ -631,7 +635,7 @@ export function Montage() {
                           type="button"
                           className={s.clip}
                           aria-pressed={on}
-                          aria-label={`Clip ${i + 1} · ${len}, ${title}`}
+                          aria-label={t('montage.clipLabel', { n: i + 1, duration: len, title })}
                           style={{ flex: `${Math.max(1, span?.duration ?? 0)} 1 0` }}
                           onClick={() => {
                             setSelected(c.id)
@@ -649,7 +653,7 @@ export function Montage() {
                             ))}
                           </span>
                           <Badge className={`${s.clipBadge} sc-num`}>
-                            Clip {i + 1} · {len}
+                            {t('montage.clipPosition', { n: i + 1, time: len })}
                           </Badge>
                           {on && (
                             <>
@@ -717,12 +721,10 @@ export function Montage() {
                 />
               )}
               <div className={s.helpRow}>
-                <span>
-                  Rognez la vidéo en faisant glisser les poignées, puis utilisez « Scinder ».
-                </span>
+                <span>{t('montage.aideRognage')}</span>
                 <button type="button" className={s.helpLink} onClick={() => setHelp(true)}>
                   <IconInfo size={14} strokeWidth={2} />
-                  En savoir plus sur le découpage
+                  {t('montage.enSavoirPlus')}
                 </button>
               </div>
             </div>
@@ -740,19 +742,20 @@ export function Montage() {
                 <>
                   <div className={s.asideBar}>
                     <div className={s.switchPill}>
-                      Couper les silences{' '}
+                      {t('montage.couperSilences')}{' '}
                       <span className={`${s.muted} sc-num`}>({counts.silences})</span>
                       <Switch
-                        label="Couper les silences"
+                        label={t('montage.couperSilences')}
                         checked={plan.cutSilences}
                         onCheckedChange={(on) => push({ ...plan, cutSilences: on })}
                       />
                     </div>
                     <div className={s.switchPill}>
-                      <span className="sc-num">{counts.fillers}</span>{' '}
-                      {counts.fillers > 1 ? 'mots parasites retirés' : 'mot parasite retiré'}
+                      <span className="sc-num">
+                        {t('montage.nbMotsParasitesRetires', { count: counts.fillers })}
+                      </span>
                       <Switch
-                        label="Retirer les mots parasites"
+                        label={t('montage.retirerMotsParasites')}
                         checked={plan.cutFillers}
                         onCheckedChange={(on) => push({ ...plan, cutFillers: on })}
                       />
@@ -767,9 +770,9 @@ export function Montage() {
                   <div className={s.asideBody}>
                     {searching && (
                       <Field
-                        label="Rechercher dans la transcription"
+                        label={t('montage.rechercherTranscription')}
                         hideLabel
-                        placeholder="Rechercher dans la transcription"
+                        placeholder={t('montage.rechercherTranscription')}
                         icon={<IconSearch size={14} strokeWidth={2} />}
                         value={query}
                         autoFocus
@@ -783,7 +786,7 @@ export function Montage() {
                         }}
                         end={
                           <CloseButton
-                            label="Fermer la recherche"
+                            label={t('montage.fermerRecherche')}
                             onClick={() => {
                               setSearching(false)
                               setQuery('')
@@ -792,46 +795,43 @@ export function Montage() {
                         }
                       />
                     )}
-                    <div className={s.note}>
-                      Cliquez sur un mot pour le couper de la vidéo, cliquez à nouveau pour le
-                      restaurer.
-                    </div>
+                    <div className={s.note}>{t('montage.aideMots')}</div>
                     {paras.map((p) => (
                       <div key={p.key} className={s.para}>
                         <span className={`${s.paraTime} sc-num`}>
                           {p.outStart === null ? '—' : clock(p.outStart)}
                         </span>
                         <p className={s.paraText}>
-                          {p.tokens.map((t) =>
-                            t.kind === 'silence' ? (
-                              <span key={t.key}>
+                          {p.tokens.map((tok) =>
+                            tok.kind === 'silence' ? (
+                              <span key={tok.key}>
                                 <button
                                   type="button"
                                   className={`${s.tokSil} sc-num`}
-                                  aria-pressed={t.cut}
-                                  aria-label={`Silence de ${t.seconds} s`}
+                                  aria-pressed={tok.cut}
+                                  aria-label={t('montage.silenceDe', { seconds: tok.seconds })}
                                   onClick={() => push({ ...plan, cutSilences: !plan.cutSilences })}
                                 >
-                                  {t.seconds} s
+                                  {t('montage.secondes', { seconds: tok.seconds })}
                                 </button>{' '}
                               </span>
                             ) : (
-                              <span key={t.key}>
+                              <span key={tok.key}>
                                 <button
                                   type="button"
                                   className={s.tok}
-                                  data-filler={t.filler}
+                                  data-filler={tok.filler}
                                   data-match={
-                                    !!query.trim() && findMatches(t.text, query).length > 0
+                                    !!query.trim() && findMatches(tok.text, query).length > 0
                                   }
-                                  aria-pressed={t.cut}
+                                  aria-pressed={tok.cut}
                                   onClick={() =>
-                                    t.filler
+                                    tok.filler
                                       ? push({ ...plan, cutFillers: !plan.cutFillers })
-                                      : push(toggleWord(plan, t.track, t.wordId))
+                                      : push(toggleWord(plan, tok.track, tok.wordId))
                                   }
                                 >
-                                  {t.text}
+                                  {tok.text}
                                 </button>{' '}
                               </span>
                             ),
@@ -856,25 +856,20 @@ export function Montage() {
       <Dialog
         open={help}
         onClose={() => setHelp(false)}
-        title="Découper une vidéo"
-        closeLabel="Fermer"
+        title={t('montage.aideTitre')}
+        closeLabel={t('editeur.fermer')}
         footer={
           <Button variant="primary" onClick={() => setHelp(false)}>
-            J’ai compris
+            {t('montage.compris')}
           </Button>
         }
       >
         <ul className={s.helpList}>
-          <li>
-            Cliquez sur un clip pour le sélectionner, puis faites glisser ses poignées noires.
-          </li>
-          <li>« Scinder » coupe le clip à l’endroit de la lecture.</li>
-          <li>« Supprimer le clip » retire le clip sélectionné.</li>
-          <li>« Ajouter un clip » place une autre vidéo de la bibliothèque à la fin.</li>
-          <li>
-            La vidéo d’origine est gardée : « Revenir à l’original » annule tout le montage, même
-            après l’enregistrement.
-          </li>
+          <li>{t('montage.aideSelection')}</li>
+          <li>{t('montage.aideScinder')}</li>
+          <li>{t('montage.aideSupprimer')}</li>
+          <li>{t('montage.aideAjouter')}</li>
+          <li>{t('montage.aideOriginal')}</li>
         </ul>
       </Dialog>
     </div>
@@ -907,15 +902,15 @@ function AddClipDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Ajouter un clip"
-      closeLabel="Fermer"
+      title={t('montage.ajouterClip')}
+      closeLabel={t('editeur.fermer')}
       width={520}
       className={s.addDialog}
     >
       <Field
-        label="Rechercher"
+        label={t('montage.rechercher')}
         hideLabel
-        placeholder="Rechercher dans la bibliothèque"
+        placeholder={t('montage.rechercherBibliotheque')}
         icon={<IconSearch size={14} strokeWidth={2} />}
         value={query}
         onChange={(ev) => setQuery(ev.target.value)}
@@ -923,9 +918,7 @@ function AddClipDialog({
       <div className={s.libList}>
         {list.data && !videos.length && (
           <div className={s.libEmpty}>
-            {query.trim()
-              ? 'Aucune vidéo ne correspond.'
-              : 'Aucune autre vidéo dans la bibliothèque.'}
+            {query.trim() ? t('montage.aucuneCorrespondance') : t('montage.aucuneAutreVideo')}
           </div>
         )}
         {videos.map((v) => (
@@ -939,12 +932,12 @@ function AddClipDialog({
               <span className={s.libMeta}>{timeAgo(v.createdAt)}</span>
             </span>
             <span className={s.libAdd} aria-hidden="true">
-              Ajouter
+              {t('montage.ajouter')}
             </span>
           </button>
         ))}
       </div>
-      <div className={s.libFoot}>Le clip est ajouté à la fin de la vidéo.</div>
+      <div className={s.libFoot}>{t('montage.ajouteALaFin')}</div>
     </Dialog>
   )
 }

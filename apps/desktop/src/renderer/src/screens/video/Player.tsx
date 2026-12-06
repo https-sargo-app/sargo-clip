@@ -166,7 +166,12 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
           />
         )}
         {!playing && (
-          <button type="button" className={s.bigPlay} aria-label={t('video.lireVideo')} onClick={toggle}>
+          <button
+            type="button"
+            className={s.bigPlay}
+            aria-label={t('video.lireVideo')}
+            onClick={toggle}
+          >
             <IconPlay size={26} style={{ marginLeft: 3 }} />
           </button>
         )}
@@ -280,7 +285,12 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
               <IconCaptions size={20} />
             </button>
           )}
-          <button type="button" className={s.pc} aria-label={t('video.pleinEcran')} onClick={fullscreen}>
+          <button
+            type="button"
+            className={s.pc}
+            aria-label={t('video.pleinEcran')}
+            onClick={fullscreen}
+          >
             <IconFullscreen size={18} />
           </button>
         </div>

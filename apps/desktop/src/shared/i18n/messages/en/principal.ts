@@ -71,8 +71,7 @@ export default {
   modeleOccupe: 'Wait for the current transcription to finish before removing the model.',
   modeleAbsent: 'Download the transcription model first.',
   transcriptionEchouee: 'Transcription failed.',
-  telechargementModeleImpossible:
-    'Download failed. Check your internet connection and try again.',
+  telechargementModeleImpossible: 'Download failed. Check your internet connection and try again.',
 
   // main/whisper/model.ts
   modeleErreurHttp: 'Download failed (error {status}).',

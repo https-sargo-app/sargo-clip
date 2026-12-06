@@ -171,9 +171,7 @@ function VideoMenu({
     >
       <MenuItem
         icon={<IconBookmark />}
-        onSelect={() =>
-          run(() => api('watchLater.add', v.id), t('video.ajouteeRegarderPlusTard'))
-        }
+        onSelect={() => run(() => api('watchLater.add', v.id), t('video.ajouteeRegarderPlusTard'))}
       >
         {t('video.regarderPlusTard')}
       </MenuItem>

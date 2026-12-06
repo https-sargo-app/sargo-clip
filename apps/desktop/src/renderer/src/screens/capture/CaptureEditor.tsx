@@ -18,14 +18,16 @@ import { useParams } from 'react-router-dom'
 import {
   boxFrom,
   CAPTURE_COLORS,
+  describeAnnotation,
   MIN_SHAPE_PX,
   moveAnnotation,
   nextNumber,
+  TOOL_LABELS,
   type Annotation,
   type CaptureDto,
   type Tool,
 } from '../../../../shared/capture'
-import { t, type Key } from '../../../../shared/i18n'
+import { t } from '../../../../shared/i18n'
 import { api, errorMessage } from '../../api'
 import { toast } from '../../components/toast'
 import { useAsync } from '../../hooks/useAsync'
@@ -45,23 +47,6 @@ const TOOL_ICONS: Record<Tool, string> = {
   mark: 'M4 20h16M7 16l9-9 3 3-9 9H7z',
 }
 const TOOLS: Tool[] = ['select', 'arrow', 'rect', 'text', 'num', 'blur', 'mark']
-/** Libellés des outils (clés du catalogue, traduites au rendu). */
-const TOOL_LABELS: Record<Tool, Key> = {
-  select: 'capture.outilSelection',
-  arrow: 'capture.outilFleche',
-  rect: 'capture.outilCadre',
-  text: 'capture.outilTexte',
-  num: 'capture.outilNumero',
-  blur: 'capture.outilFlou',
-  mark: 'capture.outilSurligner',
-}
-/** Nom accessible des pastilles de couleur, selon `CAPTURE_COLORS[].name`. */
-const COLOR_LABELS: Record<(typeof CAPTURE_COLORS)[number]['name'], Key> = {
-  rouge: 'capture.couleurRouge',
-  bleu: 'capture.couleurBleu',
-  jaune: 'capture.couleurJaune',
-  noir: 'capture.couleurNoir',
-}
 const SAVE_DELAY_MS = 500
 /** Largeur des aperçus de la bibliothèque. */
 const PREVIEW_WIDTH = 640
@@ -83,30 +68,6 @@ type Drag =
   | { type: 'move'; id: string; x: number; y: number; origin: Annotation; base: Annotation[] }
 
 const newAnnotationId = () => Math.random().toString(36).slice(2, 10)
-
-/** Texte de la liste « Annotations » (titre et précision), dans la langue de l'interface. */
-function describeAnnotation(a: Annotation): { title: string; detail: string } {
-  switch (a.kind) {
-    case 'arrow':
-      return { title: t('capture.annotFleche'), detail: t('capture.annotFlecheDetail') }
-    case 'rect':
-      return { title: t('capture.annotCadre'), detail: t('capture.annotCadreDetail') }
-    case 'mark':
-      return { title: t('capture.annotSurlignage'), detail: t('capture.annotSurlignageDetail') }
-    case 'blur':
-      return {
-        title: t('capture.annotZoneMasquee'),
-        detail: t('capture.annotZoneMasqueeDetail'),
-      }
-    case 'text':
-      return {
-        title: a.text.trim() || t('capture.annotTexteVide'),
-        detail: t('capture.annotTexteDetail'),
-      }
-    case 'num':
-      return { title: t('capture.annotNumero', { n: a.n }), detail: t('capture.annotNumeroDetail') }
-  }
-}
 
 function ToolIcon({ tool, size = 18 }: { tool: Tool; size?: number }) {
   return (
@@ -134,7 +95,8 @@ export function CaptureEditor() {
   if (capture.error && !dto)
     return (
       <div className={s.error} role="alert">
-        {capture.error} <a href={`#${routes.bibliotheque}?onglet=captures`}>{t('capture.retourCaptures')}</a>
+        {capture.error}{' '}
+        <a href={`#${routes.bibliotheque}?onglet=captures`}>{t('capture.retourCaptures')}</a>
       </div>
     )
   if (!dto) return null
@@ -480,7 +442,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
               }}
             >
               <ToolIcon tool={k} />
-              {t(TOOL_LABELS[k])}
+              {TOOL_LABELS[k]}
             </button>
           ))}
           <hr className={s.sep} />
@@ -489,7 +451,7 @@ function Editor({ dto }: { dto: CaptureDto }) {
               key={c.hex}
               type="button"
               className={s.swatch}
-              aria-label={t(COLOR_LABELS[c.name])}
+              aria-label={t('capture.couleur', { name: c.name })}
               aria-pressed={color === c.hex}
               style={{ background: c.hex, ['--swatch' as string]: c.hex }}
               onClick={() => pickColor(c.hex)}

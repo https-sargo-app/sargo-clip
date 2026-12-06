@@ -5,6 +5,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { toAss } from '../shared/ass'
 import { END_CARD_MS } from '../shared/brand'
+import { t } from '../shared/i18n'
 import {
   GIF_FPS,
   GIF_MS,
@@ -323,10 +324,10 @@ export function brandedTranscoder(assets: BrandAssets): Transcoder {
     const spec = parseFormat(quality) ?? LANDSCAPE
     const info = await probeShareInput(input)
     if (spec.kind === 'audio') {
-      if (!info.hasAudio) throw new Error('Cette vidéo n’a pas de son.')
+      if (!info.hasAudio) throw new Error(t('principal.pasDeSon'))
       return runFfmpeg(audioArgs({ input, output }), durationMs, onProgress)
     }
-    if (!info.dimensions) throw new Error('Dimensions de la vidéo illisibles.')
+    if (!info.dimensions) throw new Error(t('principal.dimensionsIllisibles'))
     const { width, height } = info.dimensions
     if (spec.kind === 'gif') {
       const args = gifArgs({
@@ -353,8 +354,8 @@ export function brandedTranscoder(assets: BrandAssets): Transcoder {
 
     // Sous-titres incrustés : fichier ASS et police Inter dans un dossier de travail, où ffmpeg
     // est lancé (chemins relatifs : pas d'échappement des lettres de lecteur Windows).
-    if (!captions?.lines.length) throw new Error('Cette vidéo n’a pas encore de sous-titres.')
-    if (!assets.fontsDir) throw new Error('Police des sous-titres introuvable.')
+    if (!captions?.lines.length) throw new Error(t('principal.pasDeSousTitres'))
+    if (!assets.fontsDir) throw new Error(t('principal.policeIntrouvable'))
     const work = await mkdtemp(join(dirname(output), 'travail-'))
     try {
       const { w, h } = exportDimensions(quality, width, height)

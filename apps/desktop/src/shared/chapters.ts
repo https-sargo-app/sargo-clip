@@ -106,12 +106,7 @@ export function chaptersText(chapters: readonly ShownChapter[]): string {
 /** Tag saisi (« #Démo client ») → forme enregistrée (« démo-client ») ; null s'il est vide. */
 export function normalizeTag(raw: string): string | null {
   const tag = lowerText(
-    raw
-      .trim()
-      .replace(/^#+/, '')
-      .trim()
-      .replace(/\s+/g, '-')
-      .replace(/[#,]/g, ''),
+    raw.trim().replace(/^#+/, '').trim().replace(/\s+/g, '-').replace(/[#,]/g, ''),
   )
     .slice(0, TAG_MAX_LENGTH)
     .replace(/-+$/, '')

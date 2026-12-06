@@ -1,4 +1,5 @@
 /** Opérations de l'écran 9 (Réglages, À propos, mises à jour) exposées aux fenêtres. */
+import { t } from '../shared/i18n'
 import type { AppOperations } from '../shared/api-ops'
 import { SOURCE_URL, type AppSettings } from '../shared/settings'
 import { LibraryError, type Library } from './library'
@@ -46,7 +47,7 @@ export function appOperations(deps: AppApiDeps): {
     },
     'app.copyText': async (text) => {
       if (typeof text !== 'string' || text.length > 100_000)
-        throw new LibraryError(400, 'bad_request', 'Texte invalide.')
+        throw new LibraryError(400, 'bad_request', t('principal.texteInvalide'))
       deps.copyText(text)
     },
     'app.relaunch': async () => deps.relaunch(),

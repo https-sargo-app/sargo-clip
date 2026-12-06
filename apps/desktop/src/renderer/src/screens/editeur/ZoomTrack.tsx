@@ -1,11 +1,15 @@
 import { Button, CloseButton, IconTrash, Seg } from '@sargo/ui'
 import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type RefObject } from 'react'
+import { t } from '../../../../shared/i18n'
 import { fromOutput, mapRange, SELF, type Segment } from '../../../../shared/transcript'
-import { scaleLabel, zoomAt, ZOOM_SCALES, type Zoom } from '../../../../shared/zoom'
+import { zoomAt, ZOOM_SCALES, type Zoom } from '../../../../shared/zoom'
 import s from './Montage.module.css'
 import { clock } from './useVideoClock'
 
-const SCALE_OPTIONS = ZOOM_SCALES.map((v) => ({ value: String(v), label: scaleLabel(v) }))
+/** Niveau de zoom affiché (« ×1,5 ») : nombre au format de la langue. */
+const scaleLabel = (scale: number) => t('montage.niveau', { scale })
+
+const scaleOptions = () => ZOOM_SCALES.map((v) => ({ value: String(v), label: scaleLabel(v) }))
 
 /** Bord d'un zoom déplacé à la souris (temps source). */
 export type ZoomEdgeDrag = (id: string, side: 'start' | 'end', value: number) => void
@@ -36,7 +40,7 @@ export function ZoomRow({
     return span ? [{ z, i, span }] : []
   })
   return (
-    <div className={s.zoomRow} role="group" aria-label="Zooms">
+    <div className={s.zoomRow} role="group" aria-label={t('montage.zooms')}>
       {items.map(({ z, i, span }) => {
         const on = z.id === selected
         const label = scaleLabel(z.scale)
@@ -46,7 +50,12 @@ export function ZoomRow({
             type="button"
             className={s.zoomItem}
             aria-pressed={on}
-            aria-label={`Zoom ${i + 1}, ${clock(span.start)} → ${clock(span.end)}, ${label}`}
+            aria-label={t('montage.zoomItem', {
+              n: i + 1,
+              start: clock(span.start),
+              end: clock(span.end),
+              scale: label,
+            })}
             style={{
               left: `${((span.start / total) * 100).toFixed(3)}%`,
               width: `${(((span.end - span.start) / total) * 100).toFixed(3)}%`,
@@ -70,7 +79,7 @@ export function ZoomRow({
           </button>
         )
       })}
-      {items.length === 0 && <span className={s.zoomEmpty}>Aucun zoom</span>}
+      {items.length === 0 && <span className={s.zoomEmpty}>{t('montage.aucunZoom')}</span>}
     </div>
   )
 }
@@ -132,7 +141,7 @@ export function ZoomPanel({
     <div
       className={s.zoomPanel}
       role="group"
-      aria-label={`Zoom ${index + 1}`}
+      aria-label={t('montage.zoomN', { n: index + 1 })}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.stopPropagation()
@@ -140,20 +149,20 @@ export function ZoomPanel({
         }
       }}
     >
-      <span className={s.zoomPanelTitle}>Zoom {index + 1}</span>
+      <span className={s.zoomPanelTitle}>{t('montage.zoomN', { n: index + 1 })}</span>
       <Seg
-        label="Niveau du zoom"
+        label={t('montage.niveauZoom')}
         shape="pill"
-        options={SCALE_OPTIONS}
+        options={scaleOptions()}
         value={String(zoom.scale)}
         onChange={(v) => onScale(Number(v))}
       />
-      <span className={s.zoomHint}>Cliquez sur l’aperçu pour placer le centre du zoom.</span>
+      <span className={s.zoomHint}>{t('montage.placerCentre')}</span>
       <Button variant="secondary" size="sm" shape="pill" onClick={onRemove}>
         <IconTrash size={14} strokeWidth={2} />
-        Supprimer le zoom
+        {t('montage.supprimerZoom')}
       </Button>
-      <CloseButton label="Fermer les réglages du zoom" onClick={onClose} />
+      <CloseButton label={t('montage.fermerReglagesZoom')} onClick={onClose} />
     </div>
   )
 }

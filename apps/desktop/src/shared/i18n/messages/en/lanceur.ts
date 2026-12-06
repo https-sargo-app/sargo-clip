@@ -68,8 +68,7 @@ export default {
   fondCouleur: 'Color',
   fondImage: 'Image',
   fondAucun: 'None',
-  fondExplication:
-    'The background appears behind a recorded window or area, in a 16:9 video.',
+  fondExplication: 'The background appears behind a recorded window or area, in a 16:9 video.',
   choisirImage: 'Image…',
   images: 'Images',
   degrades: 'Gradients',
@@ -100,7 +99,8 @@ export default {
   coinsArrondis: 'Rounded corners',
   pourcentage: '{value}%',
   pixels: '{value} px',
-  studioExplication: 'Shown behind your windows while Sargo Clip is open, and recorded in Screen mode.',
+  studioExplication:
+    'Shown behind your windows while Sargo Clip is open, and recorded in Screen mode.',
 
   // OptionsPanels.tsx — réglages d’enregistrement
   optionCompteARebours: '3-second countdown',

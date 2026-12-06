@@ -1,7 +1,19 @@
-import { Button, Chip, Dialog, IconCheck, IconFolder, KbdCombo, Seg, Switch, Tabs } from '@sargo/ui'
+import {
+  Button,
+  Chip,
+  Dialog,
+  IconCheck,
+  IconFolder,
+  KbdCombo,
+  Seg,
+  Select,
+  Switch,
+  Tabs,
+} from '@sargo/ui'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { BRAND_CREDIT, BRAND_CTA, DOWNLOAD_URL } from '../../../../shared/brand'
+import { brandCredit, brandCta, DOWNLOAD_URL } from '../../../../shared/brand'
+import { LOCALES, t, type Key, type LocaleSetting } from '../../../../shared/i18n'
 import { LANGUAGES } from '../../../../shared/transcript'
 import {
   formatBytes,
@@ -20,37 +32,58 @@ import { useModel } from '../../transcription-store'
 import s from './Reglages.module.css'
 
 type Tab = 'general' | 'enregistrement' | 'sous-titres' | 'donnees' | 'a-propos'
-const TABS: { value: Tab; label: string }[] = [
-  { value: 'general', label: 'Général' },
-  { value: 'enregistrement', label: 'Enregistrement' },
-  { value: 'sous-titres', label: 'Sous-titres' },
-  { value: 'donnees', label: 'Données' },
-  { value: 'a-propos', label: 'À propos' },
+const TAB_VALUES: Tab[] = ['general', 'enregistrement', 'sous-titres', 'donnees', 'a-propos']
+const tabs = (): { value: Tab; label: string }[] => [
+  { value: 'general', label: t('reglages.ongletGeneral') },
+  { value: 'enregistrement', label: t('reglages.ongletEnregistrement') },
+  { value: 'sous-titres', label: t('reglages.ongletSousTitres') },
+  { value: 'donnees', label: t('reglages.ongletDonnees') },
+  { value: 'a-propos', label: t('reglages.ongletAPropos') },
 ]
 
 /** Sections enregistrées séparément (boutons « Enregistrer » / « Annuler » de chacune). */
-type SectionKey = 'updates' | 'rec' | 'cap' | 'ret'
+type SectionKey = 'lang' | 'updates' | 'rec' | 'cap' | 'ret'
 type Drafts = Partial<Record<SectionKey, Partial<AppSettings>>>
 
-const QUALITIES: { value: VideoQuality; label: string }[] = [
-  { value: 'auto', label: 'Auto' },
+const qualities = (): { value: VideoQuality; label: string }[] => [
+  { value: 'auto', label: t('reglages.qualiteAuto') },
   { value: '720', label: '720p' },
   { value: '1080', label: '1080p' },
   { value: '4k', label: '4K' },
 ]
-const RETENTIONS: { value: ArchiveRetention; label: string }[] = [
-  { value: '6', label: '6 mois' },
-  { value: '12', label: '1 an' },
-  { value: '24', label: '2 ans' },
-  { value: 'never', label: 'Jamais' },
+const retentions = (): { value: ArchiveRetention; label: string }[] => [
+  { value: '6', label: t('reglages.conservation6Mois') },
+  { value: '12', label: t('reglages.conservation1An') },
+  { value: '24', label: t('reglages.conservation2Ans') },
+  { value: 'never', label: t('reglages.conservationJamais') },
 ]
+/** Langue de l'interface : celle de l'ordinateur, ou une langue au choix (nom dans sa langue). */
+const languageOptions = (): { value: LocaleSetting; label: string }[] => [
+  { value: 'system', label: t('reglages.langueOrdinateur') },
+  ...LOCALES.map((l) => ({ value: l.code, label: l.name })),
+]
+/** Langues parlées proposées pour la transcription (`LANGUAGES`), traduites au rendu. */
+const SPOKEN: Record<string, Key> = {
+  fr: 'reglages.langueFr',
+  en: 'reglages.langueEn',
+  es: 'reglages.langueEs',
+  de: 'reglages.langueDe',
+  it: 'reglages.langueIt',
+  pt: 'reglages.languePt',
+  nl: 'reglages.langueNl',
+  ar: 'reglages.langueAr',
+}
+function spokenName(code: string, name: string): string {
+  const key = SPOKEN[code]
+  return key ? t(key) : name
+}
 const SAVED_MS = 2200
 
 /** Écran 9 — Réglages (Reglages.dc.html, sans compte ni espace : tout est local). */
 export function Reglages() {
   const [params, setParams] = useSearchParams()
-  const tab = (TABS.find((t) => t.value === params.get('onglet'))?.value ?? 'general') as Tab
-  const { settings } = useSettings()
+  const tab = TAB_VALUES.find((v) => v === params.get('onglet')) ?? 'general'
+  const { settings, startLanguage } = useSettings()
   const caps = useCapabilities()
   const [drafts, setDrafts] = useState<Drafts>({})
   const [saved, setSaved] = useState(false)
@@ -86,10 +119,10 @@ export function Reglages() {
         disabled={!dirty(section)}
         onClick={() => void save(section)}
       >
-        Enregistrer
+        {t('reglages.enregistrer')}
       </Button>
       <Button size="sm" shape="pill" variant="ghost" onClick={() => cancel(section)}>
-        Annuler
+        {t('reglages.annuler')}
       </Button>
     </div>
   )
@@ -111,29 +144,49 @@ export function Reglages() {
     <div className={s.page}>
       <div className={s.titles}>
         <div className={s.eyebrow}>Sargo Clip</div>
-        <h1 className={s.h1}>Réglages</h1>
+        <h1 className={s.h1}>{t('reglages.titre')}</h1>
       </div>
       <Tabs
-        label="Réglages"
-        items={TABS}
+        label={t('reglages.titre')}
+        items={tabs()}
         value={tab}
-        onChange={(t) => setParams(t === 'general' ? {} : { onglet: t }, { replace: true })}
+        onChange={(v) => setParams(v === 'general' ? {} : { onglet: v }, { replace: true })}
         panelClassName={s.panel}
       >
         {tab === 'general' && (
           <>
+            <Section id="h-lang" title={t('reglages.langue')}>
+              <div className={s.field}>
+                <Select
+                  label={t('reglages.langue')}
+                  options={languageOptions()}
+                  value={value('lang', 'language')}
+                  onChange={(language) => edit('lang', { language })}
+                />
+                <p className={s.help}>{t('reglages.langueRedemarrage')}</p>
+              </div>
+              {saveButtons('lang')}
+              {startLanguage !== null && settings.language !== startLanguage && (
+                <div className={s.buttons}>
+                  <Button
+                    size="sm"
+                    shape="pill"
+                    variant="primary"
+                    onClick={() => void api('app.relaunch').catch(() => undefined)}
+                  >
+                    {t('reglages.redemarrerMaintenant')}
+                  </Button>
+                </div>
+              )}
+            </Section>
             <ShareFolderSection folder={settings.shareFolder} />
-            <Section
-              id="h-maj"
-              title="Mises à jour"
-              lead="Les nouvelles versions sont publiées sur la page GitHub du projet."
-            >
+            <Section id="h-maj" title={t('reglages.majTitre')} lead={t('reglages.majLead')}>
               <div className={s.toggles}>
                 {toggle(
                   'updates',
                   'checkUpdates',
-                  'Rechercher au démarrage',
-                  'Seul le numéro de la dernière version est demandé ; aucune donnée n’est envoyée.',
+                  t('reglages.majAuDemarrage'),
+                  t('reglages.majAuDemarrageAide'),
                 )}
               </div>
               {saveButtons('updates')}
@@ -143,79 +196,77 @@ export function Reglages() {
 
         {tab === 'enregistrement' && (
           <>
-            <Section
-              id="h-rec"
-              title="Enregistrement"
-              lead="Réglages appliqués à chaque nouvel enregistrement."
-            >
+            <Section id="h-rec" title={t('reglages.recTitre')} lead={t('reglages.recLead')}>
               <div className={s.field}>
                 <span className={s.fieldLabel} aria-hidden="true">
-                  Qualité vidéo
+                  {t('reglages.qualiteVideo')}
                 </span>
                 <Seg
-                  label="Qualité vidéo"
+                  label={t('reglages.qualiteVideo')}
                   shape="pill"
-                  options={QUALITIES}
+                  options={qualities()}
                   value={value('rec', 'quality')}
                   onChange={(quality) => edit('rec', { quality })}
                 />
-                <p className={s.help}>
-                  Auto : définition de l’écran, jusqu’à 1440p. Le 4K produit des fichiers plus
-                  lourds.
-                </p>
+                <p className={s.help}>{t('reglages.qualiteAide')}</p>
               </div>
               <div className={s.toggles}>
-                {toggle('rec', 'countdown', 'Compte à rebours', 'Trois secondes avant le début')}
-                {toggle('rec', 'mirrorCamera', 'Inverser la caméra', 'Effet miroir sur la bulle')}
+                {toggle(
+                  'rec',
+                  'countdown',
+                  t('reglages.compteARebours'),
+                  t('reglages.compteAReboursAide'),
+                )}
+                {toggle(
+                  'rec',
+                  'mirrorCamera',
+                  t('reglages.inverserCamera'),
+                  t('reglages.inverserCameraAide'),
+                )}
                 {caps?.systemAudio &&
                   toggle(
                     'rec',
                     'systemAudio',
-                    'Son de l’ordinateur',
-                    'Enregistré avec le micro (vidéos, musique, notifications)',
+                    t('reglages.sonOrdinateur'),
+                    t('reglages.sonOrdinateurAide'),
                   )}
                 {caps?.clicks &&
                   toggle(
                     'rec',
                     'highlightClicks',
-                    'Surligner les clics',
+                    t('reglages.surlignerClics'),
                     caps.platform === 'darwin'
-                      ? 'En mode Écran ou Zone. macOS demande l’autorisation « Surveillance de l’entrée ».'
-                      : 'En mode Écran ou Zone : un cercle rouge à chaque clic',
+                      ? t('reglages.surlignerClicsAideMac')
+                      : t('reglages.surlignerClicsAide'),
                   )}
                 {caps?.clicks &&
-                  toggle(
-                    'rec',
-                    'zoomClicks',
-                    'Zoom sur les clics',
-                    'En mode Écran ou Zone : des zooms vous sont proposés au montage',
-                  )}
+                  toggle('rec', 'zoomClicks', t('reglages.zoomClics'), t('reglages.zoomClicsAide'))}
                 {caps?.desktopIcons &&
                   toggle(
                     'rec',
                     'hideDesktopIcons',
-                    'Masquer les icônes du bureau',
-                    'Pendant l’enregistrement ; elles reviennent à l’arrêt',
+                    t('reglages.masquerIcones'),
+                    t('reglages.masquerIconesAide'),
                   )}
               </div>
               {saveButtons('rec')}
             </Section>
-            <Section id="h-keys" title="Raccourcis clavier">
+            <Section id="h-keys" title={t('reglages.raccourcisTitre')}>
               <div className={s.keys}>
                 <div className={s.keyRow}>
-                  <span>Démarrer / arrêter</span>
+                  <span>{t('reglages.raccourciDemarrer')}</span>
                   <KbdCombo keys={window.sargo?.shortcuts.record.keys ?? []} />
                 </div>
                 <div className={s.keyRow}>
-                  <span>Ajouter un repère (pendant l’enregistrement)</span>
+                  <span>{t('reglages.raccourciRepere')}</span>
                   <KbdCombo keys={window.sargo?.shortcuts.marker.keys ?? []} />
                 </div>
                 <div className={s.keyRow}>
-                  <span>Capture d’écran</span>
+                  <span>{t('reglages.raccourciCapture')}</span>
                   <KbdCombo keys={window.sargo?.shortcuts.capture.keys ?? []} />
                 </div>
                 <div className={s.keyRow}>
-                  <span>Rechercher</span>
+                  <span>{t('reglages.raccourciRechercher')}</span>
                   <KbdCombo keys={[modKey(), 'K']} />
                 </div>
               </div>
@@ -227,27 +278,27 @@ export function Reglages() {
           <>
             <Section
               id="h-cap"
-              title="Sous-titres"
-              lead="Transcription sur cet ordinateur, sans envoyer l’audio."
+              title={t('reglages.sousTitresTitre')}
+              lead={t('reglages.sousTitresLead')}
             >
               <div className={s.toggles}>
                 {toggle(
                   'cap',
                   'autoTranscribe',
-                  'Générer automatiquement',
-                  'Dès la fin de l’enregistrement, une fois le modèle installé',
+                  t('reglages.genererAuto'),
+                  t('reglages.genererAutoAide'),
                 )}
               </div>
               <div className={s.field}>
                 <span className={s.fieldLabel} id="l-lang">
-                  Langue parlée
+                  {t('reglages.langueParlee')}
                 </span>
                 <div className={s.chips} role="group" aria-labelledby="l-lang">
                   <Chip
                     pressed={value('cap', 'transcriptionLanguage') === null}
                     onClick={() => edit('cap', { transcriptionLanguage: null })}
                   >
-                    Détecter
+                    {t('reglages.detecter')}
                   </Chip>
                   {Object.entries(LANGUAGES).map(([code, name]) => (
                     <Chip
@@ -255,7 +306,7 @@ export function Reglages() {
                       pressed={value('cap', 'transcriptionLanguage') === code}
                       onClick={() => edit('cap', { transcriptionLanguage: code })}
                     >
-                      {name}
+                      {spokenName(code, name)}
                     </Chip>
                   ))}
                 </div>
@@ -271,13 +322,13 @@ export function Reglages() {
             <StorageSection />
             <Section
               id="h-ret"
-              title="Conservation"
-              lead="Les vidéos archivées passent à la corbeille après ce délai, puis sont effacées 30 jours plus tard."
+              title={t('reglages.conservationTitre')}
+              lead={t('reglages.conservationLead')}
             >
               <Seg
-                label="Conservation des vidéos archivées"
+                label={t('reglages.conservationLabel')}
                 shape="pill"
-                options={RETENTIONS}
+                options={retentions()}
                 value={value('ret', 'archiveRetention')}
                 onChange={(archiveRetention) => edit('ret', { archiveRetention })}
                 className={s.seg}
@@ -293,7 +344,7 @@ export function Reglages() {
       {saved && (
         <div role="status" className={s.toast}>
           <IconCheck size={14} strokeWidth={2.5} />
-          Modifications enregistrées
+          {t('reglages.modificationsEnregistrees')}
         </div>
       )}
     </div>
@@ -340,22 +391,18 @@ function ShareFolderSection({ folder }: { folder: string | null }) {
     if (picked) await saveSettings({ shareFolder: picked }).catch(() => undefined)
   }
   return (
-    <Section
-      id="h-share"
-      title="Dossier de partage"
-      lead="Dossier synchronisé (OneDrive, Google Drive, Dropbox, iCloud…) où « Envoyer vers mon dossier de partage » copie vos vidéos."
-    >
+    <Section id="h-share" title={t('reglages.partageTitre')} lead={t('reglages.partageLead')}>
       {folder ? (
         <div className={s.path} title={folder}>
           <IconFolder size={16} />
           <span className={s.pathText}>{folder}</span>
         </div>
       ) : (
-        <p className={s.help}>Aucun dossier choisi.</p>
+        <p className={s.help}>{t('reglages.aucunDossier')}</p>
       )}
       <div className={s.buttons}>
         <Button size="sm" shape="pill" onClick={() => void choose()}>
-          {folder ? 'Changer de dossier…' : 'Choisir un dossier…'}
+          {folder ? t('reglages.changerDossier') : t('reglages.choisirDossier')}
         </Button>
         {folder && (
           <Button
@@ -364,7 +411,7 @@ function ShareFolderSection({ folder }: { folder: string | null }) {
             variant="ghost"
             onClick={() => void saveSettings({ shareFolder: null }).catch(() => undefined)}
           >
-            Retirer
+            {t('reglages.retirer')}
           </Button>
         )}
       </div>
@@ -380,26 +427,25 @@ function ModelSection() {
     setConfirm(false)
     try {
       await api('transcription.removeModel')
-      toast('Modèle de transcription supprimé')
+      toast(t('reglages.modeleSupprime'))
     } catch (err) {
       toast(errorMessage(err))
     }
   }
   return (
-    <Section
-      id="h-model"
-      title="Modèle de transcription"
-      lead="Whisper, téléchargé une seule fois puis utilisé hors connexion."
-    >
+    <Section id="h-model" title={t('reglages.modeleTitre')} lead={t('reglages.modeleLead')}>
       {model?.state === 'downloading' ? (
         <>
           <span className={`${s.stat} sc-num`}>
-            Téléchargement : {formatBytes(model.received)} sur {size}
+            {t('reglages.modeleTelechargement', {
+              received: formatBytes(model.received),
+              total: size,
+            })}
           </span>
           <div
             className={s.progress}
             role="progressbar"
-            aria-label="Téléchargement du modèle"
+            aria-label={t('reglages.modeleProgression')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round((model.received / Math.max(1, model.total)) * 100)}
@@ -413,23 +459,23 @@ function ModelSection() {
               variant="ghost"
               onClick={() => void api('transcription.cancelDownload')}
             >
-              Annuler le téléchargement
+              {t('reglages.annulerTelechargement')}
             </Button>
           </div>
         </>
       ) : model?.state === 'ready' ? (
         <>
-          <span className={`${s.stat} sc-num`}>Installé · {size}</span>
+          <span className={`${s.stat} sc-num`}>{t('reglages.modeleInstalle', { size })}</span>
           <div className={s.buttons}>
             <Button size="sm" shape="pill" variant="danger-ghost" onClick={() => setConfirm(true)}>
-              Supprimer le modèle…
+              {t('reglages.supprimerModele')}
             </Button>
           </div>
         </>
       ) : (
         <>
           <span className={`${s.stat} sc-num`}>
-            {model?.error ?? `Non installé · ${size} à télécharger`}
+            {model?.error ?? t('reglages.modeleNonInstalle', { size })}
           </span>
           <div className={s.buttons}>
             <Button
@@ -437,7 +483,7 @@ function ModelSection() {
               shape="pill"
               onClick={() => void api('transcription.downloadModel').catch(() => undefined)}
             >
-              Télécharger le modèle
+              {t('reglages.telechargerModele')}
             </Button>
           </div>
         </>
@@ -447,15 +493,15 @@ function ModelSection() {
         onClose={() => setConfirm(false)}
         role="alertdialog"
         tone="danger"
-        title="Supprimer le modèle de transcription ?"
-        description={`Les sous-titres déjà créés sont conservés. Il faudra retélécharger le modèle (${size}) pour transcrire de nouvelles vidéos.`}
+        title={t('reglages.supprimerModeleTitre')}
+        description={t('reglages.supprimerModeleTexte', { size })}
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirm(false)}>
-              Annuler
+              {t('reglages.annuler')}
             </Button>
             <Button variant="danger" onClick={() => void remove()}>
-              Supprimer
+              {t('reglages.supprimer')}
             </Button>
           </>
         }
@@ -469,7 +515,7 @@ function StorageSection() {
   const about = useAsync(() => api('app.about'), [])
   const info = storage.data
   return (
-    <Section id="h-storage" title="Stockage" lead="Vos vidéos restent sur cet ordinateur.">
+    <Section id="h-storage" title={t('reglages.stockageTitre')} lead={t('reglages.stockageLead')}>
       {about.data && (
         <div className={s.path} title={about.data.videosDir}>
           <IconFolder size={16} />
@@ -478,12 +524,12 @@ function StorageSection() {
       )}
       {info && (
         <span className={`${s.stat} sc-num`}>
-          {formatBytes(info.bytes)} utilisés · {info.videos} {info.videos > 1 ? 'vidéos' : 'vidéo'}
+          {t('reglages.stockageUtilise', { size: formatBytes(info.bytes), count: info.videos })}
         </span>
       )}
       <div className={s.buttons}>
         <Button size="sm" shape="pill" onClick={() => void api('app.openVideosFolder')}>
-          Ouvrir le dossier
+          {t('reglages.ouvrirDossier')}
         </Button>
       </div>
     </Section>
@@ -500,20 +546,20 @@ function AboutSections() {
         <div className={s.about}>
           <span className={s.logo} aria-hidden="true" />
           <span className={s.aboutText}>
-            <span className="sc-num">Version {about.data?.version ?? '…'}</span>
-            <span className={s.help}>
-              Application libre et gratuite, publiée par Sargo Digital sous licence Apache 2.0.
+            <span className="sc-num">
+              {t('reglages.version', { version: about.data?.version ?? '…' })}
             </span>
+            <span className={s.help}>{t('reglages.licenceTexte')}</span>
             <span className={s.help}>
-              {BRAND_CREDIT} ·{' '}
+              {brandCredit()} ·{' '}
               <a href={DOWNLOAD_URL} target="_blank" rel="noreferrer" className={s.link}>
-                {BRAND_CTA}
+                {brandCta()}
               </a>
             </span>
           </span>
         </div>
       </Section>
-      <Section id="h-update" title="Mises à jour">
+      <Section id="h-update" title={t('reglages.majTitre')}>
         <p
           className={s.status}
           role="status"
@@ -529,11 +575,11 @@ function AboutSections() {
               variant="primary"
               onClick={() => void api('updates.install')}
             >
-              Redémarrer et installer
+              {t('reglages.redemarrerInstaller')}
             </Button>
           ) : update.state === 'unsupported' ? (
             <Button size="sm" shape="pill" onClick={() => void api('app.openSource')}>
-              Ouvrir la page du projet
+              {t('reglages.ouvrirPageProjet')}
             </Button>
           ) : (
             <Button
@@ -542,29 +588,29 @@ function AboutSections() {
               disabled={busy}
               onClick={() => void checkForUpdates().catch(() => undefined)}
             >
-              Rechercher une mise à jour
+              {t('reglages.rechercherMaj')}
             </Button>
           )}
         </div>
       </Section>
       <Section
         id="h-licences"
-        title="Licences et code source"
-        lead="Sargo Clip s’appuie sur des logiciels libres, dont Electron, FFmpeg (licence GPL) et ONNX Runtime. Le code source de l’application et celui de FFmpeg sont disponibles."
+        title={t('reglages.licencesTitre')}
+        lead={t('reglages.licencesLead')}
       >
         <div className={s.buttons}>
           <Button size="sm" shape="pill" onClick={() => void api('app.openLicenses')}>
-            Voir les licences
+            {t('reglages.voirLicences')}
           </Button>
           <Button size="sm" shape="pill" variant="ghost" onClick={() => void api('app.openSource')}>
-            Code source
+            {t('reglages.codeSource')}
           </Button>
         </div>
       </Section>
       <Section
         id="h-privacy"
-        title="Confidentialité"
-        lead="Aucun compte, aucune statistique d’utilisation. Vos vidéos, transcriptions et réglages restent sur cet ordinateur. Internet sert uniquement à télécharger le modèle de transcription (si vous l’acceptez) et à rechercher les mises à jour (désactivable)."
+        title={t('reglages.confidentialiteTitre')}
+        lead={t('reglages.confidentialiteLead')}
       />
     </>
   )

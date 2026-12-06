@@ -128,10 +128,7 @@ function Chapters({
           </Button>
         )}
         {editing && (
-          <CloseButton
-            label={t('video.terminerChapitres')}
-            onClick={() => setEditing(false)}
-          />
+          <CloseButton label={t('video.terminerChapitres')} onClick={() => setEditing(false)} />
         )}
       </div>
       <div className={s.detailsHelp}>
@@ -151,7 +148,10 @@ function Chapters({
                 <button
                   type="button"
                   className={`${s.ts} sc-num`}
-                  aria-label={t('video.allerAChapitre', { time, title: c.title || t('video.sansTitre') })}
+                  aria-label={t('video.allerAChapitre', {
+                    time,
+                    title: c.title || t('video.sansTitre'),
+                  })}
                   onClick={() => onSeek(c.out)}
                 >
                   {time}
@@ -191,7 +191,9 @@ function Chapters({
                     </Button>
                   </>
                 ) : (
-                  <span className={cur ? s.chapCur : s.chapLabel}>{c.title || t('video.sansTitre')}</span>
+                  <span className={cur ? s.chapCur : s.chapLabel}>
+                    {c.title || t('video.sansTitre')}
+                  </span>
                 )}
               </li>
             )

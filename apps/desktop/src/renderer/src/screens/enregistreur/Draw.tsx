@@ -8,11 +8,30 @@ import {
   erase,
   STROKE_WIDTH,
   type DrawState,
+  type DrawTool,
   type Point,
   type Stroke,
 } from '../../../../shared/drawing'
+import { t, type Key } from '../../../../shared/i18n'
 import { useFitWindow } from '../../hooks/useFitWindow'
 import s from './Draw.module.css'
+
+const TOOL_LABEL: Record<DrawTool, Key> = {
+  pen: 'enregistreur.outilStylo',
+  arrow: 'enregistreur.outilFleche',
+  eraser: 'enregistreur.outilGomme',
+}
+
+const COLOR_LABEL: Partial<Record<string, Key>> = {
+  '#DC2626': 'enregistreur.couleurRouge',
+  '#0A0A0A': 'enregistreur.couleurNoir',
+  '#FFFFFF': 'enregistreur.couleurBlanc',
+}
+
+const colorLabel = (c: { value: string; label: string }) => {
+  const key = COLOR_LABEL[c.value]
+  return key ? t(key) : c.label
+}
 
 function useDrawState(): DrawState {
   const api = window.sargo
@@ -157,7 +176,7 @@ export function DrawLayer() {
       ref={canvasRef}
       className={cx(s.layer, draw.tool === 'eraser' && s.erasing)}
       role="img"
-      aria-label="Dessin à l’écran"
+      aria-label={t('enregistreur.dessinEcran')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -176,18 +195,18 @@ export function DrawTools() {
   return (
     <main ref={ref} className={s.frame} aria-labelledby="draw-title">
       <h1 id="draw-title" className="sc-sr">
-        Dessiner à l’écran
+        {t('enregistreur.dessinerEcran')}
       </h1>
-      <div role="toolbar" aria-label="Outils de dessin" className={s.tools}>
-        {DRAW_TOOLS.map((t) => (
+      <div role="toolbar" aria-label={t('enregistreur.outilsDessin')} className={s.tools}>
+        {DRAW_TOOLS.map((tool) => (
           <button
-            key={t.value}
+            key={tool.value}
             type="button"
             className={s.tool}
-            aria-pressed={draw.tool === t.value}
-            onClick={() => void api.draw.set({ tool: t.value })}
+            aria-pressed={draw.tool === tool.value}
+            onClick={() => void api.draw.set({ tool: tool.value })}
           >
-            {t.label}
+            {t(TOOL_LABEL[tool.value])}
           </button>
         ))}
         <span aria-hidden="true" className={s.sep} />
@@ -198,7 +217,7 @@ export function DrawTools() {
               type="button"
               className={s.color}
               style={{ background: c.value }}
-              aria-label={c.label}
+              aria-label={colorLabel(c)}
               aria-pressed={draw.color === c.value}
               onClick={() => void api.draw.set({ color: c.value })}
             />
@@ -210,7 +229,7 @@ export function DrawTools() {
           className={s.done}
           onClick={() => void api.draw.toggle(false)}
         >
-          Terminé
+          {t('enregistreur.termine')}
         </Button>
       </div>
     </main>

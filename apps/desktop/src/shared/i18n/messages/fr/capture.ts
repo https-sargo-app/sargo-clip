@@ -10,7 +10,8 @@ export default {
   ouRaccourci: 'ou {keys}',
   supprimerCapture: 'Supprimer « {title} »',
   supprimerCaptureTitre: 'Supprimer cette capture ?',
-  supprimerCaptureTexte: 'L’image est envoyée à la corbeille de l’ordinateur, avec ses annotations.',
+  supprimerCaptureTexte:
+    'L’image est envoyée à la corbeille de l’ordinateur, avec ses annotations.',
   annuler: 'Annuler',
   supprimer: 'Supprimer',
 
@@ -33,17 +34,7 @@ export default {
   telechargerPng: 'Télécharger .png',
   copierImage: 'Copier l’image',
   outilsAnnotation: 'Outils d’annotation',
-  outilSelection: 'Sélection',
-  outilFleche: 'Flèche',
-  outilCadre: 'Cadre',
-  outilTexte: 'Texte',
-  outilNumero: 'Numéro',
-  outilFlou: 'Flou',
-  outilSurligner: 'Surligner',
-  couleurRouge: 'Couleur rouge',
-  couleurBleu: 'Couleur bleu',
-  couleurJaune: 'Couleur jaune',
-  couleurNoir: 'Couleur noir',
+  couleur: 'Couleur {name}',
   annotations: 'Annotations',
   aucuneAnnotation:
     'Choisissez un outil à gauche, puis dessinez sur l’image. Le flou masque les informations sensibles.',
@@ -56,25 +47,10 @@ export default {
   texteAnnotation: 'Texte de l’annotation',
   votreTexte: 'Votre texte',
 
-  // screens/capture/CaptureEditor.tsx — liste « Annotations » (titre et précision)
-  annotFleche: 'Flèche',
-  annotFlecheDetail: 'Flèche',
-  annotCadre: 'Cadre',
-  annotCadreDetail: 'Rectangle',
-  annotSurlignage: 'Surlignage',
-  annotSurlignageDetail: 'Surligneur',
-  annotZoneMasquee: 'Zone masquée',
-  annotZoneMasqueeDetail: 'Flou · illisible sur l’image exportée',
-  annotTexteVide: 'Texte vide',
-  annotTexteDetail: 'Texte',
-  annotNumero: 'Numéro {n}',
-  annotNumeroDetail: 'Numéro',
-
   // screens/capture/exportPng.ts et brandBand.ts — image exportée et bandeau de marque
   lectureImpossible: 'Lecture impossible',
   canevasIndisponible: 'Canevas indisponible',
   exportImpossible: 'Export impossible',
-  bandeauCredit: 'Créé par Sargo Digital',
   bandeauInvitation: 'Téléchargez le vôtre gratuitement : {url}',
 
   // capture/engine.ts — moteur d'enregistrement

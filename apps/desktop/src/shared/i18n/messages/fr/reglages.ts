@@ -39,7 +39,8 @@ export default {
   recLead: 'Réglages appliqués à chaque nouvel enregistrement.',
   qualiteVideo: 'Qualité vidéo',
   qualiteAuto: 'Auto',
-  qualiteAide: 'Auto : définition de l’écran, jusqu’à 1440p. Le 4K produit des fichiers plus lourds.',
+  qualiteAide:
+    'Auto : définition de l’écran, jusqu’à 1440p. Le 4K produit des fichiers plus lourds.',
   compteARebours: 'Compte à rebours',
   compteAReboursAide: 'Trois secondes avant le début',
   inverserCamera: 'Inverser la caméra',
@@ -111,8 +112,6 @@ export default {
   // screens/reglages/Reglages.tsx — À propos
   version: 'Version {version}',
   licenceTexte: 'Application libre et gratuite, publiée par Sargo Digital sous licence Apache 2.0.',
-  creePar: 'Créé par Sargo Digital',
-  telechargezLeVotre: 'Téléchargez le vôtre gratuitement',
   redemarrerInstaller: 'Redémarrer et installer',
   ouvrirPageProjet: 'Ouvrir la page du projet',
   rechercherMaj: 'Rechercher une mise à jour',

@@ -1,6 +1,7 @@
 import { utilityProcess, type UtilityProcess } from 'electron'
 import { readFile } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
+import { t } from '../../shared/i18n'
 import { CancelledError, type SpeechEngine } from '../transcription'
 import type { RawWord, WorkerMessage } from './protocol'
 
@@ -38,9 +39,7 @@ export class WorkerEngine implements SpeechEngine {
       if (this.child === child) this.child = null
       const p = this.pending
       this.pending = null
-      p?.reject(
-        code === 0 ? new CancelledError() : new Error('Le moteur de transcription s’est arrêté.'),
-      )
+      p?.reject(code === 0 ? new CancelledError() : new Error(t('principal.moteurArrete')))
     })
     this.child = child
     return child
@@ -56,7 +55,7 @@ export class WorkerEngine implements SpeechEngine {
       this.scheduleStop()
     } else if (msg.type === 'error') {
       this.pending = null
-      p.reject(new Error(`La transcription a échoué : ${msg.message}`))
+      p.reject(new Error(t('principal.transcriptionEchoueeDetail', { detail: msg.message })))
       this.scheduleStop()
     }
   }

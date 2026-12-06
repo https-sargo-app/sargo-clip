@@ -1,4 +1,4 @@
-import { DOWNLOAD_URL_LABEL } from '../../../../shared/brand'
+import { brandCredit, DOWNLOAD_URL_LABEL } from '../../../../shared/brand'
 import { t } from '../../../../shared/i18n'
 
 /**
@@ -22,7 +22,7 @@ export interface BrandBandLayout {
 }
 
 /** Textes du bandeau dans la langue de l'interface (lus au dessin, pas au chargement). */
-const credit = () => t('capture.bandeauCredit')
+const credit = brandCredit
 const cta = () => t('capture.bandeauInvitation', { url: DOWNLOAD_URL_LABEL })
 
 function measure(ctx: CanvasRenderingContext2D, weight: 400 | 500, size: number, text: string) {

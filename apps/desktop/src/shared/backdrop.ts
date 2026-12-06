@@ -68,37 +68,77 @@ export const BACKDROP_GRADIENTS: {
   from: string
   to: string
 }[] = [
-  { value: 'craie', get label() {
+  {
+    value: 'craie',
+    get label() {
       return t('commun.fondCraie')
-    }, from: '#FFFFFF', to: '#D4D4D4' },
-  { value: 'papier', get label() {
+    },
+    from: '#FFFFFF',
+    to: '#D4D4D4',
+  },
+  {
+    value: 'papier',
+    get label() {
       return t('commun.fondPapier')
-    }, from: '#F4F1EA', to: '#D9D4C7' },
-  { value: 'ardoise', get label() {
+    },
+    from: '#F4F1EA',
+    to: '#D9D4C7',
+  },
+  {
+    value: 'ardoise',
+    get label() {
       return t('commun.fondArdoise')
-    }, from: '#404040', to: '#0A0A0A' },
-  { value: 'braise', get label() {
+    },
+    from: '#404040',
+    to: '#0A0A0A',
+  },
+  {
+    value: 'braise',
+    get label() {
       return t('commun.fondBraise')
-    }, from: '#E5352B', to: '#991B1B' },
+    },
+    from: '#E5352B',
+    to: '#991B1B',
+  },
 ]
 
 /** Images fournies (pivotées au format paysage) et leur couleur moyenne (fond d'attente). */
 export const BACKDROP_IMAGES: { value: BackdropImage; label: string; tint: string }[] = [
-  { value: 'trame', get label() {
+  {
+    value: 'trame',
+    get label() {
       return t('commun.fondTrame')
-    }, tint: '#849DB8' },
-  { value: 'ciel', get label() {
+    },
+    tint: '#849DB8',
+  },
+  {
+    value: 'ciel',
+    get label() {
       return t('commun.fondCiel')
-    }, tint: '#CDDFF2' },
-  { value: 'acier', get label() {
+    },
+    tint: '#CDDFF2',
+  },
+  {
+    value: 'acier',
+    get label() {
       return t('commun.fondAcier')
-    }, tint: '#97ADBF' },
-  { value: 'peche', get label() {
+    },
+    tint: '#97ADBF',
+  },
+  {
+    value: 'peche',
+    get label() {
       return t('commun.fondPeche')
-    }, tint: '#EACFC1' },
-  { value: 'nuit', get label() {
+    },
+    tint: '#EACFC1',
+  },
+  {
+    value: 'nuit',
+    get label() {
       return t('commun.fondNuit')
-    }, tint: '#20242B' },
+    },
+    tint: '#20242B',
+  },
 ]
 
 /** Clé d'une image fournie transmise au compositeur (à la place d'un fichier du profil). */
@@ -109,15 +149,24 @@ export function imageOf(id: BackdropImage) {
 }
 
 export const BACKDROP_COLORS: { value: string; label: string }[] = [
-  { value: '#FFFFFF', get label() {
+  {
+    value: '#FFFFFF',
+    get label() {
       return t('commun.couleurBlanc')
-    } },
-  { value: '#E7E7E7', get label() {
+    },
+  },
+  {
+    value: '#E7E7E7',
+    get label() {
       return t('commun.couleurGris')
-    } },
-  { value: '#0A0A0A', get label() {
+    },
+  },
+  {
+    value: '#0A0A0A',
+    get label() {
       return t('commun.couleurNoir')
-    } },
+    },
+  },
 ]
 
 /** Nom d'une image de fond copiée dans le profil (voir `main/bubble-images.ts`). */

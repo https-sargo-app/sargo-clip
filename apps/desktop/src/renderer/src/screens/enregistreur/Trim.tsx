@@ -1,6 +1,7 @@
 import { Button, IconCheck, IconClose } from '@sargo/ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TrimPreview } from '../../../../shared/ipc'
+import { t } from '../../../../shared/i18n'
 import { recordedMs } from '../../../../shared/recorder'
 import { cutsOf, waveBars } from '../../../../shared/trim'
 import { useNow } from '../../hooks/useNow'
@@ -66,21 +67,21 @@ export function Trim() {
       {done !== null && (
         <div className={s.toast} role="status">
           <IconCheck size={16} strokeWidth={2.5} />
-          <span className="sc-num">{done} s rognées</span>
+          <span className="sc-num">{t('enregistreur.secondesRognees', { seconds: done })}</span>
           {canUndo && (
             <button type="button" className={s.toastGhost} onClick={undo}>
-              Rétablir
+              {t('enregistreur.retablir')}
             </button>
           )}
           <button type="button" className={s.toastBtn} onClick={() => void api.trim.close()}>
-            Reprendre l’enregistrement
+            {t('enregistreur.reprendreEnregistrement')}
           </button>
         </div>
       )}
       <div
         ref={dialogRef}
         role="dialog"
-        aria-label="Rogner la fin de l’enregistrement"
+        aria-label={t('enregistreur.rognerFin')}
         className={s.dialog}
         tabIndex={-1}
       >
@@ -93,7 +94,7 @@ export function Trim() {
           <Button
             variant="ghost"
             iconOnly
-            aria-label="Fermer"
+            aria-label={t('enregistreur.fermer')}
             className={s.close}
             onClick={() => void api.trim.close()}
           >
@@ -112,7 +113,7 @@ export function Trim() {
             />
           </div>
           <label className={s.rangeRow}>
-            <span className="sc-sr">Durée à rogner</span>
+            <span className="sc-sr">{t('enregistreur.dureeARogner')}</span>
             <input
               className={s.range}
               type="range"
@@ -120,17 +121,19 @@ export function Trim() {
               max={max}
               step={1}
               value={value}
-              aria-valuetext={`${value} s`}
+              aria-valuetext={t('enregistreur.secondes', { seconds: value })}
               onChange={(e) => setSecs(Number(e.target.value))}
             />
           </label>
           <div className={s.actions}>
             <Button size="sm" shape="pill" onClick={() => void api.trim.close()}>
-              Quitter
+              {t('enregistreur.quitter')}
             </Button>
             <span className={`${s.summary} sc-num`}>
-              <span className={s.summaryStrong}>{value} s</span> seront rognées · récupérables
-              jusqu’à la fin de l’enregistrement
+              <span className={s.summaryStrong}>
+                {t('enregistreur.secondes', { seconds: value })}
+              </span>{' '}
+              {t('enregistreur.rognerResume')}
             </span>
             <Button
               size="sm"
@@ -139,7 +142,7 @@ export function Trim() {
               disabled={value <= 0 || keptSecs <= 0}
               onClick={apply}
             >
-              Rogner
+              {t('enregistreur.rogner')}
             </Button>
           </div>
         </div>

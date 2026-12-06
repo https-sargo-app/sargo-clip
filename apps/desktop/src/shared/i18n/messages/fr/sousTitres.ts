@@ -53,8 +53,7 @@ export default {
   pisteAudio: 'Audio',
   // Dialogue « Transcrire à nouveau ? » (SousTitres.tsx)
   retranscrireTitre: 'Transcrire à nouveau ?',
-  retranscrireLangue:
-    'La vidéo sera transcrite en {language}. Vos corrections seront remplacées.',
+  retranscrireLangue: 'La vidéo sera transcrite en {language}. Vos corrections seront remplacées.',
   retranscrireAuto: 'La langue sera détectée automatiquement. Vos corrections seront remplacées.',
   transcrire: 'Transcrire',
 }

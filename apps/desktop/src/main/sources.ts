@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import type { CaptureSource } from '../shared/recorder'
 
 /** Sous-ensemble d'`Electron.Display` utile ici. */
@@ -16,9 +17,9 @@ export interface RawSource {
 
 /** « Écran intégré », sinon le nom fourni par le système, sinon « Écran 2 ». */
 export function screenName(display: DisplayInfo | undefined, index: number): string {
-  if (display?.internal) return 'Écran intégré'
+  if (display?.internal) return t('principal.ecranIntegre')
   if (display?.label) return display.label
-  return `Écran ${index + 1}`
+  return t('principal.ecranNumero', { n: index + 1 })
 }
 
 /**
@@ -36,10 +37,12 @@ export function toCaptureSources(
     ...screens.map((s, i): CaptureSource => {
       const displayIndex = displays.findIndex((d) => String(d.id) === s.display_id)
       const display = displayIndex >= 0 ? displays[displayIndex] : undefined
+      const name = screenName(display, displayIndex >= 0 ? displayIndex : i)
       return {
         id: s.id,
         kind: 'screen',
-        label: `Plein écran · ${screenName(display, displayIndex >= 0 ? displayIndex : i)}`,
+        label: t('principal.sourcePleinEcran', { name }),
+        name,
         displayId: display?.id ?? null,
       }
     }),
@@ -48,7 +51,8 @@ export function toCaptureSources(
       .map((s): CaptureSource => ({
         id: s.id,
         kind: 'window',
-        label: `Fenêtre · ${s.name}`,
+        label: t('principal.sourceFenetre', { name: s.name }),
+        name: s.name,
         displayId: null,
       })),
   ]

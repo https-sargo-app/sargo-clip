@@ -109,9 +109,8 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Version {version}',
-  licenceTexte: 'Free and open-source app, published by Sargo Digital under the Apache 2.0 license.',
-  creePar: 'Made by Sargo Digital',
-  telechargezLeVotre: 'Get yours for free',
+  licenceTexte:
+    'Free and open-source app, published by Sargo Digital under the Apache 2.0 license.',
   redemarrerInstaller: 'Restart and install',
   ouvrirPageProjet: 'Open project page',
   rechercherMaj: 'Check for updates',

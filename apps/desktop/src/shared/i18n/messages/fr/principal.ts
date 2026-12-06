@@ -62,7 +62,8 @@ export default {
   texteInvalide: 'Texte invalide.',
 
   // main/updates.ts — mises à jour
-  majServeurInjoignable: 'Impossible de joindre le serveur des mises à jour. Vérifiez la connexion.',
+  majServeurInjoignable:
+    'Impossible de joindre le serveur des mises à jour. Vérifiez la connexion.',
   majEchec: 'La recherche de mise à jour a échoué.',
 
   // main/transcription.ts — transcription

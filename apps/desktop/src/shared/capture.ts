@@ -198,7 +198,10 @@ export function describeAnnotation(a: Annotation): { title: string; detail: stri
         detail: t('commun.annotationTexte'),
       }
     case 'num':
-      return { title: t('commun.annotationNumeroTitre', { n: a.n }), detail: t('commun.annotationNumero') }
+      return {
+        title: t('commun.annotationNumeroTitre', { n: a.n }),
+        detail: t('commun.annotationNumero'),
+      }
   }
 }
 
