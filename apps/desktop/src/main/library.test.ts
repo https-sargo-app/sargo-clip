@@ -59,8 +59,8 @@ describe('Library', () => {
       durationMs: 5000,
       width: 1920,
       height: 1080,
-      videoUrl: 'sargo-media://video/rec-1',
     })
+    expect(v.videoUrl).toMatch(/^sargo-media:\/\/video\/rec-1\?v=\d+-5000$/)
     expect(v.thumbnailUrl).toMatch(/^sargo-media:\/\/thumb\/rec-1\?v=\d+$/)
     expect(onChange).toHaveBeenCalled()
     expect(await lib.resolveMedia('video', 'rec-1')).toBe(join(videosDir, 'rec-1.mp4'))
