@@ -1,4 +1,5 @@
 import type { Os } from './config'
+import { texte } from './textes'
 
 /** Coordonnées saisies dans le formulaire de téléchargement (champs de la maquette). */
 export interface Lead {
@@ -18,15 +19,15 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 /** Messages d'erreur par champ ; un objet vide signifie que le formulaire est valide. */
 export function validate(lead: Lead): Partial<Record<LeadField, string>> {
   const errors: Partial<Record<LeadField, string>> = {}
-  if (!lead.prenom) errors.prenom = 'Indiquez votre prénom.'
-  if (!lead.nom) errors.nom = 'Indiquez votre nom.'
-  if (!lead.email) errors.email = 'Indiquez votre e-mail professionnel.'
-  else if (!EMAIL.test(lead.email)) errors.email = 'Cette adresse e-mail n’est pas valide.'
-  if (!lead.entreprise) errors.entreprise = 'Indiquez le nom de votre entreprise.'
+  if (!lead.prenom) errors.prenom = texte('erreurPrenom')
+  if (!lead.nom) errors.nom = texte('erreurNom')
+  if (!lead.email) errors.email = texte('erreurEmail')
+  else if (!EMAIL.test(lead.email)) errors.email = texte('erreurEmailInvalide')
+  if (!lead.entreprise) errors.entreprise = texte('erreurEntreprise')
   if (lead.telephone && lead.telephone.replace(/\D/g, '').length < 6) {
-    errors.telephone = 'Ce numéro de téléphone n’est pas valide.'
+    errors.telephone = texte('erreurTelephone')
   }
-  if (!lead.consentement) errors.consentement = 'Cochez cette case pour continuer.'
+  if (!lead.consentement) errors.consentement = texte('erreurConsentement')
   return errors
 }
 

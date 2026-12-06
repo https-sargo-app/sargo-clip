@@ -45,7 +45,7 @@ test('formulaire vide : erreurs affichées et annoncées', async ({ page }) => {
   const requests = external(page, ORIGIN)
   await page.getByRole('button', { name: 'Télécharger pour Windows' }).click()
   await expect(page.getByRole('alert')).toHaveText(
-    '5 champs sont à corriger avant le téléchargement.',
+    'Champs à corriger avant le téléchargement : 5.',
   )
   const prenom = page.getByLabel('Prénom')
   await expect(prenom).toBeFocused()
