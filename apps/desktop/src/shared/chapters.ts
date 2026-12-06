@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { formatDuration } from './recorder'
 import { fromOutput, SELF, toOutput, type Segment } from './transcript'
 
@@ -27,7 +28,7 @@ export const TAG_MAX_LENGTH = 32
 export const TAGS_MAX = 20
 
 /** Titre d'un repère posé pendant l'enregistrement. */
-export const markerTitle = (n: number) => `Repère ${n}`
+export const markerTitle = (n: number) => t('commun.repere', { n })
 
 /** Liste reçue de l'extérieur (fenêtres, fichier) → chapitres valides, triés, bornés. */
 export function normalizeChapters(raw: unknown, durationMs: number): Chapter[] {
@@ -94,20 +95,24 @@ export function sourceTimeAt(segments: Segment[], out: number): number | null {
  * plateformes vidéo demandent un premier chapitre à 0:00 : il est ajouté au besoin.
  */
 export function chaptersText(chapters: readonly ShownChapter[]): string {
-  const lines = chapters.map((c) => `${formatDuration(c.out)} ${c.title || 'Sans titre'}`)
-  if (chapters.length && chapters[0]!.out >= 1000) lines.unshift('0:00 Introduction')
+  const lines = chapters.map(
+    (c) => `${formatDuration(c.out)} ${c.title || t('commun.chapitreSansTitre')}`,
+  )
+  if (chapters.length && chapters[0]!.out >= 1000)
+    lines.unshift(`0:00 ${t('commun.chapitreIntroduction')}`)
   return lines.join('\n')
 }
 
 /** Tag saisi (« #Démo client ») → forme enregistrée (« démo-client ») ; null s'il est vide. */
 export function normalizeTag(raw: string): string | null {
+  // Minuscules indépendantes de la langue de l'interface : un même tag reste identique.
   const tag = raw
     .trim()
     .replace(/^#+/, '')
     .trim()
     .replace(/\s+/g, '-')
     .replace(/[#,]/g, '')
-    .toLocaleLowerCase('fr-FR')
+    .toLowerCase()
     .slice(0, TAG_MAX_LENGTH)
     .replace(/-+$/, '')
   return tag || null

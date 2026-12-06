@@ -48,3 +48,4 @@ export {
 } from './components/Sidebar'
 export { Switch, type SwitchProps } from './components/Switch'
 export { Tabs, type TabItem, type TabsProps } from './components/Tabs'
+export { setUiStrings, uiStrings, type UiStrings } from './strings'

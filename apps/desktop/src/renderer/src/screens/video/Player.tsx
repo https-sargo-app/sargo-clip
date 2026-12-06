@@ -11,6 +11,7 @@ import { chapterAt, type ShownChapter } from '../../../../shared/chapters'
 import type { CaptionLine, CaptionStyle } from '../../../../shared/transcript'
 import { CaptionOverlay, lineAt } from '../../components/CaptionOverlay'
 import { useCaptionScale } from '../editeur/useVideoClock'
+import { t } from '../../../../shared/i18n'
 import { formatDuration } from '../../../../shared/recorder'
 import s from './Video.module.css'
 
@@ -127,7 +128,7 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
   // Frise des chapitres (Video.dc.html) : une barre par partie, remplie jusqu'à la lecture.
   const bounds = [
     0,
-    ...chapters.map((c) => c.out / 1000).filter((t) => t > 0.5 && t < duration - 0.5),
+    ...chapters.map((c) => c.out / 1000).filter((end) => end > 0.5 && end < duration - 0.5),
     duration,
   ]
   const bars = bounds.slice(1).map((end, i) => ({ start: bounds[i]!, end }))
@@ -155,7 +156,7 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
           preload="metadata"
           playsInline
           onClick={toggle}
-          aria-label="Vidéo"
+          aria-label={t('video.video')}
         />
         {cc && captions && (
           <CaptionOverlay
@@ -165,7 +166,12 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
           />
         )}
         {!playing && (
-          <button type="button" className={s.bigPlay} aria-label="Lire la vidéo" onClick={toggle}>
+          <button
+            type="button"
+            className={s.bigPlay}
+            aria-label={t('video.lireVideo')}
+            onClick={toggle}
+          >
             <IconPlay size={26} style={{ marginLeft: 3 }} />
           </button>
         )}
@@ -179,15 +185,26 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
             max={Math.max(duration, 0.1)}
             step={0.1}
             value={time}
-            aria-label="Position de lecture"
-            aria-valuetext={`${formatDuration(time * 1000)} sur ${formatDuration(duration * 1000)}${current ? `, ${current.title}` : ''}`}
+            aria-label={t('video.positionLecture')}
+            aria-valuetext={
+              current
+                ? t('video.positionSurChapitre', {
+                    time: formatDuration(time * 1000),
+                    total: formatDuration(duration * 1000),
+                    chapter: current.title,
+                  })
+                : t('video.positionSur', {
+                    time: formatDuration(time * 1000),
+                    total: formatDuration(duration * 1000),
+                  })
+            }
             onChange={(e) => {
               const v = video.current
-              const t = Number(e.target.value)
-              if (v) v.currentTime = t
-              setTime(t)
+              const at = Number(e.target.value)
+              if (v) v.currentTime = at
+              setTime(at)
               // La page (chapitres, partage) suit aussitôt, sans attendre « timeupdate ».
-              timeRef.current?.(t * 1000)
+              timeRef.current?.(at * 1000)
             }}
           />
           {bars.length > 1 ? (
@@ -214,7 +231,7 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
           <button
             type="button"
             className={s.pc}
-            aria-label={playing ? 'Pause' : 'Lecture'}
+            aria-label={playing ? t('video.pause') : t('video.lecture')}
             onClick={toggle}
           >
             {playing ? <IconPause size={18} /> : <IconPlay size={18} />}
@@ -222,7 +239,7 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
           <button
             type="button"
             className={s.pc}
-            aria-label="Reculer de 5 secondes"
+            aria-label={t('video.reculer')}
             onClick={() => seekBy(-SEEK_STEP)}
           >
             <IconRestart size={18} />
@@ -230,7 +247,7 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
           <button
             type="button"
             className={s.pc}
-            aria-label="Avancer de 5 secondes"
+            aria-label={t('video.avancer')}
             onClick={() => seekBy(SEEK_STEP)}
           >
             <IconForward size={18} />
@@ -244,7 +261,7 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
               <span aria-hidden="true" className={s.chapterDot}>
                 •
               </span>
-              <span className={s.chapterNowText}>{current.title || 'Sans titre'}</span>
+              <span className={s.chapterNowText}>{current.title || t('video.sansTitre')}</span>
             </span>
           ) : (
             <span className={s.spacer} />
@@ -252,23 +269,28 @@ export const Player = forwardRef<PlayerHandle, PlayerProps>(function Player(
           <button
             type="button"
             className={`${s.pc} ${s.speed} sc-num`}
-            aria-label={`Vitesse de lecture : ${speed}×`}
+            aria-label={t('video.vitesseLecture', { speed: String(speed) })}
             onClick={cycleSpeed}
           >
-            {String(speed).replace('.', ',')}×
+            {t('video.vitesse', { speed })}
           </button>
           {captions && captions.lines.length > 0 && (
             <button
               type="button"
               className={s.pc}
-              aria-label="Sous-titres"
+              aria-label={t('video.sousTitres')}
               aria-pressed={cc}
               onClick={() => setCc((on) => !on)}
             >
               <IconCaptions size={20} />
             </button>
           )}
-          <button type="button" className={s.pc} aria-label="Plein écran" onClick={fullscreen}>
+          <button
+            type="button"
+            className={s.pc}
+            aria-label={t('video.pleinEcran')}
+            onClick={fullscreen}
+          >
             <IconFullscreen size={18} />
           </button>
         </div>

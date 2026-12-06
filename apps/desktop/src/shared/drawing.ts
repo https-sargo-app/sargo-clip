@@ -4,18 +4,50 @@
  * couvre l'écran enregistré ; le compositeur les reçoit en fractions de cet écran.
  */
 
+import { t } from './i18n'
+
 export type DrawTool = 'pen' | 'arrow' | 'eraser'
 
 export const DRAW_TOOLS: { value: DrawTool; label: string }[] = [
-  { value: 'pen', label: 'Stylo' },
-  { value: 'arrow', label: 'Flèche' },
-  { value: 'eraser', label: 'Gomme' },
+  {
+    value: 'pen',
+    get label() {
+      return t('commun.dessinStylo')
+    },
+  },
+  {
+    value: 'arrow',
+    get label() {
+      return t('commun.dessinFleche')
+    },
+  },
+  {
+    value: 'eraser',
+    get label() {
+      return t('commun.dessinGomme')
+    },
+  },
 ]
 
 export const DRAW_COLORS: { value: string; label: string }[] = [
-  { value: '#DC2626', label: 'Rouge' },
-  { value: '#0A0A0A', label: 'Noir' },
-  { value: '#FFFFFF', label: 'Blanc' },
+  {
+    value: '#DC2626',
+    get label() {
+      return t('commun.couleurRouge')
+    },
+  },
+  {
+    value: '#0A0A0A',
+    get label() {
+      return t('commun.couleurNoir')
+    },
+  },
+  {
+    value: '#FFFFFF',
+    get label() {
+      return t('commun.couleurBlanc')
+    },
+  },
 ]
 
 export interface DrawState {

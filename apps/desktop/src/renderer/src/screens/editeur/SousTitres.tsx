@@ -18,22 +18,24 @@ import {
 } from '@sargo/ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { locale, t, upperText, type Key } from '../../../../shared/i18n'
 import {
   addLineAt,
   editLineText,
   findMatches,
   LANGUAGES,
-  languageName,
   newId,
   removeLine,
   replaceAll,
   splitLine,
+  type CaptionPosition,
+  type CaptionPreset,
   type CaptionStyle,
   type Track,
 } from '../../../../shared/transcript'
 import { api, errorMessage } from '../../api'
 import { CaptionOverlay, lineAt } from '../../components/CaptionOverlay'
-import { POSITIONS, PRESET_ORDER, PRESETS, presetSample } from '../../components/captions'
+import { POSITIONS, PRESET_ORDER, presetSample } from '../../components/captions'
 import { toast } from '../../components/toast'
 import { TranscribePrompt } from '../../components/TranscribePrompt'
 import { useAsync } from '../../hooks/useAsync'
@@ -44,11 +46,42 @@ import e from './editor.module.css'
 import s from './SousTitres.module.css'
 import { clock, ticks, useCaptionScale, useVideoClock } from './useVideoClock'
 
-const SAVE_LABEL = {
-  saved: 'Enregistré',
-  dirty: 'Modifications non enregistrées',
-  error: 'Échec de l’enregistrement',
-} as const
+const SAVE_STATUS = {
+  saved: 'sousTitres.statutEnregistre',
+  dirty: 'sousTitres.statutNonEnregistre',
+  error: 'sousTitres.statutEchec',
+} as const satisfies Record<string, Key>
+
+const PRESET_LABEL: Record<CaptionPreset, Key> = {
+  box: 'sousTitres.presetBox',
+  outline: 'sousTitres.presetOutline',
+  karaoke: 'sousTitres.presetKaraoke',
+  social: 'sousTitres.presetSocial',
+  minimal: 'sousTitres.presetMinimal',
+  band: 'sousTitres.presetBand',
+}
+
+const POSITION_LABEL: Record<CaptionPosition, Key> = {
+  top: 'sousTitres.positionHaut',
+  middle: 'sousTitres.positionMilieu',
+  bottom: 'sousTitres.positionBas',
+}
+
+/** Nom d'une langue parlée dans la langue de l'interface (« français », « English »…). */
+function languageName(code: string): string {
+  try {
+    const names = new Intl.DisplayNames([locale()], { type: 'language', fallback: 'none' })
+    return names.of(code) ?? upperText(code)
+  } catch {
+    return upperText(code)
+  }
+}
+
+/** Nom de langue en tête de libellé (menu, bouton) : initiale en capitale. */
+function languageLabel(code: string): string {
+  const name = languageName(code)
+  return upperText(name.charAt(0)) + name.slice(1)
+}
 
 /** Écran 4 — sous-titres : correction ligne par ligne, style, export .srt. */
 export function SousTitres() {
@@ -102,8 +135,8 @@ export function SousTitres() {
     try {
       await cap.flush()
       const res = await window.sargo.media.exportSrt(id)
-      if (res.ok) toast('Sous-titres exportés')
-      else if (res.reason === 'failed') toast(res.message ?? 'Export impossible.')
+      if (res.ok) toast(t('sousTitres.sousTitresExportes'))
+      else if (res.reason === 'failed') toast(res.message ?? t('sousTitres.exportImpossible'))
     } catch (err) {
       toast(errorMessage(err))
     }
@@ -135,16 +168,16 @@ export function SousTitres() {
   return (
     <div className={e.page}>
       <header className={e.header}>
-        <a href={`#${routes.video(id)}`} className={e.back} aria-label="Retour à la vidéo" />
+        <a href={`#${routes.video(id)}`} className={e.back} aria-label={t('editeur.retourVideo')} />
         <div className={e.titles}>
           <h1 className={e.title}>{v?.title ?? ''}</h1>
           <span className={e.status} role="status">
             <span className={e.dot} data-state={cap.saving} />
-            Sous-titres · {SAVE_LABEL[cap.saving]}
+            {t(SAVE_STATUS[cap.saving])}
           </span>
         </div>
         <Button variant="ghost" size="sm" className={e.h36} onClick={() => void cancel()}>
-          Annuler
+          {t('editeur.annuler')}
         </Button>
         <Button
           variant="secondary"
@@ -155,7 +188,7 @@ export function SousTitres() {
           onClick={() => void exportSrt()}
         >
           <IconDownload size={14} strokeWidth={2} />
-          Exporter .srt
+          {t('sousTitres.exporterSrt')}
         </Button>
         <Button
           variant="primary"
@@ -164,7 +197,7 @@ export function SousTitres() {
           className={e.h36wide}
           onClick={() => void saveAndQuit()}
         >
-          Enregistrer et quitter
+          {t('editeur.enregistrerEtQuitter')}
         </Button>
       </header>
 
@@ -172,12 +205,12 @@ export function SousTitres() {
         <aside className={s.aside}>
           <div className={s.tabsBar}>
             <Seg
-              label="Sous-titres"
+              label={t('sousTitres.sousTitres')}
               value={tab}
               onChange={setTab}
               options={[
-                { value: 'edit', label: 'Texte' },
-                { value: 'style', label: 'Style' },
+                { value: 'edit', label: t('sousTitres.texte') },
+                { value: 'style', label: t('sousTitres.style') },
               ]}
             />
           </div>
@@ -190,31 +223,33 @@ export function SousTitres() {
                 <>
                   <div className={s.row}>
                     <Menu
-                      label="Langue de la transcription"
+                      label={t('sousTitres.langueTranscription')}
                       placement="bottom-start"
                       width={240}
                       trigger={(props) => (
                         <Button variant="secondary" className={s.langBtn} {...props}>
-                          {languageName(cap.dto?.language ?? 'fr')}
-                          {cap.dto?.autoLanguage && <Pill className={s.auto}>auto</Pill>}
+                          {languageLabel(cap.dto?.language ?? 'fr')}
+                          {cap.dto?.autoLanguage && (
+                            <Pill className={s.auto}>{t('sousTitres.auto')}</Pill>
+                          )}
                           <IconChevronDown size={14} strokeWidth={2} color="#737373" />
                         </Button>
                       )}
                     >
                       <MenuItem onSelect={() => setRelaunch({ code: null })}>
-                        Détecter automatiquement
+                        {t('sousTitres.detecterAuto')}
                       </MenuItem>
                       <MenuSeparator />
-                      {Object.entries(LANGUAGES).map(([code, name]) => (
+                      {Object.keys(LANGUAGES).map((code) => (
                         <MenuItem key={code} onSelect={() => setRelaunch({ code })}>
-                          {name}
+                          {languageLabel(code)}
                         </MenuItem>
                       ))}
                     </Menu>
                     <Field
-                      label="Rechercher et remplacer"
+                      label={t('sousTitres.rechercherRemplacer')}
                       hideLabel
-                      placeholder="Rechercher et remplacer"
+                      placeholder={t('sousTitres.rechercherRemplacer')}
                       icon={<IconSearch size={14} strokeWidth={2} />}
                       value={query}
                       onChange={(ev) => setQuery(ev.target.value)}
@@ -224,9 +259,9 @@ export function SousTitres() {
                   {query.trim() && (
                     <div className={s.replace}>
                       <Field
-                        label="Remplacer par"
+                        label={t('sousTitres.remplacerPar')}
                         hideLabel
-                        placeholder="Remplacer par"
+                        placeholder={t('sousTitres.remplacerPar')}
                         value={replacement}
                         onChange={(ev) => setReplacement(ev.target.value)}
                         wrapperClassName={s.search}
@@ -240,26 +275,18 @@ export function SousTitres() {
                             ...d,
                             tracks: replaceAll(d.tracks, cap.segments, query, replacement).tracks,
                           }))
-                          toast(n > 1 ? `${n} remplacements` : '1 remplacement')
+                          toast(t('sousTitres.nbRemplacements', { count: n }))
                           setQuery('')
                         }}
                       >
-                        Tout remplacer
+                        {t('sousTitres.toutRemplacer')}
                       </Button>
                     </div>
                   )}
-                  <div className={s.hint}>
-                    {query.trim() ? (
-                      <>
-                        <span className="sc-num">{matches}</span>{' '}
-                        {matches > 1 ? 'résultats' : 'résultat'}
-                      </>
-                    ) : (
-                      <>
-                        <span className="sc-num">{cap.lines.length}</span> lignes · cliquez sur un
-                        texte pour le corriger, la vidéo se place au bon moment.
-                      </>
-                    )}
+                  <div className={`${s.hint} sc-num`}>
+                    {query.trim()
+                      ? t('sousTitres.nbResultats', { count: matches })
+                      : t('sousTitres.aideLignes', { count: cap.lines.length })}
                   </div>
                   <div className={s.list}>
                     {shown.map((l, i) => {
@@ -275,14 +302,14 @@ export function SousTitres() {
                             type="button"
                             className={s.tc}
                             onClick={() => seek(l.start)}
-                            aria-label={`Aller à ${clock(l.start)}`}
+                            aria-label={t('sousTitres.allerA', { time: clock(l.start) })}
                           >
                             <span className={s.tcStart}>{clock(l.start)}</span>
                             <span>{clock(l.end)}</span>
                           </button>
                           <div className={s.capBody}>
                             <label className="sc-sr" htmlFor={`ligne-${l.id}`}>
-                              Ligne {i + 1}
+                              {t('sousTitres.ligneN', { n: i + 1 })}
                             </label>
                             <textarea
                               id={`ligne-${l.id}`}
@@ -306,7 +333,7 @@ export function SousTitres() {
                                 variant="ghost"
                                 size="sm"
                                 className={s.small}
-                                aria-label={`Scinder la ligne ${i + 1}`}
+                                aria-label={t('sousTitres.scinderLigne', { n: i + 1 })}
                                 onClick={() =>
                                   cap.update((d) => ({
                                     ...d,
@@ -314,18 +341,18 @@ export function SousTitres() {
                                   }))
                                 }
                               >
-                                Scinder
+                                {t('sousTitres.scinder')}
                               </Button>
                               <Button
                                 variant="danger-ghost"
                                 size="sm"
                                 className={s.small}
-                                aria-label={`Supprimer la ligne ${i + 1}`}
+                                aria-label={t('sousTitres.supprimerLigne', { n: i + 1 })}
                                 onClick={() =>
                                   cap.update((d) => ({ ...d, tracks: removeLine(d.tracks, ref) }))
                                 }
                               >
-                                Supprimer
+                                {t('sousTitres.supprimer')}
                               </Button>
                             </div>
                           </div>
@@ -341,14 +368,21 @@ export function SousTitres() {
                       const lineId = newId('l')
                       cap.update((d) => ({
                         ...d,
-                        tracks: addLineAt(d.tracks, cap.segments, timeMs, 'Nouvelle ligne', lineId)
-                          .tracks,
+                        tracks: addLineAt(
+                          d.tracks,
+                          cap.segments,
+                          timeMs,
+                          t('sousTitres.nouvelleLigne'),
+                          lineId,
+                        ).tracks,
                       }))
                       setFocusId(lineId)
                     }}
                   >
                     <IconPlus size={14} strokeWidth={2} />
-                    Ajouter une ligne à <span className="sc-num">{clock(timeMs)}</span>
+                    <span className="sc-num">
+                      {t('sousTitres.ajouterLigneA', { time: clock(timeMs) })}
+                    </span>
                   </Button>
                 </>
               )}
@@ -358,7 +392,7 @@ export function SousTitres() {
           {tab === 'style' && style && (
             <div className={s.stylePanel}>
               <div className={s.group}>
-                <div className={s.label}>Préréglages</div>
+                <div className={s.label}>{t('sousTitres.prereglages')}</div>
                 <div className={s.presets}>
                   {PRESET_ORDER.map((p) => (
                     <button
@@ -371,28 +405,33 @@ export function SousTitres() {
                       }
                     >
                       <span className={s.sample}>
-                        <span style={presetSample(p)}>Bonjour à tous</span>
+                        <span style={presetSample(p)}>{t('sousTitres.exemple')}</span>
                       </span>
-                      <span className={s.presetName}>{PRESETS[p].label}</span>
+                      <span className={s.presetName}>{t(PRESET_LABEL[p])}</span>
                     </button>
                   ))}
                 </div>
               </div>
               <div className={s.group}>
-                <div className={s.label}>Position</div>
+                <div className={s.label}>{t('sousTitres.position')}</div>
                 <Seg
-                  label="Position"
+                  label={t('sousTitres.position')}
                   value={style.position}
                   onChange={(position) =>
                     cap.update((d) => ({ ...d, style: { ...d.style, position } }))
                   }
-                  options={POSITIONS}
+                  options={POSITIONS.map((p) => ({
+                    value: p.value,
+                    label: t(POSITION_LABEL[p.value]),
+                  }))}
                 />
               </div>
               <label className={s.rangeLabel}>
                 <span className={s.rangeHead}>
-                  <span className={s.label}>Taille du texte</span>
-                  <span className={`${s.rangeValue} sc-num`}>{style.size} px</span>
+                  <span className={s.label}>{t('sousTitres.tailleTexte')}</span>
+                  <span className={`${s.rangeValue} sc-num`}>
+                    {t('sousTitres.taillePx', { size: style.size })}
+                  </span>
                 </span>
                 <input
                   className={s.range}
@@ -408,7 +447,7 @@ export function SousTitres() {
               </label>
               <label className={s.rangeLabel}>
                 <span className={s.rangeHead}>
-                  <span className={s.label}>Caractères par ligne</span>
+                  <span className={s.label}>{t('sousTitres.caracteresParLigne')}</span>
                   <span className={`${s.rangeValue} sc-num`}>{style.maxChars}</span>
                 </span>
                 <input
@@ -438,7 +477,7 @@ export function SousTitres() {
                 preload="metadata"
                 playsInline
                 onClick={toggle}
-                aria-label="Vidéo"
+                aria-label={t('sousTitres.video')}
               />
             )}
             {style && <CaptionOverlay line={current} timeMs={timeMs} style={style} />}
@@ -449,7 +488,7 @@ export function SousTitres() {
               variant="primary"
               iconOnly
               className={e.round}
-              aria-label={playing ? 'Pause' : 'Lire'}
+              aria-label={playing ? t('editeur.pause') : t('editeur.lire')}
               onClick={toggle}
             >
               {playing ? <IconPause size={16} /> : <IconPlay size={16} style={{ marginLeft: 2 }} />}
@@ -460,11 +499,11 @@ export function SousTitres() {
             <span className={e.spacer} />
             {style && (
               <>
-                <Pill className={s.pill}>{PRESETS[style.preset].label}</Pill>
-                <Pill className={s.pill}>
-                  {POSITIONS.find((p) => p.value === style.position)?.label}
+                <Pill className={s.pill}>{t(PRESET_LABEL[style.preset])}</Pill>
+                <Pill className={s.pill}>{t(POSITION_LABEL[style.position])}</Pill>
+                <Pill className={`${s.pill} sc-num`}>
+                  {t('sousTitres.taillePx', { size: style.size })}
                 </Pill>
-                <Pill className={`${s.pill} sc-num`}>{style.size} px</Pill>
               </>
             )}
             <span aria-hidden="true" className={e.sep} />
@@ -473,17 +512,17 @@ export function SousTitres() {
                 variant="ghost"
                 size="sm"
                 iconOnly
-                aria-label="Dézoomer la frise"
+                aria-label={t('editeur.dezoomerFrise')}
                 onClick={() => setZoom((z) => Math.max(1, z / 2))}
               >
                 <IconZoomOut size={16} />
               </Button>
-              <span className={`${e.zoomLabel} sc-num`}>{zoom}×</span>
+              <span className={`${e.zoomLabel} sc-num`}>{t('editeur.facteurZoom', { zoom })}</span>
               <Button
                 variant="ghost"
                 size="sm"
                 iconOnly
-                aria-label="Zoomer la frise"
+                aria-label={t('editeur.zoomerFrise')}
                 onClick={() => setZoom((z) => Math.min(4, z * 2))}
               >
                 <IconZoomIn size={16} />
@@ -494,18 +533,18 @@ export function SousTitres() {
           <div className={e.card}>
             <div className={s.timeline} style={{ width: `${zoom * 100}%` }}>
               <div className={`${e.ticks} sc-num`}>
-                {ticks(duration, zoom).map((t) => (
+                {ticks(duration, zoom).map((tick) => (
                   <span
-                    key={t}
+                    key={tick}
                     className={e.tick}
-                    style={{ left: `calc(82px + (100% - 82px) * ${(t / duration).toFixed(4)})` }}
+                    style={{ left: `calc(82px + (100% - 82px) * ${(tick / duration).toFixed(4)})` }}
                   >
-                    {clock(t)}
+                    {clock(tick)}
                   </span>
                 ))}
               </div>
               <div className={s.trackRow}>
-                <span className={s.trackName}>Sous-titres</span>
+                <span className={s.trackName}>{t('sousTitres.sousTitres')}</span>
                 <div className={s.blocks}>
                   {cap.lines.map((l, i) => (
                     <button
@@ -513,7 +552,7 @@ export function SousTitres() {
                       type="button"
                       className={s.blk}
                       aria-current={current?.id === l.id && current.track === l.track}
-                      aria-label={`Ligne ${i + 1}`}
+                      aria-label={t('sousTitres.ligneN', { n: i + 1 })}
                       onClick={() => seek(l.start)}
                       style={{
                         left: `${((l.start / duration) * 100).toFixed(2)}%`,
@@ -526,7 +565,7 @@ export function SousTitres() {
                 </div>
               </div>
               <div className={s.trackRow}>
-                <span className={s.trackName}>Audio</span>
+                <span className={s.trackName}>{t('sousTitres.pisteAudio')}</span>
                 <div
                   className={s.wave}
                   aria-hidden="true"
@@ -559,20 +598,20 @@ export function SousTitres() {
       <Dialog
         open={!!relaunch}
         onClose={() => setRelaunch(null)}
-        title="Transcrire à nouveau ?"
-        closeLabel="Fermer"
+        title={t('sousTitres.retranscrireTitre')}
+        closeLabel={t('editeur.fermer')}
         description={
           relaunch?.code
-            ? `La vidéo sera transcrite en ${languageName(relaunch.code).toLowerCase()}. Vos corrections seront remplacées.`
-            : 'La langue sera détectée automatiquement. Vos corrections seront remplacées.'
+            ? t('sousTitres.retranscrireLangue', { language: languageName(relaunch.code) })
+            : t('sousTitres.retranscrireAuto')
         }
         footer={
           <>
             <Button variant="ghost" onClick={() => setRelaunch(null)}>
-              Annuler
+              {t('editeur.annuler')}
             </Button>
             <Button variant="primary" onClick={() => retranscribe(relaunch?.code ?? null)}>
-              Transcrire
+              {t('sousTitres.transcrire')}
             </Button>
           </>
         }

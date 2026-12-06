@@ -15,6 +15,7 @@ import {
 } from '@sargo/ui'
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { t } from '../../../../shared/i18n'
 import type { VideoDto } from '../../../../shared/library'
 import { shownChapters } from '../../../../shared/chapters'
 import { identitySegments, outputLines, planSegments } from '../../../../shared/transcript'
@@ -67,19 +68,19 @@ export function VideoPage() {
           href={`#${routes.bibliotheque}`}
           variant="ghost"
           iconOnly
-          aria-label="Ouvrir la bibliothèque"
+          aria-label={t('video.ouvrirBibliotheque')}
         >
           <IconMenu size={18} />
         </ButtonLink>
-        <a href={`#${routes.accueil}`} className={s.logo} aria-label="Sargo Clip — accueil" />
+        <a href={`#${routes.accueil}`} className={s.logo} aria-label={t('video.logoAccueil')} />
         <div className={s.titles}>
-          <h1 className={s.title}>{v?.title ?? (video.error ? 'Vidéo introuvable' : '')}</h1>
+          <h1 className={s.title}>{v?.title ?? (video.error ? t('video.introuvable') : '')}</h1>
           {v && <div className={s.byline}>{timeAgo(v.createdAt)}</div>}
         </div>
         {v && (
           <Button variant="primary" shape="pill" size="sm" onClick={() => setSharing(true)}>
             <IconShare size={14} />
-            Partager
+            {t('video.partager')}
           </Button>
         )}
         {v && (
@@ -161,43 +162,41 @@ function VideoMenu({
     )
   return (
     <Menu
-      label="Plus d’actions"
+      label={t('video.plusActions')}
       trigger={(props) => (
-        <Button variant="ghost" iconOnly aria-label="Plus d’actions" {...props}>
+        <Button variant="ghost" iconOnly aria-label={t('video.plusActions')} {...props}>
           <IconMore size={18} />
         </Button>
       )}
     >
       <MenuItem
         icon={<IconBookmark />}
-        onSelect={() =>
-          run(() => api('watchLater.add', v.id), 'Ajoutée à « À regarder plus tard »')
-        }
+        onSelect={() => run(() => api('watchLater.add', v.id), t('video.ajouteeRegarderPlusTard'))}
       >
-        À regarder plus tard
+        {t('video.regarderPlusTard')}
       </MenuItem>
       <MenuItem icon={<IconPencil />} onSelect={onRename}>
-        Renommer
+        {t('video.renommer')}
       </MenuItem>
       <MenuItem icon={<IconFolder />} onSelect={onMove}>
-        Déplacer vers…
+        {t('video.deplacerVers')}
       </MenuItem>
       <MenuItem icon={<IconFolder />} onSelect={() => run(() => api('videos.reveal', v.id))}>
-        Afficher dans le dossier
+        {t('video.afficherDossier')}
       </MenuItem>
       <MenuSeparator />
       <MenuItem
         icon={<IconArchive />}
         onSelect={() =>
           v.archivedAt
-            ? run(() => api('videos.action', v.id, 'unarchive'), 'Vidéo désarchivée')
-            : run(() => api('videos.action', v.id, 'archive'), 'Vidéo archivée')
+            ? run(() => api('videos.action', v.id, 'unarchive'), t('video.desarchivee'))
+            : run(() => api('videos.action', v.id, 'archive'), t('video.archivee'))
         }
       >
-        {v.archivedAt ? 'Désarchiver' : 'Archiver'}
+        {v.archivedAt ? t('video.desarchiver') : t('video.archiver')}
       </MenuItem>
       <MenuItem danger icon={<IconTrash />} onSelect={onTrash}>
-        Supprimer
+        {t('video.supprimer')}
       </MenuItem>
     </Menu>
   )

@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { create } from 'zustand'
 import type { SearchResults, VideoHit } from '../../../shared/api-ops'
+import { listFormat, t, upperText } from '../../../shared/i18n'
 import type { FolderDto } from '../../../shared/library'
 import { formatDuration } from '../../../shared/recorder'
 import { api } from '../api'
@@ -28,6 +29,7 @@ export const openSearch = () => useSearchDialog.setState({ open: true })
 const closeSearch = () => useSearchDialog.setState({ open: false })
 
 export const isMac = () => window.sargo?.platform === 'darwin'
+/** Touche de commande, en identifiant de touche (KbdCombo en donne le nom lu dans la langue). */
 export const modKey = () => (isMac() ? '⌘' : 'Ctrl')
 
 /** Raccourci ⌘K / Ctrl+K et dialogue de recherche, pour les écrans de la fenêtre principale. */
@@ -55,13 +57,13 @@ const DEBOUNCE_MS = 120
 /** Où la recherche a trouvé la vidéo : « Titre et transcription », « Tag », « Chapitre »… */
 function whereLabel(hit: VideoHit): string {
   const parts = [
-    hit.inTitle && 'titre',
-    hit.tags.length > 0 && 'tag',
-    hit.chapter && 'chapitre',
-    hit.lines.length > 0 && 'transcription',
+    hit.inTitle && t('recherche.trouveTitre'),
+    hit.tags.length > 0 && t('recherche.trouveTag'),
+    hit.chapter && t('recherche.trouveChapitre'),
+    hit.lines.length > 0 && t('recherche.trouveTranscription'),
   ].filter((p): p is string => !!p)
-  const text = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} et ${parts.at(-1)}` : parts[0]!
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  const text = listFormat(parts)
+  return upperText(text.charAt(0)) + text.slice(1)
 }
 
 function itemHref(item: Item, atMoment: boolean): string {
@@ -112,7 +114,7 @@ function SearchDialog() {
     const q = query.trim()
     if (!q) return
     let alive = true
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       void api('search.query', q)
         .then((data) => {
           if (!alive) return
@@ -123,7 +125,7 @@ function SearchDialog() {
     }, DEBOUNCE_MS)
     return () => {
       alive = false
-      clearTimeout(t)
+      clearTimeout(timer)
     }
   }, [query])
 
@@ -206,16 +208,22 @@ function SearchDialog() {
   return createPortal(
     <div className={s.layer} onKeyDown={onKeyDown}>
       <div className={s.scrim} onClick={closeSearch} aria-hidden="true" />
-      <div ref={panel} role="dialog" aria-modal="true" aria-label="Rechercher" className={s.panel}>
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('recherche.rechercher')}
+        className={s.panel}
+      >
         <div className={s.top}>
           <label className={s.field}>
             <IconSearch size={16} />
-            <span className="sc-sr">Rechercher</span>
+            <span className="sc-sr">{t('recherche.rechercher')}</span>
             <input
               ref={input}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Rechercher des vidéos, dossiers et transcriptions"
+              placeholder={t('recherche.placeholder')}
               role="combobox"
               aria-expanded={items.length > 0}
               aria-controls={listId}
@@ -231,10 +239,16 @@ function SearchDialog() {
                   input.current?.focus()
                 }}
               >
-                Effacer
+                {t('recherche.effacer')}
               </Button>
             )}
-            <Button variant="ghost" size="sm" iconOnly aria-label="Fermer" onClick={closeSearch}>
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              aria-label={t('recherche.fermer')}
+              onClick={closeSearch}
+            >
               <IconClose size={16} />
             </Button>
           </label>
@@ -242,9 +256,9 @@ function SearchDialog() {
             <div className={s.filters}>
               {(
                 [
-                  ['all', 'Tout'],
-                  ['videos', 'Vidéos'],
-                  ['folders', 'Dossiers'],
+                  ['all', t('recherche.filtreTout')],
+                  ['videos', t('recherche.filtreVideos')],
+                  ['folders', t('recherche.filtreDossiers')],
                 ] as const
               ).map(([value, label]) => (
                 <Chip key={value} pressed={filter === value} onClick={() => setFilter(value)}>
@@ -256,11 +270,11 @@ function SearchDialog() {
           )}
         </div>
 
-        <div className={s.results} id={listId} role="listbox" aria-label="Résultats">
+        <div className={s.results} id={listId} role="listbox" aria-label={t('recherche.resultats')}>
           {showVideos && videos.length > 0 && (
             <div role="group" aria-labelledby={`${listId}-v`}>
               <div id={`${listId}-v`} className={s.eyebrow}>
-                {q ? 'Vidéos' : 'Récentes'}
+                {q ? t('recherche.videos') : t('recherche.recentes')}
               </div>
               {videos.map((hit, vi) => {
                 const item: Item = { kind: 'video', hit }
@@ -276,7 +290,7 @@ function SearchDialog() {
                       <span className={s.title}>{v.title}</span>
                       <span className={`${s.meta} sc-num`}>
                         {timeAgo(v.createdAt)} · {formatDuration(v.durationMs)}
-                        {hit.tags.map((t) => ` · #${t}`).join('')}
+                        {hit.tags.map((tag) => ` · #${tag}`).join('')}
                       </span>
                       {line && (
                         <span className={s.snippet}>
@@ -304,7 +318,7 @@ function SearchDialog() {
           {showFolders && q && data.folders.length > 0 && (
             <div role="group" aria-labelledby={`${listId}-f`}>
               <div id={`${listId}-f`} className={s.eyebrow} data-next="true">
-                Dossiers
+                {t('recherche.dossiers')}
               </div>
               {data.folders.map((folder, fi) => (
                 <a key={folder.id} {...optionProps({ kind: 'folder', folder }, videoCount + fi)}>
@@ -314,7 +328,7 @@ function SearchDialog() {
                   <span className={s.text}>
                     <span className={s.title}>{folder.name}</span>
                     <span className={`${s.meta} sc-num`}>
-                      Dossier · {folder.videoCount} {folder.videoCount > 1 ? 'vidéos' : 'vidéo'}
+                      {t('recherche.dossierNbVideos', { count: folder.videoCount })}
                     </span>
                   </span>
                   <IconChevronRight size={16} />
@@ -327,11 +341,8 @@ function SearchDialog() {
               <span className={s.emptyIcon}>
                 <IconSearch size={22} />
               </span>
-              <span className={s.emptyTitle}>Aucun résultat pour « {q} »</span>
-              <span className={s.emptyText}>
-                La recherche porte sur les titres, les dossiers, les chapitres, les #tags et le
-                texte prononcé dans les vidéos.
-              </span>
+              <span className={s.emptyTitle}>{t('recherche.aucunResultat', { query: q })}</span>
+              <span className={s.emptyText}>{t('recherche.aucunResultatAide')}</span>
             </div>
           )}
         </div>
@@ -339,17 +350,21 @@ function SearchDialog() {
         <div className={s.foot}>
           <span className={s.hint}>
             <Kbd>↑</Kbd>
-            <Kbd>↓</Kbd>naviguer
+            <Kbd>↓</Kbd>
+            {t('recherche.naviguer')}
           </span>
           <span className={s.hint}>
-            <Kbd>↵</Kbd>ouvrir
+            <Kbd>↵</Kbd>
+            {t('recherche.ouvrir')}
           </span>
           <span className={s.hint}>
             <Kbd>{modKey()}</Kbd>
-            <Kbd>↵</Kbd>lire au moment trouvé
+            <Kbd>↵</Kbd>
+            {t('recherche.lireAuMoment')}
           </span>
           <span className={`${s.hint} ${s.right}`}>
-            <Kbd>Échap</Kbd>fermer
+            <Kbd>{t('ui.toucheEchap')}</Kbd>
+            {t('recherche.fermerRaccourci')}
           </span>
         </div>
       </div>

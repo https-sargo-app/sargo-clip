@@ -4,15 +4,37 @@
  * à l'export (« Copier l'image », « Télécharger .png »).
  */
 
+import { dateFormat, t } from './i18n'
+
 export type AnnotationTool = 'arrow' | 'rect' | 'text' | 'num' | 'blur' | 'mark'
 export type Tool = 'select' | AnnotationTool
 
 /** Couleurs proposées (rouge, bleu, jaune, noir). */
 export const CAPTURE_COLORS = [
-  { name: 'rouge', hex: '#DC2626' },
-  { name: 'bleu', hex: '#2563EB' },
-  { name: 'jaune', hex: '#CA8A04' },
-  { name: 'noir', hex: '#0A0A0A' },
+  {
+    get name() {
+      return t('commun.couleurCaptureRouge')
+    },
+    hex: '#DC2626',
+  },
+  {
+    get name() {
+      return t('commun.couleurCaptureBleu')
+    },
+    hex: '#2563EB',
+  },
+  {
+    get name() {
+      return t('commun.couleurCaptureJaune')
+    },
+    hex: '#CA8A04',
+  },
+  {
+    get name() {
+      return t('commun.couleurCaptureNoir')
+    },
+    hex: '#0A0A0A',
+  },
 ] as const
 
 interface Base {
@@ -88,14 +110,29 @@ export function isZoneRect(v: unknown): v is ZoneRect {
   )
 }
 
+/** Libellés des outils (lus à l'affichage : textes dans la langue courante). */
 export const TOOL_LABELS: Record<Tool, string> = {
-  select: 'Sélection',
-  arrow: 'Flèche',
-  rect: 'Cadre',
-  text: 'Texte',
-  num: 'Numéro',
-  blur: 'Flou',
-  mark: 'Surligner',
+  get select() {
+    return t('commun.outilSelection')
+  },
+  get arrow() {
+    return t('commun.outilFleche')
+  },
+  get rect() {
+    return t('commun.outilCadre')
+  },
+  get text() {
+    return t('commun.outilTexte')
+  },
+  get num() {
+    return t('commun.outilNumero')
+  },
+  get blur() {
+    return t('commun.outilFlou')
+  },
+  get mark() {
+    return t('commun.outilSurligner')
+  },
 }
 
 /** Taille minimale d'une forme dessinée (en dessous : clic sans glisser). */
@@ -148,25 +185,31 @@ export function moveAnnotation<A extends Annotation>(a: A, dx: number, dy: numbe
 export function describeAnnotation(a: Annotation): { title: string; detail: string } {
   switch (a.kind) {
     case 'arrow':
-      return { title: 'Flèche', detail: 'Flèche' }
+      return { title: t('commun.annotationFleche'), detail: t('commun.annotationFleche') }
     case 'rect':
-      return { title: 'Cadre', detail: 'Rectangle' }
+      return { title: t('commun.annotationCadre'), detail: t('commun.annotationRectangle') }
     case 'mark':
-      return { title: 'Surlignage', detail: 'Surligneur' }
+      return { title: t('commun.annotationSurlignage'), detail: t('commun.annotationSurligneur') }
     case 'blur':
-      return { title: 'Zone masquée', detail: 'Flou · illisible sur l’image exportée' }
+      return { title: t('commun.annotationZoneMasquee'), detail: t('commun.annotationFlouDetail') }
     case 'text':
-      return { title: a.text.trim() || 'Texte vide', detail: 'Texte' }
+      return {
+        title: a.text.trim() || t('commun.annotationTexteVide'),
+        detail: t('commun.annotationTexte'),
+      }
     case 'num':
-      return { title: `Numéro ${a.n}`, detail: 'Numéro' }
+      return {
+        title: t('commun.annotationNumeroTitre', { n: a.n }),
+        detail: t('commun.annotationNumero'),
+      }
   }
 }
 
 /** Titre par défaut : « Capture du 3 déc. 2026 à 09:41 ». */
 export function captureTitle(date: Date): string {
-  const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
-  const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
-  return `Capture du ${day.format(date)} à ${time.format(date)}`
+  const day = dateFormat({ day: 'numeric', month: 'short', year: 'numeric' })
+  const time = dateFormat({ hour: '2-digit', minute: '2-digit' })
+  return t('commun.titreCapture', { date: day.format(date), time: time.format(date) })
 }
 
 /** Rectangle de recadrage en pixels de l'image, borné à l'image (null : image entière). */

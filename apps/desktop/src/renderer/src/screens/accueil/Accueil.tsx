@@ -1,5 +1,6 @@
 import { Badge, Button, cx, IconCheck, IconChevronDown, IconPlay } from '@sargo/ui'
 import { useState } from 'react'
+import { listFormat, t } from '../../../../shared/i18n'
 import type { VideoDto } from '../../../../shared/library'
 import { formatDuration } from '../../../../shared/recorder'
 import { api } from '../../api'
@@ -20,20 +21,24 @@ export function Accueil() {
   const videos = all.data ?? []
   const first = !all.loading && videos.length === 0
   const steps = [
-    { label: 'Installer Sargo Clip', help: 'C’est fait, bienvenue !', done: true },
     {
-      label: 'Enregistrer une vidéo',
-      help: 'Une minute suffit pour commencer',
+      label: t('accueil.etapeInstaller'),
+      help: t('accueil.etapeInstallerAide'),
+      done: true,
+    },
+    {
+      label: t('accueil.etapeEnregistrer'),
+      help: t('accueil.etapeEnregistrerAide'),
       done: videos.length > 0,
     },
     {
-      label: 'Ranger une vidéo dans un dossier',
-      help: 'Pour retrouver vos vidéos facilement',
+      label: t('accueil.etapeRanger'),
+      help: t('accueil.etapeRangerAide'),
       done: videos.some((v) => v.folderId !== null),
     },
     {
-      label: 'Revoir une vidéo',
-      help: 'L’historique garde l’endroit où vous vous êtes arrêté',
+      label: t('accueil.etapeRevoir'),
+      help: t('accueil.etapeRevoirAide'),
       done: (history.data?.length ?? 0) > 0,
     },
   ]
@@ -41,9 +46,9 @@ export function Accueil() {
 
   const importVideo = async () => {
     const res = await importVideos()
-    if (res.imported > 0)
-      toast(res.imported > 1 ? `${res.imported} vidéos importées` : 'Vidéo importée')
-    if (res.rejected.length > 0) toast(`Format non pris en charge : ${res.rejected.join(', ')}`)
+    if (res.imported > 0) toast(t('accueil.videosImportees', { count: res.imported }))
+    if (res.rejected.length > 0)
+      toast(t('accueil.formatNonPrisEnCharge', { fichiers: listFormat(res.rejected) }))
   }
 
   return (
@@ -51,11 +56,9 @@ export function Accueil() {
       {first && (
         <section aria-labelledby="h-first" className={s.hero}>
           <h1 id="h-first" className={s.heroTitle}>
-            Enregistrez votre première vidéo
+            {t('accueil.premiereVideoTitre')}
           </h1>
-          <p className={s.heroText}>
-            Montrez votre écran, expliquez à voix haute. Tout reste sur votre ordinateur.
-          </p>
+          <p className={s.heroText}>{t('accueil.premiereVideoTexte')}</p>
           <div className={s.heroActions}>
             <Button
               variant="primary"
@@ -63,10 +66,10 @@ export function Accueil() {
               onClick={() => void window.sargo.window.openLauncher()}
             >
               <span className={s.recDot} aria-hidden="true" />
-              Enregistrer une vidéo
+              {t('accueil.enregistrerVideo')}
             </Button>
             <Button variant="secondary" shape="pill" onClick={() => void importVideo()}>
-              Importer une vidéo
+              {t('accueil.importerVideo')}
             </Button>
           </div>
         </section>
@@ -75,7 +78,7 @@ export function Accueil() {
       {(recent.data?.length ?? 0) > 0 && (
         <section aria-labelledby="h-recent" className={s.section}>
           <h2 id="h-recent" className={s.h2}>
-            Vos dernières vidéos
+            {t('accueil.dernieresVideos')}
           </h2>
           <div className={s.grid}>
             {recent.data!.map((v) => (
@@ -94,16 +97,16 @@ export function Accueil() {
             onClick={() => setOpen(!open)}
           >
             <span id="h-check" className={s.checkTitle}>
-              Bien démarrer
+              {t('accueil.bienDemarrer')}
             </span>
             <span className={`${s.checkCount} sc-num`}>
-              {doneCount} / {steps.length}
+              {t('accueil.etapesFaites', { fait: doneCount, total: steps.length })}
             </span>
             <IconChevronDown size={14} style={{ transform: open ? undefined : 'rotate(180deg)' }} />
           </button>
           <div
             role="progressbar"
-            aria-label="Progression"
+            aria-label={t('accueil.progression')}
             aria-valuemin={0}
             aria-valuemax={steps.length}
             aria-valuenow={doneCount}
@@ -124,7 +127,10 @@ export function Accueil() {
                   <span className={s.stepText}>
                     <span className={s.stepTitle}>
                       {st.label}
-                      <span className="sc-sr">{st.done ? ' (fait)' : ' (à faire)'}</span>
+                      <span className="sc-sr">
+                        {' '}
+                        {st.done ? t('accueil.etapeFaite') : t('accueil.etapeAFaire')}
+                      </span>
                     </span>
                     <span className={s.stepHelp}>{st.help}</span>
                   </span>
@@ -150,7 +156,7 @@ function RecentCard({ video: v }: { video: VideoDto }) {
           <IconPlay size={18} style={{ marginLeft: 2 }} />
         </span>
         <Badge className={s.badge}>{formatDuration(v.durationMs)}</Badge>
-        <span className="sc-sr">Lire « {v.title} »</span>
+        <span className="sc-sr">{t('accueil.lireVideo', { title: v.title })}</span>
       </a>
       <div className={s.body}>
         <span className={s.muted} style={{ fontSize: 12, lineHeight: '16px' }}>

@@ -1,5 +1,6 @@
 import { Button, cx } from '@sargo/ui'
 import { useEffect } from 'react'
+import { t } from '../../../../shared/i18n'
 import { MIN_ZONE_PX } from '../../../../shared/recorder'
 import { useZoneDrag } from '../../hooks/useZoneDrag'
 import z from '../capture/Zone.module.css'
@@ -26,7 +27,7 @@ export function RecordZone() {
     <div
       className={cx(z.root, z.live)}
       {...handlers}
-      aria-label="Choisir la zone à enregistrer"
+      aria-label={t('enregistreur.choisirZone')}
       role="application"
     >
       {rect && rect.width > 0 ? (
@@ -43,7 +44,7 @@ export function RecordZone() {
       )}
       {!dragging && (
         <div className={z.hint} role="status">
-          Faites glisser pour choisir la zone à enregistrer
+          {t('enregistreur.zoneConsigne')}
           <Button
             size="sm"
             shape="pill"
@@ -51,7 +52,7 @@ export function RecordZone() {
             className={z.hintBtn}
             onClick={() => void window.sargo.zone.select(null)}
           >
-            Annuler
+            {t('enregistreur.annuler')}
           </Button>
         </div>
       )}

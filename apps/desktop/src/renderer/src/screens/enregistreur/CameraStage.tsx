@@ -1,5 +1,6 @@
 import { Button, IconFullscreen, IconFullscreenExit, cx } from '@sargo/ui'
 import { useEffect, useRef, useState } from 'react'
+import { t } from '../../../../shared/i18n'
 import type { RecordingSetup } from '../../../../shared/recorder'
 import { mediaErrorMessage } from '../../format'
 import { useSettings } from '../../settings/useSettings'
@@ -63,9 +64,9 @@ export function CameraStage() {
   })
 
   return (
-    <main aria-label="Aperçu de la caméra" className={cx(s.stage, full && s.full)}>
-      <h1 className="sc-sr">Caméra seule</h1>
-      <p className={s.pill}>Caméra seule</p>
+    <main aria-label={t('enregistreur.apercuCamera')} className={cx(s.stage, full && s.full)}>
+      <h1 className="sc-sr">{t('enregistreur.cameraSeule')}</h1>
+      <p className={s.pill}>{t('enregistreur.cameraSeule')}</p>
       <div className={s.frame}>
         <video
           ref={videoRef}
@@ -74,7 +75,7 @@ export function CameraStage() {
           autoPlay
           muted
           playsInline
-          aria-label="Image de la caméra"
+          aria-label={t('enregistreur.imageCamera')}
         />
         {error && (
           <p className={s.error} role="alert">
@@ -90,7 +91,7 @@ export function CameraStage() {
         aria-keyshortcuts={full ? 'Escape' : undefined}
       >
         {full ? <IconFullscreenExit size={16} /> : <IconFullscreen size={16} />}
-        {full ? 'Quitter le plein écran' : 'Plein écran'}
+        {full ? t('enregistreur.quitterPleinEcran') : t('enregistreur.pleinEcran')}
       </Button>
     </main>
   )

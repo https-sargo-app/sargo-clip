@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { copyFile, mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
@@ -107,7 +108,7 @@ export class TranscriptStore {
   constructor(private readonly dir: string) {}
 
   private path(id: string) {
-    if (!isId(id)) throw new Error('Identifiant invalide.')
+    if (!isId(id)) throw new Error(t('principal.identifiantInvalide'))
     return join(this.dir, `${id}.json`)
   }
 

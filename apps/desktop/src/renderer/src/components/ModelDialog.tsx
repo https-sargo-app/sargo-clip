@@ -1,5 +1,6 @@
 import { Button, Dialog, IconCheck } from '@sargo/ui'
 import { useEffect, useRef } from 'react'
+import { t } from '../../../shared/i18n'
 import { api, errorMessage } from '../api'
 import { useModel } from '../transcription-store'
 import { formatSize } from '../../../shared/share'
@@ -30,7 +31,7 @@ export function ModelDialog({ open, onClose, videoId }: ModelDialogProps) {
     if (state === 'downloading') wasDownloading.current = true
     if (state === 'ready' && wasDownloading.current) {
       wasDownloading.current = false
-      toast('Transcription activée')
+      toast(t('composants.transcriptionActivee'))
       onClose()
     }
   }, [open, state, onClose])
@@ -50,26 +51,26 @@ export function ModelDialog({ open, onClose, videoId }: ModelDialogProps) {
     <Dialog
       open={open}
       onClose={onClose}
-      title="Activer la transcription"
-      description="Les sous-titres sont créés sur votre ordinateur. Vos vidéos ne sont jamais envoyées en ligne."
+      title={t('composants.activerTranscription')}
+      description={t('composants.activerTranscriptionDescription')}
       width={480}
       footer={
         downloading ? (
           <>
             <Button variant="ghost" onClick={onClose}>
-              Continuer en arrière-plan
+              {t('composants.continuerArrierePlan')}
             </Button>
             <Button variant="secondary" onClick={() => void api('transcription.cancelDownload')}>
-              Annuler le téléchargement
+              {t('composants.annulerTelechargement')}
             </Button>
           </>
         ) : (
           <>
             <Button variant="ghost" onClick={onClose}>
-              Plus tard
+              {t('composants.plusTard')}
             </Button>
             <Button variant="primary" onClick={start}>
-              Télécharger ({formatSize(total)})
+              {t('composants.telechargerTaille', { size: formatSize(total) })}
             </Button>
           </>
         )
@@ -79,16 +80,15 @@ export function ModelDialog({ open, onClose, videoId }: ModelDialogProps) {
         <ul className={s.points}>
           <li>
             <IconCheck size={16} />
-            Le modèle de reconnaissance vocale Whisper (OpenAI, open source) est téléchargé une
-            seule fois, puis tout fonctionne hors connexion.
+            {t('composants.modeleUneFois')}
           </li>
           <li>
             <IconCheck size={16} />
-            Langue détectée automatiquement, sous-titres modifiables et exportables en .srt.
+            {t('composants.modeleLangue')}
           </li>
           <li>
             <IconCheck size={16} />
-            Une vidéo de 5 minutes est transcrite en quelques minutes, selon votre ordinateur.
+            {t('composants.modeleDuree')}
           </li>
         </ul>
         {downloading && (
@@ -96,7 +96,7 @@ export function ModelDialog({ open, onClose, videoId }: ModelDialogProps) {
             <div
               className={s.bar}
               role="progressbar"
-              aria-label="Téléchargement du modèle"
+              aria-label={t('composants.telechargementModele')}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct}
@@ -104,7 +104,10 @@ export function ModelDialog({ open, onClose, videoId }: ModelDialogProps) {
               <div className={s.fill} style={{ width: `${pct}%` }} />
             </div>
             <span className="sc-num">
-              Téléchargement… {formatSize(model?.received ?? 0)} sur {formatSize(total)}
+              {t('composants.telechargementAvancement', {
+                received: formatSize(model?.received ?? 0),
+                total: formatSize(total),
+              })}
             </span>
           </div>
         )}

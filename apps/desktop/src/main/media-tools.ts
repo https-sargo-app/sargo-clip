@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { spawn } from 'node:child_process'
 import { ffmpegBinary } from './ffmpeg'
 
@@ -66,7 +67,10 @@ export async function makeThumbnail(file: string, out: string, durationMs: numbe
     '4',
     out,
   ])
-  if (code !== 0) throw new Error(`Miniature impossible : ${stderr.trim().split('\n').pop()}`)
+  if (code !== 0)
+    throw new Error(
+      t('principal.miniatureImpossible', { detail: stderr.trim().split('\n').pop() ?? '' }),
+    )
 }
 
 /** La sortie de ffmpeg mentionne-t-elle un flux audio ? */
@@ -75,7 +79,7 @@ export const hasAudioStream = (ffmpegOutput: string) =>
 
 export class NoAudioError extends Error {
   constructor() {
-    super('Cette vidéo n’a pas de son.')
+    super(t('principal.pasDeSon'))
   }
 }
 
@@ -100,7 +104,9 @@ export async function extractAudio(file: string, out: string): Promise<void> {
   ])
   if (!hasAudioStream(stderr)) throw new NoAudioError()
   if (code !== 0)
-    throw new Error(`Extraction du son impossible : ${stderr.trim().split('\n').pop()}`)
+    throw new Error(
+      t('principal.extractionSonImpossible', { detail: stderr.trim().split('\n').pop() ?? '' }),
+    )
 }
 
 /** Volume crête de `buckets` tranches égales (0 à 1), pour dessiner la piste audio. */

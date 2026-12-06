@@ -1,5 +1,6 @@
 import { Badge, Button, ButtonLink, IconClock, IconClose, IconPlay, Tabs } from '@sargo/ui'
 import { useNavigate } from 'react-router-dom'
+import { dateFormat, t, upperText } from '../../../../shared/i18n'
 import type { VideoDto } from '../../../../shared/library'
 import { formatDuration } from '../../../../shared/recorder'
 import { api, errorMessage } from '../../api'
@@ -16,22 +17,20 @@ interface Row {
   group: string
   meta: string
   status: string
-  cta: 'Reprendre' | 'Revoir' | 'Lire'
+  cta: string
   resumeMs: number
   watchedPct: number
 }
-
-const dayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
 /** « Aujourd’hui », « Hier » ou la date. */
 export function dayLabel(iso: string, now = new Date()): string {
   const d = new Date(iso)
   const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
   const diff = Math.round((start(now) - start(d)) / 86_400_000)
-  if (diff === 0) return 'Aujourd’hui'
-  if (diff === 1) return 'Hier'
-  const label = dayFmt.format(d)
-  return label.charAt(0).toUpperCase() + label.slice(1)
+  if (diff === 0) return t('historique.aujourdhui')
+  if (diff === 1) return t('historique.hier')
+  const label = dateFormat({ weekday: 'long', day: 'numeric', month: 'long' }).format(d)
+  return upperText(label.charAt(0)) + label.slice(1)
 }
 
 /** Écran 12 — Historique et « À regarder plus tard ». */
@@ -48,21 +47,24 @@ export function Historique({ tab }: { tab: Tab }) {
           return {
             video: h.video,
             group: dayLabel(h.watchedAt),
-            meta: `Enregistrée ${timeAgo(h.video.createdAt)}`,
+            meta: t('historique.enregistree', { quand: timeAgo(h.video.createdAt) }),
             status: complete
-              ? 'Vue en entier'
-              : `Arrêtée à ${formatDuration(h.positionMs)} sur ${formatDuration(h.video.durationMs)}`,
-            cta: complete ? 'Revoir' : 'Reprendre',
+              ? t('historique.vueEnEntier')
+              : t('historique.arreteeA', {
+                  position: formatDuration(h.positionMs),
+                  duree: formatDuration(h.video.durationMs),
+                }),
+            cta: complete ? t('historique.revoir') : t('historique.reprendre'),
             resumeMs: complete ? 0 : h.positionMs,
             watchedPct: Math.min(100, pct * 100),
           }
         })
       : (later.data ?? []).map((l) => ({
           video: l.video,
-          group: 'Ajoutées récemment',
-          meta: `Ajoutée ${timeAgo(l.addedAt)}`,
-          status: 'Pas encore vue',
-          cta: 'Lire',
+          group: t('historique.ajouteesRecemment'),
+          meta: t('historique.ajoutee', { quand: timeAgo(l.addedAt) }),
+          status: t('historique.pasEncoreVue'),
+          cta: t('historique.lire'),
           resumeMs: 0,
           watchedPct: 0,
         }))
@@ -80,8 +82,10 @@ export function Historique({ tab }: { tab: Tab }) {
     <div className={s.page} style={{ maxWidth: 960 }}>
       <div className={s.head}>
         <div className={s.titles}>
-          <span className={s.eyebrow}>Ma bibliothèque</span>
-          <h1 className={s.h1}>{tab === 'hist' ? 'Historique' : 'À regarder plus tard'}</h1>
+          <span className={s.eyebrow}>{t('historique.maBibliotheque')}</span>
+          <h1 className={s.h1}>
+            {tab === 'hist' ? t('historique.historique') : t('historique.aRegarderPlusTard')}
+          </h1>
         </div>
         {tab === 'hist' && rows.length > 0 && (
           <Button
@@ -90,17 +94,21 @@ export function Historique({ tab }: { tab: Tab }) {
               void api('history.clear').then(refreshData, (err) => toast(errorMessage(err)))
             }
           >
-            Effacer l’historique
+            {t('historique.effacerHistorique')}
           </Button>
         )}
       </div>
       <Tabs
-        label="Historique"
+        label={t('historique.historique')}
         value={tab}
-        onChange={(t) => navigate(t === 'hist' ? routes.historique : routes.plusTard)}
+        onChange={(next) => navigate(next === 'hist' ? routes.historique : routes.plusTard)}
         items={[
-          { value: 'hist', label: 'Historique', count: history.data?.length ?? 0 },
-          { value: 'later', label: 'À regarder plus tard', count: later.data?.length ?? 0 },
+          { value: 'hist', label: t('historique.historique'), count: history.data?.length ?? 0 },
+          {
+            value: 'later',
+            label: t('historique.aRegarderPlusTard'),
+            count: later.data?.length ?? 0,
+          },
         ]}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingTop: 20 }}>
@@ -110,12 +118,14 @@ export function Historique({ tab }: { tab: Tab }) {
                 <IconClock size={20} />
               </span>
               <span className={s.emptyTitle}>
-                {tab === 'hist' ? 'Aucune vidéo vue récemment' : 'Rien à regarder pour l’instant'}
+                {tab === 'hist'
+                  ? t('historique.videHistoriqueTitre')
+                  : t('historique.videPlusTardTitre')}
               </span>
               <span className={s.emptyText}>
                 {tab === 'hist'
-                  ? 'Les vidéos que vous ouvrez apparaissent ici, avec l’endroit où vous vous êtes arrêté.'
-                  : 'Ajoutez une vidéo depuis son menu « … » pour la retrouver ici plus tard.'}
+                  ? t('historique.videHistoriqueTexte')
+                  : t('historique.videPlusTardTexte')}
               </span>
             </div>
           )}
@@ -154,7 +164,7 @@ export function Historique({ tab }: { tab: Tab }) {
                       variant="ghost"
                       size="sm"
                       iconOnly
-                      aria-label={`Retirer « ${r.video.title} »`}
+                      aria-label={t('historique.retirer', { title: r.video.title })}
                       onClick={() => remove(r.video.id)}
                     >
                       <IconClose />

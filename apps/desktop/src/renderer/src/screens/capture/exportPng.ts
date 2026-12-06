@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Annotation, CaptureDto } from '../../../../shared/capture'
+import { t } from '../../../../shared/i18n'
 import { api } from '../../api'
 import { AnnotationSvg } from './AnnotationSvg'
 import { drawBrandBand, layoutBrandBand } from './brandBand'
@@ -18,7 +19,7 @@ function imageDataUrl(id: string): Promise<string> {
           new Promise<string>((resolve, reject) => {
             const reader = new FileReader()
             reader.onload = () => resolve(reader.result as string)
-            reader.onerror = () => reject(reader.error ?? new Error('Lecture impossible'))
+            reader.onerror = () => reject(reader.error ?? new Error(t('capture.lectureImpossible')))
             reader.readAsDataURL(blob)
           }),
       )
@@ -60,11 +61,11 @@ export async function renderCapturePng(
     canvas.width = width
     canvas.height = height + (band?.height ?? 0)
     const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canevas indisponible')
+    if (!ctx) throw new Error(t('capture.canevasIndisponible'))
     ctx.drawImage(img, 0, 0, width, height)
     if (band) drawBrandBand(ctx, height, band)
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
-    if (!blob) throw new Error('Export impossible')
+    if (!blob) throw new Error(t('capture.exportImpossible'))
     return blob.arrayBuffer()
   } finally {
     URL.revokeObjectURL(svgUrl)

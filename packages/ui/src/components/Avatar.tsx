@@ -37,7 +37,7 @@ export function initialsOf(name: string, max = 2): string {
     .split(/[\s-]+/)
     .filter(Boolean)
     .slice(0, max)
-    .map((w) => w[0]?.toLocaleUpperCase('fr-FR') ?? '')
+    .map((w) => w[0]?.toLocaleUpperCase() ?? '')
     .join('')
 }
 

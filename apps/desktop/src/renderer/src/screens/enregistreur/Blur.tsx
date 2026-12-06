@@ -2,6 +2,7 @@ import { Button, IconClose } from '@sargo/ui'
 import { useEffect, useState } from 'react'
 import { MAX_BLUR_ZONES, MIN_BLUR_PX, type BlurZone } from '../../../../shared/blur'
 import type { ZoneRect } from '../../../../shared/capture'
+import { t } from '../../../../shared/i18n'
 import { useZoneDrag } from '../../hooks/useZoneDrag'
 import z from '../capture/Zone.module.css'
 import s from './Blur.module.css'
@@ -49,12 +50,12 @@ export function BlurPick() {
   return (
     <main aria-labelledby="blur-title">
       <h1 id="blur-title" className="sc-sr">
-        Zones à flouter
+        {t('enregistreur.flouTitre')}
       </h1>
       <div
         className={`${z.root} ${z.live} ${s.pick}`}
         {...handlers}
-        aria-label="Choisir les zones à flouter"
+        aria-label={t('enregistreur.flouChoisirZones')}
         role="application"
       >
         <div className={z.dim} />
@@ -64,11 +65,11 @@ export function BlurPick() {
             className={s.zone}
             style={{ left: r.x, top: r.y, width: r.width, height: r.height }}
           >
-            <span className={s.badge}>Zone floutée</span>
+            <span className={s.badge}>{t('enregistreur.zoneFloutee')}</span>
             <button
               type="button"
               className={s.remove}
-              aria-label={`Retirer la zone floutée ${i + 1}`}
+              aria-label={t('enregistreur.retirerZoneFloutee', { number: i + 1 })}
               onClick={() => setRects(rects.filter((_, j) => j !== i))}
             >
               <IconClose size={12} strokeWidth={2} />
@@ -84,8 +85,8 @@ export function BlurPick() {
         {!dragging && (
           <div className={z.hint} role="status">
             {full
-              ? `${MAX_BLUR_ZONES} zones au plus`
-              : 'Faites glisser pour choisir les zones à flouter'}
+              ? t('enregistreur.flouMaximum', { count: MAX_BLUR_ZONES })
+              : t('enregistreur.flouConsigne')}
             {rects.length > 0 && (
               <Button
                 size="sm"
@@ -94,7 +95,7 @@ export function BlurPick() {
                 className={z.hintBtn}
                 onClick={() => setRects([])}
               >
-                Tout effacer
+                {t('enregistreur.toutEffacer')}
               </Button>
             )}
             <Button
@@ -104,7 +105,7 @@ export function BlurPick() {
               className={z.hintBtn}
               onClick={() => void api.blur.select(null)}
             >
-              Annuler
+              {t('enregistreur.annuler')}
             </Button>
             <Button
               size="sm"
@@ -112,7 +113,7 @@ export function BlurPick() {
               className={s.done}
               onClick={() => void api.blur.select(rects)}
             >
-              Terminé
+              {t('enregistreur.termine')}
             </Button>
           </div>
         )}
@@ -132,7 +133,7 @@ export function BlurFrame() {
           className={s.outline}
           style={{ left: r.x, top: r.y, width: r.width, height: r.height }}
         >
-          <span className={s.badge}>Zone floutée</span>
+          <span className={s.badge}>{t('enregistreur.zoneFloutee')}</span>
         </div>
       ))}
     </div>

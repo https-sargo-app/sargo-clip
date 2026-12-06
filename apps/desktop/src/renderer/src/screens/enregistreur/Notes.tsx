@@ -8,6 +8,7 @@ import {
   scrollSpeed,
   type SpeakerNotes,
 } from '../../../../shared/notes'
+import { t } from '../../../../shared/i18n'
 import s from './Notes.module.css'
 
 /**
@@ -55,13 +56,13 @@ export function Notes() {
     return () => cancelAnimationFrame(frame)
   }, [playing, editing, speed])
 
-  if (!notes) return <main className={s.root} aria-label="Notes de l’orateur" />
+  if (!notes) return <main className={s.root} aria-label={t('enregistreur.notesOrateur')} />
   const blocks = noteBlocks(notes.text)
 
   return (
-    <main className={s.root} aria-label="Notes de l’orateur">
+    <main className={s.root} aria-label={t('enregistreur.notesOrateur')}>
       <header className={s.head}>
-        <h1 className={s.title}>Notes</h1>
+        <h1 className={s.title}>{t('enregistreur.notes')}</h1>
         <Button
           size="sm"
           variant={editing ? 'primary' : 'secondary'}
@@ -71,12 +72,12 @@ export function Notes() {
             setEditing((e) => !e)
           }}
         >
-          {editing ? 'Terminer' : 'Modifier'}
+          {editing ? t('enregistreur.terminer') : t('enregistreur.modifier')}
         </Button>
         <button
           type="button"
           className={`${s.icon} ${s.noDrag}`}
-          aria-label="Fermer les notes"
+          aria-label={t('enregistreur.fermerNotes')}
           onClick={() => void api.notes.toggle(false)}
         >
           <IconClose size={16} />
@@ -86,18 +87,21 @@ export function Notes() {
       {editing ? (
         <textarea
           className={s.editor}
-          aria-label="Texte des notes"
-          placeholder={
-            '# Introduction\nÉcrivez vos notes ici. Une ligne qui commence par # devient un titre.'
-          }
+          aria-label={t('enregistreur.texteNotes')}
+          placeholder={t('enregistreur.notesExemple')}
           value={notes.text}
           autoFocus
           onChange={(e) => save({ ...notes, text: e.target.value }, 400)}
         />
       ) : (
-        <div ref={readerRef} className={s.reader} tabIndex={0} aria-label="Texte des notes">
+        <div
+          ref={readerRef}
+          className={s.reader}
+          tabIndex={0}
+          aria-label={t('enregistreur.texteNotes')}
+        >
           {blocks.length === 0 ? (
-            <p className={s.empty}>Aucune note. Choisissez « Modifier » pour les écrire.</p>
+            <p className={s.empty}>{t('enregistreur.aucuneNote')}</p>
           ) : (
             blocks.map((b, i) =>
               b.kind === 'heading' ? (
@@ -120,7 +124,9 @@ export function Notes() {
             type="button"
             className={s.play}
             aria-pressed={playing}
-            aria-label={playing ? 'Mettre le défilement en pause' : 'Lancer le défilement'}
+            aria-label={
+              playing ? t('enregistreur.pauseDefilement') : t('enregistreur.lancerDefilement')
+            }
             disabled={blocks.length === 0}
             onClick={() => {
               const el = readerRef.current
@@ -133,14 +139,14 @@ export function Notes() {
             {playing ? <IconPause size={16} /> : <IconPlay size={16} />}
           </button>
           <label className={s.speed}>
-            <span>Vitesse</span>
+            <span>{t('enregistreur.vitesse')}</span>
             <input
               type="range"
               min={NOTES_SPEED_MIN}
               max={NOTES_SPEED_MAX}
               step={1}
               value={notes.speed}
-              aria-label="Vitesse du défilement"
+              aria-label={t('enregistreur.vitesseDefilement')}
               onChange={(e) => save({ ...notes, speed: Number(e.target.value) })}
             />
           </label>

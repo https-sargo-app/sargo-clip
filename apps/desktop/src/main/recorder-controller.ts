@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import type { CaptureCommand, RecorderCommand } from '../shared/ipc'
 import {
   initialRecorderState,
@@ -264,8 +265,11 @@ export class RecorderController {
     } catch (err) {
       // Le WebM est conservé : la prise n'est pas perdue si la conversion échoue.
       this.session = null
+      const detail = err instanceof Error ? err.message : ''
       this.fail(
-        `La conversion de la vidéo a échoué. ${err instanceof Error ? err.message : ''}`.trim(),
+        detail.trim()
+          ? t('principal.conversionEchoueeDetail', { detail }).trim()
+          : t('principal.conversionEchouee'),
       )
     }
   }
@@ -333,7 +337,7 @@ export class RecorderController {
         this.session = null
         this.fx.capture({ type: 'discard' })
         void s?.writes.catch(() => undefined).then(() => s.sink.close())
-        this.fail('L’enregistrement ne s’est pas terminé correctement.')
+        this.fail(t('principal.enregistrementInacheve'))
       }, STOP_TIMEOUT_MS)
     }
     if (!isRecordingPhase(next.phase) && this.trimming) {

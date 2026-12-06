@@ -1,4 +1,5 @@
 import type { Rect } from './composition'
+import { t } from './i18n'
 
 /**
  * Lot 7 — zoom sur les clics, au montage. Les clics notés pendant l'enregistrement deviennent
@@ -39,7 +40,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /** Libellé d'un niveau de zoom (« ×1,5 »). */
 export function scaleLabel(scale: number): string {
-  return `×${String(scale).replace('.', ',')}`
+  return t('commun.niveauZoom', { scale })
 }
 
 /** Niveau autorisé le plus proche. */

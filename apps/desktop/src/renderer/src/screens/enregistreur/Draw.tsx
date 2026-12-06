@@ -11,6 +11,7 @@ import {
   type Point,
   type Stroke,
 } from '../../../../shared/drawing'
+import { t } from '../../../../shared/i18n'
 import { useFitWindow } from '../../hooks/useFitWindow'
 import s from './Draw.module.css'
 
@@ -157,7 +158,7 @@ export function DrawLayer() {
       ref={canvasRef}
       className={cx(s.layer, draw.tool === 'eraser' && s.erasing)}
       role="img"
-      aria-label="Dessin à l’écran"
+      aria-label={t('enregistreur.dessinEcran')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -176,18 +177,18 @@ export function DrawTools() {
   return (
     <main ref={ref} className={s.frame} aria-labelledby="draw-title">
       <h1 id="draw-title" className="sc-sr">
-        Dessiner à l’écran
+        {t('enregistreur.dessinerEcran')}
       </h1>
-      <div role="toolbar" aria-label="Outils de dessin" className={s.tools}>
-        {DRAW_TOOLS.map((t) => (
+      <div role="toolbar" aria-label={t('enregistreur.outilsDessin')} className={s.tools}>
+        {DRAW_TOOLS.map((tool) => (
           <button
-            key={t.value}
+            key={tool.value}
             type="button"
             className={s.tool}
-            aria-pressed={draw.tool === t.value}
-            onClick={() => void api.draw.set({ tool: t.value })}
+            aria-pressed={draw.tool === tool.value}
+            onClick={() => void api.draw.set({ tool: tool.value })}
           >
-            {t.label}
+            {tool.label}
           </button>
         ))}
         <span aria-hidden="true" className={s.sep} />
@@ -210,7 +211,7 @@ export function DrawTools() {
           className={s.done}
           onClick={() => void api.draw.toggle(false)}
         >
-          Terminé
+          {t('enregistreur.termine')}
         </Button>
       </div>
     </main>

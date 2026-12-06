@@ -1,3 +1,4 @@
+import { compareText, lowerText, t } from '../shared/i18n'
 import { access, copyFile, mkdir, rename, rm, stat } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
 import type { LibraryOperations } from '../shared/api-ops'
@@ -73,7 +74,12 @@ export class LibraryError extends Error {
     super(message)
   }
 }
-const notFound = (what = 'Vidéo') => new LibraryError(404, 'not_found', `${what} introuvable.`)
+const notFound = (what: 'video' | 'folder' = 'video') =>
+  new LibraryError(
+    404,
+    'not_found',
+    t(what === 'folder' ? 'principal.dossierIntrouvable' : 'principal.videoIntrouvable'),
+  )
 const bad = (message: string) => new LibraryError(400, 'bad_request', message)
 
 export interface LibraryDeps {
@@ -524,14 +530,14 @@ export class Library {
     'videos.list': async (query: VideoListQuery) => {
       await this.ready
       const state = query.state ?? 'active'
-      const q = query.q?.trim().toLocaleLowerCase('fr-FR')
+      const q = query.q === undefined ? undefined : lowerText(query.q.trim())
       const tag = query.tag ? normalizeTags([query.tag])[0] : undefined
       const list = this.data.videos.filter((v) => {
         if (state === 'active' && (v.archivedAt || v.trashedAt)) return false
         if (state === 'archived' && (!v.archivedAt || v.trashedAt)) return false
         if (state === 'trashed' && !v.trashedAt) return false
         if (query.folderId && v.folderId !== query.folderId) return false
-        if (q && !v.title.toLocaleLowerCase('fr-FR').includes(q)) return false
+        if (q && !lowerText(v.title).includes(q)) return false
         if (query.tag !== undefined && !(tag && v.tags?.includes(tag))) return false
         return true
       })
@@ -552,21 +558,21 @@ export class Library {
         if (!v) throw notFound()
         if (body.title !== undefined) {
           const title = body.title.trim()
-          if (!title) throw bad('Le titre ne peut pas être vide.')
+          if (!title) throw bad(t('principal.titreVide'))
           v.title = title.slice(0, TITLE_MAX)
         }
         if (body.folderId !== undefined) {
           if (body.folderId !== null && !d.folders.some((f) => f.id === body.folderId)) {
-            throw notFound('Dossier')
+            throw notFound('folder')
           }
           v.folderId = body.folderId
         }
         if (body.chapters !== undefined) {
-          if (!Array.isArray(body.chapters)) throw bad('Chapitres invalides.')
+          if (!Array.isArray(body.chapters)) throw bad(t('principal.chapitresInvalides'))
           v.chapters = normalizeChapters(body.chapters, v.originalDurationMs ?? v.durationMs)
         }
         if (body.tags !== undefined) {
-          if (!Array.isArray(body.tags)) throw bad('Tags invalides.')
+          if (!Array.isArray(body.tags)) throw bad(t('principal.tagsInvalides'))
           v.tags = normalizeTags(body.tags)
         }
         // Chapitres et tags seuls : la vidéo ne change pas (le lecteur ouvert n'est pas rechargé).
@@ -590,7 +596,7 @@ export class Library {
       await this.ready
       const v = this.find(id)
       if (!v.trashedAt) {
-        throw new LibraryError(409, 'not_trashed', 'Placez d’abord la vidéo dans la corbeille.')
+        throw new LibraryError(409, 'not_trashed', t('principal.placerDansCorbeille'))
       }
       await this.erase(id)
     },
@@ -598,7 +604,7 @@ export class Library {
       await this.ready
       const v = this.find(id)
       const ext = extname(v.filePath)
-      const title = `Copie de ${v.title}`.slice(0, TITLE_MAX)
+      const title = t('principal.copieDe', { title: v.title }).slice(0, TITLE_MAX)
       const target = await uniquePath(
         this.deps.videosDir,
         basename(v.filePath, ext) + ' (copie)',
@@ -666,7 +672,7 @@ export class Library {
       }
       return [...counts]
         .map(([tag, videoCount]) => ({ tag, videoCount }))
-        .sort((a, b) => b.videoCount - a.videoCount || a.tag.localeCompare(b.tag, 'fr'))
+        .sort((a, b) => b.videoCount - a.videoCount || compareText(a.tag, b.tag))
     },
     'folders.list': async () => {
       await this.ready
@@ -676,7 +682,7 @@ export class Library {
           counts.set(v.folderId, (counts.get(v.folderId) ?? 0) + 1)
       }
       return [...this.data.folders]
-        .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+        .sort((a, b) => compareText(a.name, b.name))
         .map((f): FolderDto => ({ ...f, videoCount: counts.get(f.id) ?? 0 }))
     },
     'folders.create': (name) =>
@@ -689,14 +695,14 @@ export class Library {
     'folders.rename': (id, name) =>
       this.mutate((d) => {
         const f = d.folders.find((x) => x.id === id)
-        if (!f) throw notFound('Dossier')
+        if (!f) throw notFound('folder')
         f.name = folderName(name)
         return { ...f, videoCount: d.videos.filter((v) => v.folderId === id).length }
       }),
     /** Supprime le dossier ; ses vidéos restent dans la bibliothèque. */
     'folders.delete': (id) =>
       this.mutate((d) => {
-        if (!d.folders.some((f) => f.id === id)) throw notFound('Dossier')
+        if (!d.folders.some((f) => f.id === id)) throw notFound('folder')
         d.folders = d.folders.filter((f) => f.id !== id)
         for (const v of d.videos) if (v.folderId === id) v.folderId = null
       }),
@@ -756,8 +762,8 @@ const sortByDate = (list: VideoRecord[]) =>
 
 function folderName(name: string): string {
   const clean = name.trim()
-  if (!clean) throw bad('Donnez un nom au dossier.')
-  if (clean.length > NAME_MAX) throw bad('Nom trop long (120 caractères au plus).')
+  if (!clean) throw bad(t('principal.nomDossierVide'))
+  if (clean.length > NAME_MAX) throw bad(t('principal.nomDossierTropLong', { max: NAME_MAX }))
   return clean
 }
 

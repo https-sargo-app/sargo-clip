@@ -140,6 +140,7 @@ import {
 } from '../shared/drawing'
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
+import { locale, matchLocale, setLocale, t } from '../shared/i18n'
 import { showWhenReady, WindowManager } from './windows'
 import {
   capturableWindows,
@@ -165,7 +166,23 @@ if (process.platform === 'darwin') {
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  void app.whenReady().then(main)
+  void app.whenReady().then(startLocale).then(main)
+}
+
+/**
+ * Langue de l'interface, avant toute fenêtre : réglage, sinon langue de l'ordinateur.
+ * Tests : français (textes attendus par les tests), sauf SARGO_LOCALE.
+ */
+async function startLocale() {
+  const { language } = await new SettingsStore(app.getPath('userData')).get()
+  const forced = process.env['SARGO_LOCALE'] ?? (process.env['SARGO_E2E'] ? 'fr' : null)
+  const code =
+    forced ?? (language !== 'system' ? language : matchLocale(app.getPreferredSystemLanguages()))
+  await setLocale(code)
+  // Les fenêtres lisent la langue au chargement (preload).
+  ipcMain.on('i18n:locale', (event) => {
+    event.returnValue = locale()
+  })
 }
 
 // Protocole interne de lecture des vidéos locales (avant que l'application soit prête).
@@ -336,6 +353,10 @@ function main() {
     openPath: (path) => shell.openPath(path),
     openExternal: (url) => shell.openExternal(url),
     copyText: (text) => clipboard.writeText(text),
+    relaunch: () => {
+      app.relaunch()
+      app.quit()
+    },
   })
   protocol.handle(MEDIA_SCHEME, async (req) => {
     const url = new URL(req.url)
@@ -399,7 +420,8 @@ function main() {
       },
     })
     const source = sources.find((src) => src.display_id === String(display.id)) ?? sources[0]
-    if (!source || source.thumbnail.isEmpty()) throw new Error('Capture de l’écran impossible.')
+    if (!source || source.thumbnail.isEmpty())
+      throw new Error(t('principal.captureEcranImpossible'))
     const dir = join(tmpdir(), 'sargo-clip')
     await mkdir(dir, { recursive: true })
     const file = join(dir, `ecran-${newId()}.jpg`)
@@ -662,10 +684,10 @@ function main() {
     if (native.length === 0)
       console.warn('Choix de la fenêtre : aucune fenêtre listée par le système')
     const sources = (await listSources()).filter((src) => src.kind === 'window')
-    const labels = new Map(sources.map((src) => [src.id, src.label.replace(/^Fenêtre · /, '')]))
+    const labels = new Map(sources.map((src) => [src.id, src.name]))
     pickable = capturableWindows(native, new Set(labels.keys())).map((w) => ({
       id: w.id,
-      label: labels.get(w.id) ?? 'Fenêtre',
+      label: labels.get(w.id) ?? t('principal.fenetreSansNom'),
       bounds: toDipRect(w.bounds),
     }))
     if (pickable.length === 0) return false
@@ -1055,14 +1077,14 @@ function main() {
     const screens = sources.filter((s) => s.kind === 'screen')
     const screenOf = (displayId: number) => screens.find((s) => s.displayId === displayId)
     if (setup.mode === 'zone') {
-      if (!setup.zone) throw new Error('Choisissez la zone à enregistrer.')
+      if (!setup.zone) throw new Error(t('principal.choisirZone'))
       const src = screenOf(setup.zone.displayId) ?? screenOf(screen.getPrimaryDisplay().id)
-      if (!src) throw new Error('Aucun écran à enregistrer.')
+      if (!src) throw new Error(t('principal.aucunEcran'))
       return { sourceId: src.id, displayId: src.displayId ?? setup.zone.displayId }
     }
     if (setup.mode === 'window') {
       const win = sources.find((s) => s.kind === 'window' && s.id === setup.sourceId)
-      if (!win) throw new Error('Choisissez la fenêtre à enregistrer.')
+      if (!win) throw new Error(t('principal.choisirFenetre'))
       const launcher = windows.get('launcher')
       const display = launcher ? screen.getDisplayMatching(launcher.getBounds()) : displayById(null)
       return { sourceId: win.id, displayId: display.id }
@@ -1071,7 +1093,7 @@ function main() {
       screens.find((s) => s.id === setup.sourceId) ??
       screenOf(screen.getPrimaryDisplay().id) ??
       screens[0]
-    if (!chosen) throw new Error('Aucun écran à enregistrer.')
+    if (!chosen) throw new Error(t('principal.aucunEcran'))
     return { sourceId: chosen.id, displayId: chosen.displayId ?? displayById(null).id }
   }
 
@@ -1316,7 +1338,7 @@ function main() {
       hideReady: () => windows.close('ready'),
       setTrayRecording(recording) {
         tray?.setImage(trayImage(recording))
-        tray?.setToolTip(recording ? 'Sargo Clip — enregistrement en cours' : 'Sargo Clip')
+        tray?.setToolTip(recording ? t('principal.infoBulleEnregistrement') : 'Sargo Clip')
       },
     },
     newSession(createdAt) {
@@ -1369,7 +1391,7 @@ function main() {
     ) => IpcInvokeContract[C]['result'] | Promise<IpcInvokeContract[C]['result']>,
   ) {
     ipcMain.handle(channel, (event, ...args) => {
-      if (!windows.isOwn(event.sender)) throw new Error('Expéditeur inconnu.')
+      if (!windows.isOwn(event.sender)) throw new Error(t('principal.expediteurInconnu'))
       return fn(event, ...(args as IpcInvokeContract[C]['args']))
     })
   }
@@ -1453,9 +1475,9 @@ function main() {
   handle('bubble:pickImage', async (event) => {
     if (windows.kindOf(event.sender) !== 'bubble') return null
     const options: Electron.OpenDialogOptions = {
-      title: 'Choisir une image de fond',
+      title: t('principal.choisirImageFond'),
       properties: ['openFile'],
-      filters: [{ name: 'Images', extensions: IMAGE_EXTENSIONS }],
+      filters: [{ name: t('principal.filtreImages'), extensions: IMAGE_EXTENSIONS }],
     }
     const e2ePath = process.env['SARGO_E2E'] ? process.env['SARGO_E2E_BUBBLE_IMAGE'] : undefined
     const picked = e2ePath ?? (await dialog.showOpenDialog(options)).filePaths[0]
@@ -1489,9 +1511,9 @@ function main() {
   handle('backdrop:pickImage', async (event) => {
     if (windows.kindOf(event.sender) !== 'launcher') return null
     const options: Electron.OpenDialogOptions = {
-      title: 'Choisir une image de fond',
+      title: t('principal.choisirImageFond'),
       properties: ['openFile'],
-      filters: [{ name: 'Images', extensions: IMAGE_EXTENSIONS }],
+      filters: [{ name: t('principal.filtreImages'), extensions: IMAGE_EXTENSIONS }],
     }
     const e2ePath = process.env['SARGO_E2E'] ? process.env['SARGO_E2E_BUBBLE_IMAGE'] : undefined
     const picked = e2ePath ?? (await dialog.showOpenDialog(options)).filePaths[0]
@@ -1582,15 +1604,15 @@ function main() {
   handle('shot:exportPng', async (event, id, png) => {
     try {
       const { title } = await captures.operations['captures.get'](id)
-      const fileName = `${title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 150) || 'Capture'}.png`
+      const fileName = `${title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 150) || t('principal.nomCaptureDefaut')}.png`
       let target: string | undefined
       if (e2eSaveDir) target = await uniqueTarget(e2eSaveDir, fileName)
       else {
         const owner = BrowserWindow.fromWebContents(event.sender)
         const options: Electron.SaveDialogOptions = {
-          title: 'Télécharger la capture',
+          title: t('principal.telechargerCapture'),
           defaultPath: join(app.getPath('downloads'), fileName),
-          filters: [{ name: 'Image PNG', extensions: ['png'] }],
+          filters: [{ name: t('principal.filtreImagePng'), extensions: ['png'] }],
         }
         const res = owner
           ? await dialog.showSaveDialog(owner, options)
@@ -1610,7 +1632,7 @@ function main() {
     if (!fn) {
       return {
         ok: false,
-        error: { status: 400, code: 'unknown_op', message: 'Opération inconnue.' },
+        error: { status: 400, code: 'unknown_op', message: t('principal.operationInconnue') },
       }
     }
     try {
@@ -1625,7 +1647,7 @@ function main() {
         error: {
           status: 500,
           code: 'internal',
-          message: 'Une erreur est survenue. Réessayez dans un instant.',
+          message: t('principal.erreurInterne'),
         },
       }
     }
@@ -1634,9 +1656,9 @@ function main() {
   handle('library:pick', async (event) => {
     const owner = BrowserWindow.fromWebContents(event.sender)
     const options: Electron.OpenDialogOptions = {
-      title: 'Importer une vidéo',
+      title: t('principal.importerVideo'),
       properties: ['openFile', 'multiSelections'],
-      filters: [{ name: 'Vidéos', extensions: ['mp4', 'm4v', 'mov', 'webm'] }],
+      filters: [{ name: t('principal.filtreVideos'), extensions: ['mp4', 'm4v', 'mov', 'webm'] }],
     }
     const res = owner
       ? await dialog.showOpenDialog(owner, options)
@@ -1668,7 +1690,7 @@ function main() {
     id: string,
     quality: ShareFormat,
   ) {
-    if (!parseFormat(quality)) throw new Error('Format inconnu.')
+    if (!parseFormat(quality)) throw new Error(t('principal.formatInconnu'))
     const src = await shareSourceFor(id, quality)
     return shares.prepare(src, quality, (ratio) => {
       if (!event.sender.isDestroyed()) event.sender.send('share:progress', id, quality, ratio)
@@ -1734,9 +1756,14 @@ function main() {
       else {
         const owner = BrowserWindow.fromWebContents(event.sender)
         const ext = file.fileName.split('.').pop() ?? 'mp4'
-        const kind = ext === 'gif' ? 'Image animée' : ext === 'm4a' ? 'Audio' : 'Vidéo'
+        const [title, kind] =
+          ext === 'gif'
+            ? [t('principal.exporterGif'), t('principal.filtreImageAnimee')]
+            : ext === 'm4a'
+              ? [t('principal.exporterAudio'), t('principal.filtreAudio')]
+              : [t('principal.exporterVideo'), t('principal.filtreVideo')]
         const options: Electron.SaveDialogOptions = {
-          title: ext === 'mp4' ? 'Exporter la vidéo' : `Exporter (${kind.toLowerCase()})`,
+          title,
           defaultPath: join(app.getPath('downloads'), file.fileName),
           filters: [{ name: kind, extensions: [ext] }],
         }
@@ -1757,8 +1784,8 @@ function main() {
     if (!e2eShareFolder) {
       const owner = BrowserWindow.fromWebContents(event.sender)
       const options: Electron.OpenDialogOptions = {
-        title: 'Choisir un dossier de partage',
-        message: 'Choisissez un dossier synchronisé (OneDrive, Google Drive, Dropbox, iCloud…).',
+        title: t('principal.choisirDossierPartage'),
+        message: t('principal.choisirDossierPartageMessage'),
         properties: ['openDirectory', 'createDirectory'],
       }
       const res = owner
@@ -1773,15 +1800,15 @@ function main() {
   handle('captions:exportSrt', async (event, id) => {
     try {
       const { title, srt } = await srtFor(library, transcripts, id)
-      const fileName = `${title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 150) || 'Sous-titres'}.srt`
+      const fileName = `${title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 150) || t('principal.nomSousTitresDefaut')}.srt`
       let target: string | undefined
       if (e2eSaveDir) target = await uniqueTarget(e2eSaveDir, fileName)
       else {
         const owner = BrowserWindow.fromWebContents(event.sender)
         const options: Electron.SaveDialogOptions = {
-          title: 'Exporter les sous-titres',
+          title: t('principal.exporterSousTitres'),
           defaultPath: join(app.getPath('downloads'), fileName),
-          filters: [{ name: 'Sous-titres SubRip', extensions: ['srt'] }],
+          filters: [{ name: t('principal.filtreSousTitres'), extensions: ['srt'] }],
         }
         const res = owner
           ? await dialog.showSaveDialog(owner, options)
@@ -1914,11 +1941,11 @@ function main() {
   tray = new Tray(trayImage(false))
   tray.setToolTip('Sargo Clip')
   const trayMenu = Menu.buildFromTemplate([
-    { label: 'Nouvel enregistrement', click: () => showLauncher() },
-    { label: 'Capture d’écran', click: startShot },
-    { label: 'Bibliothèque', click: () => showLibrary('/bibliotheque') },
+    { label: t('principal.menuNouvelEnregistrement'), click: () => showLauncher() },
+    { label: t('principal.menuCapture'), click: startShot },
+    { label: t('principal.menuBibliotheque'), click: () => showLibrary('/bibliotheque') },
     { type: 'separator' },
-    { label: 'Quitter Sargo Clip', role: 'quit' },
+    { label: t('principal.menuQuitter'), role: 'quit' },
   ])
   tray.on('click', () => {
     const launcher = windows.get('launcher')
