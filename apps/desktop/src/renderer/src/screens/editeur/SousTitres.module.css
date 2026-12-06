@@ -2,7 +2,7 @@
 .aside {
   flex: 1 1 420px;
   max-width: 100%;
-  border-right: 1px solid var(--sc-color-border-soft);
+  border-inline-end: 1px solid var(--sc-color-border-soft);
   display: flex;
   flex-direction: column;
 }
@@ -203,7 +203,7 @@
   font: 500 12px/16px var(--sc-font-family);
   color: var(--sc-color-text);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition:
     border-color 0.12s ease,
     box-shadow 0.12s ease;
@@ -299,7 +299,7 @@
   background: var(--sc-color-border);
   color: var(--sc-color-text-strong);
   font: 500 11px/1 var(--sc-font-family);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

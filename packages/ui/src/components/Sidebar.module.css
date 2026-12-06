@@ -4,7 +4,7 @@
   flex: none;
   min-height: 100%;
   background: var(--sc-color-surface-sidebar);
-  border-right: 1px solid var(--sc-color-sidebar-border);
+  border-inline-end: 1px solid var(--sc-color-sidebar-border);
   padding: 14px 10px 88px;
   display: flex;
   flex-direction: column;
@@ -65,7 +65,7 @@
   background: transparent;
   font: 500 13px/18px var(--sc-font-family);
   color: var(--sc-color-text-strong);
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.12s ease;

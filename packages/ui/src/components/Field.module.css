@@ -73,10 +73,10 @@
 }
 /* Bouton à droite (ex. × de fermeture) : collé au bord, comme dans la version pilule. */
 .hasEnd {
-  padding-right: 4px;
+  padding-inline-end: 4px;
 }
 .pill.hasEnd {
-  padding-right: 6px;
+  padding-inline-end: 6px;
 }
 
 .invalid,

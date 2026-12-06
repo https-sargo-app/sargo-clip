@@ -41,7 +41,7 @@
   background: var(--sc-color-surface-muted);
   color: var(--sc-color-text-subtle);
   font: 400 14px/20px var(--sc-font-family);
-  text-align: left;
+  text-align: start;
   cursor: text;
   transition: border-color 0.12s ease;
 }
@@ -56,7 +56,7 @@
   white-space: nowrap;
 }
 .searchKeys {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .avatarButton {
   border: 0;
@@ -67,7 +67,7 @@
 }
 .fab {
   position: fixed;
-  left: 16px;
+  inset-inline-start: 16px;
   bottom: 16px;
   z-index: 40;
   display: inline-flex;

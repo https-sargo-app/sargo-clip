@@ -96,7 +96,7 @@
   border: 0;
   border-radius: var(--sc-radius-field);
   background: transparent;
-  text-align: left;
+  text-align: start;
   color: var(--sc-color-ink);
   font: 400 14px/20px var(--sc-font-family);
   cursor: pointer;
@@ -139,7 +139,7 @@
 }
 .change {
   align-self: flex-start;
-  margin-left: 48px;
+  margin-inline-start: 48px;
 }
 
 /* Lot 9 — sous-titres incrustés. */

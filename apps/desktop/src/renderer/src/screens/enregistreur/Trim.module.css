@@ -50,6 +50,8 @@
   padding: 16px 20px 20px;
 }
 .wave {
+  /* Frise : le temps s’écoule de gauche à droite, même en arabe, hébreu ou persan. */
+  direction: ltr;
   position: relative;
   display: flex;
   align-items: center;
@@ -73,9 +75,11 @@
   right: 0;
   bottom: 0;
   background: rgba(220, 38, 38, 0.12);
-  border-left: 2px solid var(--sc-color-record);
+  border-inline-start: 2px solid var(--sc-color-record);
 }
 .rangeRow {
+  /* Frise : le temps s’écoule de gauche à droite, même en arabe, hébreu ou persan. */
+  direction: ltr;
   display: flex;
   align-items: center;
   gap: 12px;

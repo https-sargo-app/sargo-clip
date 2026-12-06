@@ -7,8 +7,17 @@ import type { ReactNode, SVGProps } from 'react'
  */
 export type IconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & { size?: number }
 
-function makeIcon(name: string, body: ReactNode, defaults: SVGProps<SVGSVGElement> = {}) {
-  const Icon = ({ size = 16, strokeWidth = 1.75, ...rest }: IconProps) => (
+/**
+ * `mirror` : icône orientée (flèche, chevron, annuler/rétablir), retournée dans les langues
+ * écrites de droite à gauche (classe `sc-mirror`, voir base.css).
+ */
+function makeIcon(
+  name: string,
+  body: ReactNode,
+  defaults: SVGProps<SVGSVGElement> = {},
+  mirror = false,
+) {
+  const Icon = ({ size = 16, strokeWidth = 1.75, className, ...rest }: IconProps) => (
     <svg
       width={size}
       height={size}
@@ -23,6 +32,7 @@ function makeIcon(name: string, body: ReactNode, defaults: SVGProps<SVGSVGElemen
       style={{ flex: 'none', display: 'block' }}
       {...defaults}
       {...rest}
+      className={[mirror && 'sc-mirror', className].filter(Boolean).join(' ') || undefined}
     >
       {body}
     </svg>
@@ -300,6 +310,8 @@ export const IconUndo = makeIcon(
     <path d="M9 14 4 9l5-5" />
     <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
   </>,
+  {},
+  true,
 )
 export const IconRedo = makeIcon(
   'Redo',
@@ -307,6 +319,8 @@ export const IconRedo = makeIcon(
     <path d="m15 14 5-5-5-5" />
     <path d="M20 9H9a5 5 0 0 0 0 10h3" />
   </>,
+  {},
+  true,
 )
 export const IconZoomIn = makeIcon(
   'ZoomIn',
@@ -337,8 +351,8 @@ export const IconInfo = makeIcon(
     <path d="M12 8h.01M11 12h1v4h1" />
   </>,
 )
-export const IconArrowRight = makeIcon('ArrowRight', <path d="M5 12h14M13 6l6 6-6 6" />)
-export const IconChevronRight = makeIcon('ChevronRight', <path d="m9 6 6 6-6 6" />)
+export const IconArrowRight = makeIcon('ArrowRight', <path d="M5 12h14M13 6l6 6-6 6" />, {}, true)
+export const IconChevronRight = makeIcon('ChevronRight', <path d="m9 6 6 6-6 6" />, {}, true)
 export const IconSparkle = makeIcon(
   'Sparkle',
   <path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z" />,

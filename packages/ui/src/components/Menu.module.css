@@ -15,7 +15,7 @@
   background: transparent;
   color: var(--sc-color-text-strong);
   font: 400 14px/20px var(--sc-font-family);
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   cursor: pointer;
 }

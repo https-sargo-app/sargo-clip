@@ -136,7 +136,7 @@
   color: var(--sc-color-text-muted);
 }
 .pair .caret {
-  margin-left: -4px;
+  margin-inline-start: -4px;
 }
 .caret:has(svg + svg) {
   width: auto;
@@ -151,7 +151,7 @@
 .record {
   width: 40px;
   height: 40px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   padding: 0;
   border: 0;
   border-radius: var(--sc-radius-pill);
@@ -251,7 +251,7 @@
   width: 520px;
 }
 .sheetTitle {
-  padding-right: 32px;
+  padding-inline-end: 32px;
   font: 500 13px/18px var(--sc-font-family);
   color: var(--sc-color-ink);
 }
@@ -284,11 +284,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .menuRow > :last-child:not(:first-child) {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .menuRow:hover {
   background: var(--sc-color-surface-muted);
@@ -350,7 +350,7 @@
   flex-direction: column;
   gap: 6px;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   color: var(--sc-color-ink);
 }
 .thumbBtn:hover {
@@ -402,7 +402,7 @@
   background: var(--sc-color-divider);
 }
 .menuValue {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--sc-color-text-muted);
 }
 
@@ -500,7 +500,7 @@
 }
 .rangeValue {
   width: 44px;
-  text-align: right;
+  text-align: end;
   color: var(--sc-color-text-muted);
 }
 
