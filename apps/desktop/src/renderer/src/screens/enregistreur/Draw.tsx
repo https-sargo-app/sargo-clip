@@ -8,30 +8,12 @@ import {
   erase,
   STROKE_WIDTH,
   type DrawState,
-  type DrawTool,
   type Point,
   type Stroke,
 } from '../../../../shared/drawing'
-import { t, type Key } from '../../../../shared/i18n'
+import { t } from '../../../../shared/i18n'
 import { useFitWindow } from '../../hooks/useFitWindow'
 import s from './Draw.module.css'
-
-const TOOL_LABEL: Record<DrawTool, Key> = {
-  pen: 'enregistreur.outilStylo',
-  arrow: 'enregistreur.outilFleche',
-  eraser: 'enregistreur.outilGomme',
-}
-
-const COLOR_LABEL: Partial<Record<string, Key>> = {
-  '#DC2626': 'enregistreur.couleurRouge',
-  '#0A0A0A': 'enregistreur.couleurNoir',
-  '#FFFFFF': 'enregistreur.couleurBlanc',
-}
-
-const colorLabel = (c: { value: string; label: string }) => {
-  const key = COLOR_LABEL[c.value]
-  return key ? t(key) : c.label
-}
 
 function useDrawState(): DrawState {
   const api = window.sargo
@@ -206,7 +188,7 @@ export function DrawTools() {
             aria-pressed={draw.tool === tool.value}
             onClick={() => void api.draw.set({ tool: tool.value })}
           >
-            {t(TOOL_LABEL[tool.value])}
+            {tool.label}
           </button>
         ))}
         <span aria-hidden="true" className={s.sep} />
@@ -217,7 +199,7 @@ export function DrawTools() {
               type="button"
               className={s.color}
               style={{ background: c.value }}
-              aria-label={colorLabel(c)}
+              aria-label={c.label}
               aria-pressed={draw.color === c.value}
               onClick={() => void api.draw.set({ color: c.value })}
             />

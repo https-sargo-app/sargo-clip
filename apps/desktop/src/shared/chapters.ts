@@ -1,4 +1,4 @@
-import { lowerText, t } from './i18n'
+import { t } from './i18n'
 import { formatDuration } from './recorder'
 import { fromOutput, SELF, toOutput, type Segment } from './transcript'
 
@@ -105,9 +105,14 @@ export function chaptersText(chapters: readonly ShownChapter[]): string {
 
 /** Tag saisi (« #Démo client ») → forme enregistrée (« démo-client ») ; null s'il est vide. */
 export function normalizeTag(raw: string): string | null {
-  const tag = lowerText(
-    raw.trim().replace(/^#+/, '').trim().replace(/\s+/g, '-').replace(/[#,]/g, ''),
-  )
+  // Minuscules indépendantes de la langue de l'interface : un même tag reste identique.
+  const tag = raw
+    .trim()
+    .replace(/^#+/, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[#,]/g, '')
+    .toLowerCase()
     .slice(0, TAG_MAX_LENGTH)
     .replace(/-+$/, '')
   return tag || null

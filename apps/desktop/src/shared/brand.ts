@@ -10,14 +10,6 @@ export const brandCredit = () => t('commun.mentionCredit')
 /** « Téléchargez le vôtre gratuitement », dans la langue courante. */
 export const brandCta = () => t('commun.mentionAppel')
 
-/**
- * @deprecated Texte français figé au chargement du module : utiliser `brandCredit()`.
- * Gardé le temps que les écrans passent à la fonction.
- */
-export const BRAND_CREDIT = 'Créé par Sargo Digital'
-/** @deprecated Texte français figé au chargement du module : utiliser `brandCta()`. */
-export const BRAND_CTA = 'Téléchargez le vôtre gratuitement'
-
 /** Landing page de téléchargement (GitHub Pages). */
 export const DOWNLOAD_URL = 'https://https-sargo-app.github.io/sargo-clip/'
 /** Adresse affichée dans les vidéos et les images, où l'on ne peut pas cliquer. */

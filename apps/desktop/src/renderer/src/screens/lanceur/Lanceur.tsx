@@ -38,6 +38,7 @@ import { useFitWindow } from '../../hooks/useFitWindow'
 import { deviceOptions, useMediaDevices } from '../../hooks/useMediaDevices'
 import { useMicLevel } from '../../hooks/useMicLevel'
 import { useSettings } from '../../settings/useSettings'
+import { blurSummary } from '../../../../shared/blur'
 import { t, type Key } from '../../../../shared/i18n'
 import { useRecorder } from '../../store'
 import s from './Lanceur.module.css'
@@ -245,8 +246,8 @@ export function Lanceur() {
         ? `${current.zone.rect.width} × ${current.zone.rect.height}`
         : t('lanceur.choisirZone')
       : current.mode === 'window'
-        ? (windowSource?.label.replace(/^Fenêtre · /, '') ?? t('lanceur.choisirFenetre'))
-        : (screenSource?.label.replace(/^Plein écran · /, '') ?? t('lanceur.ecranPrincipal'))
+        ? (windowSource?.name ?? t('lanceur.choisirFenetre'))
+        : (screenSource?.name ?? t('lanceur.ecranPrincipal'))
   // Plusieurs écrans : choix de l'écran (Fenêtre et Zone se choisissent depuis leur mode).
   const showSource = current.mode === 'screen' && screens.length > 1
   const modeDetail = (mode: RecordingMode) =>
@@ -358,11 +359,7 @@ export function Lanceur() {
                   }}
                 >
                   {t('lanceur.flou')}
-                  <span className={s.menuValue}>
-                    {blurCount === 0
-                      ? t('lanceur.flouAucune')
-                      : t('lanceur.flouZones', { count: blurCount })}
-                  </span>
+                  <span className={s.menuValue}>{blurSummary(blurCount)}</span>
                 </button>
               )}
               <button type="button" className={s.menuRow} onClick={() => setPanel('recording')}>
@@ -752,9 +749,7 @@ function SourcePanel({
               ) : (
                 <span className={s.thumb} />
               )}
-              <span className={s.thumbLabel}>
-                {src.label.replace(/^(Fenêtre|Plein écran) · /, '')}
-              </span>
+              <span className={s.thumbLabel}>{src.name}</span>
             </button>
           ))}
         </div>

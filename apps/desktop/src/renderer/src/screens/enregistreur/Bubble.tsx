@@ -23,12 +23,12 @@ import {
   BUBBLE_FILTERS,
   BUBBLE_MAX,
   BUBBLE_MIN,
+  BUBBLE_SHAPES,
   BUBBLE_STEP,
   clampBubbleSize,
   faceSize,
   shapeRadius,
   type BubbleBackground,
-  type BubbleFilter,
   type BubbleSettings,
   type BubbleShape,
 } from '../../../../shared/bubble'
@@ -283,13 +283,6 @@ function useSavedSetup(): RecordingSetup | null {
 /** Formes, dans l'ordre des captures de référence : carré, rond, paysage, portrait. */
 const SHAPE_ORDER: BubbleShape[] = ['rounded', 'circle', 'landscape', 'portrait']
 
-const SHAPE_LABEL: Record<BubbleShape, Key> = {
-  rounded: 'enregistreur.formeCarre',
-  circle: 'enregistreur.formeRond',
-  landscape: 'enregistreur.formePaysage',
-  portrait: 'enregistreur.formePortrait',
-}
-
 const SHAPE_ICON: Record<BubbleShape, ReactNode> = {
   rounded: <rect x="6" y="6" width="12" height="12" rx="3" />,
   circle: <circle cx="12" cy="12" r="6.5" />,
@@ -330,7 +323,7 @@ function ShapePicker({
           type="button"
           role="radio"
           aria-checked={shape === value}
-          aria-label={t(SHAPE_LABEL[shape])}
+          aria-label={BUBBLE_SHAPES.find((x) => x.value === shape)?.label}
           tabIndex={i === index ? 0 : -1}
           className={s.shape}
           onClick={() => onChange(shape)}
@@ -422,7 +415,7 @@ function BubblePanel({
           >
             {BUBBLE_FILTERS.map((f) => (
               <option key={f.value} value={f.value}>
-                {t(FILTER_LABEL[f.value])}
+                {f.label}
               </option>
             ))}
           </select>
@@ -544,15 +537,7 @@ const BLURS: { value: 'light' | 'strong'; label: Key }[] = [
   { value: 'strong', label: 'enregistreur.flouFort' },
 ]
 
-const FILTER_LABEL: Record<BubbleFilter, Key> = {
-  none: 'enregistreur.filtreAucun',
-  bright: 'enregistreur.filtreLumineux',
-  warm: 'enregistreur.filtreChaud',
-  cool: 'enregistreur.filtreFroid',
-  mono: 'enregistreur.filtreNoirEtBlanc',
-}
-
-/** Noms des couleurs de fond proposées (la couleur libre n'en a pas). */
+/** Noms des pastilles de couleur (phrases entières : l'ordre des mots change selon la langue). */
 const COLOR_LABEL: Partial<Record<string, Key>> = {
   '#F5F5F5': 'enregistreur.fondGrisClair',
   '#E7E7E7': 'enregistreur.fondGris',

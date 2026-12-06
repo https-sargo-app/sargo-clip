@@ -9,7 +9,7 @@ import {
   Switch,
 } from '@sargo/ui'
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react'
-import { BRAND_CREDIT } from '../../../shared/brand'
+import { brandCredit } from '../../../shared/brand'
 import { t } from '../../../shared/i18n'
 import type { VideoDto } from '../../../shared/library'
 import { formatDuration } from '../../../shared/recorder'
@@ -306,7 +306,7 @@ export function ShareDialog({
           </div>
         )}
         {kind !== 'audio' && (
-          <span className={s.hint}>{t('partage.mention', { credit: BRAND_CREDIT })}</span>
+          <span className={s.hint}>{t('partage.mention', { credit: brandCredit() })}</span>
         )}
         {preparing !== null && (
           <div className={s.progress} role="status">

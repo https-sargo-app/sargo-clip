@@ -4,6 +4,8 @@ import {
   BACKDROP_COLORS,
   BACKDROP_GRADIENTS,
   BACKDROP_IMAGES,
+  gradientOf,
+  imageOf,
   PADDING_MAX,
   RADIUS_MAX,
   type BackdropFill,
@@ -26,20 +28,7 @@ const qualities = (): { value: VideoQuality; label: string }[] => [
   { value: '4k', label: '4K' },
 ]
 
-/** Noms des dégradés et des images fournis (résumé), et noms des pastilles. */
-const GRADIENT_NAME: Record<BackdropGradient, Key> = {
-  craie: 'lanceur.degradeCraie',
-  papier: 'lanceur.degradePapier',
-  ardoise: 'lanceur.degradeArdoise',
-  braise: 'lanceur.degradeBraise',
-}
-const IMAGE_NAME: Record<BackdropImage, Key> = {
-  trame: 'lanceur.imageTrame',
-  ciel: 'lanceur.imageCiel',
-  acier: 'lanceur.imageAcier',
-  peche: 'lanceur.imagePeche',
-  nuit: 'lanceur.imageNuit',
-}
+/** Noms des pastilles (phrases entières : l'ordre des mots change selon la langue). */
 const GRADIENT_SWATCH: Record<BackdropGradient, Key> = {
   craie: 'lanceur.pastilleDegradeCraie',
   papier: 'lanceur.pastilleDegradePapier',
@@ -68,8 +57,8 @@ const fillCss = (fill: BackdropFill) => fillBackground(fill, 'var(--sc-color-sur
 
 /** Résumé du fond choisi, rappelé dans le menu « … ». */
 export function backdropSummary(fill: BackdropFill): string {
-  if (fill.kind === 'gradient') return t(GRADIENT_NAME[fill.id])
-  if (fill.kind === 'preset') return t(IMAGE_NAME[fill.id])
+  if (fill.kind === 'gradient') return gradientOf(fill.id).label
+  if (fill.kind === 'preset') return imageOf(fill.id).label
   if (fill.kind === 'color') return t('lanceur.fondCouleur')
   if (fill.kind === 'image') return t('lanceur.fondImage')
   return t('lanceur.fondAucun')
