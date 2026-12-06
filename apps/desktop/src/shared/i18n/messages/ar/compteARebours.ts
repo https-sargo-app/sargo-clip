@@ -1,14 +1,14 @@
 import type { Catalog } from '../../types'
 
 export default {
-  raccourcis: 'Enter to skip, Space to pause, Esc to cancel.',
-  reprendre: 'Resume the countdown',
-  mettreEnPause: 'Pause the countdown',
-  passerCompte: 'Skip the countdown',
-  preparation: 'Getting ready…',
-  enPause: 'Paused',
-  passer: 'Skip',
-  conseil: 'Keep going, you can fix things later',
-  cliquerReprendre: 'Click anywhere to resume',
-  cliquerPause: 'Click anywhere to pause the countdown',
+  raccourcis: 'اضغط Enter للتخطي، والمسافة للإيقاف المؤقت، وEsc للإلغاء.',
+  reprendre: 'استئناف العد التنازلي',
+  mettreEnPause: 'إيقاف العد التنازلي مؤقتًا',
+  passerCompte: 'تخطي العد التنازلي',
+  preparation: 'جارٍ التحضير…',
+  enPause: 'متوقف مؤقتًا',
+  passer: 'تخطي',
+  conseil: 'تابِع، يمكنك التصحيح لاحقًا',
+  cliquerReprendre: 'انقر في أي مكان للاستئناف',
+  cliquerPause: 'انقر في أي مكان لإيقاف العد التنازلي مؤقتًا',
 } satisfies Catalog['compteARebours']

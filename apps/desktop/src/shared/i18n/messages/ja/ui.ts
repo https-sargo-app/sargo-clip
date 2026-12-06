@@ -1,11 +1,11 @@
 import type { Catalog } from '../../types'
 
 export default {
-  fermer: 'Close',
-  aucun: 'None',
-  inviter: 'Invite colleagues',
-  changerEspace: ', switch workspace',
-  ajouterA: 'Add — {title}',
+  fermer: '閉じる',
+  aucun: 'なし',
+  inviter: '同僚を招待',
+  changerEspace: '、ワークスペースを切り替え',
+  ajouterA: '追加 — {title}',
   toucheCommande: 'Command',
   toucheOption: 'Option',
   toucheMaj: 'Shift',

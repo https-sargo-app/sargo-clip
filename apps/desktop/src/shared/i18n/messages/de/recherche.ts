@@ -2,31 +2,31 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'Titel',
+  trouveTag: 'Tag',
+  trouveChapitre: 'Kapitel',
+  trouveTranscription: 'Transkript',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
+  rechercher: 'Suchen',
+  placeholder: 'Videos, Ordner und Transkripte durchsuchen',
+  effacer: 'Löschen',
+  fermer: 'Schließen',
+  filtreTout: 'Alle',
   filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
+  filtreDossiers: 'Ordner',
+  resultats: 'Ergebnisse',
   videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  recentes: 'Zuletzt',
+  dossiers: 'Ordner',
+  dossierNbVideos: { one: 'Ordner · {count} Video', other: 'Ordner · {count} Videos' },
+  aucunResultat: 'Keine Ergebnisse für „{query}“',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+    'Durchsucht werden Titel, Ordner, Kapitel, #Tags und der gesprochene Text in den Videos.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'navigieren',
+  ouvrir: 'öffnen',
+  lireAuMoment: 'an der Fundstelle abspielen',
+  fermerRaccourci: 'schließen',
 } satisfies Catalog['recherche']

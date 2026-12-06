@@ -1,13 +1,13 @@
 import type { Catalog } from '../../types'
 
 export default {
-  fermer: 'Close',
-  aucun: 'None',
-  inviter: 'Invite colleagues',
-  changerEspace: ', switch workspace',
-  ajouterA: 'Add — {title}',
-  toucheCommande: 'Command',
-  toucheOption: 'Option',
+  fermer: 'Fechar',
+  aucun: 'Nenhum',
+  inviter: 'Convidar colegas',
+  changerEspace: ', mudar de espaço de trabalho',
+  ajouterA: 'Adicionar — {title}',
+  toucheCommande: 'Comando',
+  toucheOption: 'Opção',
   toucheMaj: 'Shift',
   toucheControle: 'Control',
   toucheAlt: 'Alt',

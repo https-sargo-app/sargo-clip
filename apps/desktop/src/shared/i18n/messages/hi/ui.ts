@@ -1,11 +1,11 @@
 import type { Catalog } from '../../types'
 
 export default {
-  fermer: 'Close',
-  aucun: 'None',
-  inviter: 'Invite colleagues',
-  changerEspace: ', switch workspace',
-  ajouterA: 'Add — {title}',
+  fermer: 'बंद करें',
+  aucun: 'कोई नहीं',
+  inviter: 'सहकर्मियों को आमंत्रित करें',
+  changerEspace: ', वर्कस्पेस बदलें',
+  ajouterA: 'जोड़ें — {title}',
   toucheCommande: 'Command',
   toucheOption: 'Option',
   toucheMaj: 'Shift',

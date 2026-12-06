@@ -1,32 +1,33 @@
 import type { Catalog } from '../../types'
 
 export default {
-  // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'título',
+  trouveTag: 'etiqueta',
+  trouveChapitre: 'capítulo',
+  trouveTranscription: 'transcripción',
 
-  // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  rechercher: 'Buscar',
+  placeholder: 'Buscar vídeos, carpetas y transcripciones',
+  effacer: 'Borrar',
+  fermer: 'Cerrar',
+  filtreTout: 'Todo',
+  filtreVideos: 'Vídeos',
+  filtreDossiers: 'Carpetas',
+  resultats: 'Resultados',
+  videos: 'Vídeos',
+  recentes: 'Recientes',
+  dossiers: 'Carpetas',
+  dossierNbVideos: {
+    one: 'Carpeta · {count} vídeo',
+    many: 'Carpeta · {count} vídeos',
+    other: 'Carpeta · {count} vídeos',
+  },
+  aucunResultat: 'No hay resultados para «{query}»',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+    'La búsqueda abarca títulos, carpetas, capítulos, #etiquetas y el texto hablado en los vídeos.',
 
-  // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'navegar',
+  ouvrir: 'abrir',
+  lireAuMoment: 'reproducir en ese momento',
+  fermerRaccourci: 'cerrar',
 } satisfies Catalog['recherche']
