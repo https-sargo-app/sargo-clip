@@ -78,8 +78,7 @@ export default {
   modifier: 'Redigera',
   fermerNotes: 'Stäng anteckningarna',
   texteNotes: 'Anteckningstext',
-  notesExemple:
-    '# Inledning\nSkriv dina anteckningar här. En rad som börjar med # blir en rubrik.',
+  notesExemple: '# Inledning\nSkriv dina anteckningar här. En rad som börjar med # blir en rubrik.',
   aucuneNote: 'Inga anteckningar. Välj ”Redigera” för att skriva dem.',
   pauseDefilement: 'Pausa rullningen',
   lancerDefilement: 'Starta rullningen',

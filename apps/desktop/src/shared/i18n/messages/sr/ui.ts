@@ -1,11 +1,11 @@
 import type { Catalog } from '../../types'
 
 export default {
-  fermer: 'Close',
-  aucun: 'None',
-  inviter: 'Invite colleagues',
-  changerEspace: ', switch workspace',
-  ajouterA: 'Add — {title}',
+  fermer: 'Затвори',
+  aucun: 'Ништа',
+  inviter: 'Позови колеге',
+  changerEspace: ', промени радни простор',
+  ajouterA: 'Додај — {title}',
   toucheCommande: 'Command',
   toucheOption: 'Option',
   toucheMaj: 'Shift',

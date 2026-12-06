@@ -56,8 +56,7 @@ export default {
   preparationAudioPourcentage: 'Förbereder ljudet… {percent} %',
   tropLourde:
     'För stor för de flesta e-posttjänster (gräns på cirka 25 MB). Välj ”Optimerad” eller använd din delningsmapp.',
-  depasseLimite:
-    'Filen är större än 25 MB: använd hellre din delningsmapp för att få en länk.',
+  depasseLimite: 'Filen är större än 25 MB: använd hellre din delningsmapp för att få en länk.',
 
   // ShareDialog.tsx — actions
   copierVideo: 'Kopiera video',

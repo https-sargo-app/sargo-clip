@@ -14,7 +14,8 @@ export default {
   permissionCamera: 'कैमरा',
   permissionMicro: 'माइक',
   autorisationsTitre: 'अनुमतियाँ ज़रूरी हैं',
-  autorisationsTexte: 'Sargo Clip के रिकॉर्ड करने से पहले आपका सिस्टम आपकी सहमति माँगता है। जब तक आप “रिकॉर्ड करें” पर क्लिक नहीं करते, कुछ भी रिकॉर्ड नहीं होता।',
+  autorisationsTexte:
+    'Sargo Clip के रिकॉर्ड करने से पहले आपका सिस्टम आपकी सहमति माँगता है। जब तक आप “रिकॉर्ड करें” पर क्लिक नहीं करते, कुछ भी रिकॉर्ड नहीं होता।',
   ouvrirReglages: 'सेटिंग्स खोलें',
   autoriser: 'अनुमति दें',
   relancerApresEcran: 'स्क्रीन रिकॉर्डिंग की अनुमति देने के बाद, Sargo Clip से बाहर निकलें और उसे फिर से खोलें।',
@@ -87,7 +88,8 @@ export default {
   coinsArrondis: 'गोल कोने',
   pourcentage: '{value}%',
   pixels: '{value} px',
-  studioExplication: 'जब तक Sargo Clip खुला है, आपकी विंडो के नीचे दिखता है, और स्क्रीन मोड में रिकॉर्ड होता है।',
+  studioExplication:
+    'जब तक Sargo Clip खुला है, आपकी विंडो के नीचे दिखता है, और स्क्रीन मोड में रिकॉर्ड होता है।',
 
   // OptionsPanels.tsx — réglages d’enregistrement
   optionCompteARebours: '3 सेकंड का काउंटडाउन',
@@ -96,7 +98,8 @@ export default {
   optionZoomClics: 'क्लिक पर ज़ूम',
   zoomsAuMontage: 'वीडियो एडिट करते समय आपको ज़ूम सुझाए जाते हैं।',
   clicsSuivis: 'स्क्रीन या क्षेत्र मोड में क्लिक ट्रैक किए जाते हैं।',
-  macosSurveillanceEntree: 'पहली रिकॉर्डिंग पर macOS “इनपुट मॉनिटरिंग” की अनुमति माँगता है (सिस्टम सेटिंग्स › गोपनीयता और सुरक्षा)।',
+  macosSurveillanceEntree:
+    'पहली रिकॉर्डिंग पर macOS “इनपुट मॉनिटरिंग” की अनुमति माँगता है (सिस्टम सेटिंग्स › गोपनीयता और सुरक्षा)।',
   optionMasquerIcones: 'डेस्कटॉप आइकन छिपाएँ',
   qualiteVideo: 'वीडियो क्वालिटी',
   tousLesReglages: 'सभी सेटिंग्स…',

@@ -57,8 +57,7 @@ export default {
   fondCouleur: 'Боја',
   fondImage: 'Слика',
   fondAucun: 'Ништа',
-  fondExplication:
-    'Позадина се приказује иза снимљеног прозора или области, у видеу формата 16:9.',
+  fondExplication: 'Позадина се приказује иза снимљеног прозора или области, у видеу формата 16:9.',
   choisirImage: 'Слика…',
   images: 'Слике',
   degrades: 'Преливи',

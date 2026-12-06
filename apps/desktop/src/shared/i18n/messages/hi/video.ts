@@ -40,7 +40,10 @@ export default {
   terminerChapitres: 'चैप्टर संपादित करना पूरा करें',
   aideSansChapitre: 'वीडियो को हिस्सों में बाँटें। रिकॉर्डिंग के दौरान {keys} दबाने से एक मार्कर लगता है।',
   raccourciRepere: 'Ctrl+Shift+M',
-  chapitresMasques: { one: '{count} चैप्टर छिपा है: वह एडिट में काटे गए हिस्से में है।', other: '{count} चैप्टर छिपे हैं: वे एडिट में काटे गए हिस्से में हैं।' },
+  chapitresMasques: {
+    one: '{count} चैप्टर छिपा है: वह एडिट में काटे गए हिस्से में है।',
+    other: '{count} चैप्टर छिपे हैं: वे एडिट में काटे गए हिस्से में हैं।',
+  },
   aideChapitres: 'किसी समय पर जाने के लिए उस पर क्लिक करें।',
   allerAChapitre: '{time} पर जाएँ: {title}',
   titreChapitreA: '{time} पर चैप्टर का शीर्षक',

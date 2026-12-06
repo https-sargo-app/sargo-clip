@@ -2,31 +2,30 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'ชื่อ',
+  trouveTag: 'แท็ก',
+  trouveChapitre: 'บท',
+  trouveTranscription: 'ข้อความถอดเสียง',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
-  aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+  rechercher: 'ค้นหา',
+  placeholder: 'ค้นหาวิดีโอ โฟลเดอร์ และข้อความถอดเสียง',
+  effacer: 'ล้าง',
+  fermer: 'ปิด',
+  filtreTout: 'ทั้งหมด',
+  filtreVideos: 'วิดีโอ',
+  filtreDossiers: 'โฟลเดอร์',
+  resultats: 'ผลลัพธ์',
+  videos: 'วิดีโอ',
+  recentes: 'ล่าสุด',
+  dossiers: 'โฟลเดอร์',
+  dossierNbVideos: { other: 'โฟลเดอร์ · {count} วิดีโอ' },
+  aucunResultat: 'ไม่พบผลลัพธ์สำหรับ “{query}”',
+  aucunResultatAide: 'การค้นหาครอบคลุมชื่อ โฟลเดอร์ บท #แท็ก และคำพูดในวิดีโอ',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'เลื่อนดู',
+  ouvrir: 'เปิด',
+  lireAuMoment: 'เล่นจากจุดที่พบ',
+  fermerRaccourci: 'ปิด',
 } satisfies Catalog['recherche']

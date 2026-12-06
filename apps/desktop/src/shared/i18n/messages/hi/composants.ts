@@ -33,7 +33,8 @@ export default {
 
   // TranscribePrompt.tsx
   pasDeSousTitres: 'अभी कोई सबटाइटल नहीं',
-  transcriptionLocale: 'ट्रांसक्रिप्शन आपके कंप्यूटर पर ही होता है। इसके बाद आप हर लाइन सुधार सकते हैं और उसे .srt में निर्यात कर सकते हैं।',
+  transcriptionLocale:
+    'ट्रांसक्रिप्शन आपके कंप्यूटर पर ही होता है। इसके बाद आप हर लाइन सुधार सकते हैं और उसे .srt में निर्यात कर सकते हैं।',
   transcription: 'ट्रांसक्रिप्शन',
   enAttenteModele: 'मॉडल की प्रतीक्षा है…',
   enAttente: 'प्रतीक्षा है…',
@@ -48,7 +49,8 @@ export default {
   annulerTelechargement: 'डाउनलोड रद्द करें',
   plusTard: 'बाद में',
   telechargerTaille: 'डाउनलोड करें ({size})',
-  modeleUneFois: 'Whisper स्पीच रिकग्निशन मॉडल (OpenAI, ओपन सोर्स) सिर्फ़ एक बार डाउनलोड होता है, फिर सब कुछ ऑफ़लाइन काम करता है।',
+  modeleUneFois:
+    'Whisper स्पीच रिकग्निशन मॉडल (OpenAI, ओपन सोर्स) सिर्फ़ एक बार डाउनलोड होता है, फिर सब कुछ ऑफ़लाइन काम करता है।',
   modeleLangue: 'भाषा अपने-आप पहचानी जाती है, सबटाइटल बदले जा सकते हैं और .srt में निर्यात किए जा सकते हैं।',
   modeleDuree: '5 मिनट का वीडियो कुछ ही मिनटों में ट्रांसक्राइब हो जाता है, यह आपके कंप्यूटर पर निर्भर करता है।',
   telechargementModele: 'मॉडल डाउनलोड हो रहा है',
@@ -56,7 +58,10 @@ export default {
 
   // useVideoActions.tsx
   videosArchivees: { one: '{count} वीडियो संग्रहीत किया गया', other: '{count} वीडियो संग्रहीत किए गए' },
-  videosDesarchivees: { one: '{count} वीडियो संग्रह से निकाला गया', other: '{count} वीडियो संग्रह से निकाले गए' },
+  videosDesarchivees: {
+    one: '{count} वीडियो संग्रह से निकाला गया',
+    other: '{count} वीडियो संग्रह से निकाले गए',
+  },
   videosSupprimees: { one: '{count} वीडियो हटाया गया', other: '{count} वीडियो हटाए गए' },
   videoRenommee: 'वीडियो का नाम बदला गया',
   videoDupliquee: 'वीडियो डुप्लिकेट किया गया',

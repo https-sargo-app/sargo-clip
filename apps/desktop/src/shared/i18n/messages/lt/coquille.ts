@@ -15,7 +15,7 @@ export default {
   aLInstant: 'ką tik',
   erreurAutorisations:
     'Sargo Clip neturi prieigos prie ekrano, kameros arba mikrofono. Patikrinkite leidimus.',
-  erreurIntrouvable: 'Pasirinkta kamera arba mikrofonas nerasti. Pasirinkite kitą.',
+  erreurIntrouvable: 'Nepavyko rasti pasirinktos kameros arba mikrofono. Pasirinkite kitą.',
   erreurOccupe: 'Kamerą arba mikrofoną jau naudoja kita programa.',
   erreurDemarrage: 'Įrašymo pradėti nepavyko.',
   erreurInconnue: 'Įvyko klaida. Netrukus bandykite dar kartą.',

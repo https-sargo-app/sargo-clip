@@ -6,8 +6,7 @@ export default {
   nbAnnotations: { one: '{count} annotering', other: '{count} annoteringar' },
   captureSupprimee: 'Skärmbilden har flyttats till papperskorgen',
   aucuneCapture: 'Inga skärmbilder',
-  aucuneCaptureTexte:
-    'Fånga en del av skärmen, annotera den och dela bilden med ett klick.',
+  aucuneCaptureTexte: 'Fånga en del av skärmen, annotera den och dela bilden med ett klick.',
   prendreCapture: 'Ta en skärmbild',
   ouRaccourci: 'eller {keys}',
   supprimerCapture: 'Radera ”{title}”',

@@ -39,7 +39,8 @@ export default {
   aucuneAnnotation: 'बाईं ओर कोई टूल चुनें, फिर इमेज पर ड्रॉ करें। ब्लर संवेदनशील जानकारी को छिपाता है।',
   supprimerAnnotation: 'एनोटेशन “{title}” हटाएँ',
   transformerVideo: 'वीडियो में बदलें',
-  transformerVideoTexte: 'इस स्क्रीनशॉट को बोलकर समझाएँ: Sargo Clip इमेज को फ़ुल स्क्रीन में दिखाता है और रिकॉर्डर खोलता है।',
+  transformerVideoTexte:
+    'इस स्क्रीनशॉट को बोलकर समझाएँ: Sargo Clip इमेज को फ़ुल स्क्रीन में दिखाता है और रिकॉर्डर खोलता है।',
   commenterVideo: 'वीडियो में समझाएँ',
   nouvelleCapture: 'नया स्क्रीनशॉट',
   texteAnnotation: 'एनोटेशन का टेक्स्ट',

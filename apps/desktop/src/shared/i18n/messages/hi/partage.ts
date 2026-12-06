@@ -52,7 +52,8 @@ export default {
   preparationVideoPourcentage: 'वीडियो तैयार हो रहा है… {percent}%',
   preparationGifPourcentage: 'GIF तैयार हो रहा है… {percent}%',
   preparationAudioPourcentage: 'ऑडियो तैयार हो रहा है… {percent}%',
-  tropLourde: 'ज़्यादातर ईमेल के लिए बहुत बड़ी (सीमा लगभग 25 MB)। “ऑप्टिमाइज़्ड” चुनें या अपने साझा फ़ोल्डर का इस्तेमाल करें।',
+  tropLourde:
+    'ज़्यादातर ईमेल के लिए बहुत बड़ी (सीमा लगभग 25 MB)। “ऑप्टिमाइज़्ड” चुनें या अपने साझा फ़ोल्डर का इस्तेमाल करें।',
   depasseLimite: 'फ़ाइल 25 MB से बड़ी है: लिंक पाने के लिए अपने साझा फ़ोल्डर का इस्तेमाल करें।',
 
   // ShareDialog.tsx — actions
@@ -71,6 +72,7 @@ export default {
   envoyerDossierPartage: 'मेरे साझा फ़ोल्डर में भेजें',
   envoyerDossierPartageAide: '{folder} · फिर अपनी सेवा से लिंक कॉपी करें',
   choisirDossierPartage: 'साझा फ़ोल्डर चुनें…',
-  choisirDossierPartageAide: 'लिंक पाने के लिए सिंक किया गया फ़ोल्डर (OneDrive, Google Drive, Dropbox, iCloud)',
+  choisirDossierPartageAide:
+    'लिंक पाने के लिए सिंक किया गया फ़ोल्डर (OneDrive, Google Drive, Dropbox, iCloud)',
   changerDossier: 'फ़ोल्डर बदलें',
 } satisfies Catalog['partage']

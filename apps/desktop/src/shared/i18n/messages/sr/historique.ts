@@ -18,7 +18,8 @@ export default {
   aRegarderPlusTard: 'Гледај касније',
   effacerHistorique: 'Обриши историју',
   videHistoriqueTitre: 'Нема недавно гледаних видео снимака',
-  videHistoriqueTexte: 'Видео снимци које отварате појављују се овде, заједно са местом где сте стали.',
+  videHistoriqueTexte:
+    'Видео снимци које отварате појављују се овде, заједно са местом где сте стали.',
   videPlusTardTitre: 'Засад нема ничега за гледање',
   videPlusTardTexte: 'Додајте видео из његовог менија „…“ да бисте га касније нашли овде.',
 } satisfies Catalog['historique']

@@ -2,31 +2,36 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'název',
+  trouveTag: 'štítek',
+  trouveChapitre: 'kapitola',
+  trouveTranscription: 'přepis',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  rechercher: 'Hledat',
+  placeholder: 'Hledat videa, složky a přepisy',
+  effacer: 'Vymazat',
+  fermer: 'Zavřít',
+  filtreTout: 'Vše',
+  filtreVideos: 'Videa',
+  filtreDossiers: 'Složky',
+  resultats: 'Výsledky',
+  videos: 'Videa',
+  recentes: 'Nedávné',
+  dossiers: 'Složky',
+  dossierNbVideos: {
+    one: 'Složka · {count} video',
+    few: 'Složka · {count} videa',
+    many: 'Složka · {count} videa',
+    other: 'Složka · {count} videí',
+  },
+  aucunResultat: 'Žádné výsledky pro „{query}“',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+    'Hledá se v názvech, složkách, kapitolách, #štítcích a v tom, co ve videích zazní.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'procházet',
+  ouvrir: 'otevřít',
+  lireAuMoment: 'přehrát od nalezeného místa',
+  fermerRaccourci: 'zavřít',
 } satisfies Catalog['recherche']

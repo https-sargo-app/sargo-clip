@@ -21,7 +21,8 @@ export default {
 
   // screens/reglages/Reglages.tsx — General › Sharing folder
   partageTitre: 'साझा फ़ोल्डर',
-  partageLead: 'सिंक किया गया फ़ोल्डर (OneDrive, Google Drive, Dropbox, iCloud…), जिसमें “मेरे साझा फ़ोल्डर में भेजें” आपके वीडियो कॉपी करता है।',
+  partageLead:
+    'सिंक किया गया फ़ोल्डर (OneDrive, Google Drive, Dropbox, iCloud…), जिसमें “मेरे साझा फ़ोल्डर में भेजें” आपके वीडियो कॉपी करता है।',
   aucunDossier: 'कोई फ़ोल्डर नहीं चुना गया।',
   changerDossier: 'फ़ोल्डर बदलें…',
   choisirDossier: 'फ़ोल्डर चुनें…',
@@ -86,12 +87,16 @@ export default {
   modeleNonInstalle: 'इंस्टॉल नहीं है · {size} डाउनलोड करना है',
   telechargerModele: 'मॉडल डाउनलोड करें',
   supprimerModeleTitre: 'ट्रांसक्रिप्शन मॉडल हटाएँ?',
-  supprimerModeleTexte: 'पहले से बने सबटाइटल बने रहेंगे। नए वीडियो ट्रांसक्राइब करने के लिए मॉडल ({size}) फिर से डाउनलोड करना होगा।',
+  supprimerModeleTexte:
+    'पहले से बने सबटाइटल बने रहेंगे। नए वीडियो ट्रांसक्राइब करने के लिए मॉडल ({size}) फिर से डाउनलोड करना होगा।',
 
   // screens/reglages/Reglages.tsx — Data
   stockageTitre: 'स्टोरेज',
   stockageLead: 'आपके वीडियो इसी कंप्यूटर पर रहते हैं।',
-  stockageUtilise: { one: '{size} इस्तेमाल हुआ · {count} वीडियो', other: '{size} इस्तेमाल हुआ · {count} वीडियो' },
+  stockageUtilise: {
+    one: '{size} इस्तेमाल हुआ · {count} वीडियो',
+    other: '{size} इस्तेमाल हुआ · {count} वीडियो',
+  },
   ouvrirDossier: 'फ़ोल्डर खोलें',
   conservationTitre: 'रखने की अवधि',
   conservationLead: 'संग्रहीत वीडियो इस अवधि के बाद ट्रैश में चले जाते हैं, फिर 30 दिन बाद मिटा दिए जाते हैं।',
@@ -108,11 +113,13 @@ export default {
   ouvrirPageProjet: 'प्रोजेक्ट पेज खोलें',
   rechercherMaj: 'अपडेट की जाँच करें',
   licencesTitre: 'लाइसेंस और सोर्स कोड',
-  licencesLead: 'Sargo Clip ओपन सोर्स सॉफ़्टवेयर पर आधारित है, जिनमें Electron, FFmpeg (GPL लाइसेंस) और ONNX Runtime शामिल हैं। ऐप और FFmpeg दोनों का सोर्स कोड उपलब्ध है।',
+  licencesLead:
+    'Sargo Clip ओपन सोर्स सॉफ़्टवेयर पर आधारित है, जिनमें Electron, FFmpeg (GPL लाइसेंस) और ONNX Runtime शामिल हैं। ऐप और FFmpeg दोनों का सोर्स कोड उपलब्ध है।',
   voirLicences: 'लाइसेंस देखें',
   codeSource: 'सोर्स कोड',
   confidentialiteTitre: 'गोपनीयता',
-  confidentialiteLead: 'कोई खाता नहीं, इस्तेमाल के कोई आँकड़े नहीं। आपके वीडियो, ट्रांसक्रिप्ट और सेटिंग्स इसी कंप्यूटर पर रहते हैं। इंटरनेट का इस्तेमाल सिर्फ़ ट्रांसक्रिप्शन मॉडल डाउनलोड करने (अगर आप सहमति दें) और अपडेट की जाँच करने (बंद किया जा सकता है) के लिए होता है।',
+  confidentialiteLead:
+    'कोई खाता नहीं, इस्तेमाल के कोई आँकड़े नहीं। आपके वीडियो, ट्रांसक्रिप्ट और सेटिंग्स इसी कंप्यूटर पर रहते हैं। इंटरनेट का इस्तेमाल सिर्फ़ ट्रांसक्रिप्शन मॉडल डाउनलोड करने (अगर आप सहमति दें) और अपडेट की जाँच करने (बंद किया जा सकता है) के लिए होता है।',
 
   // settings/useUpdates.ts — update status
   majEtatAucune: 'शुरू होने के बाद से अपडेट की जाँच नहीं की गई।',
@@ -121,5 +128,6 @@ export default {
   majEtatDisponible: 'संस्करण {version} उपलब्ध है, डाउनलोड हो रहा है…',
   majEtatTelechargement: 'संस्करण {version} डाउनलोड हो रहा है: {percent}%',
   majEtatPrete: 'संस्करण {version} तैयार है। इसे इंस्टॉल करने के लिए रीस्टार्ट करें।',
-  majEtatNonPrisEnCharge: 'अपने-आप अपडेट सिर्फ़ इंस्टॉल किए गए ऐप में उपलब्ध हैं। नए संस्करण प्रोजेक्ट पेज से डाउनलोड किए जा सकते हैं।',
+  majEtatNonPrisEnCharge:
+    'अपने-आप अपडेट सिर्फ़ इंस्टॉल किए गए ऐप में उपलब्ध हैं। नए संस्करण प्रोजेक्ट पेज से डाउनलोड किए जा सकते हैं।',
 } satisfies Catalog['reglages']

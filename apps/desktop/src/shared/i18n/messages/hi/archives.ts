@@ -6,7 +6,8 @@ export default {
   corbeille: 'ट्रैश',
   viderCorbeille: 'ट्रैश खाली करें',
   onglets: 'संग्रह और ट्रैश',
-  infoArchives: 'संग्रहीत वीडियो लाइब्रेरी से हट जाता है और उसका लिंक काम करना बंद कर देता है, लेकिन उसे कभी मिटाया नहीं जाता।',
+  infoArchives:
+    'संग्रहीत वीडियो लाइब्रेरी से हट जाता है और उसका लिंक काम करना बंद कर देता है, लेकिन उसे कभी मिटाया नहीं जाता।',
   infoCorbeille: 'वीडियो 30 दिन तक ट्रैश में रहते हैं, फिर स्थायी रूप से मिटा दिए जाते हैं।',
   videArchivesTitre: 'कोई संग्रहीत वीडियो नहीं',
   videArchivesTexte: 'किसी वीडियो को हटाए बिना अलग रखने के लिए उसके “…” मेनू से उसे संग्रहीत करें।',
@@ -37,9 +38,15 @@ export default {
   deplaceeCorbeille: 'वीडियो ट्रैश में डाला गया',
   deplacees: { one: '{count} वीडियो ट्रैश में डाला गया', other: '{count} वीडियो ट्रैश में डाले गए' },
   supprimeeDefinitivement: 'वीडियो स्थायी रूप से हटाया गया',
-  supprimeesDefinitivement: { one: '{count} वीडियो स्थायी रूप से हटाया गया', other: '{count} वीडियो स्थायी रूप से हटाए गए' },
+  supprimeesDefinitivement: {
+    one: '{count} वीडियो स्थायी रूप से हटाया गया',
+    other: '{count} वीडियो स्थायी रूप से हटाए गए',
+  },
   confirmerUne: '“{title}” को स्थायी रूप से हटाएँ?',
-  confirmerPlusieurs: { one: '{count} वीडियो स्थायी रूप से हटाएँ?', other: '{count} वीडियो स्थायी रूप से हटाएँ?' },
+  confirmerPlusieurs: {
+    one: '{count} वीडियो स्थायी रूप से हटाएँ?',
+    other: '{count} वीडियो स्थायी रूप से हटाएँ?',
+  },
   confirmerDescription: 'इसे पूर्ववत नहीं किया जा सकता: वीडियो और उसकी फ़ाइलें सर्वर से मिटा दी जाएँगी।',
   annuler: 'रद्द करें',
 } satisfies Catalog['archives']

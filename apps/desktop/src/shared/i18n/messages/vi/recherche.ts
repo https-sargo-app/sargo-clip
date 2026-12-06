@@ -2,31 +2,30 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'tiêu đề',
+  trouveTag: 'thẻ',
+  trouveChapitre: 'chương',
+  trouveTranscription: 'bản chép lời',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
-  aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+  rechercher: 'Tìm kiếm',
+  placeholder: 'Tìm video, thư mục và bản chép lời',
+  effacer: 'Xóa',
+  fermer: 'Đóng',
+  filtreTout: 'Tất cả',
+  filtreVideos: 'Video',
+  filtreDossiers: 'Thư mục',
+  resultats: 'Kết quả',
+  videos: 'Video',
+  recentes: 'Gần đây',
+  dossiers: 'Thư mục',
+  dossierNbVideos: { other: 'Thư mục · {count} video' },
+  aucunResultat: 'Không có kết quả cho “{query}”',
+  aucunResultatAide: 'Tìm kiếm trong tiêu đề, thư mục, chương, #thẻ và lời nói trong video.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'di chuyển',
+  ouvrir: 'mở',
+  lireAuMoment: 'phát tại vị trí tìm thấy',
+  fermerRaccourci: 'đóng',
 } satisfies Catalog['recherche']

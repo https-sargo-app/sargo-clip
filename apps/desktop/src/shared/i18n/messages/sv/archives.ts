@@ -51,7 +51,6 @@ export default {
     one: 'Radera {count} video permanent?',
     other: 'Radera {count} videor permanent?',
   },
-  confirmerDescription:
-    'Det går inte att ångra: videon och dess filer raderas från servern.',
+  confirmerDescription: 'Det går inte att ångra: videon och dess filer raderas från servern.',
   annuler: 'Avbryt',
 } satisfies Catalog['archives']

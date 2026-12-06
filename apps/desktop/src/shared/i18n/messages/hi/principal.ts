@@ -34,7 +34,8 @@ export default {
   filtreImageAnimee: 'एनिमेटेड इमेज',
   filtreAudio: 'ऑडियो',
   choisirDossierPartage: 'साझा फ़ोल्डर चुनें',
-  choisirDossierPartageMessage: 'कोई सिंक किया गया फ़ोल्डर चुनें (OneDrive, Google Drive, Dropbox, iCloud…)।',
+  choisirDossierPartageMessage:
+    'कोई सिंक किया गया फ़ोल्डर चुनें (OneDrive, Google Drive, Dropbox, iCloud…)।',
   nomSousTitresDefaut: 'सबटाइटल',
   exporterSousTitres: 'सबटाइटल निर्यात करें',
   filtreSousTitres: 'SubRip सबटाइटल',
