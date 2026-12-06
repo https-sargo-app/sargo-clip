@@ -57,10 +57,16 @@ const retentions = (): { value: ArchiveRetention; label: string }[] => [
   { value: '24', label: t('reglages.conservation2Ans') },
   { value: 'never', label: t('reglages.conservationJamais') },
 ]
-/** Langue de l'interface : celle de l'ordinateur, ou une langue au choix (nom dans sa langue). */
+/**
+ * Langue de l'interface : celle de l'ordinateur, ou une langue au choix (nom dans sa langue),
+ * par ordre alphabétique (alphabet latin, puis les autres écritures).
+ */
+const byName = new Intl.Collator('en')
 const languageOptions = (): { value: LocaleSetting; label: string }[] => [
   { value: 'system', label: t('reglages.langueOrdinateur') },
-  ...LOCALES.map((l) => ({ value: l.code, label: l.name })),
+  ...[...LOCALES]
+    .sort((a, b) => byName.compare(a.name, b.name))
+    .map((l) => ({ value: l.code, label: l.name })),
 ]
 /** Langues parlées proposées pour la transcription (`LANGUAGES`), traduites au rendu. */
 const SPOKEN: Record<string, Key> = {
