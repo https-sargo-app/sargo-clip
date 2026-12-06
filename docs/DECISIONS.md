@@ -531,7 +531,7 @@ Non modifiés : les menus d'actions (fermés en choisissant, Échap ou clic à c
 - « restent accessibles par leur lien », qui contredit « son lien ne fonctionne plus » ;
 - « Inviter des collègues » et « changer d'espace de travail ».
 
-Ils sont traduits tels quels pour garder toutes les langues alignées. À corriger dans toutes les langues en même temps.
+Ils sont traduits tels quels pour garder toutes les langues alignées. Corrigés ensuite dans les 40 langues : voir « Textes hérités du serveur corrigés ».
 
 ## 6 décembre 2026 — Landing page dans les 40 langues de l'application
 
@@ -555,3 +555,17 @@ Ils sont traduits tels quels pour garder toutes les langues alignées. À corrig
 - Le message « N champs sont à corriger » devient « Champs à corriger avant le téléchargement : N. », une tournure qui ne dépend pas des règles de pluriel.
 
 **Traductions :** rédigées par Claude, sans relecture par des locuteurs natifs. Les libellés des maquettes reprennent ceux de l'application dans chaque langue.
+
+## 6 décembre 2026 — Textes hérités du serveur corrigés
+
+**Contexte :** quatre textes dataient de la version avec serveur (décision du 2 déc. 2026). Ils sont corrigés en français, puis dans les 39 autres langues.
+
+| Endroit | Avant | Après |
+| --- | --- | --- |
+| Archives, bandeau | « … et son lien ne fonctionne plus, mais elle n'est jamais effacée. » | « Une vidéo archivée disparaît de la bibliothèque mais reste sur votre ordinateur. » |
+| Archives, ligne d'une vidéo | « Lien désactivé pour les clients » | Retiré : la ligne garde « Archivée le … ». |
+| Suppression définitive | « … seront effacés du serveur. » | « … seront effacés de votre ordinateur. » |
+| Bibliothèque, filtre Archives vide | « Les vidéos archivées restent accessibles par leur lien… » | « Les vidéos archivées restent sur votre ordinateur, sans encombrer la bibliothèque. » |
+
+- « Jamais effacée » est aussi retiré : avec une durée de conservation (Réglages › Données), les archives anciennes passent à la corbeille.
+- « Inviter des collègues » et « changer d'espace de travail » sont retirés des catalogues de l'application : elle n'affiche pas la carte d'espace de travail. Le composant `SidebarWorkspace` reste dans `packages/ui`, avec ses textes français par défaut, pour le catalogue des composants.
