@@ -1,32 +1,32 @@
 import type { Catalog } from '../../types'
 
 export default {
-  // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
+  // SearchDialog.tsx — where the video was found (joined as a list)
+  trouveTitre: 'tajuk',
   trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveChapitre: 'bab',
+  trouveTranscription: 'transkrip',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  rechercher: 'Cari',
+  placeholder: 'Cari video, folder dan transkrip',
+  effacer: 'Kosongkan',
+  fermer: 'Tutup',
+  filtreTout: 'Semua',
+  filtreVideos: 'Video',
+  filtreDossiers: 'Folder',
+  resultats: 'Hasil',
+  videos: 'Video',
+  recentes: 'Terkini',
+  dossiers: 'Folder',
+  dossierNbVideos: { other: 'Folder · {count} video' },
+  aucunResultat: 'Tiada hasil untuk “{query}”',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+    'Carian merangkumi tajuk, folder, bab, #tag dan perkataan yang dituturkan dalam video.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'navigasi',
+  ouvrir: 'buka',
+  lireAuMoment: 'main pada saat ditemui',
+  fermerRaccourci: 'tutup',
 } satisfies Catalog['recherche']
