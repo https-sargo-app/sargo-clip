@@ -160,7 +160,10 @@ export class Library {
       updatedAt: v.updatedAt,
       archivedAt: v.archivedAt,
       trashedAt: v.trashedAt,
-      videoUrl: `sargo-media://video/${v.id}`,
+      // Version du fichier (taille et durée) : un montage remplace le MP4 sous le même nom, le
+      // lecteur ne doit pas resservir l'ancien depuis le cache. Renommer, ajouter un chapitre ou
+      // un tag ne change pas l'adresse et ne recharge donc pas la vidéo en cours de lecture.
+      videoUrl: `sargo-media://video/${v.id}?v=${v.sizeBytes}-${v.durationMs}`,
       thumbnailUrl: v.thumbPath ? `sargo-media://thumb/${v.id}?v=${version}` : null,
       hasCaptions: !!v.hasCaptions,
       edited: !!v.edit,
