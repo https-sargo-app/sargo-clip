@@ -8,6 +8,7 @@ Sargo Clip : enregistrez votre écran et votre caméra, retrouvez vos vidéos da
 
 ## Nouveautés de la version 1.2.4
 
+- **40 langues** : Sargo Clip suit la langue de votre ordinateur, ou celle choisie dans Réglages › Général › Langue (le changement s’applique au redémarrage). L’arabe, l’hébreu et le persan s’affichent de droite à gauche. Les traductions n’ont pas encore été relues par des locuteurs natifs : les suggestions sont les bienvenues (ticket ou pull request).
 - **Un « × » pour fermer** : les petits panneaux que vous ouvrez pour modifier quelque chose (réglages de la caméra, panneau de la barre, réglages d’un zoom, recherche, chapitres, nouveau tag, fenêtres de dialogue) se ferment d’un clic sur la croix.
 - **Corrections** :
   - sans compte à rebours, sur un ordinateur très sollicité, une prise courte avec la caméra pouvait donner une vidéo vide : l’enregistrement attend désormais la première image ;
@@ -61,8 +62,6 @@ Tout fonctionne toujours hors connexion.
 - **macOS 12 ou plus récent, Mac Apple Silicon** : `Sargo-Clip.dmg`
 - **Linux (64 bits)** : `Sargo-Clip.AppImage`
 
-L'application est proposée en 40 langues et suit la langue de votre ordinateur ; vous pouvez la changer dans Réglages › Général › Langue. Les traductions n'ont pas encore été relues par des locuteurs natifs : les suggestions sont les bienvenues (ticket ou pull request).
-
 ## Au premier lancement
 
 Cette version n'est pas encore signée numériquement :
@@ -80,6 +79,7 @@ Cette version n'est pas encore signée numériquement :
 - Sous-titres, montage, chapitres, tags et recherche dans ce qui est dit, avec un modèle Whisper qui tourne sur l'ordinateur. Le modèle est téléchargé une fois, avec votre accord.
 - Captures d'écran annotées.
 - Réglages, et mises à jour depuis GitHub (désactivables).
+- Interface en 40 langues.
 
 ## Licences
 
@@ -93,6 +93,7 @@ Sargo Clip: record your screen and your camera, and find your videos in a local 
 
 ### What's new in version 1.2.4
 
+- **40 languages**: Sargo Clip follows your computer's language, or the one chosen in Settings › General › Language (the change applies after a restart). Arabic, Hebrew and Persian are displayed right to left. The translations have not yet been reviewed by native speakers: suggestions are welcome (issue or pull request).
 - **A "×" to close**: the small panels you open to change something (camera settings, bar panel, zoom settings, search, chapters, new tag, dialog windows) close with a click on the cross.
 - **Fixes**:
   - without a countdown, on a very busy computer, a short take with the camera could produce an empty video: recording now waits for the first frame;
@@ -146,8 +147,6 @@ Everything still works offline.
 - **macOS 12 or later, Apple Silicon Mac**: `Sargo-Clip.dmg`
 - **Linux (64-bit)**: `Sargo-Clip.AppImage`
 
-The application is available in 40 languages and follows your computer's language; you can change it in Settings › General › Language. The translations have not yet been reviewed by native speakers: suggestions are welcome (issue or pull request).
-
 ### First launch
 
 This version is not digitally signed yet:
@@ -165,6 +164,7 @@ This version is not digitally signed yet:
 - Captions, editing, chapters, tags and search in what is said, with a Whisper model that runs on the computer. The model is downloaded once, with your consent.
 - Annotated screenshots.
 - Settings, and updates from GitHub (can be turned off).
+- Interface in 40 languages.
 
 ### Licenses
 
