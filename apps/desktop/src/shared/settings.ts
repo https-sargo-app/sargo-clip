@@ -13,11 +13,14 @@ import {
   type BackdropSettings,
 } from './backdrop'
 import { DEFAULT_BUBBLE, mergeBubble, type BubbleSettings } from './bubble'
+import { isLocale, type LocaleSetting } from './i18n/locales'
 
 export type VideoQuality = 'auto' | '720' | '1080' | '4k'
 export type ArchiveRetention = 'never' | '6' | '12' | '24'
 
 export interface AppSettings {
+  /** Langue de l'interface (« system » : celle de l'ordinateur). Appliquée au redémarrage. */
+  language: LocaleSetting
   /** Dossier synchronisé où « Envoyer vers mon dossier de partage » copie les vidéos. */
   shareFolder: string | null
   /** Vérifier au démarrage si une nouvelle version est publiée (GitHub Releases). */
@@ -54,6 +57,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  language: 'system',
   shareFolder: null,
   checkUpdates: true,
   quality: 'auto',
@@ -112,6 +116,8 @@ export function mergeSettings(base: AppSettings, raw: unknown): AppSettings {
     out.quality = raw['quality'] as VideoQuality
   if (RETENTIONS.includes(raw['archiveRetention'] as ArchiveRetention))
     out.archiveRetention = raw['archiveRetention'] as ArchiveRetention
+  const ui = raw['language']
+  if (ui === 'system' || isLocale(ui)) out.language = ui
   const lang = raw['transcriptionLanguage']
   if (lang === null || (typeof lang === 'string' && /^[a-z]{2,3}$/.test(lang)))
     out.transcriptionLanguage = lang

@@ -15,6 +15,7 @@ export interface AppApiDeps {
   openPath(path: string): Promise<unknown>
   openExternal(url: string): Promise<unknown>
   copyText(text: string): void
+  relaunch(): void
 }
 
 export function appOperations(deps: AppApiDeps): {
@@ -48,6 +49,7 @@ export function appOperations(deps: AppApiDeps): {
         throw new LibraryError(400, 'bad_request', 'Texte invalide.')
       deps.copyText(text)
     },
+    'app.relaunch': async () => deps.relaunch(),
     'updates.status': async () => updates.status(),
     'updates.check': () => updates.check(),
     'updates.install': async () => updates.install(),

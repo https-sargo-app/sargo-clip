@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react'
 import { IconClose } from '../icons'
+import { uiStrings } from '../strings'
 import { Button } from './Button'
 
 export interface CloseButtonProps extends Omit<
@@ -15,7 +16,7 @@ export interface CloseButtonProps extends Omit<
  * croix des dialogues (`Dialog` avec `closeLabel`).
  */
 export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(function CloseButton(
-  { label = 'Fermer', title, ...rest },
+  { label = uiStrings.close, title, ...rest },
   ref,
 ) {
   return (

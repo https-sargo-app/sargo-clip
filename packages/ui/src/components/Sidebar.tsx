@@ -3,6 +3,7 @@ import { cx } from '../cx'
 import { IconChevronDown, IconPlus, IconUserPlus } from '../icons'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { uiStrings } from '../strings'
 import s from './Sidebar.module.css'
 
 export interface SidebarProps {
@@ -54,7 +55,7 @@ export function SidebarWorkspace({
   meta,
   onSwitch,
   inviteHref,
-  inviteLabel = 'Inviter des collègues',
+  inviteLabel = uiStrings.invite,
   linkAs: Link = 'a',
 }: SidebarWorkspaceProps) {
   return (
@@ -65,7 +66,7 @@ export function SidebarWorkspace({
           <span className={s.workspaceName}>{name}</span>{' '}
           <span className={s.workspaceMeta}>{meta}</span>
         </span>
-        <span className="sc-sr">, changer d’espace de travail</span>
+        <span className="sc-sr">{uiStrings.switchWorkspace}</span>
         <IconChevronDown style={{ color: 'var(--sc-color-text-muted)' }} />
       </button>
       {inviteHref && (
@@ -149,7 +150,7 @@ export function SidebarSection({ title, onAdd, addLabel, children }: SidebarSect
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label={addLabel ?? `Ajouter — ${title}`}
+            aria-label={addLabel ?? uiStrings.addTo.replace('{title}', title)}
             className={s.sectionAction}
             onClick={onAdd}
           >

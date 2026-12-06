@@ -140,6 +140,7 @@ import {
 } from '../shared/drawing'
 import { renderLogoBitmap } from './tray-icon'
 import { UpdateService } from './updates'
+import { locale, matchLocale, setLocale } from '../shared/i18n'
 import { showWhenReady, WindowManager } from './windows'
 import {
   capturableWindows,
@@ -165,7 +166,23 @@ if (process.platform === 'darwin') {
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  void app.whenReady().then(main)
+  void app.whenReady().then(startLocale).then(main)
+}
+
+/**
+ * Langue de l'interface, avant toute fenêtre : réglage, sinon langue de l'ordinateur.
+ * Tests : français (textes attendus par les tests), sauf SARGO_LOCALE.
+ */
+async function startLocale() {
+  const { language } = await new SettingsStore(app.getPath('userData')).get()
+  const forced = process.env['SARGO_LOCALE'] ?? (process.env['SARGO_E2E'] ? 'fr' : null)
+  const code =
+    forced ?? (language !== 'system' ? language : matchLocale(app.getPreferredSystemLanguages()))
+  await setLocale(code)
+  // Les fenêtres lisent la langue au chargement (preload).
+  ipcMain.on('i18n:locale', (event) => {
+    event.returnValue = locale()
+  })
 }
 
 // Protocole interne de lecture des vidéos locales (avant que l'application soit prête).
@@ -336,6 +353,10 @@ function main() {
     openPath: (path) => shell.openPath(path),
     openExternal: (url) => shell.openExternal(url),
     copyText: (text) => clipboard.writeText(text),
+    relaunch: () => {
+      app.relaunch()
+      app.quit()
+    },
   })
   protocol.handle(MEDIA_SCHEME, async (req) => {
     const url = new URL(req.url)

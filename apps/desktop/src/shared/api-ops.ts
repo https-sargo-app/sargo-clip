@@ -128,6 +128,8 @@ export interface AppOperations {
   'app.openSource': { args: []; result: void }
   /** Copie un texte dans le presse-papiers (fiable même si la fenêtre n'a pas le focus). */
   'app.copyText': { args: [text: string]; result: void }
+  /** Redémarre l'application (nouvelle langue de l'interface). */
+  'app.relaunch': { args: []; result: void }
   'updates.status': { args: []; result: UpdateState }
   'updates.check': { args: []; result: UpdateState }
   /** Redémarre l'application pour installer la mise à jour téléchargée. */
