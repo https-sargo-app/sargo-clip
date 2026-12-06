@@ -11,7 +11,8 @@ export default {
   ouRaccourci: 'или {keys}',
   supprimerCapture: 'Изтриване на „{title}“',
   supprimerCaptureTitre: 'Да се изтрие ли тази снимка?',
-  supprimerCaptureTexte: 'Изображението се премества в кошчето на компютъра заедно с анотациите си.',
+  supprimerCaptureTexte:
+    'Изображението се премества в кошчето на компютъра заедно с анотациите си.',
   annuler: 'Отказ',
   supprimer: 'Изтриване',
   choisirZone: 'Изберете област за заснемане',

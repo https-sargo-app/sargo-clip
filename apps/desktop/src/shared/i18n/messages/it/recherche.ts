@@ -1,32 +1,32 @@
 import type { Catalog } from '../../types'
 
 export default {
-  // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
+  trouveTitre: 'titolo',
   trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveChapitre: 'capitolo',
+  trouveTranscription: 'trascrizione',
 
-  // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
-  aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+  rechercher: 'Cerca',
+  placeholder: 'Cerca video, cartelle e trascrizioni',
+  effacer: 'Cancella',
+  fermer: 'Chiudi',
+  filtreTout: 'Tutto',
+  filtreVideos: 'Video',
+  filtreDossiers: 'Cartelle',
+  resultats: 'Risultati',
+  videos: 'Video',
+  recentes: 'Recenti',
+  dossiers: 'Cartelle',
+  dossierNbVideos: {
+    one: 'Cartella · {count} video',
+    many: 'Cartella · {count} video',
+    other: 'Cartella · {count} video',
+  },
+  aucunResultat: 'Nessun risultato per «{query}»',
+  aucunResultatAide: 'La ricerca riguarda titoli, cartelle, capitoli, #tag e il parlato dei video.',
 
-  // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'naviga',
+  ouvrir: 'apri',
+  lireAuMoment: 'riproduci dal punto trovato',
+  fermerRaccourci: 'chiudi',
 } satisfies Catalog['recherche']

@@ -64,7 +64,10 @@ export default {
   aucunDossier: 'Без папка',
   creerDossierDabord: 'Първо създайте папка с „Нова папка“.',
   supprimerVideo: 'Да се изтрие ли „{title}“?',
-  supprimerVideos: { one: 'Да се изтрие ли {count} видео?', other: 'Да се изтрият ли {count} видеа?' },
+  supprimerVideos: {
+    one: 'Да се изтрие ли {count} видео?',
+    other: 'Да се изтрият ли {count} видеа?',
+  },
   supprimerDescription: 'Видеото остава в кошчето 30 дни, преди да бъде изтрито окончателно.',
   nouveauDossier: 'Нова папка',
   nomDossier: 'Име на папката',

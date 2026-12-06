@@ -1,14 +1,14 @@
 import type { Catalog } from '../../types'
 
 export default {
-  raccourcis: 'Enter to skip, Space to pause, Esc to cancel.',
-  reprendre: 'Resume the countdown',
-  mettreEnPause: 'Pause the countdown',
-  passerCompte: 'Skip the countdown',
-  preparation: 'Getting ready…',
-  enPause: 'Paused',
-  passer: 'Skip',
-  conseil: 'Keep going, you can fix things later',
-  cliquerReprendre: 'Click anywhere to resume',
-  cliquerPause: 'Click anywhere to pause the countdown',
+  raccourcis: 'Invio per saltare, Spazio per mettere in pausa, Esc per annullare.',
+  reprendre: 'Riprendi il conto alla rovescia',
+  mettreEnPause: 'Metti in pausa il conto alla rovescia',
+  passerCompte: 'Salta il conto alla rovescia',
+  preparation: 'Preparazione…',
+  enPause: 'In pausa',
+  passer: 'Salta',
+  conseil: 'Continua, potrai correggere dopo',
+  cliquerReprendre: 'Fai clic in un punto qualsiasi per riprendere',
+  cliquerPause: 'Fai clic in un punto qualsiasi per mettere in pausa il conto alla rovescia',
 } satisfies Catalog['compteARebours']

@@ -1,16 +1,16 @@
 import type { Catalog } from '../../types'
 
 export default {
-  fermer: 'Close',
-  aucun: 'None',
-  inviter: 'Invite colleagues',
-  changerEspace: ', switch workspace',
-  ajouterA: 'Add — {title}',
-  toucheCommande: 'Command',
-  toucheOption: 'Option',
-  toucheMaj: 'Shift',
+  fermer: 'Chiudi',
+  aucun: 'Nessuno',
+  inviter: 'Invita colleghi',
+  changerEspace: ', cambia spazio di lavoro',
+  ajouterA: 'Aggiungi — {title}',
+  toucheCommande: 'Comando',
+  toucheOption: 'Opzione',
+  toucheMaj: 'Maiusc',
   toucheControle: 'Control',
   toucheAlt: 'Alt',
-  toucheEntree: 'Enter',
+  toucheEntree: 'Invio',
   toucheEchap: 'Esc',
 } satisfies Catalog['ui']

@@ -1,32 +1,31 @@
 import type { Catalog } from '../../types'
 
 export default {
-  // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
-
-  // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
+  trouveTitre: 'наслов',
+  trouveTag: 'ознака',
+  trouveChapitre: 'поглавље',
+  trouveTranscription: 'транскрипција',
+  rechercher: 'Претражи',
+  placeholder: 'Претражите видео снимке, фасцикле и транскрипције',
+  effacer: 'Обриши',
+  fermer: 'Затвори',
+  filtreTout: 'Све',
+  filtreVideos: 'Видео снимци',
+  filtreDossiers: 'Фасцикле',
+  resultats: 'Резултати',
+  videos: 'Видео снимци',
+  recentes: 'Недавно',
+  dossiers: 'Фасцикле',
+  dossierNbVideos: {
+    one: 'Фасцикла · {count} видео',
+    few: 'Фасцикла · {count} видеа',
+    other: 'Фасцикла · {count} видеа',
+  },
+  aucunResultat: 'Нема резултата за „{query}“',
   aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
-
-  // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+    'Претрага обухвата наслове, фасцикле, поглавља, #ознаке и изговорени текст у видео снимцима.',
+  naviguer: 'кретање',
+  ouvrir: 'отвори',
+  lireAuMoment: 'пусти од пронађеног места',
+  fermerRaccourci: 'затвори',
 } satisfies Catalog['recherche']

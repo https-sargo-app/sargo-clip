@@ -2,31 +2,30 @@ import type { Catalog } from '../../types'
 
 export default {
   // SearchDialog.tsx — where the video was found (joined as a list: “Title and tag”)
-  trouveTitre: 'title',
-  trouveTag: 'tag',
-  trouveChapitre: 'chapter',
-  trouveTranscription: 'transcript',
+  trouveTitre: 'cím',
+  trouveTag: 'címke',
+  trouveChapitre: 'fejezet',
+  trouveTranscription: 'átirat',
 
   // SearchDialog.tsx — dialog
-  rechercher: 'Search',
-  placeholder: 'Search videos, folders, and transcripts',
-  effacer: 'Clear',
-  fermer: 'Close',
-  filtreTout: 'All',
-  filtreVideos: 'Videos',
-  filtreDossiers: 'Folders',
-  resultats: 'Results',
-  videos: 'Videos',
-  recentes: 'Recent',
-  dossiers: 'Folders',
-  dossierNbVideos: { one: 'Folder · {count} video', other: 'Folder · {count} videos' },
-  aucunResultat: 'No results for “{query}”',
-  aucunResultatAide:
-    'Search covers titles, folders, chapters, #tags, and the words spoken in your videos.',
+  rechercher: 'Keresés',
+  placeholder: 'Videók, mappák és átiratok keresése',
+  effacer: 'Törlés',
+  fermer: 'Bezárás',
+  filtreTout: 'Összes',
+  filtreVideos: 'Videók',
+  filtreDossiers: 'Mappák',
+  resultats: 'Találatok',
+  videos: 'Videók',
+  recentes: 'Legutóbbiak',
+  dossiers: 'Mappák',
+  dossierNbVideos: { one: 'Mappa · {count} videó', other: 'Mappa · {count} videó' },
+  aucunResultat: 'Nincs találat: „{query}”',
+  aucunResultatAide: 'A keresés kiterjed a címekre, mappákra, fejezetekre, #címkékre és a videókban elhangzott szövegre.',
 
   // SearchDialog.tsx — keyboard shortcuts in the footer
-  naviguer: 'navigate',
-  ouvrir: 'open',
-  lireAuMoment: 'play at the match',
-  fermerRaccourci: 'close',
+  naviguer: 'navigálás',
+  ouvrir: 'megnyitás',
+  lireAuMoment: 'lejátszás a találatnál',
+  fermerRaccourci: 'bezárás',
 } satisfies Catalog['recherche']
