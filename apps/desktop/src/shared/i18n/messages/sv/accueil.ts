@@ -1,0 +1,25 @@
+import type { Catalog } from '../../types'
+
+export default {
+  premiereVideoTitre: 'Record your first video',
+  premiereVideoTexte: 'Show your screen and talk it through. Everything stays on your computer.',
+  enregistrerVideo: 'Record a video',
+  importerVideo: 'Import a video',
+  videosImportees: { one: 'Video imported', other: '{count} videos imported' },
+  formatNonPrisEnCharge: 'Unsupported format: {fichiers}',
+  dernieresVideos: 'Your latest videos',
+  lireVideo: 'Play “{title}”',
+  bienDemarrer: 'Getting started',
+  etapesFaites: '{fait} / {total}',
+  progression: 'Progress',
+  etapeFaite: '(done)',
+  etapeAFaire: '(to do)',
+  etapeInstaller: 'Install Sargo Clip',
+  etapeInstallerAide: 'Done, welcome!',
+  etapeEnregistrer: 'Record a video',
+  etapeEnregistrerAide: 'One minute is enough to get started',
+  etapeRanger: 'Put a video in a folder',
+  etapeRangerAide: 'So you can find your videos easily',
+  etapeRevoir: 'Watch a video again',
+  etapeRevoirAide: 'History remembers where you left off',
+} satisfies Catalog['accueil']
