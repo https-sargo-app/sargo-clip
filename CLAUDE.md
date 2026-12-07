@@ -6,7 +6,7 @@ C'est une **application open source (Apache 2.0), 100 % locale** : aucun serveur
 les vidéos restent sur l'ordinateur (décision du 2 déc. 2026, voir `docs/DECISIONS.md`).
 Elle est distribuée **gratuitement** depuis la landing page.
 
-Lis d'abord `README.md`, puis `docs/DECISIONS.md` (prime sur le reste), `docs/CAHIER_DES_CHARGES.md` et `docs/PLAN.md`.
+Lis d'abord `README.fr.md` (version française de `README.md`), puis `docs/DECISIONS.md` (prime sur le reste), `docs/CAHIER_DES_CHARGES.md` et `docs/PLAN.md`.
 
 ## Pile technique (décidée)
 
