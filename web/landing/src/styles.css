@@ -894,13 +894,13 @@ a:hover {
 }
 .ed-zoom {
   position: absolute;
-  left: 172px;
+  left: 38px;
   top: 92px;
-  width: 140px;
-  height: 96px;
+  width: 172px;
+  height: 98px;
   border: 2px solid var(--red);
   border-radius: 6px;
-  box-shadow: 0 0 0 999px rgba(10, 10, 10, 0.28);
+  background: rgba(229, 53, 43, 0.06);
 }
 .ed-face {
   left: 372px;
@@ -1398,7 +1398,7 @@ a:hover {
 
 /* ——— Six façons · cartes ——— */
 .uses {
-  padding: 112px 0 64px;
+  padding: 64px 0;
 }
 .uses .section-head {
   max-width: 920px;
