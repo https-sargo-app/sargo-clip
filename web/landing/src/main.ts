@@ -86,27 +86,6 @@ function setupFits() {
   }
 }
 
-/* ——— FAQ : accordéon ——— */
-function setupFaq() {
-  const items = $$('.qa')
-  for (const item of items) {
-    const button = $<HTMLButtonElement>('button', item)
-    const answer = $('.answer', item)
-    if (!button || !answer) continue
-    button.addEventListener('click', () => {
-      const open = button.getAttribute('aria-expanded') !== 'true'
-      for (const other of items) {
-        const b = $('button', other)
-        const a = $('.answer', other)
-        const on = other === item && open
-        other.classList.toggle('open', on)
-        b?.setAttribute('aria-expanded', String(on))
-        if (a) a.hidden = !on
-      }
-    })
-  }
-}
-
 /* ——— Téléchargement : choix du système, puis lien direct ou formulaire ——— */
 function setupDownload() {
   const osButtons = $$<HTMLButtonElement>('button[data-os]')
@@ -218,6 +197,5 @@ function setupDownload() {
 startTimecode()
 setupFits()
 setupScreens()
-setupFaq()
 setupDownload()
 setupLanguage()
