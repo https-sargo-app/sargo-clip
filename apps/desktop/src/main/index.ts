@@ -98,6 +98,7 @@ import {
   type BarAnchor,
 } from './layout'
 import { Library, LibraryError } from './library'
+import { compteOperations, CompteService, lireConfig } from './compte'
 import { fileResponse, MEDIA_SCHEME } from './media-protocol'
 import {
   extractAudio,
@@ -288,6 +289,29 @@ function main() {
     }),
   )
   const settings = new SettingsStore(userData)
+  // ——— Compte demandé après les deux premières vidéos (décision du 7 déc. 2026) ———
+  // Adresse du service et clé publique : fournies à la construction ; en test, par l'environnement.
+  const compte = new CompteService({
+    path: join(userData, 'compte.json'),
+    config: process.env['SARGO_E2E']
+      ? lireConfig(process.env['SARGO_E2E_COMPTES_URL'], process.env['SARGO_E2E_COMPTES_CLE'])
+      : lireConfig(import.meta.env.MAIN_VITE_COMPTES_URL, import.meta.env.MAIN_VITE_COMPTES_CLE),
+    fetch: (url, init) => net.fetch(url, init),
+    version: app.getVersion(),
+    platform: process.platform,
+    langue: () => locale(),
+    // Toutes les vidéos comptent, archivées et à la corbeille comprises.
+    compterVideos: async () => {
+      const lists = await Promise.all(
+        (['active', 'archived', 'trashed'] as const).map((state) =>
+          library.operations['videos.list']({ state }),
+        ),
+      )
+      return lists.reduce((n, l) => n + l.length, 0)
+    },
+  })
+  const compteOps = compteOperations(compte)
+  const comptePret = compte.load().catch((err: unknown) => console.error(err))
   // ——— Captures d'écran (écran 13) ———
   const captures = new CaptureStore({
     dataPath: join(userData, 'captures.json'),
@@ -472,6 +496,8 @@ function main() {
 
   /** Barre de lancement flottante ; `mode` : ouverte par un raccourci de mode. */
   function showLauncher(mode?: RecordingMode) {
+    // Troisième vidéo sans compte : l'écran du compte remplace la barre de lancement.
+    if (compte.bloque) return showActivation()
     const existing = windows.get('launcher')
     const win =
       existing ??
@@ -780,6 +806,12 @@ function main() {
     if (next) showNotes()
     else if (isOpen) windows.close('notes')
     return next
+  }
+
+  /** Écran du compte, dans la fenêtre principale. */
+  function showActivation() {
+    windows.get('launcher')?.hide()
+    showLibrary('/activation')
   }
 
   function showLibrary(route?: string) {
@@ -1365,6 +1397,7 @@ function main() {
         rec,
         marks.map((t, i) => ({ id: `m${i + 1}`, t, title: markerTitle(i + 1) })),
       )
+      await compte.noterEnregistrement().catch((err: unknown) => console.error(err))
       // Clics notés : ramenés au temps de la vidéo finale (passages rognés retirés).
       const logged = clickLog
       clickLog = []
@@ -1411,6 +1444,8 @@ function main() {
   handle('app:capabilities', () => capabilities)
   handle('recorder:getState', () => controller.getState())
   handle('recorder:start', async (_e, setup) => {
+    // Garde-fou : la barre ne s'ouvre déjà plus quand le compte est demandé.
+    if (compte.bloque) return showActivation()
     try {
       await controller.start(setup)
     } catch (err) {
@@ -1627,7 +1662,13 @@ function main() {
     }
   })
   handle('api:call', async (_e, op, args) => {
-    const ops = { ...library.operations, ...mediaOps, ...appOps, ...captures.operations }
+    const ops = {
+      ...library.operations,
+      ...mediaOps,
+      ...appOps,
+      ...captures.operations,
+      ...compteOps,
+    }
     const fn = ops[op as ApiOperation] as ((...a: unknown[]) => Promise<unknown>) | undefined
     if (!fn) {
       return {
@@ -1960,6 +2001,7 @@ function main() {
     const { phase } = controller.getState()
     const launcherOpen = windows.get('launcher')?.isVisible() ?? false
     if (!isBusyPhase(phase) && !launcherOpen) return showLauncher()
+    if (!isBusyPhase(phase) && compte.bloque) return showActivation()
     void controller
       .toggle(() => setupStore.get())
       .catch((err: unknown) => {
@@ -1994,7 +2036,8 @@ function main() {
   // Application de la barre des menus : fermer les fenêtres ne quitte pas.
   app.on('window-all-closed', () => undefined)
 
-  showLauncher()
+  // Le compte est lu avant la première ouverture : elle peut mener à l'écran du compte.
+  void comptePret.then(() => showLauncher())
 }
 
 /** Modèle factice des tests de bout en bout : « téléchargement » d'une seconde. */

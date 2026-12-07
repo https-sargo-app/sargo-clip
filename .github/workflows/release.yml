@@ -117,6 +117,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Compiler l'application
         run: pnpm --filter "@sargo/desktop..." build
+        env:
+          # Compte demandé après deux vidéos (décision du 7 déc. 2026) : adresse du service et clé
+          # publique, variables du dépôt. Vides : la version publiée ne demande aucun compte.
+          MAIN_VITE_COMPTES_URL: ${{ vars.COMPTES_URL }}
+          MAIN_VITE_COMPTES_CLE: ${{ vars.COMPTES_CLE }}
       - name: Rassembler les licences
         run: pnpm --filter @sargo/desktop licences
       - name: Construire l'installateur
