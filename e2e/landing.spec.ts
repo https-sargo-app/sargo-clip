@@ -49,7 +49,7 @@ test('barre de navigation collée en haut', async ({ page }) => {
     ['Fonctionnalités', '#fonctionnalites'],
     ['Pour qui ?', '#usages'],
     ['Confidentialité', '#vie-privee'],
-  ]) {
+  ] as const) {
     await expect(nav.getByRole('link', { name })).toHaveAttribute('href', href)
     await expect(page.locator(href)).toHaveCount(1)
   }
@@ -226,7 +226,10 @@ test('pages légales accessibles depuis le pied de page', async ({ page }) => {
   }
 
   await page.goto('/')
-  await page.getByRole('link', { name: 'Confidentialité', exact: true }).click()
+  await page
+    .getByRole('contentinfo')
+    .getByRole('link', { name: 'Confidentialité', exact: true })
+    .click()
   await expect(
     page.getByRole('heading', { level: 1, name: 'Politique de confidentialité' }),
   ).toBeVisible()
