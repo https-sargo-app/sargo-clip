@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Luonut Sargo Digital',
-  mentionAppel: 'Lataa omasi ilmaiseksi',
+  mentionAppel: 'Lataa omasi',
 
   // shared/chapters.ts
   repere: 'Merkki {n}',

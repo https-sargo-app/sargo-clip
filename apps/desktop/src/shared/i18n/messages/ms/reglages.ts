@@ -107,8 +107,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Versi {version}',
-  licenceTexte:
-    'Apl percuma dan sumber terbuka, diterbitkan oleh Sargo Digital di bawah lesen Apache 2.0.',
+  licenceTexte: 'Apl sumber terbuka, diterbitkan oleh Sargo Digital di bawah lesen Apache 2.0.',
   redemarrerInstaller: 'Mulakan semula dan pasang',
   ouvrirPageProjet: 'Buka halaman projek',
   rechercherMaj: 'Semak kemas kini',

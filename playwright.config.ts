@@ -45,7 +45,7 @@ export default defineConfig({
     {
       // Application Electron construite (apps/desktop/out). Sous Linux sans écran : xvfb-run.
       name: 'desktop',
-      testMatch: /(desktop|library|captions|settings|captures|quitter|langue)\.spec\.ts/,
+      testMatch: /(desktop|library|captions|settings|captures|quitter|langue|compte)\.spec\.ts/,
     },
     {
       // Enregistrements vérifiés au pixel près : l'écran filmé ne doit montrer aucune autre

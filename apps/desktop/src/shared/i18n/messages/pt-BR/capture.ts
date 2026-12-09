@@ -52,7 +52,7 @@ export default {
   lectureImpossible: 'Não foi possível ler a imagem',
   canevasIndisponible: 'Área de desenho indisponível',
   exportImpossible: 'Não foi possível exportar',
-  bandeauInvitation: 'Baixe o seu grátis: {url}',
+  bandeauInvitation: 'Baixe o seu: {url}',
 
   enregistrementNonDemarre: 'Não foi possível iniciar a gravação.',
   enregistrementInterrompu: 'A gravação foi interrompida.',

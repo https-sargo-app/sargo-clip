@@ -60,7 +60,7 @@ export default {
   lectureImpossible: 'Neizdevās nolasīt attēlu',
   canevasIndisponible: 'Audekls nav pieejams',
   exportImpossible: 'Neizdevās eksportēt attēlu',
-  bandeauInvitation: 'Lejupielādējiet savu bez maksas: {url}',
+  bandeauInvitation: 'Lejupielādējiet savu: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Ierakstu neizdevās sākt.',

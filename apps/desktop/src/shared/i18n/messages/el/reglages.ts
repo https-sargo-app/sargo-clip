@@ -111,8 +111,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Έκδοση {version}',
-  licenceTexte:
-    'Ελεύθερη και δωρεάν εφαρμογή, που δημοσιεύεται από τη Sargo Digital με την άδεια Apache 2.0.',
+  licenceTexte: 'Ελεύθερη εφαρμογή, που δημοσιεύεται από τη Sargo Digital με την άδεια Apache 2.0.',
   redemarrerInstaller: 'Επανεκκίνηση και εγκατάσταση',
   ouvrirPageProjet: 'Άνοιγμα σελίδας έργου',
   rechercherMaj: 'Έλεγχος για ενημερώσεις',

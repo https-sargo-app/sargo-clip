@@ -62,7 +62,7 @@ export default {
   lectureImpossible: 'Nie można odczytać obrazu',
   canevasIndisponible: 'Kanwa niedostępna',
   exportImpossible: 'Nie można wyeksportować obrazu',
-  bandeauInvitation: 'Pobierz za darmo: {url}',
+  bandeauInvitation: 'Pobierz: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Nie udało się rozpocząć nagrywania.',

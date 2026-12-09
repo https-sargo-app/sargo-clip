@@ -85,7 +85,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Stworzone przez Sargo Digital',
-  mentionAppel: 'Pobierz za darmo',
+  mentionAppel: 'Pobierz',
 
   // shared/chapters.ts
   repere: 'Znacznik {n}',

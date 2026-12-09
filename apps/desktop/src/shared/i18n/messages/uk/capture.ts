@@ -55,7 +55,7 @@ export default {
   lectureImpossible: 'Не вдалося прочитати',
   canevasIndisponible: 'Полотно недоступне',
   exportImpossible: 'Не вдалося експортувати',
-  bandeauInvitation: 'Завантажте свій безкоштовно: {url}',
+  bandeauInvitation: 'Завантажте свій: {url}',
   enregistrementNonDemarre: 'Не вдалося почати запис.',
   enregistrementInterrompu: 'Запис перервано.',
 } satisfies Catalog['capture']

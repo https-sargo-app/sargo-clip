@@ -12,6 +12,7 @@ import { GlobalSearch } from './components/SearchDialog'
 import { Toaster } from './components/toast'
 import { routes } from './routes'
 import { Accueil } from './screens/accueil/Accueil'
+import { Activation } from './screens/activation/Activation'
 import { Archives } from './screens/archives/Archives'
 import { Bibliotheque } from './screens/bibliotheque/Bibliotheque'
 import { Historique } from './screens/historique/Historique'
@@ -94,6 +95,7 @@ const router = createHashRouter([
           { path: routes.reglages, element: <Reglages /> },
         ],
       },
+      { path: routes.activation, element: <Activation /> },
       { path: '/video/:id', element: <VideoPage /> },
       { path: '/video/:id/sous-titres', element: <SousTitres /> },
       { path: '/video/:id/montage', element: <Montage /> },

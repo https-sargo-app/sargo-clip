@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Sargo Digital로 제작',
-  mentionAppel: '나도 무료로 다운로드하기',
+  mentionAppel: '나도 다운로드하기',
 
   // shared/chapters.ts
   repere: '마커 {n}',

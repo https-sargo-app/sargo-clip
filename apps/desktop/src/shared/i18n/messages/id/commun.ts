@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Dibuat oleh Sargo Digital',
-  mentionAppel: 'Unduh milik Anda gratis',
+  mentionAppel: 'Unduh milik Anda',
 
   // shared/chapters.ts
   repere: 'Penanda {n}',

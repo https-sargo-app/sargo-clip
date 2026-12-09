@@ -52,7 +52,7 @@ export default {
   lectureImpossible: 'Imaginea nu poate fi citită',
   canevasIndisponible: 'Suprafața de desen nu este disponibilă',
   exportImpossible: 'Exportul a eșuat',
-  bandeauInvitation: 'Obțineți-l gratuit: {url}',
+  bandeauInvitation: 'Obțineți-l: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Înregistrarea nu a putut porni.',

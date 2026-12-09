@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Looja: Sargo Digital',
-  mentionAppel: 'Laadi oma tasuta alla',
+  mentionAppel: 'Laadi oma alla',
 
   // shared/chapters.ts
   repere: 'Marker {n}',

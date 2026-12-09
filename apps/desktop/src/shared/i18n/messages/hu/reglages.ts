@@ -110,8 +110,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Verzió: {version}',
-  licenceTexte:
-    'Szabad és ingyenes alkalmazás, amelyet a Sargo Digital ad ki az Apache 2.0 licenc alatt.',
+  licenceTexte: 'Szabad alkalmazás, amelyet a Sargo Digital ad ki az Apache 2.0 licenc alatt.',
   redemarrerInstaller: 'Újraindítás és telepítés',
   ouvrirPageProjet: 'Projektoldal megnyitása',
   rechercherMaj: 'Frissítések keresése',

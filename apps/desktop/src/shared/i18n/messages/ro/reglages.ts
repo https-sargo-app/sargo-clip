@@ -111,7 +111,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Versiunea {version}',
-  licenceTexte: 'Aplicație liberă și gratuită, publicată de Sargo Digital sub licența Apache 2.0.',
+  licenceTexte: 'Aplicație liberă, publicată de Sargo Digital sub licența Apache 2.0.',
   redemarrerInstaller: 'Repornește și instalează',
   ouvrirPageProjet: 'Deschide pagina proiectului',
   rechercherMaj: 'Caută actualizări',

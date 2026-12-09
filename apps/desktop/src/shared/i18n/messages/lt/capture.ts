@@ -62,7 +62,7 @@ export default {
   lectureImpossible: 'Nepavyko nuskaityti vaizdo',
   canevasIndisponible: 'Drobė nepasiekiama',
   exportImpossible: 'Nepavyko eksportuoti vaizdo',
-  bandeauInvitation: 'Atsisiųskite savo nemokamai: {url}',
+  bandeauInvitation: 'Atsisiųskite savo: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Įrašymo pradėti nepavyko.',

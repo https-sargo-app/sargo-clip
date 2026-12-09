@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Izveidojis Sargo Digital',
-  mentionAppel: 'Lejupielādējiet savu bez maksas',
+  mentionAppel: 'Lejupielādējiet savu',
 
   // shared/chapters.ts
   repere: 'Atzīme {n}',

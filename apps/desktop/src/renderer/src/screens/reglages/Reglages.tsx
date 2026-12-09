@@ -544,6 +544,8 @@ function StorageSection() {
 
 function AboutSections() {
   const about = useAsync(() => api('app.about'), [])
+  // Version qui demande un compte : la mention « Aucun compte » ne vaut plus.
+  const compte = useAsync(() => api('compte.etat'), [])
   const update = useUpdates()
   const busy = update.state === 'checking' || update.state === 'downloading'
   return (
@@ -616,7 +618,9 @@ function AboutSections() {
       <Section
         id="h-privacy"
         title={t('reglages.confidentialiteTitre')}
-        lead={t('reglages.confidentialiteLead')}
+        lead={t(
+          compte.data?.requis ? 'compte.confidentialiteReglages' : 'reglages.confidentialiteLead',
+        )}
       />
     </>
   )

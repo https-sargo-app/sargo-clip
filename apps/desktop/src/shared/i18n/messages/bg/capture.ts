@@ -46,7 +46,7 @@ export default {
   lectureImpossible: 'Четенето е невъзможно',
   canevasIndisponible: 'Платното не е налично',
   exportImpossible: 'Експортирането е невъзможно',
-  bandeauInvitation: 'Изтеглете своя безплатно: {url}',
+  bandeauInvitation: 'Изтеглете своя: {url}',
   enregistrementNonDemarre: 'Записът не можа да започне.',
   enregistrementInterrompu: 'Записът беше прекъснат.',
 } satisfies Catalog['capture']

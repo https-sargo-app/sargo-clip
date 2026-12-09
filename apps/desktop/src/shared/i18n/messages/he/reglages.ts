@@ -109,7 +109,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'גרסה {version}',
-  licenceTexte: 'אפליקציה חופשית וחינמית, מפורסמת על ידי Sargo Digital ברישיון Apache 2.0.',
+  licenceTexte: 'אפליקציה חופשית, מפורסמת על ידי Sargo Digital ברישיון Apache 2.0.',
   redemarrerInstaller: 'הפעלה מחדש והתקנה',
   ouvrirPageProjet: 'פתיחת דף הפרויקט',
   rechercherMaj: 'בדיקת עדכונים',

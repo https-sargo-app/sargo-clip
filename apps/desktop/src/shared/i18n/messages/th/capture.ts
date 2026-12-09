@@ -49,7 +49,7 @@ export default {
   lectureImpossible: 'อ่านไม่ได้',
   canevasIndisponible: 'ไม่มีแคนวาส',
   exportImpossible: 'ส่งออกไม่ได้',
-  bandeauInvitation: 'ดาวน์โหลดฟรี: {url}',
+  bandeauInvitation: 'ดาวน์โหลด: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'ไม่สามารถเริ่มการบันทึกได้',

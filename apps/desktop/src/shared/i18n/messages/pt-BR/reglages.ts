@@ -102,8 +102,7 @@ export default {
   conservationJamais: 'Nunca',
 
   version: 'Versão {version}',
-  licenceTexte:
-    'Aplicativo livre e gratuito, publicado pela Sargo Digital sob a licença Apache 2.0.',
+  licenceTexte: 'Aplicativo livre, publicado pela Sargo Digital sob a licença Apache 2.0.',
   redemarrerInstaller: 'Reiniciar e instalar',
   ouvrirPageProjet: 'Abrir a página do projeto',
   rechercherMaj: 'Verificar atualizações',

@@ -85,7 +85,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Sukūrė Sargo Digital',
-  mentionAppel: 'Atsisiųskite savo nemokamai',
+  mentionAppel: 'Atsisiųskite savo',
 
   // shared/chapters.ts
   repere: 'Žymeklis {n}',

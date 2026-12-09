@@ -61,7 +61,7 @@ export default {
   lectureImpossible: 'Slike ni mogoče prebrati',
   canevasIndisponible: 'Platno ni na voljo',
   exportImpossible: 'Slike ni mogoče izvoziti',
-  bandeauInvitation: 'Prenesite si ga brezplačno: {url}',
+  bandeauInvitation: 'Prenesite si ga: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Snemanja ni bilo mogoče začeti.',

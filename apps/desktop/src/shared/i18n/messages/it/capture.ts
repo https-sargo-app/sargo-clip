@@ -56,7 +56,7 @@ export default {
   lectureImpossible: 'Impossibile leggere l’immagine',
   canevasIndisponible: 'Area di disegno non disponibile',
   exportImpossible: 'Impossibile esportare',
-  bandeauInvitation: 'Scarica il tuo gratis: {url}',
+  bandeauInvitation: 'Scarica il tuo: {url}',
 
   enregistrementNonDemarre: 'Impossibile avviare la registrazione.',
   enregistrementInterrompu: 'La registrazione è stata interrotta.',

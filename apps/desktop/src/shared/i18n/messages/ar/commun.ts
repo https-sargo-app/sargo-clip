@@ -87,7 +87,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'من إنشاء Sargo Digital',
-  mentionAppel: 'احصل على نسختك مجانًا',
+  mentionAppel: 'احصل على نسختك',
 
   // shared/chapters.ts
   repere: 'العلامة {n}',

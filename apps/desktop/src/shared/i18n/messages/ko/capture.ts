@@ -51,7 +51,7 @@ export default {
   lectureImpossible: '읽을 수 없음',
   canevasIndisponible: '캔버스를 사용할 수 없음',
   exportImpossible: '내보낼 수 없음',
-  bandeauInvitation: '나도 무료로 다운로드하기: {url}',
+  bandeauInvitation: '나도 다운로드하기: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: '녹화를 시작하지 못했습니다.',

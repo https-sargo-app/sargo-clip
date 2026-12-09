@@ -65,7 +65,7 @@ export default {
   lectureImpossible: 'تعذّرت القراءة',
   canevasIndisponible: 'لوحة الرسم غير متاحة',
   exportImpossible: 'تعذّر التصدير',
-  bandeauInvitation: 'احصل على نسختك مجانًا: {url}',
+  bandeauInvitation: 'احصل على نسختك: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'تعذّر بدء التسجيل.',

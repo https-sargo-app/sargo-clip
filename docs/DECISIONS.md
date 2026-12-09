@@ -108,7 +108,7 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 
 ## 3 décembre 2026 — Mention « Créé par Sargo Digital »
 
-**Décidé par Sargo Digital :** la mention « Créé par Sargo Digital », suivie de « Téléchargez le vôtre gratuitement » et du lien vers la landing page, figure partout où l'application ou ses fichiers sont vus. Elle est **toujours présente** : aucun réglage ne la retire.
+**Décidé par Sargo Digital :** la mention « Créé par Sargo Digital », suivie de « Téléchargez le vôtre » et du lien vers la landing page, figure partout où l'application ou ses fichiers sont vus. Elle est **toujours présente** : aucun réglage ne la retire. (Le mot « gratuitement » a été retiré des textes visibles le 9 déc. 2026, sans équivalent.)
 
 **Réalisé** (textes et adresse dans `apps/desktop/src/shared/brand.ts`) :
 - **Application** : bas de la barre latérale et onglet « À propos » des Réglages ; le lien s'ouvre dans le navigateur.
@@ -587,6 +587,49 @@ Ils sont traduits tels quels pour garder toutes les langues alignées. Corrigés
 **Écart avec `design/landing/` :** cette structure s'écarte de la maquette, à la demande de l'utilisateur ; les écrans de l'application montrés dans « Simple et rapide » restent ceux de `design/`.
 
 **Traductions :** les 24 nouveaux textes sont traduits dans les 39 autres langues, sans relecture par des locuteurs natifs (voir `docs/TRADUCTION.md`).
+
+## 7 décembre 2026 — Compte demandé après deux vidéos
+
+**Décidé par Sargo Digital** (Daniel Fioriti, avec l'accord de Hugo Patti) : Sargo Clip reste gratuit et open source, mais sert aussi à connaître ses utilisateurs. Cette décision remplace « Pas de comptes » du 2 décembre 2026.
+
+**Précisions d'Hugo (9 décembre 2026) :**
+- Seuil : **2 vidéos** (`VIDEOS_SANS_COMPTE = 2`).
+- Utilisateurs déjà équipés : s'ils ont déjà 2 vidéos ou plus, le compte est demandé **à la prochaine vidéo** — **pas de remise à zéro** du compteur.
+- Les textes visibles de l'application **ne doivent pas contenir le mot « gratuit »** (ni ses équivalents) : écran d'activation (titre du type « Créez votre compte en une minute »), mention de marque (« Téléchargez le vôtre ») et texte de licence, dans les 40 langues — sans écrire d'équivalent.
+- Enregistrements **et imports** comptent dans le décompte.
+
+**Règle :**
+- Les **deux premières vidéos** (enregistrées ou importées) passent sans rien demander.
+- À la suivante, l'application demande un **compte** : e-mail vérifié par un code à 6 chiffres, nom, entreprise ou « à titre personnel ». Accord pour recevoir les nouvelles de Sargo Digital : non coché par défaut.
+- Le contrôle est fait **par l'application elle-même**, que l'installateur vienne de la landing ou de GitHub.
+- Les vidéos, transcriptions et réglages **restent sur l'ordinateur**. Seules les informations du compte sont envoyées, avec la langue, la version, le système et un identifiant d'installation tiré au hasard.
+- Les vidéos déjà présentes restent consultables sans compte : seuls un **nouvel enregistrement** et un **nouvel import** sont bloqués. Les captures d'écran ne sont pas concernées.
+
+**Service :** il est dans le site de Sargo Digital (dépôt `sargodigital`, `src/lib/clip/README.md` : contrat, limites d'envoi, mise en service).
+- `POST /api/clip/inscription` envoie le code ; `POST /api/clip/verification` renvoie une **preuve signée** (Ed25519).
+- L'application garde la preuve dans son profil (`compte.json`) et la contrôle hors connexion à chaque lancement, avec la clé publique reçue à la construction. Une fois le compte activé, tout fonctionne hors connexion comme avant.
+- La demande en cours (e-mail, nom, profil…) est aussi gardée dans `compte.json`, pour que « Renvoyer le code » reste disponible après une relance de l'application.
+
+**Dans le code :**
+- `apps/desktop/src/shared/compte.ts` : seuil (`VIDEOS_SANS_COMPTE = 2`), contrôle de la saisie, codes d'erreur.
+- `apps/desktop/src/main/compte.ts` : compteur, appels au service, preuve. Le compteur ne baisse pas quand on supprime une vidéo ; à la première ouverture après la mise à jour, il part du nombre de vidéos de la bibliothèque (archives et corbeille comprises) — pas de remise à zéro.
+- Écran `/activation` (`screens/activation/`), sans maquette : il reprend le style des dialogues. Textes dans l'espace `compte` des 40 catalogues.
+- Réglages › Confidentialité : la mention « Aucun compte » est remplacée par `compte.confidentialiteReglages` quand le compte est demandé.
+
+**Mise en service :** le contrôle n'existe que si la construction reçoit `MAIN_VITE_COMPTES_URL` (`https://www.sargo.app`) et `MAIN_VITE_COMPTES_CLE` (clé publique, SPKI DER en base64). `release.yml` les lit dans les variables du dépôt `COMPTES_URL` et `COMPTES_CLE`. **Tant qu'elles sont vides, la version publiée ne demande aucun compte.** Avant de les définir :
+1. le service est en ligne et essayé avec une vraie adresse ;
+2. le README, la landing et la politique de confidentialité disent qu'un compte est demandé après deux vidéos ;
+3. la clé publique est celle de la clé privée du site ; elle ne change plus ensuite, sinon les comptes déjà activés seraient redemandés.
+
+**Limites connues :**
+- Le code est ouvert : une version recompilée sans les deux variables ne demande pas de compte. Le contrôle vaut pour les installateurs officiels.
+- Effacer `compte.json` remet le compteur au nombre de vidéos de la bibliothèque : qui vide aussi sa bibliothèque retrouve deux vidéos.
+- La preuve est liée à l'installation : un nouvel ordinateur redemande le code, avec la même adresse.
+- Traductions rédigées par Claude, sans relecture par des locuteurs natifs.
+
+**Pas encore fait :** message de bienvenue, désinscription et suppression d'un compte, affichage du compte dans les Réglages, personnalisation payante de la marque (50 €, à définir).
+
+**Questions ouvertes concernées :** Q3 (comptes) et Q10 (modèle économique) sont mises à jour.
 
 ## 9 décembre 2026 — Landing : compte après deux vidéos
 

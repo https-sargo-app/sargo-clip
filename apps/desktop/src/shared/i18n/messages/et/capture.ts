@@ -50,7 +50,7 @@ export default {
   lectureImpossible: 'Pilti ei saanud lugeda',
   canevasIndisponible: 'Lõuend pole saadaval',
   exportImpossible: 'Pilti ei saanud eksportida',
-  bandeauInvitation: 'Laadi oma tasuta alla: {url}',
+  bandeauInvitation: 'Laadi oma alla: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Lindistamist ei saanud alustada.',

@@ -48,7 +48,7 @@ export default {
   lectureImpossible: 'Читање није могуће',
   canevasIndisponible: 'Платно није доступно',
   exportImpossible: 'Извоз није могућ',
-  bandeauInvitation: 'Преузмите свој бесплатно: {url}',
+  bandeauInvitation: 'Преузмите свој: {url}',
   enregistrementNonDemarre: 'Снимање није могло да почне.',
   enregistrementInterrompu: 'Снимање је прекинуто.',
 } satisfies Catalog['capture']

@@ -51,7 +51,7 @@ export default {
   lectureImpossible: 'No se puede leer la imagen',
   canevasIndisponible: 'Lienzo no disponible',
   exportImpossible: 'No se puede exportar',
-  bandeauInvitation: 'Consigue el tuyo gratis: {url}',
+  bandeauInvitation: 'Consigue el tuyo: {url}',
 
   enregistrementNonDemarre: 'No se ha podido iniciar la grabación.',
   enregistrementInterrompu: 'La grabación se ha interrumpido.',

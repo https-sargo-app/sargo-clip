@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Creat de Sargo Digital',
-  mentionAppel: 'Obțineți-l gratuit',
+  mentionAppel: 'Obțineți-l',
 
   // shared/chapters.ts
   repere: 'Marcaj {n}',

@@ -40,5 +40,7 @@ export const routes = {
   /** Fenêtre de sélection de la zone (écran figé). */
   captureZone: '/capture-zone',
   archives: '/archives',
+  /** Compte demandé après les deux premières vidéos (décision du 7 déc. 2026). */
+  activation: '/activation',
   corbeille: '/corbeille',
 } as const

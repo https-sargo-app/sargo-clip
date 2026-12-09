@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'สร้างโดย Sargo Digital',
-  mentionAppel: 'ดาวน์โหลดฟรี',
+  mentionAppel: 'ดาวน์โหลด',
 
   // shared/chapters.ts
   repere: 'เครื่องหมาย {n}',

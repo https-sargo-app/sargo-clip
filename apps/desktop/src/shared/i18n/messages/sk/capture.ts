@@ -61,7 +61,7 @@ export default {
   lectureImpossible: 'Obrázok sa nedá načítať',
   canevasIndisponible: 'Plátno nie je k dispozícii',
   exportImpossible: 'Obrázok sa nedá exportovať',
-  bandeauInvitation: 'Stiahnite si ho zadarmo: {url}',
+  bandeauInvitation: 'Stiahnite si ho: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Nahrávanie sa nepodarilo spustiť.',

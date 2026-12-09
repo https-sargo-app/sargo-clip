@@ -7,7 +7,7 @@ import { t } from './i18n'
 
 /** « Créé par Sargo Digital », dans la langue courante. */
 export const brandCredit = () => t('commun.mentionCredit')
-/** « Téléchargez le vôtre gratuitement », dans la langue courante. */
+/** « Téléchargez le vôtre », dans la langue courante. */
 export const brandCta = () => t('commun.mentionAppel')
 
 /** Landing page de téléchargement (GitHub Pages). */

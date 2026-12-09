@@ -5,6 +5,7 @@ import bibliotheque from './bibliotheque'
 import capture from './capture'
 import commun from './commun'
 import composants from './composants'
+import compte from './compte'
 import compteARebours from './compteARebours'
 import coquille from './coquille'
 import editeur from './editeur'
@@ -27,6 +28,7 @@ export default {
   capture,
   commun,
   composants,
+  compte,
   compteARebours,
   coquille,
   editeur,

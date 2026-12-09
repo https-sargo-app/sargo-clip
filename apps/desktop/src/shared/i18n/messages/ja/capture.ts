@@ -50,7 +50,7 @@ export default {
   lectureImpossible: '読み込めません',
   canevasIndisponible: 'キャンバスを使用できません',
   exportImpossible: '書き出せません',
-  bandeauInvitation: 'あなたも無料でダウンロード：{url}',
+  bandeauInvitation: 'あなたもダウンロード：{url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: '録画を開始できませんでした。',

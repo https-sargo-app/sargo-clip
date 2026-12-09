@@ -52,7 +52,7 @@ export default {
   lectureImpossible: 'Billedet kunne ikke læses',
   canevasIndisponible: 'Lærredet er ikke tilgængeligt',
   exportImpossible: 'Kunne ikke eksportere',
-  bandeauInvitation: 'Hent din egen gratis: {url}',
+  bandeauInvitation: 'Hent din egen: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Optagelsen kunne ikke starte.',

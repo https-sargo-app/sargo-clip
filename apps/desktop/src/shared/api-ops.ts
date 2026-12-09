@@ -13,6 +13,7 @@ import type {
   WatchLaterEntryDto,
 } from './library'
 import type { CaptureDto, CaptureSaveBody } from './capture'
+import type { CompteEtat, CompteInscription } from './compte'
 import type { Click } from './zoom'
 import type { AboutInfo, AppSettings, StorageInfo, UpdateState } from './settings'
 import type { CaptionStyle, ClipSource, EditPlan, Track, TranscriptionStatus } from './transcript'
@@ -149,7 +150,24 @@ export interface CaptureOperations {
   'captures.image': { args: [id: string]; result: ArrayBuffer }
 }
 
-export type ApiOperations = LibraryOperations & MediaOperations & AppOperations & CaptureOperations
+/** Compte demandé après les deux premières vidéos (décision du 7 déc. 2026). */
+export interface CompteOperations {
+  'compte.etat': { args: []; result: CompteEtat }
+  /** Envoie la demande de compte : un code part à l'adresse donnée. */
+  'compte.inscrire': { args: [demande: CompteInscription]; result: CompteEtat }
+  /** Renvoie le code à l'adresse déjà demandée (y compris après une relance de l'application). */
+  'compte.renvoyer': { args: []; result: CompteEtat }
+  /** Envoie le code reçu par e-mail ; le compte est activé s'il est bon. */
+  'compte.verifier': { args: [code: string]; result: CompteEtat }
+  /** « Modifier l'adresse » : oublie la demande en cours. */
+  'compte.annulerDemande': { args: []; result: CompteEtat }
+}
+
+export type ApiOperations = LibraryOperations &
+  MediaOperations &
+  AppOperations &
+  CaptureOperations &
+  CompteOperations
 
 export type ApiOperation = keyof ApiOperations
 

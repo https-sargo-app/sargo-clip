@@ -107,8 +107,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'バージョン {version}',
-  licenceTexte:
-    'Sargo Digital が Apache 2.0 ライセンスで公開している、無料のオープンソースアプリです。',
+  licenceTexte: 'Sargo Digital が Apache 2.0 ライセンスで公開しているオープンソースアプリです。',
   redemarrerInstaller: '再起動してインストール',
   ouvrirPageProjet: 'プロジェクトのページを開く',
   rechercherMaj: 'アップデートを確認',

@@ -104,7 +104,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: '版本 {version}',
-  licenceTexte: '免費的開放原始碼 App，由 Sargo Digital 以 Apache 2.0 授權發佈。',
+  licenceTexte: '開放原始碼 App，由 Sargo Digital 以 Apache 2.0 授權發佈。',
   redemarrerInstaller: '重新啟動並安裝',
   ouvrirPageProjet: '開啟專案頁面',
   rechercherMaj: '檢查更新',

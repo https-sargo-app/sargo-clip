@@ -113,7 +113,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'الإصدار {version}',
-  licenceTexte: 'تطبيق حر ومجاني، تنشره Sargo Digital بموجب ترخيص Apache 2.0.',
+  licenceTexte: 'تطبيق حر، تنشره Sargo Digital بموجب ترخيص Apache 2.0.',
   redemarrerInstaller: 'إعادة التشغيل والتثبيت',
   ouvrirPageProjet: 'فتح صفحة المشروع',
   rechercherMaj: 'البحث عن تحديث',

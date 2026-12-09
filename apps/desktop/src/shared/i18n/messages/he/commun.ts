@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'נוצר על ידי Sargo Digital',
-  mentionAppel: 'להורדה בחינם',
+  mentionAppel: 'להורדה',
 
   // shared/chapters.ts
   repere: 'סמן {n}',

@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Sargo Digital द्वारा बनाया गया',
-  mentionAppel: 'आप भी मुफ़्त में पाएँ',
+  mentionAppel: 'आप भी पाएँ',
 
   // shared/chapters.ts
   repere: 'मार्कर {n}',

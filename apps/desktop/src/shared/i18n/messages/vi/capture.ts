@@ -51,7 +51,7 @@ export default {
   lectureImpossible: 'Không thể đọc',
   canevasIndisponible: 'Không có khung vẽ',
   exportImpossible: 'Không thể xuất',
-  bandeauInvitation: 'Tải miễn phí: {url}',
+  bandeauInvitation: 'Tải về: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Không thể bắt đầu quay.',

@@ -1,0 +1,73 @@
+/* Compte demandé après les deux premières vidéos : carte au style des dialogues (Main.dc.html). */
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 96px 24px 48px;
+  background: var(--sc-color-surface-subtle);
+  overflow-y: auto;
+}
+.card {
+  width: 440px;
+  max-width: 100%;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--sc-color-surface);
+  border-radius: var(--sc-radius-dialog);
+  box-shadow: var(--sc-shadow-dialog);
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.title {
+  margin: 0;
+  font: 500 20px/28px var(--sc-font-family);
+  letter-spacing: -0.02em;
+  color: var(--sc-color-ink);
+}
+.description {
+  margin: 0;
+  font: 400 14px/20px var(--sc-font-family);
+  color: var(--sc-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.seg {
+  align-self: flex-start;
+}
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font: 400 13px/20px var(--sc-font-family);
+  color: var(--sc-color-text);
+}
+.code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+}
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--sc-radius-field);
+  background: var(--sc-color-danger-bg);
+  font: 400 13px/18px var(--sc-font-family);
+  color: var(--sc-color-danger);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.note {
+  margin: 0;
+  font: 400 12px/18px var(--sc-font-family);
+  color: var(--sc-color-text-subtle);
+  text-align: center;
+}

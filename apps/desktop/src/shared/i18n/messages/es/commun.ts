@@ -70,7 +70,7 @@ export default {
   titreEnregistrement: 'Grabación del {date} a las {time}',
 
   mentionCredit: 'Creado por Sargo Digital',
-  mentionAppel: 'Consigue el tuyo gratis',
+  mentionAppel: 'Consigue el tuyo',
 
   repere: 'Marcador {n}',
   chapitreSansTitre: 'Sin título',

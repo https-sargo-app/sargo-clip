@@ -108,7 +108,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'संस्करण {version}',
-  licenceTexte: 'मुफ़्त और ओपन सोर्स ऐप, Sargo Digital द्वारा Apache 2.0 लाइसेंस के तहत प्रकाशित।',
+  licenceTexte: 'ओपन सोर्स ऐप, Sargo Digital द्वारा Apache 2.0 लाइसेंस के तहत प्रकाशित।',
   redemarrerInstaller: 'रीस्टार्ट करें और इंस्टॉल करें',
   ouvrirPageProjet: 'प्रोजेक्ट पेज खोलें',
   rechercherMaj: 'अपडेट की जाँच करें',
