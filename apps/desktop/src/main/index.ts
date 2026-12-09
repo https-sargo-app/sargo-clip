@@ -1673,7 +1673,9 @@ function main() {
     }
     const resultat = await library.importFiles(paths)
     if (resultat.imported > 0) {
-      await compte.noterEnregistrement(resultat.imported).catch((err: unknown) => console.error(err))
+      await compte
+        .noterEnregistrement(resultat.imported)
+        .catch((err: unknown) => console.error(err))
     }
     return resultat
   }

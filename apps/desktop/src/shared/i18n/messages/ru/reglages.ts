@@ -96,8 +96,7 @@ export default {
   conservation2Ans: '2 года',
   conservationJamais: 'Бессрочно',
   version: 'Версия {version}',
-  licenceTexte:
-    'Свободное приложение от Sargo Digital, распространяется по лицензии Apache 2.0.',
+  licenceTexte: 'Свободное приложение от Sargo Digital, распространяется по лицензии Apache 2.0.',
   redemarrerInstaller: 'Перезапустить и установить',
   ouvrirPageProjet: 'Открыть страницу проекта',
   rechercherMaj: 'Проверить обновления',

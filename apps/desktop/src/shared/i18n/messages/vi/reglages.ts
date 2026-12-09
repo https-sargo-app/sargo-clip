@@ -107,8 +107,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Phiên bản {version}',
-  licenceTexte:
-    'Ứng dụng mã nguồn mở, do Sargo Digital phát hành theo giấy phép Apache 2.0.',
+  licenceTexte: 'Ứng dụng mã nguồn mở, do Sargo Digital phát hành theo giấy phép Apache 2.0.',
   redemarrerInstaller: 'Khởi động lại và cài đặt',
   ouvrirPageProjet: 'Mở trang dự án',
   rechercherMaj: 'Kiểm tra bản cập nhật',

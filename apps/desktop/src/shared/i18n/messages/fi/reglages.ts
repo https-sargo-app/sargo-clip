@@ -109,8 +109,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Versio {version}',
-  licenceTexte:
-    'Vapaa sovellus, jonka Sargo Digital julkaisee Apache 2.0 -lisenssillä.',
+  licenceTexte: 'Vapaa sovellus, jonka Sargo Digital julkaisee Apache 2.0 -lisenssillä.',
   redemarrerInstaller: 'Käynnistä uudelleen ja asenna',
   ouvrirPageProjet: 'Avaa projektin sivu',
   rechercherMaj: 'Tarkista päivitykset',

@@ -2,8 +2,7 @@ import type { Catalog } from '../../types'
 
 export default {
   titre: '1분 만에 계정 만들기',
-  description:
-    '첫 동영상 녹화를 마쳤습니다. 계속 녹화하려면 계정을 만드세요. 1분이면 충분합니다.',
+  description: '첫 동영상 녹화를 마쳤습니다. 계속 녹화하려면 계정을 만드세요. 1분이면 충분합니다.',
   email: '이메일 주소',
   nom: '이름',
   profil: 'Sargo Clip 사용 용도',
