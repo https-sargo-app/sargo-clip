@@ -569,3 +569,33 @@ Ils sont traduits tels quels pour garder toutes les langues alignées. Corrigés
 
 - « Jamais effacée » est aussi retiré : avec une durée de conservation (Réglages › Données), les archives anciennes passent à la corbeille.
 - « Inviter des collègues » et « changer d'espace de travail » sont retirés des catalogues de l'application : elle n'affiche pas la carte d'espace de travail. Le composant `SidebarWorkspace` reste dans `packages/ui`, avec ses textes français par défaut, pour le catalogue des composants.
+
+## 7 décembre 2026 — Landing page : ordre des sections inspiré d'un enregistreur vidéo connu
+
+**Demande de l'utilisateur :** reprendre la structure de la page d'accueil actuelle d'un enregistreur vidéo connu et supprimer ce qui n'est pas intéressant. Seul l'ordre des sections est repris : ni textes, ni images, ni logos de cette page.
+
+**Nouvel ordre :** hero avec deux boutons (« Télécharger gratuitement », « Voir le code source ») et le grand visuel ; bandeau d'engagements ; « Simple et rapide » ; « Bien plus qu'un enregistreur d'écran » en trois rangées alternées (montage, partage, recherche dans les sous-titres) ; carte noire « Vos vidéos restent chez vous » ; quatre cas d'usage ; liste « Tout pour enregistrer et partager » sur deux colonnes ; téléchargement ; pied de page. Menu : Fonctionnalités, Pour qui ?, Confidentialité, Code source.
+
+**Retiré :**
+- « Reprenez la main sur votre temps » et ses encadrés « Le saviez-vous ? » : remplacés par les trois rangées, qui décrivent ce que fait l'application.
+- Le bandeau rouge « Montrez-vous, faites-vous comprendre », ses cinq visages et ses réactions : les photos 4 à 8 et les Fluent Emoji quittent le dépôt (crédits et `docs/LICENCES-TIERS.md` mis à jour).
+- La FAQ : ses réponses sont reprises dans la carte vie privée (local, sans compte), le hero (gratuit, open source) et la section téléchargement (systèmes).
+- Les cartes Formation et Enseignement : quatre cas d'usage, comme la référence.
+
+**Pas repris de la référence :** logos de clients, témoignages, blog, offre entreprise, bandeau d'intelligence artificielle (Sargo Clip n'a ni clients à citer, ni service en ligne).
+
+**Écart avec `design/landing/` :** cette structure s'écarte de la maquette, à la demande de l'utilisateur ; les écrans de l'application montrés dans « Simple et rapide » restent ceux de `design/`.
+
+**Traductions :** les 24 nouveaux textes sont traduits dans les 39 autres langues, sans relecture par des locuteurs natifs (voir `docs/TRADUCTION.md`).
+
+## 9 décembre 2026 — Landing : compte après deux vidéos
+
+**Demande :** adapter la landing de la PR « Landing : nouvelle structure… » au fonctionnement avec compte (décision du 7 déc. 2026 sur `compte-activation`) : deux vidéos sans rien remplir, puis un compte en une minute. Phrase principale validée par Hugo : « Vos vidéos restent sur votre ordinateur. Deux vidéos sans rien remplir, puis un compte en une minute. »
+
+**Réalisé (`web/landing`, branche dérivée de `landing-structure`) :**
+- Remplacement des mentions « sans compte » (méta, bandeau, pastille, carte confidentialité, textes de téléchargement) par ce fonctionnement.
+- Sections ajoutées : « Comment ça marche » (trois étapes), « Qui sommes-nous » (texte validé : « Sargo Clip est créé par Sargo Digital, qui aide les petites et moyennes entreprises à gagner du temps grâce à des outils et des assistants intelligents. »), « Questions et réponses ».
+- Boutons d’appel à l’action : « Télécharger » (sans le mot « gratuit » ni équivalent dans les traductions).
+- Formulaire avant téléchargement : reste éteint (téléchargement direct tant que `VITE_LEAD_ENDPOINT` est vide).
+- Pages légales : inchangées (textes « à compléter » conservés).
+- Traductions des nouveaux textes dans les 39 autres langues, sans relecture par des locuteurs natifs.

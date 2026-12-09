@@ -86,7 +86,7 @@ function setupFits() {
   }
 }
 
-/* ——— FAQ : accordéon ——— */
+/* ——— Questions et réponses : accordéon ——— */
 function setupFaq() {
   const items = $$('.qa')
   for (const item of items) {
