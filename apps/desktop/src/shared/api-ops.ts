@@ -155,6 +155,8 @@ export interface CompteOperations {
   'compte.etat': { args: []; result: CompteEtat }
   /** Envoie la demande de compte : un code part à l'adresse donnée. */
   'compte.inscrire': { args: [demande: CompteInscription]; result: CompteEtat }
+  /** Renvoie le code à l'adresse déjà demandée (y compris après une relance de l'application). */
+  'compte.renvoyer': { args: []; result: CompteEtat }
   /** Envoie le code reçu par e-mail ; le compte est activé s'il est bon. */
   'compte.verifier': { args: [code: string]; result: CompteEtat }
   /** « Modifier l'adresse » : oublie la demande en cours. */

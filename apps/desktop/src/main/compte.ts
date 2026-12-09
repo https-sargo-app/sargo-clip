@@ -1,12 +1,14 @@
 /**
  * Compte Sargo Clip, côté processus principal (décision du 7 déc. 2026).
  *
- * - compte les vidéos enregistrées et bloque la troisième tant que le compte n'est pas activé ;
+ * - compte les vidéos (enregistrement ou import) et bloque la suivante tant que le compte n'est
+ *   pas activé ;
  * - envoie la demande de compte puis le code au service (`/api/clip/inscription` et
  *   `/api/clip/verification` de sargo.app) : ce sont, avec le modèle de transcription et les mises
  *   à jour, les seuls accès réseau de l'application ;
  * - garde la preuve signée remise par le service et la contrôle hors connexion, à chaque
- *   lancement, avec la clé publique fournie à la construction.
+ *   lancement, avec la clé publique fournie à la construction ;
+ * - conserve la demande en cours pour pouvoir renvoyer le code après une relance.
  *
  * Sans adresse de service ni clé (`MAIN_VITE_COMPTES_URL`, `MAIN_VITE_COMPTES_CLE`), le contrôle
  * n'existe pas : l'application reste utilisable sans compte.
@@ -19,6 +21,7 @@ import {
   lireInscription,
   type CompteErreur,
   type CompteEtat,
+  type CompteInscription,
 } from '../shared/compte'
 import { t, type Key } from '../shared/i18n'
 import { readJson, writeJson } from './files'
@@ -80,18 +83,37 @@ interface Fichier {
   enregistrements: number
   preuve: string | null
   enAttente: string | null
+  /** Demande conservée pour renvoyer le code après une relance (absente des anciens fichiers). */
+  demande: CompteInscription | null
+}
+
+const estDemande = (v: unknown): v is CompteInscription => {
+  if (typeof v !== 'object' || v === null) return false
+  const o = v as Record<string, unknown>
+  return (
+    typeof o['email'] === 'string' &&
+    typeof o['nom'] === 'string' &&
+    (o['profil'] === 'entreprise' || o['profil'] === 'personnel') &&
+    typeof o['entreprise'] === 'string' &&
+    typeof o['consentement'] === 'boolean'
+  )
 }
 
 const estFichier = (v: unknown): v is Fichier => {
   if (typeof v !== 'object' || v === null) return false
   const o = v as Record<string, unknown>
-  return (
-    typeof o['installation'] === 'string' &&
-    typeof o['enregistrements'] === 'number' &&
-    Number.isFinite(o['enregistrements']) &&
-    (o['preuve'] === null || typeof o['preuve'] === 'string') &&
-    (o['enAttente'] === null || typeof o['enAttente'] === 'string')
-  )
+  if (
+    typeof o['installation'] !== 'string' ||
+    typeof o['enregistrements'] !== 'number' ||
+    !Number.isFinite(o['enregistrements']) ||
+    !(o['preuve'] === null || typeof o['preuve'] === 'string') ||
+    !(o['enAttente'] === null || typeof o['enAttente'] === 'string')
+  ) {
+    return false
+  }
+  // Anciens fichiers sans `demande` : acceptés, la demande sera nulle.
+  if (!('demande' in o) || o['demande'] === null) return true
+  return estDemande(o['demande'])
 }
 
 const TEXTES: Record<CompteErreur, Key> = {
@@ -139,7 +161,13 @@ export interface CompteDeps {
 }
 
 export class CompteService {
-  private data: Fichier = { installation: '', enregistrements: 0, preuve: null, enAttente: null }
+  private data: Fichier = {
+    installation: '',
+    enregistrements: 0,
+    preuve: null,
+    enAttente: null,
+    demande: null,
+  }
   private preuve: Preuve | null = null
 
   constructor(private readonly deps: CompteDeps) {}
@@ -150,15 +178,21 @@ export class CompteService {
       estFichier(v),
     )
     if (lu) {
-      this.data = { ...lu, enregistrements: Math.max(0, Math.floor(lu.enregistrements)) }
+      this.data = {
+        ...lu,
+        enregistrements: Math.max(0, Math.floor(lu.enregistrements)),
+        demande: lu.demande ?? null,
+      }
     } else {
-      // Première ouverture avec cette version : les vidéos déjà enregistrées comptent.
+      // Première ouverture avec cette version : les vidéos déjà présentes comptent
+      // (pas de remise à zéro pour les installations existantes).
       const deja = await this.deps.compterVideos().catch(() => 0)
       this.data = {
         installation: (this.deps.newId ?? randomUUID)(),
         enregistrements: deja,
         preuve: null,
         enAttente: null,
+        demande: null,
       }
       await this.save()
     }
@@ -180,7 +214,7 @@ export class CompteService {
   etat(): CompteEtat {
     const requis = this.deps.config !== null
     const active = this.preuve !== null
-    const { enregistrements, enAttente } = this.data
+    const { enregistrements, enAttente, demande } = this.data
     return {
       requis,
       active,
@@ -188,17 +222,20 @@ export class CompteService {
       enregistrements,
       bloque: compteBloque({ requis, active, enregistrements }),
       enAttente: active ? null : enAttente,
+      demande: active ? null : demande,
     }
   }
 
-  /** Un nouvel enregistrement demande d'abord le compte. */
+  /** Un nouvel enregistrement ou import demande d'abord le compte. */
   get bloque(): boolean {
     return this.etat().bloque
   }
 
-  /** Une vidéo vient d'être enregistrée dans la bibliothèque. */
-  async noterEnregistrement(): Promise<void> {
-    this.data.enregistrements += 1
+  /** Une ou plusieurs vidéos viennent d'être ajoutées à la bibliothèque (enregistrement ou import). */
+  async noterEnregistrement(nombre = 1): Promise<void> {
+    const n = Math.max(0, Math.floor(nombre))
+    if (n === 0) return
+    this.data.enregistrements += n
     await this.save()
     this.deps.onChange?.(this.etat())
   }
@@ -223,11 +260,7 @@ export class CompteService {
     return json
   }
 
-  /** Envoie la demande de compte : le service expédie un code à l'adresse donnée. */
-  async inscrire(brut: unknown): Promise<CompteEtat> {
-    const lu = lireInscription(brut)
-    if (!lu.ok) throw erreur(lu.erreur)
-    const { demande } = lu
+  private async envoyerInscription(demande: CompteInscription): Promise<CompteEtat> {
     await this.poster('/api/clip/inscription', {
       email: demande.email,
       nom: demande.nom,
@@ -240,8 +273,26 @@ export class CompteService {
       installation: this.data.installation,
     })
     this.data.enAttente = demande.email
+    this.data.demande = demande
     await this.save()
     return this.etat()
+  }
+
+  /** Envoie la demande de compte : le service expédie un code à l'adresse donnée. */
+  async inscrire(brut: unknown): Promise<CompteEtat> {
+    const lu = lireInscription(brut)
+    if (!lu.ok) throw erreur(lu.erreur)
+    return this.envoyerInscription(lu.demande)
+  }
+
+  /**
+   * Renvoie le code avec la demande déjà enregistrée (après une relance, le formulaire
+   * n'a plus les champs en mémoire : on s'appuie sur `demande` dans le profil).
+   */
+  async renvoyer(): Promise<CompteEtat> {
+    const demande = this.data.demande
+    if (!demande || !this.data.enAttente) throw erreur('codeExpire')
+    return this.envoyerInscription(demande)
   }
 
   /** Envoie le code reçu par e-mail ; en retour, la preuve qui active le compte. */
@@ -261,6 +312,7 @@ export class CompteService {
     if (!lirePreuve(jeton, config.clePublique, this.data.installation)) throw erreur('service')
     this.data.preuve = jeton
     this.data.enAttente = null
+    this.data.demande = null
     await this.save()
     this.controlerPreuve()
     const etat = this.etat()
@@ -271,6 +323,7 @@ export class CompteService {
   /** « Modifier l'adresse » : oublie la demande en cours. */
   async annulerDemande(): Promise<CompteEtat> {
     this.data.enAttente = null
+    this.data.demande = null
     await this.save()
     return this.etat()
   }
@@ -284,6 +337,7 @@ export function compteOperations(service: CompteService): {
   return {
     'compte.etat': async () => service.etat(),
     'compte.inscrire': (demande) => service.inscrire(demande),
+    'compte.renvoyer': () => service.renvoyer(),
     'compte.verifier': (code) => service.verifier(code),
     'compte.annulerDemande': () => service.annulerDemande(),
   }

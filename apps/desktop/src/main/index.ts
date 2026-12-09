@@ -496,7 +496,7 @@ function main() {
 
   /** Barre de lancement flottante ; `mode` : ouverte par un raccourci de mode. */
   function showLauncher(mode?: RecordingMode) {
-    // Troisième vidéo sans compte : l'écran du compte remplace la barre de lancement.
+    // Après deux vidéos sans compte : l'écran du compte remplace la barre de lancement.
     if (compte.bloque) return showActivation()
     const existing = windows.get('launcher')
     const win =
@@ -1661,9 +1661,27 @@ function main() {
       return fail(err)
     }
   })
+  /**
+   * Import : chaque fichier accepté compte comme une vidéo pour le seuil du compte
+   * (même règle que l'enregistrement). Si le compte est déjà demandé, on ouvre l'écran
+   * d'activation au lieu d'importer.
+   */
+  async function importerAvecCompte(paths: string[]) {
+    if (compte.bloque) {
+      showActivation()
+      throw new LibraryError(403, 'compte_requis', t('compte.titre'))
+    }
+    const resultat = await library.importFiles(paths)
+    if (resultat.imported > 0) {
+      await compte.noterEnregistrement(resultat.imported).catch((err: unknown) => console.error(err))
+    }
+    return resultat
+  }
+
   handle('api:call', async (_e, op, args) => {
     const ops = {
       ...library.operations,
+      'library.import': (paths: string[]) => importerAvecCompte(paths),
       ...mediaOps,
       ...appOps,
       ...captures.operations,
@@ -1695,6 +1713,10 @@ function main() {
   })
   /** « Importer une vidéo » : sélecteur de fichiers du système. */
   handle('library:pick', async (event) => {
+    if (compte.bloque) {
+      showActivation()
+      return { imported: 0, rejected: [] }
+    }
     const owner = BrowserWindow.fromWebContents(event.sender)
     const options: Electron.OpenDialogOptions = {
       title: t('principal.importerVideo'),
@@ -1704,7 +1726,15 @@ function main() {
     const res = owner
       ? await dialog.showOpenDialog(owner, options)
       : await dialog.showOpenDialog(options)
-    return res.canceled ? { imported: 0, rejected: [] } : library.importFiles(res.filePaths)
+    if (res.canceled) return { imported: 0, rejected: [] }
+    try {
+      return await importerAvecCompte(res.filePaths)
+    } catch (err) {
+      if (err instanceof LibraryError && err.code === 'compte_requis') {
+        return { imported: 0, rejected: [] }
+      }
+      throw err
+    }
   })
   // ——— Partage local (étape 3) ———
   /** Dialogues natifs remplacés par des chemins fixes pendant les tests de bout en bout. */

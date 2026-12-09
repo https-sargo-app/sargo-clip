@@ -5,7 +5,7 @@ Claude Code doit demander la décision avant d'implémenter ces points.
 ## Technique
 1. ~~**Transcription et IA**~~ — *Décidé le 2 déc. 2026 : Whisper exécuté sur l'ordinateur, modèle téléchargé une fois ; résumé, chapitres et assistant IA reportés (voir `docs/DECISIONS.md`).*
 2. ~~**Hébergement**~~ — *Décidé le 2 déc. 2026 : sans objet, application 100 % locale (voir `docs/DECISIONS.md`).*
-3. ~~**Comptes**~~ — *Décidé le 7 déc. 2026 : compte gratuit demandé après deux vidéos, vérifié par un code reçu par e-mail ; les vidéos restent sur l'ordinateur (voir `docs/DECISIONS.md`). Remplace « pas de comptes » du 2 déc. 2026.*
+3. ~~**Comptes**~~ — *Décidé le 7 déc. 2026 (précisions Hugo du 9 déc.) : compte demandé après deux vidéos (enregistrements et imports), vérifié par un code reçu par e-mail ; pas de remise à zéro pour les utilisateurs déjà équipés ; les textes d'activation n'emploient pas « gratuit » ; les vidéos restent sur l'ordinateur (voir `docs/DECISIONS.md`). Remplace « pas de comptes » du 2 déc. 2026.*
 4. **Code de signature** : certificats Windows et compte développeur Apple à fournir. En attendant, l'installateur Windows n'est pas signé (avertissement SmartScreen) et l'application macOS reçoit une signature ad hoc, sans certificat (avertissement Gatekeeper, à contourner dans Réglages Système › Confidentialité et sécurité › « Ouvrir quand même ») ; **pas de mise à jour automatique sous macOS** (elle exige une application signée par un développeur). Sans aucune signature, comme en 1.0.0, macOS déclare l'application « endommagée ». Les secrets GitHub à créer sont listés en tête de `.github/workflows/release.yml`.
 
 ## Landing page

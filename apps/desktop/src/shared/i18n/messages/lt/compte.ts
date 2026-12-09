@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Susikurkite nemokamą paskyrą',
+  titre: 'Susikurkite paskyrą per minutę',
   description:
-    'Įrašėte pirmuosius vaizdo įrašus. Norėdami įrašinėti toliau, susikurkite paskyrą: tai nemokama ir užtruks minutę.',
+    'Įrašėte pirmuosius vaizdo įrašus. Norėdami įrašinėti toliau, susikurkite paskyrą: tai užtruks minutę.',
   email: 'El. pašto adresas',
   nom: 'Vardas',
   profil: 'Sargo Clip naudojate',

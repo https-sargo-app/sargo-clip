@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Hozza létre ingyenes fiókját',
+  titre: 'Hozza létre fiókját egy perc alatt',
   description:
-    'Elkészültek az első videói. Ha folytatni szeretné a felvételt, hozzon létre egy fiókot: ingyenes, és csak egy percig tart.',
+    'Elkészültek az első videói. Ha folytatni szeretné a felvételt, hozzon létre egy fiókot: csak egy percig tart.',
   email: 'E-mail-cím',
   nom: 'Név',
   profil: 'A Sargo Clip használata',

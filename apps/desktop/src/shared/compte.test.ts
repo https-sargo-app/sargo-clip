@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { compteBloque, erreurDuService, lireInscription, VIDEOS_SANS_COMPTE } from './compte'
+import fr from './i18n/messages/fr/compte'
 
 describe('compte demandé après les premières vidéos', () => {
   it('bloque à partir de la troisième vidéo, seulement si le contrôle existe et sans compte', () => {
@@ -11,6 +12,12 @@ describe('compte demandé après les premières vidéos', () => {
     expect(compteBloque({ ...sans, enregistrements: 40 })).toBe(true)
     expect(compteBloque({ requis: true, active: true, enregistrements: 40 })).toBe(false)
     expect(compteBloque({ requis: false, active: false, enregistrements: 40 })).toBe(false)
+  })
+
+  it('textes d’activation : pas de « gratuit », titre en une minute', () => {
+    expect(fr.titre).toBe('Créez votre compte en une minute')
+    expect(fr.titre.toLowerCase()).not.toMatch(/gratuit/)
+    expect(fr.description.toLowerCase()).not.toMatch(/gratuit/)
   })
 
   it('nettoie la saisie', () => {

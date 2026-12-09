@@ -27,7 +27,20 @@ export function Activation() {
   const consentId = useId()
 
   useEffect(() => {
-    void api('compte.etat').then(setEtat, (err: unknown) => setError(errorMessage(err)))
+    void api('compte.etat').then(
+      (suivant) => {
+        setEtat(suivant)
+        // Après une relance : reprendre la demande conservée pour renvoyer le code.
+        if (suivant.demande) {
+          setEmail(suivant.demande.email)
+          setNom(suivant.demande.nom)
+          setProfil(suivant.demande.profil)
+          setEntreprise(suivant.demande.entreprise)
+          setConsentement(suivant.demande.consentement)
+        }
+      },
+      (err: unknown) => setError(errorMessage(err)),
+    )
   }, [])
 
   // Compte déjà activé, ou pas demandé dans cette version : rien à faire ici.
@@ -68,7 +81,9 @@ export function Activation() {
 
   const renvoyer = () =>
     run(async () => {
-      setEtat(await api('compte.inscrire', { email, nom, profil, entreprise, consentement }))
+      // Après une relance, les champs ne sont plus en mémoire : le processus principal
+      // renvoie avec la demande conservée dans le profil.
+      setEtat(await api('compte.renvoyer'))
       toast(t('compte.codeEnvoye'))
     })
 
@@ -89,9 +104,6 @@ export function Activation() {
       </main>
     )
   }
-
-  // Le code a été demandé depuis ce formulaire : on peut le renvoyer sans tout ressaisir.
-  const peutRenvoyer = email.trim() !== '' && nom.trim() !== ''
 
   // Les vidéos déjà enregistrées restent consultables sans compte.
   const versBibliotheque = (
@@ -137,11 +149,9 @@ export function Activation() {
             {t('compte.activer')}
           </Button>
           <div className={s.links}>
-            {peutRenvoyer && (
-              <Button variant="ghost" size="sm" onClick={renvoyer} disabled={busy}>
-                {t('compte.renvoyer')}
-              </Button>
-            )}
+            <Button variant="ghost" size="sm" onClick={renvoyer} disabled={busy}>
+              {t('compte.renvoyer')}
+            </Button>
             <Button variant="ghost" size="sm" onClick={modifier} disabled={busy}>
               {t('compte.modifier')}
             </Button>

@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Skapa ditt kostnadsfria konto',
+  titre: 'Skapa ditt konto på en minut',
   description:
-    'Du har spelat in dina första videor. Skapa ett konto för att fortsätta spela in: det är gratis och tar en minut.',
+    'Du har spelat in dina första videor. Skapa ett konto för att fortsätta spela in: det tar en minut.',
   email: 'E-postadress',
   nom: 'Namn',
   profil: 'Du använder Sargo Clip',

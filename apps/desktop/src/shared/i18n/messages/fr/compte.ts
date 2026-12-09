@@ -1,8 +1,8 @@
 /** Compte demandé après les deux premières vidéos (décision du 7 déc. 2026). */
 export default {
-  titre: 'Créez votre compte gratuit',
+  titre: 'Créez votre compte en une minute',
   description:
-    'Vous avez enregistré vos premières vidéos. Pour continuer à enregistrer, créez votre compte : c’est gratuit et cela prend une minute.',
+    'Vous avez enregistré vos premières vidéos. Pour continuer à enregistrer, créez votre compte : cela prend une minute.',
   email: 'Adresse e-mail',
   nom: 'Nom',
   profil: 'Vous utilisez Sargo Clip',

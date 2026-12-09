@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Vytvorte si bezplatný účet',
+  titre: 'Vytvorte si účet za minútu',
   description:
-    'Máte za sebou prvé nahrané videá. Ak chcete nahrávať ďalej, vytvorte si účet: je zadarmo a zaberie to minútu.',
+    'Máte za sebou prvé nahrané videá. Ak chcete nahrávať ďalej, vytvorte si účet: zaberie to minútu.',
   email: 'E-mailová adresa',
   nom: 'Meno a priezvisko',
   profil: 'Sargo Clip používate',

@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Maak je gratis account aan',
+  titre: 'Maak je account aan in een minuut',
   description:
-    'Je hebt je eerste video’s opgenomen. Maak een account aan om te blijven opnemen: het is gratis en duurt maar een minuut.',
+    'Je hebt je eerste video’s opgenomen. Maak een account aan om te blijven opnemen: het duurt maar een minuut.',
   email: 'E-mailadres',
   nom: 'Naam',
   profil: 'Je gebruikt Sargo Clip',

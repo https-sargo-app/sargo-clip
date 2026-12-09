@@ -126,6 +126,13 @@ const fichierCompte = () =>
     enregistrements: number
     preuve: string | null
     enAttente: string | null
+    demande: {
+      email: string
+      nom: string
+      profil: string
+      entreprise: string
+      consentement: boolean
+    } | null
   }
 
 test('sans adresse de service, aucun compte n’est demandé', async () => {
@@ -138,7 +145,7 @@ test('après deux vidéos : le compte, le code, puis la barre de lancement', asy
   await lancer(true)
   const page = await windowFor('/activation')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Créez votre compte gratuit' }),
+    page.getByRole('heading', { level: 1, name: 'Créez votre compte en une minute' }),
   ).toBeVisible()
   expect(app?.windows().some((p) => p.url().endsWith('#/lanceur'))).toBe(false)
 
@@ -199,6 +206,41 @@ test('une preuve faite pour une autre installation ne vaut rien', async () => {
   await windowFor('/activation')
 })
 
+test('après une relance, « Renvoyer le code » reste disponible', async () => {
+  writeFileSync(
+    join(dataDir, 'compte.json'),
+    JSON.stringify({
+      installation: INSTALLATION,
+      enregistrements: 2,
+      preuve: null,
+      enAttente: 'camille@exemple.fr',
+      demande: {
+        email: 'camille@exemple.fr',
+        nom: 'Camille Durand',
+        profil: 'entreprise',
+        entreprise: 'Atelier Durand',
+        consentement: false,
+      },
+    }),
+  )
+  const avant = demandes.length
+  await lancer(true)
+  const page = await windowFor('/activation')
+  await expect(page.getByRole('heading', { level: 1, name: 'Saisissez votre code' })).toBeVisible()
+  await expect(page.getByText('camille@exemple.fr')).toBeVisible()
+  const renvoyer = page.getByRole('button', { name: 'Renvoyer le code' })
+  await expect(renvoyer).toBeVisible()
+  await renvoyer.click()
+  await expect(page.getByRole('status')).toContainText('Code envoyé')
+  expect(demandes.length).toBe(avant + 1)
+  expect(demandes.at(-1)?.chemin).toBe('/api/clip/inscription')
+  expect(demandes.at(-1)?.corps).toMatchObject({
+    email: 'camille@exemple.fr',
+    nom: 'Camille Durand',
+    installation: INSTALLATION,
+  })
+})
+
 test('installation neuve : deux vraies vidéos, puis le compte à la troisième', async () => {
   test.setTimeout(180_000)
   const data = mkdtempSync(join(tmpdir(), 'sargo-data-'))
@@ -232,7 +274,7 @@ test('installation neuve : deux vraies vidéos, puis le compte à la troisième'
     // Troisième demande : l'écran du compte, et plus de barre de lancement visible.
     const activation = await windowFor('/activation')
     await expect(
-      activation.getByRole('heading', { level: 1, name: 'Créez votre compte gratuit' }),
+      activation.getByRole('heading', { level: 1, name: 'Créez votre compte en une minute' }),
     ).toBeVisible()
     if (process.env['SARGO_E2E_CAPTURES']) {
       await activation.screenshot({ path: join(process.env['SARGO_E2E_CAPTURES'], 'compte.png') })

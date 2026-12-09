@@ -1,8 +1,8 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: '创建你的免费账户',
-  description: '你已经录制了最初的几个视频。要继续录制，请创建账户：完全免费，只需 1 分钟。',
+  titre: '一分钟创建账户',
+  description: '你已经录制了最初的几个视频。要继续录制，请创建账户：只需 1 分钟。',
   email: '邮箱地址',
   nom: '姓名',
   profil: '你如何使用 Sargo Clip',

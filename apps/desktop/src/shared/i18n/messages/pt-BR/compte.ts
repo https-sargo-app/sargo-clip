@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Crie sua conta gratuita',
+  titre: 'Crie sua conta em um minuto',
   description:
-    'Você gravou seus primeiros vídeos. Para continuar gravando, crie sua conta: é grátis e leva um minuto.',
+    'Você gravou seus primeiros vídeos. Para continuar gravando, crie sua conta: leva um minuto.',
   email: 'Endereço de e-mail',
   nom: 'Nome',
   profil: 'Você usa o Sargo Clip',

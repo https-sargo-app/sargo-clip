@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Izveidojiet bezmaksas kontu',
+  titre: 'Izveidojiet kontu vienā minūtē',
   description:
-    'Jūsu pirmie video ir ierakstīti. Lai turpinātu ierakstīt, izveidojiet kontu: tas ir bez maksas un aizņem vienu minūti.',
+    'Jūsu pirmie video ir ierakstīti. Lai turpinātu ierakstīt, izveidojiet kontu: tas aizņem vienu minūti.',
   email: 'E-pasta adrese',
   nom: 'Vārds',
   profil: 'Jūs izmantojat Sargo Clip',

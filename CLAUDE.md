@@ -14,7 +14,7 @@ Lis d'abord `README.md`, puis `docs/DECISIONS.md` (prime sur le reste), `docs/CA
 - **UI** : React 18, CSS Modules ou Tailwind configuré avec les tokens de `design/tokens.json` (pas d'autre palette).
 - **État** : Zustand côté renderer ; IPC typé entre `main` et `renderer` via `preload` (`contextIsolation: true`, `nodeIntegration: false`).
 - **Capture** : `desktopCapturer` + `navigator.mediaDevices.getUserMedia` (écran, caméra, micro), `MediaRecorder` → WebM, transcodage MP4 avec `ffmpeg` (binaire embarqué via `ffmpeg-static`).
-- **Données** : bibliothèque locale gérée par le processus principal (`apps/desktop/src/main/library.ts`) — fichiers MP4 dans `Vidéos/Sargo Clip`, index JSON dans le profil de l'application, lecture par le protocole `sargo-media://`. **Pas de serveur pour les vidéos : elles ne quittent jamais l'ordinateur.** Seule exception réseau avec le modèle de transcription et les mises à jour : le compte gratuit demandé après deux vidéos (décision du 7 déc. 2026, `apps/desktop/src/main/compte.ts`).
+- **Données** : bibliothèque locale gérée par le processus principal (`apps/desktop/src/main/library.ts`) — fichiers MP4 dans `Vidéos/Sargo Clip`, index JSON dans le profil de l'application, lecture par le protocole `sargo-media://`. **Pas de serveur pour les vidéos : elles ne quittent jamais l'ordinateur.** Seule exception réseau avec le modèle de transcription et les mises à jour : le compte demandé après deux vidéos (décision du 7 déc. 2026, `apps/desktop/src/main/compte.ts`).
 - **Licence** : Apache 2.0 (`LICENSE`, `NOTICE`) ; licences tierces dans `docs/LICENCES-TIERS.md` (FFmpeg est en GPL).
 - **Landing page** : site statique séparé dans `web/landing/` (Vite + React ou HTML simple), formulaire relié au CRM.
 

@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Tạo tài khoản miễn phí của bạn',
+  titre: 'Tạo tài khoản trong một phút',
   description:
-    'Bạn đã quay những video đầu tiên. Để tiếp tục quay, hãy tạo tài khoản: hoàn toàn miễn phí và chỉ mất một phút.',
+    'Bạn đã quay những video đầu tiên. Để tiếp tục quay, hãy tạo tài khoản: chỉ mất một phút.',
   email: 'Địa chỉ email',
   nom: 'Họ và tên',
   profil: 'Bạn dùng Sargo Clip',

@@ -570,29 +570,37 @@ Ils sont traduits tels quels pour garder toutes les langues alignées. Corrigés
 - « Jamais effacée » est aussi retiré : avec une durée de conservation (Réglages › Données), les archives anciennes passent à la corbeille.
 - « Inviter des collègues » et « changer d'espace de travail » sont retirés des catalogues de l'application : elle n'affiche pas la carte d'espace de travail. Le composant `SidebarWorkspace` reste dans `packages/ui`, avec ses textes français par défaut, pour le catalogue des composants.
 
-## 7 décembre 2026 — Compte gratuit demandé après deux vidéos
+## 7 décembre 2026 — Compte demandé après deux vidéos
 
-**Décidé par Sargo Digital** (Daniel Fioriti, avec l'accord de Hugo Patti rapporté par lui) : Sargo Clip reste gratuit et open source, mais sert aussi à connaître ses utilisateurs. Cette décision remplace « Pas de comptes » du 2 décembre 2026.
+**Décidé par Sargo Digital** (Daniel Fioriti, avec l'accord de Hugo Patti) : Sargo Clip reste gratuit et open source, mais sert aussi à connaître ses utilisateurs. Cette décision remplace « Pas de comptes » du 2 décembre 2026.
 
-- Les **deux premières vidéos** s'enregistrent sans rien demander.
-- À la troisième, l'application demande un **compte gratuit** : e-mail vérifié par un code à 6 chiffres, nom, entreprise ou « à titre personnel ». Accord pour recevoir les nouvelles de Sargo Digital : non coché par défaut.
+**Précisions d'Hugo (9 décembre 2026) :**
+- Seuil : **2 vidéos** (`VIDEOS_SANS_COMPTE = 2`).
+- Utilisateurs déjà équipés : s'ils ont déjà 2 vidéos ou plus, le compte est demandé **à la prochaine vidéo** — **pas de remise à zéro** du compteur.
+- Les textes visibles de l'écran d'activation **ne doivent pas contenir le mot « gratuit »** (ni ses équivalents) : titre du type « Créez votre compte en une minute », dans les 40 langues.
+- Enregistrements **et imports** comptent dans le décompte.
+
+**Règle :**
+- Les **deux premières vidéos** (enregistrées ou importées) passent sans rien demander.
+- À la suivante, l'application demande un **compte** : e-mail vérifié par un code à 6 chiffres, nom, entreprise ou « à titre personnel ». Accord pour recevoir les nouvelles de Sargo Digital : non coché par défaut.
 - Le contrôle est fait **par l'application elle-même**, que l'installateur vienne de la landing ou de GitHub.
 - Les vidéos, transcriptions et réglages **restent sur l'ordinateur**. Seules les informations du compte sont envoyées, avec la langue, la version, le système et un identifiant d'installation tiré au hasard.
-- Les vidéos déjà enregistrées restent consultables sans compte : seul un **nouvel enregistrement** est bloqué. Les captures d'écran ne sont pas concernées.
+- Les vidéos déjà présentes restent consultables sans compte : seuls un **nouvel enregistrement** et un **nouvel import** sont bloqués. Les captures d'écran ne sont pas concernées.
 
 **Service :** il est dans le site de Sargo Digital (dépôt `sargodigital`, `src/lib/clip/README.md` : contrat, limites d'envoi, mise en service).
 - `POST /api/clip/inscription` envoie le code ; `POST /api/clip/verification` renvoie une **preuve signée** (Ed25519).
 - L'application garde la preuve dans son profil (`compte.json`) et la contrôle hors connexion à chaque lancement, avec la clé publique reçue à la construction. Une fois le compte activé, tout fonctionne hors connexion comme avant.
+- La demande en cours (e-mail, nom, profil…) est aussi gardée dans `compte.json`, pour que « Renvoyer le code » reste disponible après une relance de l'application.
 
 **Dans le code :**
 - `apps/desktop/src/shared/compte.ts` : seuil (`VIDEOS_SANS_COMPTE = 2`), contrôle de la saisie, codes d'erreur.
-- `apps/desktop/src/main/compte.ts` : compteur, appels au service, preuve. Le compteur ne baisse pas quand on supprime une vidéo ; à la première ouverture après la mise à jour, il part du nombre de vidéos de la bibliothèque (archives et corbeille comprises).
+- `apps/desktop/src/main/compte.ts` : compteur, appels au service, preuve. Le compteur ne baisse pas quand on supprime une vidéo ; à la première ouverture après la mise à jour, il part du nombre de vidéos de la bibliothèque (archives et corbeille comprises) — pas de remise à zéro.
 - Écran `/activation` (`screens/activation/`), sans maquette : il reprend le style des dialogues. Textes dans l'espace `compte` des 40 catalogues.
 - Réglages › Confidentialité : la mention « Aucun compte » est remplacée par `compte.confidentialiteReglages` quand le compte est demandé.
 
 **Mise en service :** le contrôle n'existe que si la construction reçoit `MAIN_VITE_COMPTES_URL` (`https://www.sargo.app`) et `MAIN_VITE_COMPTES_CLE` (clé publique, SPKI DER en base64). `release.yml` les lit dans les variables du dépôt `COMPTES_URL` et `COMPTES_CLE`. **Tant qu'elles sont vides, la version publiée ne demande aucun compte.** Avant de les définir :
 1. le service est en ligne et essayé avec une vraie adresse ;
-2. le README, la landing (« Sans inscription ») et la politique de confidentialité disent qu'un compte est demandé après deux vidéos ;
+2. le README, la landing et la politique de confidentialité disent qu'un compte est demandé après deux vidéos ;
 3. la clé publique est celle de la clé privée du site ; elle ne change plus ensuite, sinon les comptes déjà activés seraient redemandés.
 
 **Limites connues :**
@@ -601,6 +609,10 @@ Ils sont traduits tels quels pour garder toutes les langues alignées. Corrigés
 - La preuve est liée à l'installation : un nouvel ordinateur redemande le code, avec la même adresse.
 - Traductions rédigées par Claude, sans relecture par des locuteurs natifs.
 
-**Pas encore fait :** e-mail de bienvenue, désinscription et suppression d'un compte, affichage du compte dans les Réglages, personnalisation payante de la marque (50 €, à définir).
+**Pas encore fait :** message de bienvenue, désinscription et suppression d'un compte, affichage du compte dans les Réglages, personnalisation payante de la marque (50 €, à définir).
 
 **Questions ouvertes concernées :** Q3 (comptes) et Q10 (modèle économique) sont mises à jour.
+
+<!-- Section autonome : en cas de conflit avec la PR landing (nº 56), conserver les deux blocs
+     « Landing page : ordre des sections… » et « Compte demandé après deux vidéos », dans cet ordre
+     chronologique (landing puis compte, ou l'inverse si la landing est fusionnée après). -->

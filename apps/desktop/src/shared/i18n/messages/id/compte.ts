@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Buat akun gratis Anda',
+  titre: 'Buat akun Anda dalam satu menit',
   description:
-    'Anda telah merekam beberapa video pertama Anda. Untuk terus merekam, buat akun Anda: gratis dan hanya butuh satu menit.',
+    'Anda telah merekam beberapa video pertama Anda. Untuk terus merekam, buat akun Anda: hanya butuh satu menit.',
   email: 'Alamat email',
   nom: 'Nama',
   profil: 'Anda menggunakan Sargo Clip',

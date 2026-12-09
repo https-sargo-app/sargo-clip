@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Creați-vă contul gratuit',
+  titre: 'Creați-vă contul într-un minut',
   description:
-    'Ați înregistrat primele videoclipuri. Pentru a continua să înregistrați, creați-vă contul: este gratuit și durează un minut.',
+    'Ați înregistrat primele videoclipuri. Pentru a continua să înregistrați, creați-vă contul: durează un minut.',
   email: 'Adresă de e-mail',
   nom: 'Nume',
   profil: 'Folosiți Sargo Clip',

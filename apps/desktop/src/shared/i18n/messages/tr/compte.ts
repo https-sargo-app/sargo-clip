@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Ücretsiz hesabınızı oluşturun',
+  titre: 'Hesabınızı bir dakikada oluşturun',
   description:
-    'İlk videolarınızı kaydettiniz. Kayda devam etmek için hesabınızı oluşturun: ücretsizdir ve yalnızca bir dakika sürer.',
+    'İlk videolarınızı kaydettiniz. Kayda devam etmek için hesabınızı oluşturun: yalnızca bir dakika sürer.',
   email: 'E-posta adresi',
   nom: 'Ad',
   profil: 'Sargo Clip’i ne için kullanıyorsunuz?',

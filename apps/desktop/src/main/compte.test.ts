@@ -163,6 +163,13 @@ describe('CompteService', () => {
 
     const etat = await s.inscrire(demande)
     expect(etat.enAttente).toBe('camille@exemple.fr')
+    expect(etat.demande).toMatchObject({
+      email: 'camille@exemple.fr',
+      nom: 'Camille Durand',
+      profil: 'entreprise',
+      entreprise: 'Atelier Durand',
+      consentement: true,
+    })
     expect(appels).toEqual([
       {
         url: 'https://www.sargo.app/api/clip/inscription',
@@ -180,7 +187,47 @@ describe('CompteService', () => {
       },
     ])
     expect((await fichier())['enAttente']).toBe('camille@exemple.fr')
+    expect((await fichier())['demande']).toMatchObject({ email: 'camille@exemple.fr' })
     expect((await s.annulerDemande()).enAttente).toBeNull()
+    expect((await fichier())['demande']).toBeNull()
+  })
+
+  it('renvoyer le code : disponible après une relance grâce à la demande conservée', async () => {
+    const premier = service()
+    await premier.s.load()
+    await premier.s.inscrire(demande)
+    expect(premier.appels).toHaveLength(1)
+
+    // Relance : le formulaire n'a plus les champs, seul le profil fait foi.
+    const suivant = service()
+    await suivant.s.load()
+    expect(suivant.s.etat()).toMatchObject({
+      enAttente: 'camille@exemple.fr',
+      demande: { email: 'camille@exemple.fr', nom: 'Camille Durand' },
+    })
+    const etat = await suivant.s.renvoyer()
+    expect(etat.enAttente).toBe('camille@exemple.fr')
+    expect(suivant.appels).toHaveLength(1)
+    expect(suivant.appels[0]?.corps).toMatchObject({
+      email: 'camille@exemple.fr',
+      nom: 'Camille Durand',
+      entreprise: 'Atelier Durand',
+    })
+  })
+
+  it('renvoyer le code : sans demande en cours, le code a expiré', async () => {
+    const { s } = service()
+    await s.load()
+    await expect(s.renvoyer()).rejects.toMatchObject({ code: 'codeExpire' })
+  })
+
+  it('plusieurs vidéos d’un coup (imports) : le compteur avance du même nombre', async () => {
+    const { s } = service()
+    await s.load()
+    await s.noterEnregistrement(2)
+    expect(s.etat()).toMatchObject({ enregistrements: 2, bloque: true })
+    await s.noterEnregistrement(0)
+    expect(s.etat().enregistrements).toBe(2)
   })
 
   it('code : la preuve du service active le compte, et il le reste au lancement suivant', async () => {

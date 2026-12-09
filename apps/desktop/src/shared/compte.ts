@@ -1,13 +1,14 @@
 /**
- * Compte Sargo Clip (décision du 7 déc. 2026, voir `docs/DECISIONS.md`).
+ * Compte Sargo Clip (décision du 7 déc. 2026, précisions du 9 déc. 2026 — voir `docs/DECISIONS.md`).
  *
- * Les deux premières vidéos s'enregistrent sans rien demander. Ensuite, l'application demande
- * un compte gratuit : e-mail vérifié par un code, nom, entreprise ou « à titre personnel ».
- * Le contrôle est fait par l'application elle-même, quel que soit le lieu du téléchargement.
- * Les vidéos ne quittent jamais l'ordinateur : seules ces informations sont envoyées.
+ * Les deux premières vidéos (enregistrées ou importées) passent sans rien demander. Ensuite,
+ * l'application demande un compte : e-mail vérifié par un code, nom, entreprise ou
+ * « à titre personnel ». Le contrôle est fait par l'application elle-même, quel que soit le
+ * lieu du téléchargement. Les vidéos ne quittent jamais l'ordinateur : seules ces informations
+ * sont envoyées.
  */
 
-/** Vidéos enregistrables avant que le compte soit demandé. */
+/** Vidéos (enregistrement ou import) autorisées avant que le compte soit demandé. */
 export const VIDEOS_SANS_COMPTE = 2
 
 export type CompteProfil = 'entreprise' | 'personnel'
@@ -28,12 +29,20 @@ export interface CompteEtat {
   /** Compte activé sur cet ordinateur. */
   active: boolean
   email: string | null
-  /** Vidéos enregistrées depuis l'installation (les suppressions ne le font pas baisser). */
+  /**
+   * Vidéos comptées depuis l'installation (enregistrements et imports ; les suppressions ne
+   * font pas baisser le compteur).
+   */
   enregistrements: number
-  /** Un nouvel enregistrement demande d'abord le compte. */
+  /** Un nouvel enregistrement ou import demande d'abord le compte. */
   bloque: boolean
   /** Adresse à laquelle un code vient d'être envoyé. */
   enAttente: string | null
+  /**
+   * Demande conservée tant qu'un code est attendu : permet de renvoyer le code après une
+   * relance de l'application, sans tout ressaisir.
+   */
+  demande: CompteInscription | null
 }
 
 export const compteBloque = (o: { requis: boolean; active: boolean; enregistrements: number }) =>

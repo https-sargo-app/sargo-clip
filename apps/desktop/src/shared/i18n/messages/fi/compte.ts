@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Luo ilmainen tili',
+  titre: 'Luo tili minuutissa',
   description:
-    'Olet nauhoittanut ensimmäiset videosi. Jatka nauhoittamista luomalla tili: se on ilmainen ja vie vain minuutin.',
+    'Olet nauhoittanut ensimmäiset videosi. Jatka nauhoittamista luomalla tili: se vie vain minuutin.',
   email: 'Sähköpostiosoite',
   nom: 'Nimi',
   profil: 'Käytät Sargo Clip -sovellusta',

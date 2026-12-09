@@ -1,9 +1,9 @@
 import type { Catalog } from '../../types'
 
 export default {
-  titre: 'Loo tasuta konto',
+  titre: 'Loo konto ühe minutiga',
   description:
-    'Oled oma esimesed videod lindistanud. Lindistamise jätkamiseks loo konto: see on tasuta ja võtab vaid minuti.',
+    'Oled oma esimesed videod lindistanud. Lindistamise jätkamiseks loo konto: see võtab vaid minuti.',
   email: 'E-posti aadress',
   nom: 'Nimi',
   profil: 'Kasutad rakendust Sargo Clip',
