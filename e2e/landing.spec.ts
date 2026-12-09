@@ -15,15 +15,18 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('hero : titre, accroche et bouton de téléchargement', async ({ page }) => {
+test('hero : titre, accroche et boutons de téléchargement et du code source', async ({ page }) => {
   const h1 = page.getByRole('heading', { level: 1 })
   await expect(h1).toHaveText('Dites-le en vidéo')
   await expect(page.locator('.hero-lead')).toContainText(
     'Sargo Clip est le moyen simple de vous faire comprendre',
   )
-  const cta = page.locator('.hero').getByRole('link', { name: 'Télécharger gratuitement' })
+  const cta = page.locator('.hero').getByRole('link', { name: 'Télécharger', exact: true })
   await expect(cta).toHaveAttribute('href', '#telecharger')
   expect((await cta.boundingBox())?.height).toBe(56)
+  const source = page.locator('.hero').getByRole('link', { name: 'Voir le code source' })
+  await expect(source).toHaveAttribute('href', 'https://github.com/https-sargo-app/sargo-clip')
+  expect((await source.boundingBox())?.height).toBe(56)
   await expect(page.locator('.hero-meta')).toHaveText('Pour Windows et Mac')
   // Le trait rouge sous « vidéo » est décoratif.
   await expect(page.locator('.scribble-line')).toHaveAttribute('aria-hidden', 'true')
@@ -39,14 +42,23 @@ test('hero : titre, accroche et bouton de téléchargement', async ({ page }) =>
 test('barre de navigation collée en haut', async ({ page }) => {
   const header = page.locator('.site-header')
   expect((await header.boundingBox())?.height).toBe(80)
-  await page.locator('#faq').scrollIntoViewIfNeeded()
+  await page.locator('#vie-privee').scrollIntoViewIfNeeded()
   expect((await header.boundingBox())?.y).toBe(0)
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
+  for (const [name, href] of [
+    ['Comment ça marche', '#comment'],
+    ['Fonctionnalités', '#fonctionnalites'],
+    ['Pour qui ?', '#usages'],
+    ['Confidentialité', '#vie-privee'],
+  ] as const) {
+    await expect(nav.getByRole('link', { name })).toHaveAttribute('href', href)
+    await expect(page.locator(href)).toHaveCount(1)
+  }
   await expect(nav.getByRole('link', { name: 'Code source' })).toHaveAttribute(
     'href',
     'https://github.com/https-sargo-app/sargo-clip',
   )
-  await expect(nav.getByRole('link', { name: 'Télécharger gratuitement' })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'Télécharger', exact: true })).toHaveAttribute(
     'href',
     '#telecharger',
   )
@@ -91,7 +103,7 @@ test('aucun concurrent nommé, ni dans le texte ni dans le code de la page', asy
   }
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { name: 'Six façons de vous en servir dès demain' }),
+    page.getByRole('heading', { name: 'La vidéo, pour toutes les équipes' }),
   ).toBeVisible()
 })
 
@@ -123,7 +135,9 @@ test('téléchargement direct : ni formulaire, ni coordonnées, ni envoi de donn
   page,
 }) => {
   const requests = external(page, ORIGIN)
-  await expect(page.locator('#telecharger')).toContainText('Sans inscription.')
+  await expect(page.locator('#telecharger')).toContainText(
+    'Deux vidéos sans rien remplir, puis un compte en une minute',
+  )
   await expect(page.locator('form')).toHaveCount(0)
   await expect(page.getByRole('textbox')).toHaveCount(0)
   await expect(page.getByRole('checkbox')).toHaveCount(0)
@@ -157,7 +171,7 @@ test.describe('visiteur sur Mac', () => {
   })
 })
 
-test('onglets de l’interface et FAQ au clavier', async ({ page }) => {
+test('onglets de l’interface au clavier', async ({ page }) => {
   const title = page.locator('[data-screen-title]')
   const rec = page.getByRole('tab', { name: /^Enregistrement rapide/ })
   await expect(rec).toHaveAttribute('aria-selected', 'true')
@@ -176,17 +190,42 @@ test('onglets de l’interface et FAQ au clavier', async ({ page }) => {
   await page.keyboard.press('ArrowDown')
   await expect(page.getByRole('tab', { name: /^Tout se retrouve/ })).toBeFocused()
   await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'ecran-lib')
+})
 
-  const q = page.getByRole('button', { name: 'Mes vidéos sont-elles envoyées en ligne ?' })
-  await expect(q).toHaveAttribute('aria-expanded', 'false')
-  await q.click()
-  await expect(q).toHaveAttribute('aria-expanded', 'true')
-  await expect(
-    page.getByText('vos vidéos restent sur votre ordinateur, dans le dossier'),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('button', { name: 'Sargo Clip est-il vraiment gratuit ?' }),
-  ).toHaveAttribute('aria-expanded', 'false')
+test('sections : rangées, vie privée, cas d’usage et fonctionnalités', async ({ page }) => {
+  const more = page.locator('#fonctionnalites')
+  await expect(more.getByRole('heading', { level: 2 })).toHaveText(
+    "Bien plus qu'un enregistreur d'écran",
+  )
+  await expect(more.getByRole('heading', { level: 3 })).toHaveText([
+    'Montez sans logiciel de montage',
+    'Partagez là où vous travaillez',
+    'Retrouvez chaque mot',
+  ])
+  // Les visuels des rangées sont décoratifs.
+  for (const v of await more.locator('.fit-inner').all()) {
+    await expect(v).toHaveAttribute('aria-hidden', 'true')
+  }
+  const privacy = page.locator('#vie-privee')
+  await expect(privacy.getByRole('heading', { level: 2 })).toHaveText(
+    'Vos vidéos restent sur votre ordinateur',
+  )
+  await expect(privacy).toContainText('Deux vidéos sans rien remplir, puis un compte en une minute')
+  await expect(privacy.getByRole('link', { name: 'Voir le code source' })).toHaveAttribute(
+    'href',
+    'https://github.com/https-sargo-app/sargo-clip',
+  )
+  await expect(page.locator('#usages .use')).toHaveCount(4)
+  await expect(page.locator('.feat-list li')).toHaveCount(10)
+  const comment = page.locator('#comment')
+  await expect(comment.getByRole('heading', { level: 2 })).toHaveText('Comment ça marche')
+  await expect(comment.locator('.howto-step')).toHaveCount(3)
+  await expect(page.locator('#qui-sommes-nous')).toContainText(
+    'Sargo Clip est créé par Sargo Digital, qui aide les petites et moyennes entreprises',
+  )
+  const questions = page.locator('#questions')
+  await expect(questions.getByRole('heading', { level: 2 })).toHaveText('Questions et réponses')
+  await expect(questions.locator('.qa')).toHaveCount(4)
 })
 
 test('pages légales accessibles depuis le pied de page', async ({ page }) => {
@@ -198,7 +237,10 @@ test('pages légales accessibles depuis le pied de page', async ({ page }) => {
   }
 
   await page.goto('/')
-  await page.getByRole('link', { name: 'Confidentialité', exact: true }).click()
+  await page
+    .getByRole('contentinfo')
+    .getByRole('link', { name: 'Confidentialité', exact: true })
+    .click()
   await expect(
     page.getByRole('heading', { level: 1, name: 'Politique de confidentialité' }),
   ).toBeVisible()
