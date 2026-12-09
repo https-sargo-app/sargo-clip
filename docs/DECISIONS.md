@@ -587,3 +587,15 @@ Ils sont traduits tels quels pour garder toutes les langues alignées. Corrigés
 **Écart avec `design/landing/` :** cette structure s'écarte de la maquette, à la demande de l'utilisateur ; les écrans de l'application montrés dans « Simple et rapide » restent ceux de `design/`.
 
 **Traductions :** les 24 nouveaux textes sont traduits dans les 39 autres langues, sans relecture par des locuteurs natifs (voir `docs/TRADUCTION.md`).
+
+## 9 décembre 2026 — Landing : compte après deux vidéos
+
+**Demande :** adapter la landing de la PR « Landing : nouvelle structure… » au fonctionnement avec compte (décision du 7 déc. 2026 sur `compte-activation`) : deux vidéos sans rien remplir, puis un compte en une minute. Phrase principale validée par Hugo : « Vos vidéos restent sur votre ordinateur. Deux vidéos sans rien remplir, puis un compte en une minute. »
+
+**Réalisé (`web/landing`, branche dérivée de `landing-structure`) :**
+- Remplacement des mentions « sans compte » (méta, bandeau, pastille, carte confidentialité, textes de téléchargement) par ce fonctionnement.
+- Sections ajoutées : « Comment ça marche » (trois étapes), « Qui sommes-nous » (texte validé : « Sargo Clip est créé par Sargo Digital, qui aide les petites et moyennes entreprises à gagner du temps grâce à des outils et des assistants intelligents. »), « Questions et réponses ».
+- Boutons d’appel à l’action : « Télécharger » (sans le mot « gratuit » ni équivalent dans les traductions).
+- Formulaire avant téléchargement : reste éteint (téléchargement direct tant que `VITE_LEAD_ENDPOINT` est vide).
+- Pages légales : inchangées (textes « à compléter » conservés).
+- Traductions des nouveaux textes dans les 39 autres langues, sans relecture par des locuteurs natifs.

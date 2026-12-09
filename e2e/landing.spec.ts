@@ -21,7 +21,7 @@ test('hero : titre, accroche et boutons de téléchargement et du code source', 
   await expect(page.locator('.hero-lead')).toContainText(
     'Sargo Clip est le moyen simple de vous faire comprendre',
   )
-  const cta = page.locator('.hero').getByRole('link', { name: 'Télécharger gratuitement' })
+  const cta = page.locator('.hero').getByRole('link', { name: 'Télécharger', exact: true })
   await expect(cta).toHaveAttribute('href', '#telecharger')
   expect((await cta.boundingBox())?.height).toBe(56)
   const source = page.locator('.hero').getByRole('link', { name: 'Voir le code source' })
@@ -46,6 +46,7 @@ test('barre de navigation collée en haut', async ({ page }) => {
   expect((await header.boundingBox())?.y).toBe(0)
   const nav = page.getByRole('navigation', { name: 'Navigation principale' })
   for (const [name, href] of [
+    ['Comment ça marche', '#comment'],
     ['Fonctionnalités', '#fonctionnalites'],
     ['Pour qui ?', '#usages'],
     ['Confidentialité', '#vie-privee'],
@@ -57,7 +58,7 @@ test('barre de navigation collée en haut', async ({ page }) => {
     'href',
     'https://github.com/https-sargo-app/sargo-clip',
   )
-  await expect(nav.getByRole('link', { name: 'Télécharger gratuitement' })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'Télécharger', exact: true })).toHaveAttribute(
     'href',
     '#telecharger',
   )
@@ -134,7 +135,9 @@ test('téléchargement direct : ni formulaire, ni coordonnées, ni envoi de donn
   page,
 }) => {
   const requests = external(page, ORIGIN)
-  await expect(page.locator('#telecharger')).toContainText('Sans inscription.')
+  await expect(page.locator('#telecharger')).toContainText(
+    'Deux vidéos sans rien remplir, puis un compte en une minute',
+  )
   await expect(page.locator('form')).toHaveCount(0)
   await expect(page.getByRole('textbox')).toHaveCount(0)
   await expect(page.getByRole('checkbox')).toHaveCount(0)
@@ -205,16 +208,24 @@ test('sections : rangées, vie privée, cas d’usage et fonctionnalités', asyn
   }
   const privacy = page.locator('#vie-privee')
   await expect(privacy.getByRole('heading', { level: 2 })).toHaveText(
-    'Vos vidéos restent chez vous',
+    'Vos vidéos restent sur votre ordinateur',
   )
+  await expect(privacy).toContainText('Deux vidéos sans rien remplir, puis un compte en une minute')
   await expect(privacy.getByRole('link', { name: 'Voir le code source' })).toHaveAttribute(
     'href',
     'https://github.com/https-sargo-app/sargo-clip',
   )
   await expect(page.locator('#usages .use')).toHaveCount(4)
   await expect(page.locator('.feat-list li')).toHaveCount(10)
-  // Ni FAQ ni bandeau retirés.
-  await expect(page.locator('#faq')).toHaveCount(0)
+  const comment = page.locator('#comment')
+  await expect(comment.getByRole('heading', { level: 2 })).toHaveText('Comment ça marche')
+  await expect(comment.locator('.howto-step')).toHaveCount(3)
+  await expect(page.locator('#qui-sommes-nous')).toContainText(
+    'Sargo Clip est créé par Sargo Digital, qui aide les petites et moyennes entreprises',
+  )
+  const questions = page.locator('#questions')
+  await expect(questions.getByRole('heading', { level: 2 })).toHaveText('Questions et réponses')
+  await expect(questions.locator('.qa')).toHaveCount(4)
 })
 
 test('pages légales accessibles depuis le pied de page', async ({ page }) => {
