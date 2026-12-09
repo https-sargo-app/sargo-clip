@@ -2178,6 +2178,134 @@ a:hover {
   background: var(--app-record);
 }
 
+/* ——— Comment ça marche · trois étapes ——— */
+.howto {
+  padding: 96px 0;
+  scroll-margin-top: 80px;
+  background: #ffffff;
+}
+.howto-list {
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.howto-step {
+  padding: 28px 24px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+}
+.howto-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  font: 700 16px/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.howto-step h3 {
+  margin: 20px 0 0;
+  font: 700 24px/30px var(--font-display);
+  letter-spacing: -0.03em;
+}
+.howto-step p {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--muted);
+}
+
+/* ——— Qui sommes-nous ——— */
+.about {
+  padding: 72px 0 96px;
+  scroll-margin-top: 80px;
+  background: var(--paper);
+}
+.about .section-head p {
+  margin-top: 20px;
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 30px;
+  color: var(--muted);
+}
+
+/* ——— Questions et réponses ——— */
+.faq-section {
+  padding: 96px 0;
+  scroll-margin-top: 80px;
+}
+.faq-wrap {
+  max-width: 928px;
+  margin-inline: auto;
+}
+.faq-list {
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qa {
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid transparent;
+}
+.qa.open {
+  background: #ffffff;
+  border-color: var(--line-soft);
+  box-shadow: 0 12px 32px -20px rgba(10, 10, 10, 0.25);
+}
+.qa h3 {
+  margin: 0;
+}
+.faq {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  font: 600 17px/24px var(--font-body);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.faq-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qa.open .faq-icon {
+  background: var(--ink);
+  color: #ffffff;
+}
+.qa.open .faq-icon .v {
+  display: none;
+}
+.answer {
+  margin: 0;
+  padding: 0 72px 24px 24px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 26px;
+}
+
 /* ——— Téléchargement · clair, sur une tache de papier ——— */
 .dl {
   position: relative;
@@ -2817,6 +2945,9 @@ a:hover {
   .proof-list {
     justify-content: center;
   }
+  .howto-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
@@ -2881,6 +3012,32 @@ a:hover {
   .dl h2 {
     font-size: 34px;
     line-height: 40px;
+  }
+  .howto {
+    padding: 72px 0;
+  }
+  .howto-list {
+    margin-top: 40px;
+    gap: 16px;
+  }
+  .about {
+    padding: 56px 0 72px;
+  }
+  .about .section-head p {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .faq-section {
+    padding: 72px 0;
+  }
+  .faq {
+    min-height: 60px;
+    padding: 12px 16px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .answer {
+    padding: 0 16px 20px;
   }
   .row {
     margin-top: 64px;
