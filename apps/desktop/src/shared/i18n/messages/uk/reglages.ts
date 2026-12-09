@@ -96,7 +96,7 @@ export default {
   conservationJamais: 'Безстроково',
   version: 'Версія {version}',
   licenceTexte:
-    'Вільна й безкоштовна програма від Sargo Digital, поширюється за ліцензією Apache 2.0.',
+    'Вільна програма від Sargo Digital, поширюється за ліцензією Apache 2.0.',
   redemarrerInstaller: 'Перезапустити й установити',
   ouvrirPageProjet: 'Відкрити сторінку проєкту',
   rechercherMaj: 'Перевірити оновлення',

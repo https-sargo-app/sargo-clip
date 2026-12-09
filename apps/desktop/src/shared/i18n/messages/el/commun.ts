@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Δημιουργήθηκε από τη Sargo Digital',
-  mentionAppel: 'Κατεβάστε το δικό σας δωρεάν',
+  mentionAppel: 'Κατεβάστε το δικό σας',
 
   // shared/chapters.ts
   repere: 'Σημάδι {n}',

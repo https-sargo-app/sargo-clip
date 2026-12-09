@@ -52,7 +52,7 @@ export default {
   lectureImpossible: 'Kunde inte läsa bilden',
   canevasIndisponible: 'Ritytan är inte tillgänglig',
   exportImpossible: 'Kunde inte exportera',
-  bandeauInvitation: 'Hämta din egen gratis: {url}',
+  bandeauInvitation: 'Hämta din egen: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Inspelningen kunde inte starta.',

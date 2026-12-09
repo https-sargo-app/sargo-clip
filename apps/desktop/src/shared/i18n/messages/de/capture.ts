@@ -53,7 +53,7 @@ export default {
   lectureImpossible: 'Lesen nicht möglich',
   canevasIndisponible: 'Zeichenfläche nicht verfügbar',
   exportImpossible: 'Export nicht möglich',
-  bandeauInvitation: 'Jetzt kostenlos herunterladen: {url}',
+  bandeauInvitation: 'Jetzt herunterladen: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Die Aufnahme konnte nicht gestartet werden.',

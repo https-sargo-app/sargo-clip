@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Készítette: Sargo Digital',
-  mentionAppel: 'Töltse le ingyen',
+  mentionAppel: 'Töltse le',
 
   // shared/chapters.ts
   repere: '{n}. jelölő',

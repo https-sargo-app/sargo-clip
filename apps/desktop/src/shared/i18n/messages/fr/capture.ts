@@ -51,7 +51,7 @@ export default {
   lectureImpossible: 'Lecture impossible',
   canevasIndisponible: 'Canevas indisponible',
   exportImpossible: 'Export impossible',
-  bandeauInvitation: 'Téléchargez le vôtre gratuitement : {url}',
+  bandeauInvitation: 'Téléchargez le vôtre : {url}',
 
   // capture/engine.ts — moteur d'enregistrement
   enregistrementNonDemarre: 'L’enregistrement n’a pas pu démarrer.',

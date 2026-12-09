@@ -61,7 +61,7 @@ export default {
   filtreNoirEtBlanc: 'Црно-бело',
   titreEnregistrement: 'Снимак од {date} у {time}',
   mentionCredit: 'Направио Sargo Digital',
-  mentionAppel: 'Преузмите свој бесплатно',
+  mentionAppel: 'Преузмите свој',
   repere: 'Маркер {n}',
   chapitreSansTitre: 'Без наслова',
   chapitreIntroduction: 'Увод',

@@ -104,7 +104,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'เวอร์ชัน {version}',
-  licenceTexte: 'แอปฟรีและโอเพนซอร์ส เผยแพร่โดย Sargo Digital ภายใต้สัญญาอนุญาต Apache 2.0',
+  licenceTexte: 'แอปโอเพนซอร์ส เผยแพร่โดย Sargo Digital ภายใต้สัญญาอนุญาต Apache 2.0',
   redemarrerInstaller: 'รีสตาร์ทและติดตั้ง',
   ouvrirPageProjet: 'เปิดหน้าโปรเจกต์',
   rechercherMaj: 'ตรวจหาอัปเดต',

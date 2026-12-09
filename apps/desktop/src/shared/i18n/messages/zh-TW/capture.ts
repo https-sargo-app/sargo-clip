@@ -49,7 +49,7 @@ export default {
   lectureImpossible: '無法讀取',
   canevasIndisponible: '無法使用畫布',
   exportImpossible: '無法匯出',
-  bandeauInvitation: '免費下載你自己的：{url}',
+  bandeauInvitation: '下載你自己的：{url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: '無法開始錄製。',

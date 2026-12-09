@@ -94,7 +94,7 @@ export default {
   conservationJamais: 'Трајно',
   version: 'Верзија {version}',
   licenceTexte:
-    'Слободна и бесплатна апликација коју објављује Sargo Digital под лиценцом Apache 2.0.',
+    'Слободна апликација коју објављује Sargo Digital под лиценцом Apache 2.0.',
   redemarrerInstaller: 'Поново покрени и инсталирај',
   ouvrirPageProjet: 'Отвори страницу пројекта',
   rechercherMaj: 'Провери ажурирања',

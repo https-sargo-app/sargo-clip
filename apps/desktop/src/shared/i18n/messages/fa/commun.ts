@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'ساخته‌شده توسط Sargo Digital',
-  mentionAppel: 'نسخهٔ خودتان را رایگان بارگیری کنید',
+  mentionAppel: 'نسخهٔ خودتان را بارگیری کنید',
 
   // shared/chapters.ts
   repere: 'نشانگر {n}',

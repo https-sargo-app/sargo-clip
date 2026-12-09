@@ -114,7 +114,7 @@ export default {
   // screens/reglages/Reglages.tsx — About
   version: 'Versija {version}',
   licenceTexte:
-    'Laisva ir nemokama programa, kurią išleido Sargo Digital pagal Apache 2.0 licenciją.',
+    'Laisva programa, kurią išleido Sargo Digital pagal Apache 2.0 licenciją.',
   redemarrerInstaller: 'Paleisti iš naujo ir įdiegti',
   ouvrirPageProjet: 'Atidaryti projekto puslapį',
   rechercherMaj: 'Ieškoti naujinimų',

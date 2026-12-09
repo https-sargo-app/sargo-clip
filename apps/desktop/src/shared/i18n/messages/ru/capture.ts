@@ -55,7 +55,7 @@ export default {
   lectureImpossible: 'Не удалось прочитать',
   canevasIndisponible: 'Холст недоступен',
   exportImpossible: 'Не удалось экспортировать',
-  bandeauInvitation: 'Скачайте свой бесплатно: {url}',
+  bandeauInvitation: 'Скачайте свой: {url}',
   enregistrementNonDemarre: 'Не удалось начать запись.',
   enregistrementInterrompu: 'Запись прервана.',
 } satisfies Catalog['capture']

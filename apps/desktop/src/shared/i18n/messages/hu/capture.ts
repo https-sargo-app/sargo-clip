@@ -52,7 +52,7 @@ export default {
   lectureImpossible: 'A kép nem olvasható',
   canevasIndisponible: 'A vászon nem érhető el',
   exportImpossible: 'Az exportálás sikertelen',
-  bandeauInvitation: 'Töltse le ingyen: {url}',
+  bandeauInvitation: 'Töltse le: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'A felvétel nem indult el.',

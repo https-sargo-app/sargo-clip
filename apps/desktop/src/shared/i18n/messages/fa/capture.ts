@@ -52,7 +52,7 @@ export default {
   lectureImpossible: 'خواندن ممکن نیست',
   canevasIndisponible: 'بوم در دسترس نیست',
   exportImpossible: 'صدور ممکن نیست',
-  bandeauInvitation: 'نسخهٔ خودتان را رایگان بارگیری کنید: {url}',
+  bandeauInvitation: 'نسخهٔ خودتان را بارگیری کنید: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'ضبط شروع نشد.',

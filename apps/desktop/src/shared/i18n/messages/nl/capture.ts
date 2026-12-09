@@ -53,7 +53,7 @@ export default {
   lectureImpossible: 'Kan niet lezen',
   canevasIndisponible: 'Canvas niet beschikbaar',
   exportImpossible: 'Kan niet exporteren',
-  bandeauInvitation: 'Download de jouwe gratis: {url}',
+  bandeauInvitation: 'Download de jouwe: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'De opname kon niet starten.',

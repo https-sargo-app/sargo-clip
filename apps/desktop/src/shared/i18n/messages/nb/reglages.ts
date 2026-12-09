@@ -107,7 +107,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Versjon {version}',
-  licenceTexte: 'Fri og gratis app, utgitt av Sargo Digital under Apache 2.0-lisensen.',
+  licenceTexte: 'Fri app, utgitt av Sargo Digital under Apache 2.0-lisensen.',
   redemarrerInstaller: 'Start på nytt og installer',
   ouvrirPageProjet: 'Åpne prosjektsiden',
   rechercherMaj: 'Se etter oppdateringer',

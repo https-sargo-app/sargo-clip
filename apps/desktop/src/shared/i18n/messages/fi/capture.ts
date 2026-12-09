@@ -51,7 +51,7 @@ export default {
   lectureImpossible: 'Kuvaa ei voitu lukea',
   canevasIndisponible: 'Piirtoalusta ei ole käytettävissä',
   exportImpossible: 'Kuvaa ei voitu viedä',
-  bandeauInvitation: 'Lataa omasi ilmaiseksi: {url}',
+  bandeauInvitation: 'Lataa omasi: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Nauhoitusta ei voitu aloittaa.',

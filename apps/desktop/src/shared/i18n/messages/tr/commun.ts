@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Sargo Digital tarafından oluşturuldu',
-  mentionAppel: 'Siz de ücretsiz indirin',
+  mentionAppel: 'Siz de indirin',
 
   // shared/chapters.ts
   repere: 'İşaret {n}',

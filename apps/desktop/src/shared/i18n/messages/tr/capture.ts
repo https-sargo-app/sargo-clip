@@ -52,7 +52,7 @@ export default {
   lectureImpossible: 'Okunamadı',
   canevasIndisponible: 'Tuval kullanılamıyor',
   exportImpossible: 'Dışa aktarılamadı',
-  bandeauInvitation: 'Siz de ücretsiz indirin: {url}',
+  bandeauInvitation: 'Siz de indirin: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Kayıt başlatılamadı.',

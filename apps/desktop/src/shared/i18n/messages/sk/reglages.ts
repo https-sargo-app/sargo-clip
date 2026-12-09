@@ -113,7 +113,7 @@ export default {
   // screens/reglages/Reglages.tsx — About
   version: 'Verzia {version}',
   licenceTexte:
-    'Slobodná a bezplatná aplikácia, ktorú vydáva Sargo Digital pod licenciou Apache 2.0.',
+    'Slobodná aplikácia, ktorú vydáva Sargo Digital pod licenciou Apache 2.0.',
   redemarrerInstaller: 'Reštartovať a nainštalovať',
   ouvrirPageProjet: 'Otvoriť stránku projektu',
   rechercherMaj: 'Vyhľadať aktualizácie',

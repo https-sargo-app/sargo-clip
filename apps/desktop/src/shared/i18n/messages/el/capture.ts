@@ -53,7 +53,7 @@ export default {
   lectureImpossible: 'Αδυναμία ανάγνωσης',
   canevasIndisponible: 'Ο καμβάς δεν είναι διαθέσιμος',
   exportImpossible: 'Αδυναμία εξαγωγής',
-  bandeauInvitation: 'Κατεβάστε το δικό σας δωρεάν: {url}',
+  bandeauInvitation: 'Κατεβάστε το δικό σας: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Δεν ήταν δυνατή η έναρξη της εγγραφής.',

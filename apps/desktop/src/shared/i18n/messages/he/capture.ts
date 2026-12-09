@@ -50,7 +50,7 @@ export default {
   lectureImpossible: 'לא ניתן לקרוא',
   canevasIndisponible: 'משטח הציור לא זמין',
   exportImpossible: 'לא ניתן לייצא',
-  bandeauInvitation: 'להורדה בחינם: {url}',
+  bandeauInvitation: 'להורדה: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'לא ניתן היה להתחיל את ההקלטה.',

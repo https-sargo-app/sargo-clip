@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Tạo bởi Sargo Digital',
-  mentionAppel: 'Tải miễn phí',
+  mentionAppel: 'Tải về',
 
   // shared/chapters.ts
   repere: 'Điểm đánh dấu {n}',

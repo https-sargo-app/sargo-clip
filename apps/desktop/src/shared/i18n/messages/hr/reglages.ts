@@ -111,7 +111,7 @@ export default {
   // screens/reglages/Reglages.tsx — About
   version: 'Verzija {version}',
   licenceTexte:
-    'Besplatna aplikacija otvorenog koda koju objavljuje Sargo Digital pod licencom Apache 2.0.',
+    'Aplikacija otvorenog koda koju objavljuje Sargo Digital pod licencom Apache 2.0.',
   redemarrerInstaller: 'Ponovno pokreni i instaliraj',
   ouvrirPageProjet: 'Otvori stranicu projekta',
   rechercherMaj: 'Potraži ažuriranja',

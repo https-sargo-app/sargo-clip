@@ -109,7 +109,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'نسخهٔ {version}',
-  licenceTexte: 'برنامه‌ای آزاد و رایگان، منتشرشده توسط Sargo Digital با پروانهٔ Apache 2.0.',
+  licenceTexte: 'برنامه‌ای آزاد، منتشرشده توسط Sargo Digital با پروانهٔ Apache 2.0.',
   redemarrerInstaller: 'راه‌اندازی مجدد و نصب',
   ouvrirPageProjet: 'باز کردن صفحهٔ پروژه',
   rechercherMaj: 'بررسی به‌روزرسانی',

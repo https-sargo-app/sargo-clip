@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { compteBloque, erreurDuService, lireInscription, VIDEOS_SANS_COMPTE } from './compte'
-import fr from './i18n/messages/fr/compte'
+import frCapture from './i18n/messages/fr/capture'
+import frCommun from './i18n/messages/fr/commun'
+import frCompte from './i18n/messages/fr/compte'
+import frReglages from './i18n/messages/fr/reglages'
 
 describe('compte demandé après les premières vidéos', () => {
   it('bloque à partir de la troisième vidéo, seulement si le contrôle existe et sans compte', () => {
@@ -14,10 +17,22 @@ describe('compte demandé après les premières vidéos', () => {
     expect(compteBloque({ requis: false, active: false, enregistrements: 40 })).toBe(false)
   })
 
-  it('textes d’activation : pas de « gratuit », titre en une minute', () => {
-    expect(fr.titre).toBe('Créez votre compte en une minute')
-    expect(fr.titre.toLowerCase()).not.toMatch(/gratuit/)
-    expect(fr.description.toLowerCase()).not.toMatch(/gratuit/)
+  it('textes visibles : pas de « gratuit », activation, marque et licence', () => {
+    expect(frCompte.titre).toBe('Créez votre compte en une minute')
+    expect(frCommun.mentionAppel).toBe('Téléchargez le vôtre')
+    expect(frCapture.bandeauInvitation).toBe('Téléchargez le vôtre : {url}')
+    expect(frReglages.licenceTexte).toBe(
+      'Application libre, publiée par Sargo Digital sous licence Apache 2.0.',
+    )
+    for (const texte of [
+      frCompte.titre,
+      frCompte.description,
+      frCommun.mentionAppel,
+      frCapture.bandeauInvitation,
+      frReglages.licenceTexte,
+    ]) {
+      expect(texte.toLowerCase()).not.toMatch(/gratuit/)
+    }
   })
 
   it('nettoie la saisie', () => {

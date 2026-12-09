@@ -52,7 +52,7 @@ export default {
   lectureImpossible: 'Tidak dapat membaca gambar',
   canevasIndisponible: 'Kanvas tidak tersedia',
   exportImpossible: 'Tidak dapat mengekspor gambar',
-  bandeauInvitation: 'Unduh milik Anda gratis: {url}',
+  bandeauInvitation: 'Unduh milik Anda: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Perekaman tidak dapat dimulai.',

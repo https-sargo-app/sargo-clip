@@ -51,7 +51,7 @@ export default {
   lectureImpossible: 'Couldn’t read the image',
   canevasIndisponible: 'Canvas unavailable',
   exportImpossible: 'Couldn’t export the image',
-  bandeauInvitation: 'Get yours for free: {url}',
+  bandeauInvitation: 'Get yours: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'The recording couldn’t start.',

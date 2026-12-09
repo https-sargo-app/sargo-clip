@@ -104,7 +104,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: '版本 {version}',
-  licenceTexte: '免费开源应用，由 Sargo Digital 依据 Apache 2.0 许可证发布。',
+  licenceTexte: '开源应用，由 Sargo Digital 依据 Apache 2.0 许可证发布。',
   redemarrerInstaller: '重新启动并安装',
   ouvrirPageProjet: '打开项目页面',
   rechercherMaj: '检查更新',

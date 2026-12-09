@@ -79,7 +79,7 @@ export default {
 
   // shared/brand.ts — mention « Créé par Sargo Digital »
   mentionCredit: 'Créé par Sargo Digital',
-  mentionAppel: 'Téléchargez le vôtre gratuitement',
+  mentionAppel: 'Téléchargez le vôtre',
 
   // shared/chapters.ts — repères et chapitres
   repere: 'Repère {n}',

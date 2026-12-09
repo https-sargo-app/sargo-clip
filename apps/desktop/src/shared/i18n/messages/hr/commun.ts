@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Izradio Sargo Digital',
-  mentionAppel: 'Preuzmite svoj besplatno',
+  mentionAppel: 'Preuzmite svoj',
 
   // shared/chapters.ts
   repere: 'Marker {n}',

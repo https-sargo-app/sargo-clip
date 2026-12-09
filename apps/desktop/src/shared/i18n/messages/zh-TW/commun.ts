@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: '使用 Sargo Digital 製作',
-  mentionAppel: '免費下載你自己的',
+  mentionAppel: '下載你自己的',
 
   // shared/chapters.ts
   repere: '標記 {n}',

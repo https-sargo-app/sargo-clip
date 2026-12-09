@@ -51,7 +51,7 @@ export default {
   lectureImpossible: 'Tidak dapat membaca imej',
   canevasIndisponible: 'Kanvas tidak tersedia',
   exportImpossible: 'Tidak dapat mengeksport imej',
-  bandeauInvitation: 'Muat turun milik anda secara percuma: {url}',
+  bandeauInvitation: 'Muat turun milik anda: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Rakaman tidak dapat dimulakan.',

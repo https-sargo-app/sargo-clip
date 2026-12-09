@@ -50,7 +50,7 @@ export default {
   lectureImpossible: 'पढ़ा नहीं जा सका',
   canevasIndisponible: 'कैनवस उपलब्ध नहीं है',
   exportImpossible: 'निर्यात नहीं हो सका',
-  bandeauInvitation: 'आप भी मुफ़्त में पाएँ: {url}',
+  bandeauInvitation: 'आप भी पाएँ: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'रिकॉर्डिंग शुरू नहीं हो सकी।',

@@ -85,7 +85,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Vytvořeno společností Sargo Digital',
-  mentionAppel: 'Stáhněte si ho zdarma',
+  mentionAppel: 'Stáhněte si ho',
 
   // shared/chapters.ts
   repere: 'Značka {n}',

@@ -110,7 +110,7 @@ export default {
   // screens/reglages/Reglages.tsx — About
   version: 'Versioon {version}',
   licenceTexte:
-    'Vaba ja tasuta rakendus, mille Sargo Digital on avaldanud Apache 2.0 litsentsi alusel.',
+    'Vaba rakendus, mille Sargo Digital on avaldanud Apache 2.0 litsentsi alusel.',
   redemarrerInstaller: 'Taaskäivita ja installi',
   ouvrirPageProjet: 'Ava projekti leht',
   rechercherMaj: 'Otsi värskendusi',

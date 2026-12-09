@@ -55,7 +55,7 @@ export default {
   lectureImpossible: 'Čitanje nije moguće',
   canevasIndisponible: 'Platno nije dostupno',
   exportImpossible: 'Izvoz nije moguć',
-  bandeauInvitation: 'Preuzmite svoj besplatno: {url}',
+  bandeauInvitation: 'Preuzmite svoj: {url}',
 
   // capture/engine.ts
   enregistrementNonDemarre: 'Snimanje se nije moglo pokrenuti.',

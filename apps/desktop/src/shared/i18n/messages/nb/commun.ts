@@ -80,7 +80,7 @@ export default {
 
   // shared/brand.ts
   mentionCredit: 'Laget av Sargo Digital',
-  mentionAppel: 'Last ned din egen gratis',
+  mentionAppel: 'Last ned din egen',
 
   // shared/chapters.ts
   repere: 'Markør {n}',

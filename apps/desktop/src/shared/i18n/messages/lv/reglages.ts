@@ -110,7 +110,7 @@ export default {
 
   // screens/reglages/Reglages.tsx — About
   version: 'Versija {version}',
-  licenceTexte: 'Brīva un bezmaksas lietotne, ko Sargo Digital publicējis ar Apache 2.0 licenci.',
+  licenceTexte: 'Brīva lietotne, ko Sargo Digital publicējis ar Apache 2.0 licenci.',
   redemarrerInstaller: 'Restartēt un instalēt',
   ouvrirPageProjet: 'Atvērt projekta lapu',
   rechercherMaj: 'Meklēt atjauninājumus',

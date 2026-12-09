@@ -66,7 +66,7 @@ export default {
   filtreNoirEtBlanc: 'Чёрно-белый',
   titreEnregistrement: 'Запись от {date} в {time}',
   mentionCredit: 'Создано Sargo Digital',
-  mentionAppel: 'Скачайте свой бесплатно',
+  mentionAppel: 'Скачайте свой',
   repere: 'Метка {n}',
   chapitreSansTitre: 'Без названия',
   chapitreIntroduction: 'Введение',

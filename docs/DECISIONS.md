@@ -108,7 +108,7 @@ Les deux variantes sont testées (`e2e/landing.spec.ts` et `e2e/landing-formulai
 
 ## 3 décembre 2026 — Mention « Créé par Sargo Digital »
 
-**Décidé par Sargo Digital :** la mention « Créé par Sargo Digital », suivie de « Téléchargez le vôtre gratuitement » et du lien vers la landing page, figure partout où l'application ou ses fichiers sont vus. Elle est **toujours présente** : aucun réglage ne la retire.
+**Décidé par Sargo Digital :** la mention « Créé par Sargo Digital », suivie de « Téléchargez le vôtre » et du lien vers la landing page, figure partout où l'application ou ses fichiers sont vus. Elle est **toujours présente** : aucun réglage ne la retire. (Le mot « gratuitement » a été retiré des textes visibles le 9 déc. 2026, sans équivalent.)
 
 **Réalisé** (textes et adresse dans `apps/desktop/src/shared/brand.ts`) :
 - **Application** : bas de la barre latérale et onglet « À propos » des Réglages ; le lien s'ouvre dans le navigateur.

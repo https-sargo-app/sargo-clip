@@ -110,7 +110,7 @@ export default {
   // screens/reglages/Reglages.tsx — About
   version: 'Sürüm {version}',
   licenceTexte:
-    'Sargo Digital tarafından Apache 2.0 lisansıyla yayımlanan özgür ve ücretsiz uygulama.',
+    'Sargo Digital tarafından Apache 2.0 lisansıyla yayımlanan özgür uygulama.',
   redemarrerInstaller: 'Yeniden başlat ve yükle',
   ouvrirPageProjet: 'Proje sayfasını aç',
   rechercherMaj: 'Güncellemeleri denetle',
