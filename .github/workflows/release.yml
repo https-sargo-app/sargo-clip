@@ -1,33 +1,31 @@
-# Publication des installateurs dans les GitHub Releases (décision Q5).
+# Publishes the installers to GitHub Releases (decision Q5).
 #
-# Deux façons de lancer une version :
-# - Bouton : onglet Actions › « Publication » › « Run workflow » (branche main). La version
-#   est celle de apps/desktop/package.json ; l'étiquette v<version> sera créée par GitHub à la
-#   publication du brouillon.
-# - Étiquette : git tag v1.0.1 && git push origin v1.0.1 (doit correspondre à package.json).
+# Two ways to start a release:
+# - Button: Actions tab › "Release" › "Run workflow" (main branch). The version is the one in
+#   apps/desktop/package.json; GitHub creates the v<version> tag when the draft is published.
+# - Tag: git tag v1.0.1 && git push origin v1.0.1 (must match package.json).
 #
-# Les installateurs Windows, macOS et Linux sont compilés en parallèle, puis déposés ensemble,
-# avec les fichiers latest*.yml des mises à jour et le code source de FFmpeg (GPL), dans un seul
-# brouillon de version (notes : .github/notes-de-version.md). Relire le brouillon sur GitHub
-# puis cliquer sur « Publish release », sans le supprimer ni en créer un autre : la landing page
-# et les mises à jour automatiques pointent alors vers cette version.
+# The Windows, macOS and Linux installers are built in parallel, then uploaded together, with
+# the latest*.yml update files and the FFmpeg source code (GPL), into a single draft release
+# (notes: .github/notes-de-version.md). Review the draft on GitHub, then click
+# "Publish release", without deleting it or creating another one: the landing page and the
+# automatic updates then point to this release.
 #
-# Mac de l'équipe : si les Mac de GitHub sont saturés (tâche « Installateur macOS » en attente
-# puis annulée), lancer le bouton avec « mac-mini ». L'installateur macOS est alors compilé sur le
-# Mac de l'équipe, enregistré comme machine auto-hébergée avec l'étiquette sargo-mac-mini et
-# démarré à la main (./run.sh) seulement le temps de la publication. Les étiquettes
-# v* passent toujours par les Mac de GitHub.
+# Team Mac: if GitHub's Macs are saturated ("macOS installer" job queued, then cancelled), run
+# the button with "mac-mini". The macOS installer is then built on the team Mac, registered as
+# a self-hosted runner with the sargo-mac-mini label and started by hand (./run.sh) only for
+# the duration of the release. v* tags always go through GitHub's Macs.
 #
-# Pour une nouvelle version : changer "version" dans apps/desktop/package.json, fusionner sur
-# main, puis relancer. Une version déjà publiée n'est jamais reconstruite.
+# For a new release: change "version" in apps/desktop/package.json, merge into main, then run
+# again. A release that is already published is never rebuilt.
 #
-# Signature (question ouverte n° 4) : sans les secrets ci-dessous, l'installateur Windows n'est
-# pas signé (avertissement SmartScreen) et l'application macOS reçoit une signature ad hoc
-# (avertissement Gatekeeper, pas de mise à jour automatique sous macOS).
-#   Windows : WIN_CSC_LINK (certificat .pfx en base64), WIN_CSC_KEY_PASSWORD
-#   macOS   : MAC_CSC_LINK (certificat « Developer ID Application » .p12 en base64),
-#             MAC_CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
-name: Publication
+# Signing (open question 4): without the secrets below, the Windows installer is not signed
+# (SmartScreen warning) and the macOS application gets an ad hoc signature (Gatekeeper warning,
+# no automatic update on macOS).
+#   Windows: WIN_CSC_LINK (.pfx certificate in base64), WIN_CSC_KEY_PASSWORD
+#   macOS:   MAC_CSC_LINK ("Developer ID Application" .p12 certificate in base64),
+#            MAC_CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+name: Release
 
 on:
   push:
@@ -35,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       mac:
-        description: "Machine de l'installateur macOS (mac-mini : le Mac de l'équipe, s'il est en ligne)"
+        description: 'Machine for the macOS installer (mac-mini: the team Mac, if it is online)'
         type: choice
         options: [github, mac-mini]
         default: github
@@ -49,27 +47,27 @@ concurrency:
 
 jobs:
   version:
-    name: Version à publier
+    name: Version to release
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       build: ${{ steps.published.outputs.build }}
     steps:
       - uses: actions/checkout@v4
-      - name: Lire la version de l'application
+      - name: Read the application version
         id: version
         run: |
           tag="v$(node -p "require('./apps/desktop/package.json').version")"
           if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
-            echo "::error::L'étiquette $GITHUB_REF_NAME ne correspond pas à la version ${tag#v} de apps/desktop/package.json"
+            echo "::error::Tag $GITHUB_REF_NAME does not match version ${tag#v} in apps/desktop/package.json"
             exit 1
           fi
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::Lancer la publication depuis la branche main."
+            echo "::error::Run the release from the main branch."
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - name: Vérifier qu'elle n'est pas déjà publiée
+      - name: Check that it is not already published
         id: published
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -78,15 +76,15 @@ jobs:
           published=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
             -q "[.[] | select(.tag_name == \"$TAG\" and (.draft | not))] | length" | awk '{s+=$1} END {print s+0}')
           if [ "${published:-0}" != "0" ]; then
-            # C'est aussi le cas quand la publication du brouillon crée l'étiquette.
-            echo "La version $TAG est déjà publiée : rien à construire. Pour une nouvelle version, changer la version dans apps/desktop/package.json."
+            # Also the case when publishing the draft creates the tag.
+            echo "Version $TAG is already published: nothing to build. For a new release, change the version in apps/desktop/package.json."
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
 
   build:
-    name: Installateur ${{ matrix.name }}
+    name: ${{ matrix.name }} installer
     needs: version
     if: needs.version.outputs.build == 'true'
     strategy:
@@ -97,7 +95,7 @@ jobs:
             os: windows-latest
             target: --win
           - name: macOS
-            # Mac de l'équipe (étiquette sargo-mac-mini) au choix, quand les Mac de GitHub sont saturés.
+            # Team Mac (sargo-mac-mini label) on request, when GitHub's Macs are saturated.
             os: ${{ inputs.mac == 'mac-mini' && 'sargo-mac-mini' || 'macos-latest' }}
             target: --mac
           - name: Linux
@@ -115,20 +113,20 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Compiler l'application
+      - name: Build the application
         run: pnpm --filter "@sargo/desktop..." build
         env:
-          # Compte demandé après deux vidéos (décision du 7 déc. 2026) : adresse du service et clé
-          # publique, variables du dépôt. Vides : la version publiée ne demande aucun compte.
+          # Account requested after two videos (decision of 7 Dec 2026): service address and
+          # public key, repository variables. Empty: the published release asks for no account.
           MAIN_VITE_COMPTES_URL: ${{ vars.COMPTES_URL }}
           MAIN_VITE_COMPTES_CLE: ${{ vars.COMPTES_CLE }}
-      - name: Rassembler les licences
+      - name: Gather the licences
         run: pnpm --filter @sargo/desktop licences
-      - name: Construire l'installateur
+      - name: Build the installer
         working-directory: apps/desktop
         env:
-          # Noms intermédiaires : une variable CSC_LINK vide est prise pour un chemin de
-          # certificat et fait échouer electron-builder. Exportées seulement si définies.
+          # Intermediate names: an empty CSC_LINK variable is taken for a certificate path and
+          # makes electron-builder fail. Exported only when set.
           SIGN_LINK: ${{ matrix.name == 'Windows' && secrets.WIN_CSC_LINK || matrix.name == 'macOS' && secrets.MAC_CSC_LINK || '' }}
           SIGN_PASSWORD: ${{ matrix.name == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || matrix.name == 'macOS' && secrets.MAC_CSC_KEY_PASSWORD || '' }}
           NOTARY_ID: ${{ secrets.APPLE_ID }}
@@ -139,37 +137,37 @@ jobs:
           if [ -n "$SIGN_LINK" ]; then
             export CSC_LINK="$SIGN_LINK" CSC_KEY_PASSWORD="$SIGN_PASSWORD"
           else
-            echo "::warning::Pas de certificat : installateur ${{ matrix.name }} sans signature de développeur (question ouverte n° 4)."
+            echo "::warning::No certificate: ${{ matrix.name }} installer without a developer signature (open question 4)."
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             if [ "${{ matrix.name }}" = "macOS" ]; then
-              # Sans signature du tout, macOS déclare l'application « endommagée » (Mac Apple
-              # Silicon). Signature ad hoc à la place : avertissement classique, contournable
-              # dans Réglages Système › Confidentialité et sécurité. Pas de durcissement
-              # (« hardened runtime ») : il refuserait les bibliothèques d'Electron signées ad hoc.
+              # With no signature at all, macOS reports the application as "damaged" (Apple
+              # Silicon Macs). Ad hoc signature instead: the usual warning, which can be bypassed
+              # in System Settings › Privacy & Security. No hardened runtime: it would reject
+              # Electron's ad hoc signed libraries.
               extra=(-c.mac.identity=- -c.mac.hardenedRuntime=false)
             fi
           fi
           if [ -n "$NOTARY_ID" ] && [ -n "$NOTARY_PASSWORD" ] && [ -n "$NOTARY_TEAM" ]; then
             export APPLE_ID="$NOTARY_ID" APPLE_APP_SPECIFIC_PASSWORD="$NOTARY_PASSWORD" APPLE_TEAM_ID="$NOTARY_TEAM"
           fi
-          # Rien n'est déposé ici : le dépôt se fait en une fois, dans l'étape « publish ».
+          # Nothing is uploaded here: the upload happens once, in the "publish" job.
           pnpm exec electron-builder ${{ matrix.target }} --publish never "${extra[@]}"
-      - name: Vérifier la signature de l'application (macOS)
+      - name: Verify the application signature (macOS)
         if: matrix.name == 'macOS'
         working-directory: apps/desktop
         run: |
-          # Une signature absente ou invalide donne « Sargo Clip.app est endommagé » chez l'utilisateur.
+          # A missing or invalid signature shows "Sargo Clip.app is damaged" on the user's Mac.
           app=$(find release -maxdepth 3 -name '*.app' -type d | head -n1)
           echo "Application : $app"
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | grep -E '^(Identifier|Format|Signature|TeamIdentifier|Authority)' || true
-          # Même vérification sur la copie contenue dans le .dmg téléchargé par les visiteurs.
+          # Same check on the copy inside the .dmg that visitors download.
           dmg=$(find release -maxdepth 2 -name '*.dmg' | head -n1)
           mnt=$(mktemp -d)
           hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" > /dev/null
           codesign --verify --deep --strict --verbose=2 "$mnt"/*.app
           hdiutil detach "$mnt" > /dev/null
-      - name: Télécharger le code source de FFmpeg (GPL v3)
+      - name: Download the FFmpeg source code (GPL v3)
         working-directory: apps/desktop
         run: |
           version=$(sed -n '1s/^FFmpeg \([0-9.]*\).*/\1/p' build/licences/FFMPEG-SOURCE.txt)
@@ -185,7 +183,7 @@ jobs:
             apps/desktop/ffmpeg-*.tar.xz
 
   publish:
-    name: Dépôt dans le brouillon
+    name: Upload to the draft release
     needs: [version, build]
     runs-on: ubuntu-latest
     steps:
@@ -195,31 +193,31 @@ jobs:
           path: fichiers
           pattern: installateur-*
           merge-multiple: true
-      - name: Un seul brouillon pour la version, avec tous les fichiers
+      - name: One draft per release, with every file
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
-          # Brouillons de cette version : par étiquette, ou par nom (un brouillon modifié sans
-          # étiquette devient « untagged-… »).
+          # Drafts of this release: by tag, or by name (a draft edited without a tag becomes
+          # "untagged-…").
           drafts=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q ".[] | select(.draft and (
             .tag_name == \"$TAG\" or .name == \"Sargo Clip ${TAG#v}\" or .name == \"${TAG#v}\")) | .id")
           keep=$(echo "$drafts" | head -n1)
-          # Brouillons en double de la même version (compilations interrompues) : retirés.
+          # Duplicate drafts of the same release (interrupted builds): removed.
           for id in $(echo "$drafts" | tail -n +2); do
-            echo "Brouillon en double $id supprimé"
+            echo "Duplicate draft $id deleted"
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
           done
           if [ -z "$keep" ]; then
             gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Sargo Clip ${TAG#v}" \
               --notes-file .github/notes-de-version.md
           else
-            # tag_name toujours renvoyé : sans lui, GitHub retire l'étiquette du brouillon.
+            # tag_name always sent back: without it, GitHub removes the tag from the draft.
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$keep" -f tag_name="$TAG" \
               -f target_commitish="$GITHUB_SHA" \
               -f name="Sargo Clip ${TAG#v}" -F body=@.github/notes-de-version.md > /dev/null
           fi
-          gh release view "$TAG" --json tagName,isDraft -q '"Brouillon \(.tagName), draft=\(.isDraft)"'
+          gh release view "$TAG" --json tagName,isDraft -q '"Draft \(.tagName), draft=\(.isDraft)"'
           find fichiers -type f | sort
           find fichiers -type f -print0 | xargs -0 gh release upload "$TAG" --clobber
-          echo "Brouillon prêt : $(gh release view "$TAG" --json url -q .url)"
+          echo "Draft ready: $(gh release view "$TAG" --json url -q .url)"

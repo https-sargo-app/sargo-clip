@@ -1,3 +1,4 @@
+// Lint rules for the whole monorepo (run with `pnpm lint`).
 import js from '@eslint/js'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'

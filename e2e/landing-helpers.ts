@@ -8,7 +8,7 @@ export const MAC_URL = `${RELEASES_URL}/download/Sargo-Clip.dmg`
 export const MAC_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
 
-/** Simule le téléchargement depuis GitHub : aucune requête ne sort de la machine de test. */
+/** Simulates the download from GitHub: no request leaves the test machine. */
 export async function fakeGithub(page: Page) {
   await page.route('https://github.com/**', (route) =>
     route.fulfill({
@@ -19,7 +19,7 @@ export async function fakeGithub(page: Page) {
   )
 }
 
-/** Requêtes vers autre chose que le site servi en local. */
+/** Requests to anything other than the locally served site. */
 export function external(page: Page, origin: string) {
   const list: Request[] = []
   page.on('request', (r) => {

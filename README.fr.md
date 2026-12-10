@@ -6,6 +6,8 @@ Enregistreur vidéo de bureau (Windows + macOS), open source et 100 % local, dé
 
 **Télécharger :** [dernière version](https://github.com/https-sargo-app/sargo-clip/releases/latest) (Windows, macOS, Linux) · **Site :** https://https-sargo-app.github.io/sargo-clip/
 
+Ce que GitHub affiche sur la page du dépôt est en anglais : titres de commit et de pull request, noms de branches, fichiers à la racine et workflows. Les commentaires du code et les docs internes de [`docs/`](docs/README.md) sont en français.
+
 ## Contenu
 
 | Dossier                          | Contenu                                                                                            |
@@ -57,7 +59,7 @@ pnpm --filter @sargo/desktop package:mac     # Sargo-Clip.dmg (+ .zip pour les m
 pnpm --filter @sargo/desktop package:linux   # Sargo-Clip.AppImage
 ```
 
-Publication : changer `version` dans `apps/desktop/package.json` et fusionner sur `main`, puis lancer **Actions › Publication › Run workflow** (ou pousser l'étiquette `v<version>`). Le workflow `.github/workflows/release.yml` crée un brouillon de version GitHub avec les trois installateurs ; le relire puis cliquer sur « Publish release » (l'étiquette est alors créée). Les notes de version, en français et en anglais, sont dans `.github/notes-de-version.md`.
+Publication : changer `version` dans `apps/desktop/package.json` et fusionner sur `main`, puis lancer **Actions › Release › Run workflow** (ou pousser l'étiquette `v<version>`). Le workflow `.github/workflows/release.yml` crée un brouillon de version GitHub avec les trois installateurs ; le relire puis cliquer sur « Publish release » (l'étiquette est alors créée). Les notes de version, en français et en anglais, sont dans `.github/notes-de-version.md`.
 
 Transcription réelle (lente, à la demande) : le test `e2e/whisper-reel.spec.ts` transcrit une vidéo parlée de plus de 6 minutes avec le vrai modèle.
 

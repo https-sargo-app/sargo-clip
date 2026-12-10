@@ -2,7 +2,7 @@
   "name": "@sargo/landing",
   "version": "0.0.0",
   "private": true,
-  "description": "Landing page de téléchargement — étape 5",
+  "description": "Download landing page — step 5",
   "type": "module",
   "scripts": {
     "dev": "vite",

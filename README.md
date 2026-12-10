@@ -6,7 +6,7 @@ Desktop video recorder (Windows + macOS), open source and 100 % local, developed
 
 **Download:** [latest release](https://github.com/https-sargo-app/sargo-clip/releases/latest) (Windows, macOS, Linux) · **Website:** https://https-sargo-app.github.io/sargo-clip/en/
 
-The project is written in French (code comments, docs, commit messages). This page is the English version of [`README.fr.md`](README.fr.md); the French version prevails if they differ.
+What GitHub shows on the repository page is in English: commit and pull request titles, branch names, root-level files and CI workflows. Code comments and the internal docs in [`docs/`](docs/README.md) are in French. This page is the English version of [`README.fr.md`](README.fr.md); the French version prevails if they differ.
 
 ## Contents
 
@@ -59,7 +59,7 @@ pnpm --filter @sargo/desktop package:mac     # Sargo-Clip.dmg (+ .zip for update
 pnpm --filter @sargo/desktop package:linux   # Sargo-Clip.AppImage
 ```
 
-Release: change `version` in `apps/desktop/package.json` and merge into `main`, then run **Actions › Publication › Run workflow** (or push the `v<version>` tag). The `.github/workflows/release.yml` workflow creates a draft GitHub release with the three installers; review it, then click "Publish release" (this creates the tag). The release notes, in French and English, are in `.github/notes-de-version.md`.
+Release: change `version` in `apps/desktop/package.json` and merge into `main`, then run **Actions › Release › Run workflow** (or push the `v<version>` tag). The `.github/workflows/release.yml` workflow creates a draft GitHub release with the three installers; review it, then click "Publish release" (this creates the tag). The release notes, in French and English, are in `.github/notes-de-version.md`.
 
 Real transcription (slow, on demand): the `e2e/whisper-reel.spec.ts` test transcribes a spoken video of more than 6 minutes with the real model.
 
