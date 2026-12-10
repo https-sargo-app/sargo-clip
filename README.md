@@ -1,104 +1,108 @@
-# Sargo Clip — dossier de transfert vers Claude Code
+# Sargo Clip — handoff package for Claude Code
 
-**English:** [README.en.md](README.en.md)
+**Français :** [README.fr.md](README.fr.md)
 
-Enregistreur vidéo de bureau (Windows + macOS), open source et 100 % local, développé par Sargo Digital : enregistrer son écran et sa caméra, retrouver ses vidéos dans une bibliothèque sur son ordinateur.
+Desktop video recorder (Windows + macOS), open source and 100 % local, developed by Sargo Digital: record your screen and your camera, and find your videos in a library on your computer.
 
-## Contenu
+**Download:** [latest release](https://github.com/https-sargo-app/sargo-clip/releases/latest) (Windows, macOS, Linux) · **Website:** https://https-sargo-app.github.io/sargo-clip/en/
 
-| Dossier                          | Contenu                                                                                            |
-| -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `CLAUDE.md`                      | Consignes pour Claude Code : pile technique (Electron + React + TypeScript), arborescence, règles. |
-| `docs/CAHIER_DES_CHARGES.md`     | Fonctions, inventaire des 18 écrans + landing, modèle de données, exigences.                       |
-| `docs/PLAN.md`                   | Développement en 6 étapes, avec critère « fini quand ».                                            |
-| `docs/QUESTIONS_OUVERTES.md`     | Décisions à prendre avant certaines étapes.                                                        |
-| `docs/TRADUCTION.md`             | Traduction de l'interface, et comment proposer une correction.                                     |
-| `design/app/`                    | Maquette d'origine de l'application (écrans 1 à 9).                                                |
-| `design/ecrans-complementaires/` | Écrans 10 à 18 conçus pour combler les manques.                                                    |
-| `design/landing/`                | Landing page de téléchargement.                                                                    |
-| `design/tokens.json`             | Couleurs, typographie, rayons, hauteurs, ombres relevés dans les maquettes.                        |
+The project is written in French (code comments, docs, commit messages). This page is the English version of [`README.fr.md`](README.fr.md); the French version prevails if they differ.
 
-## Démarrer avec Claude Code
+## Contents
 
-1. Décompresser l'archive et ouvrir un terminal dans le dossier `sargo-clip`.
-2. `git init && git add . && git commit -m "Dossier de départ Sargo Clip"`
-3. Lancer `claude` puis, par exemple :
-   > Lis CLAUDE.md et docs/, puis réalise l'étape 0 du plan.
+| Folder                           | Contents                                                                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `CLAUDE.md`                      | Instructions for Claude Code: tech stack (Electron + React + TypeScript), tree, rules.         |
+| `docs/CAHIER_DES_CHARGES.md`     | Specification: features, inventory of the 18 screens + landing page, data model, requirements. |
+| `docs/PLAN.md`                   | Development in 6 steps, each with a "done when" criterion.                                     |
+| `docs/QUESTIONS_OUVERTES.md`     | Decisions to take before some steps.                                                           |
+| `docs/TRANSLATION.md`            | How the interface is translated, and how to suggest a fix.                                     |
+| `design/app/`                    | Original mockup of the application (screens 1 to 9).                                           |
+| `design/ecrans-complementaires/` | Screens 10 to 18, designed to fill the gaps.                                                   |
+| `design/landing/`                | Download landing page.                                                                         |
+| `design/tokens.json`             | Colors, typography, radii, heights and shadows taken from the mockups.                         |
 
-## À propos des maquettes
+## Getting started with Claude Code
 
-Les fichiers `.dc.html` viennent de l'outil de design de Claude. Ils servent de **spécification** (mesures, textes, états, données d'exemple) et ne s'affichent pas correctement seuls dans un navigateur. Les versions interactives restent consultables en ligne :
+1. Unzip the archive and open a terminal in the `sargo-clip` folder.
+2. `git init && git add . && git commit -m "Sargo Clip starter package"`
+3. Run `claude`, then for example:
+   > Read CLAUDE.md and docs/, then carry out step 0 of the plan.
 
-- Application (écrans 1–9) : https://claude.ai/artifact/NkXm2vXJRP6YwohZSeum5M
-- Écrans complémentaires (10–18) : https://claude.ai/artifact/XNNLBjsqg1ogscazatgjxb
-- Landing page : https://claude.ai/artifact/XjFQYe56P3yonPHorHRePT
+## About the mockups
 
-Toutes les données qu'elles contiennent (noms, clients, montants) sont fictives.
+The `.dc.html` files come from Claude's design tool. They serve as a **specification** (measurements, texts, states, sample data) and do not display correctly on their own in a browser. The interactive versions can still be viewed online:
 
-## Développement
+- Application (screens 1–9): https://claude.ai/artifact/NkXm2vXJRP6YwohZSeum5M
+- Additional screens (10–18): https://claude.ai/artifact/XNNLBjsqg1ogscazatgjxb
+- Landing page: https://claude.ai/artifact/XjFQYe56P3yonPHorHRePT
 
-Prérequis : Node 22.12+ et pnpm 10 (`corepack enable`).
+All the data they contain (names, clients, amounts) is fictitious.
+
+## Development
+
+Requirements: Node 22.12+ and pnpm 10 (`corepack enable`).
 
 ```bash
 pnpm install
-pnpm dev            # application de bureau (barre des menus / zone de notification + lanceur)
-pnpm catalogue      # catalogue des composants dans le navigateur (http://localhost:5180)
-pnpm check          # tokens, formatage, lint, types, tests unitaires
-pnpm e2e            # Playwright : catalogue, landing (navigateur) + application Electron
+pnpm dev            # desktop app (menu bar / notification area + launcher)
+pnpm catalogue      # component catalogue in the browser (http://localhost:5180)
+pnpm check          # tokens, formatting, lint, types, unit tests
+pnpm e2e            # Playwright: catalogue, landing page (browser) + Electron app
 ```
 
-Installateurs (sur le système visé ; sans signature si les variables `CSC_LINK`… ne sont pas définies) :
+Installers (on the target system; unsigned if the `CSC_LINK`… variables are not set):
 
 ```bash
 pnpm --filter @sargo/desktop package:win     # release/<version>/Sargo-Clip-Setup.exe
-pnpm --filter @sargo/desktop package:mac     # Sargo-Clip.dmg (+ .zip pour les mises à jour)
+pnpm --filter @sargo/desktop package:mac     # Sargo-Clip.dmg (+ .zip for updates)
 pnpm --filter @sargo/desktop package:linux   # Sargo-Clip.AppImage
 ```
 
-Publication : changer `version` dans `apps/desktop/package.json` et fusionner sur `main`, puis lancer **Actions › Publication › Run workflow** (ou pousser l'étiquette `v<version>`). Le workflow `.github/workflows/release.yml` crée un brouillon de version GitHub avec les trois installateurs ; le relire puis cliquer sur « Publish release » (l'étiquette est alors créée). Les notes de version, en français et en anglais, sont dans `.github/notes-de-version.md`.
+Release: change `version` in `apps/desktop/package.json` and merge into `main`, then run **Actions › Publication › Run workflow** (or push the `v<version>` tag). The `.github/workflows/release.yml` workflow creates a draft GitHub release with the three installers; review it, then click "Publish release" (this creates the tag). The release notes, in French and English, are in `.github/notes-de-version.md`.
 
-Transcription réelle (lente, à la demande) : le test `e2e/whisper-reel.spec.ts` transcrit une vidéo parlée de plus de 6 minutes avec le vrai modèle.
+Real transcription (slow, on demand): the `e2e/whisper-reel.spec.ts` test transcribes a spoken video of more than 6 minutes with the real model.
 
 ```bash
-SARGO_WHISPER_MODEL=/chemin/whisper-small SARGO_WHISPER_AUDIO=/chemin/parole.wav pnpm exec playwright test --project whisper
+SARGO_WHISPER_MODEL=/path/whisper-small SARGO_WHISPER_AUDIO=/path/speech.wav pnpm exec playwright test --project whisper
 ```
 
-- Application **100 % locale** : aucun serveur ni compte. Les vidéos sont enregistrées dans `Vidéos/Sargo Clip` (MP4 H.264/AAC) ; l'index de la bibliothèque, les miniatures et les réglages sont dans le profil de l'application.
-- Raccourcis globaux :
-  - ⌥⇧R (macOS) / Ctrl+Maj+R (Windows) : enregistrer ;
-  - ⌥⇧1–4 / Ctrl+Maj+1–4 : ouvrir la barre sur un mode (Écran, Fenêtre, Zone, Caméra seule) ;
-  - ⌥⇧S / Ctrl+Maj+S : capture d'écran ;
-  - ⌥⇧M / Ctrl+Maj+M : ajouter un repère (pendant l'enregistrement seulement) ;
-  - ⌘K / Ctrl+K : recherche.
-- Enregistreur (versions 1.1 et 1.2) :
-  - barre de lancement flottante, avec les modes Écran, Fenêtre (fenêtre choisie repérée à l'écran depuis la 1.2.4), Zone et Caméra seule (grand aperçu et plein écran depuis la 1.2.2) ;
-  - bulle caméra réglable (taille, forme, filtres, fonds détourés), incrustée dans la vidéo ;
-  - notes de l'orateur ;
-  - fond 16:9 derrière une fenêtre ou une zone, dont cinq images fournies (version 1.2.1) ;
-  - son de l'ordinateur, clics surlignés et icônes du bureau masquées, selon le système ;
-  - zooms sur les clics proposés au montage, repères devenant des chapitres.
-- Son (version 1.2) : vu-mètre et alerte « Micro muet ? » pendant l'enregistrement, réduction du bruit renforcée, volume harmonisé des fichiers partagés.
-- Partage (version 1.2) : vidéo originale ou 720p, verticale 9:16, carrée, GIF de 10 s, audio seul (M4A), avec sous-titres incrustés au choix.
+- **100 % local** application: no server, no account. Videos are saved in `Videos/Sargo Clip` (MP4 H.264/AAC); the library index, thumbnails and settings are in the application profile.
+- Global shortcuts:
+  - ⌥⇧R (macOS) / Ctrl+Shift+R (Windows): record;
+  - ⌥⇧1–4 / Ctrl+Shift+1–4: open the bar in a mode (Screen, Window, Area, Camera only);
+  - ⌥⇧S / Ctrl+Shift+S: screenshot;
+  - ⌥⇧M / Ctrl+Shift+M: add a marker (while recording only);
+  - ⌘K / Ctrl+K: search.
+- Recorder (versions 1.1 and 1.2):
+  - floating launch bar, with the Screen, Window (chosen window outlined on screen since 1.2.4), Area and Camera only modes (large preview and full screen since 1.2.2);
+  - adjustable camera bubble (size, shape, filters, cut-out backgrounds), embedded in the video;
+  - speaker notes;
+  - 16:9 background behind a window or an area, including five bundled images (version 1.2.1);
+  - computer sound, highlighted clicks and hidden desktop icons, depending on the system;
+  - zooms on clicks suggested in the editor, markers turned into chapters.
+- Sound (version 1.2): level meter and "Mic muted?" alert while recording, stronger noise reduction, normalized volume of shared files.
+- Sharing (version 1.2): original video or 720p, vertical 9:16, square, 10 s GIF, audio only (M4A), with optional burned-in captions.
 
-  Détail dans `docs/CAHIER_DES_CHARGES.md` (écran 18) et `docs/DECISIONS.md`.
+  Details in `docs/CAHIER_DES_CHARGES.md` (screen 18) and `docs/DECISIONS.md`.
 
-- Transcription : modèle Whisper small (≈ 250 Mo) téléchargé une fois avec l'accord de l'utilisateur, puis exécuté sur l'ordinateur ; c'est, avec la vérification des mises à jour (GitHub Releases, désactivable dans les Réglages), le seul accès réseau de l'application.
-- Au premier lancement, Electron télécharge son binaire (le paquet `electron` n'a plus de script d'installation).
-- Sous Linux sans écran, préfixer `pnpm e2e` par `xvfb-run -a`.
-- `design/tokens.json` est la source des couleurs, rayons, hauteurs et ombres : `pnpm tokens` régénère `packages/ui/src/tokens.css`. Les valeurs présentes dans les maquettes mais absentes de `tokens.json` sont isolées dans `packages/ui/tokens.extra.json`.
+- Transcription: Whisper small model (≈ 250 MB) downloaded once with the user's consent, then run on the computer; together with the update check (GitHub Releases, can be turned off in Settings), it is the application's only network access.
+- On first launch, Electron downloads its binary (the `electron` package no longer has an install script).
+- On Linux without a display, prefix `pnpm e2e` with `xvfb-run -a`.
+- `design/tokens.json` is the source of colors, radii, heights and shadows: `pnpm tokens` regenerates `packages/ui/src/tokens.css`. Values found in the mockups but missing from `tokens.json` are kept separately in `packages/ui/tokens.extra.json`.
 
-| Dossier        | Rôle                                                                                                                                                                                                                                                                                                  | État                                        |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `packages/ui`  | Tokens + 16 composants (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) et page catalogue                                                                                                                                             | Étape 0 ✔                                   |
-| `apps/desktop` | Electron : lanceur et enregistrement (écrans 18, 2), bibliothèque locale (1), page vidéo (3), accueil (7), historique (12), archives et corbeille (15), partage local, sous-titres (4), montage (5), recherche ⌘K (10), réglages (9), captures annotées (13), mises à jour, installateurs, 40 langues | Étapes 1–5 — à valider sur Windows et macOS |
-| `web/landing`  | Landing page de téléchargement (40 langues), mentions légales, politique de confidentialité                                                                                                                                                                                                           | Étape 5 — textes légaux à compléter         |
+| Folder         | Role                                                                                                                                                                                                                                                                        | Status                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `packages/ui`  | Tokens + 16 components (Button, Field, Tabs, Seg, Select, Chip, Switch, Card, Avatar, Pill, Badge, Kbd, Dialog, Popover, Menu, Sidebar) and catalogue page                                                                                                                  | Step 0 ✔                                         |
+| `apps/desktop` | Electron: launcher and recording (screens 18, 2), local library (1), video page (3), home (7), history (12), archives and trash (15), local sharing, captions (4), editing (5), ⌘K search (10), settings (9), annotated screenshots (13), updates, installers, 40 languages | Steps 1–5 — to be validated on Windows and macOS |
+| `web/landing`  | Download landing page (40 languages), legal notice, privacy policy                                                                                                                                                                                                          | Step 5 — legal texts to be completed             |
 
-## Langues
+## Languages
 
-L'application et la landing page sont proposées en 40 langues, dont l'arabe, l'hébreu et le persan, écrits de droite à gauche. Le français est la langue source ; l'application suit la langue de l'ordinateur, ou celle choisie dans Réglages › Général › Langue.
+The application and the landing page are available in 40 languages, including Arabic, Hebrew and Persian, written right to left. French is the source language; the application follows the computer's language, or the one chosen in Settings › General › Language.
 
-Les traductions n'ont pas encore été relues par des locuteurs natifs. Si une traduction vous semble maladroite ou fausse, proposez une correction (ticket ou pull request) : voir [`docs/TRADUCTION.md`](docs/TRADUCTION.md) pour l'application et [`web/landing/README.md`](web/landing/README.md) pour la landing page.
+The translations have not yet been reviewed by native speakers. If a translation seems clumsy or wrong, please suggest a fix (issue or pull request): see [`docs/TRANSLATION.md`](docs/TRANSLATION.md) for the application and [`web/landing/README.md`](web/landing/README.md) for the landing page.
 
-## Licence
+## License
 
-Sargo Clip est un logiciel libre distribué sous la [licence Apache 2.0](LICENSE). Développé par Sargo Digital. Les composants tiers (dont FFmpeg, sous GPL) sont listés dans [`docs/LICENCES-TIERS.md`](docs/LICENCES-TIERS.md).
+Sargo Clip is free software distributed under the [Apache 2.0 license](LICENSE). Developed by Sargo Digital. Third-party components (including FFmpeg, under GPL) are listed in [`docs/LICENCES-TIERS.md`](docs/LICENCES-TIERS.md).
