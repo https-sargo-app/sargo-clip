@@ -10,7 +10,7 @@ export default defineConfig({
   use: { trace: 'off' },
   projects: [
     {
-      // Catalogue servi par Vite (packages/ui) : conformité des composants aux maquettes.
+      // Catalogue served by Vite (packages/ui): components checked against the mockups.
       name: 'catalogue',
       testMatch: /catalogue\.spec\.ts/,
       use: {
@@ -20,19 +20,19 @@ export default defineConfig({
       },
     },
     {
-      // Landing page construite (web/landing/dist) servie par `vite preview`.
+      // Built landing page (web/landing/dist) served by `vite preview`.
       name: 'landing',
       testMatch: /\/landing(-langues)?\.spec\.ts/,
       use: {
         browserName: 'chromium',
         baseURL: LANDING_URL,
-        // Navigateur en français : la page racine (française) ne renvoie pas vers une autre langue.
+        // French browser: the root page (French) does not redirect to another language.
         locale: 'fr-FR',
         viewport: { width: 1440, height: 1000 },
       },
     },
     {
-      // Landing construite avec une adresse d'envoi (fictive) : variante avec formulaire.
+      // Landing page built with a (fake) form endpoint: the variant with a form.
       name: 'landing-formulaire',
       testMatch: /landing-formulaire\.spec\.ts/,
       use: {
@@ -43,20 +43,20 @@ export default defineConfig({
       },
     },
     {
-      // Application Electron construite (apps/desktop/out). Sous Linux sans écran : xvfb-run.
+      // Built Electron application (apps/desktop/out). On Linux without a display: xvfb-run.
       name: 'desktop',
       testMatch: /(desktop|library|captions|settings|captures|quitter|langue|compte)\.spec\.ts/,
     },
     {
-      // Enregistrements vérifiés au pixel près : l'écran filmé ne doit montrer aucune autre
-      // fenêtre de test, donc ces tests passent seuls, après le projet « desktop ».
-      // En local, un seul fichier : --project=desktop-ecran --no-deps.
+      // Recordings checked pixel by pixel: the recorded screen must show no other test
+      // window, so these tests run alone, after the "desktop" project.
+      // Locally, a single file: --project=desktop-ecran --no-deps.
       name: 'desktop-ecran',
       testMatch: /recording\.spec\.ts/,
       dependencies: ['desktop'],
     },
     {
-      // Vrai moteur Whisper (lent, à la demande) : voir e2e/whisper-reel.spec.ts.
+      // Real Whisper engine (slow, on demand): see e2e/whisper-reel.spec.ts.
       name: 'whisper',
       testMatch: /whisper-reel\.spec\.ts/,
     },
@@ -69,7 +69,7 @@ export default defineConfig({
       reuseExistingServer: !process.env['CI'],
     },
     {
-      // Construit puis sert la landing ; VITE_LEAD_ENDPOINT vide : téléchargement direct.
+      // Builds then serves the landing page; empty VITE_LEAD_ENDPOINT: direct download.
       command:
         'pnpm --filter @sargo/landing build && pnpm --filter @sargo/landing preview --port 5182 --strictPort --host 127.0.0.1',
       url: LANDING_URL,
@@ -77,7 +77,7 @@ export default defineConfig({
       reuseExistingServer: !process.env['CI'],
     },
     {
-      // Variante avec formulaire, construite dans un autre dossier (dist-formulaire).
+      // Variant with a form, built in another folder (dist-formulaire).
       command:
         'pnpm --filter @sargo/landing exec vite build --outDir dist-formulaire && pnpm --filter @sargo/landing exec vite preview --outDir dist-formulaire --port 5184 --strictPort --host 127.0.0.1 --bypass-lock',
       url: LANDING_FORM_URL,

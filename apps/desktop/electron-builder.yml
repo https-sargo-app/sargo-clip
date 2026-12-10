@@ -1,8 +1,8 @@
-# Packaging (étape 5). Les installateurs sont publiés dans les GitHub Releases du dépôt
-# (décision Q5) par .github/workflows/release.yml. Signature et notarisation : variables
-# d'environnement fournies par les secrets GitHub (question ouverte n° 4) ; sans elles,
-# l'installateur Windows n'est pas signé et l'application macOS est signée ad hoc
-# (options ajoutées par le workflow, voir release.yml).
+# Packaging (step 5). The installers are published to the repository's GitHub Releases
+# (decision Q5) by .github/workflows/release.yml. Signing and notarisation: environment
+# variables provided by GitHub secrets (open question 4); without them, the Windows
+# installer is not signed and the macOS application gets an ad hoc signature
+# (options added by the workflow, see release.yml).
 appId: app.sargo.clip
 productName: Sargo Clip
 copyright: © Sargo Digital
@@ -12,46 +12,46 @@ directories:
 files:
   - out/**
   - package.json
-  # Transcription (étape 4) : seul ONNX Runtime pour Node sert ; la version Web n'est pas utilisée.
+  # Transcription (step 4): only ONNX Runtime for Node is used; the Web build is not.
   - '!**/node_modules/onnxruntime-web/**'
-# Modules natifs : tous livrés précompilés (N-API, compatibles avec Electron sans recompilation).
-# Sans ce réglage, uiohook-napi serait recompilé depuis ses sources, pour chaque architecture.
+# Native modules: all shipped prebuilt (N-API, compatible with Electron without a rebuild).
+# Without this setting, uiohook-napi would be rebuilt from source, for each architecture.
 npmRebuild: false
 asarUnpack:
   - '**/node_modules/ffmpeg-static/**'
-  # Bibliothèques natives d'ONNX Runtime : chargées hors de l'archive asar.
+  # ONNX Runtime native libraries: loaded from outside the asar archive.
   - '**/node_modules/onnxruntime-node/**'
-  # sharp (chargé par transformers.js) : sa bibliothèque libvips doit être hors de l'archive,
-  # sinon transformers.js ne se charge pas et la transcription échoue.
+  # sharp (loaded by transformers.js): its libvips library must sit outside the archive,
+  # otherwise transformers.js does not load and transcription fails.
   - '**/node_modules/sharp/**'
   - '**/node_modules/@img/**'
-  # Clics surlignés : module natif uiohook-napi (libuiohook, LGPL v3), chargé hors de l'archive
-  # et donc remplaçable.
+  # Highlighted clicks: uiohook-napi native module (libuiohook, LGPL v3), loaded from outside
+  # the archive and therefore replaceable.
   - '**/node_modules/uiohook-napi/**'
-# Licences jointes (scripts/licences.mjs), ouvertes depuis Réglages › À propos.
+# Bundled licences (scripts/licences.mjs), opened from Settings › About.
 extraResources:
   - from: build/licences
     to: licences
-  # Mention « Créé par Sargo Digital » des vidéos partagées (scripts/marque.mjs), lue par ffmpeg.
+  # "Created by Sargo Digital" credit on shared videos (scripts/marque.mjs), read by ffmpeg.
   - from: resources/marque
     to: marque
-  # Police Inter (OFL 1.1) des sous-titres incrustés à l'export, lue par ffmpeg (libass).
+  # Inter font (OFL 1.1) for subtitles burnt in at export, read by ffmpeg (libass).
   - from: resources/polices
     to: polices
 win:
   target:
     - target: nsis
       arch: x64
-  # Binaires ONNX Runtime des autres systèmes retirés (≈ 150 Mo).
+  # ONNX Runtime binaries of the other systems removed (≈ 150 MB).
   files:
     - '!**/node_modules/onnxruntime-node/bin/*/{darwin,linux}/**'
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  # Nom sans numéro de version : la landing page pointe vers releases/latest/download/…
+  # Name without a version number: the landing page points to releases/latest/download/…
   artifactName: Sargo-Clip-Setup.${ext}
 mac:
-  # Apple Silicon. Le .zip sert aux mises à jour automatiques (electron-updater).
+  # Apple Silicon. The .zip is used for automatic updates (electron-updater).
   target:
     - target: dmg
       arch: arm64
@@ -59,14 +59,14 @@ mac:
       arch: arm64
   files:
     - '!**/node_modules/onnxruntime-node/bin/*/{win32,linux}/**'
-  # Nom du .zip ; le .dmg a le sien (section dmg).
+  # Name of the .zip; the .dmg has its own (dmg section).
   artifactName: Sargo-Clip-mac.${ext}
   category: public.app-category.productivity
   hardenedRuntime: true
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
-  # Notarisation : faite seulement si APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD et APPLE_TEAM_ID
-  # sont définis (secrets GitHub).
+  # Notarisation: done only when APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID
+  # are set (GitHub secrets).
   extendInfo:
     NSCameraUsageDescription: Sargo Clip utilise la caméra pour vous filmer pendant l’enregistrement.
     NSMicrophoneUsageDescription: Sargo Clip utilise le micro pour enregistrer votre voix.
@@ -83,8 +83,8 @@ linux:
     - '!**/node_modules/onnxruntime-node/bin/*/{win32,darwin}/**'
 appImage:
   artifactName: Sargo-Clip.${ext}
-# Mises à jour : electron-updater lit latest.yml / latest-mac.yml / latest-linux.yml de la
-# dernière version publiée. Le workflow crée une version en brouillon, publiée à la main.
+# Updates: electron-updater reads latest.yml / latest-mac.yml / latest-linux.yml of the
+# latest published release. The workflow creates a draft release, published by hand.
 publish:
   provider: github
   owner: https-sargo-app

@@ -1,3 +1,4 @@
+// TypeScript options shared by every package of the monorepo.
 {
   "compilerOptions": {
     "target": "ES2022",

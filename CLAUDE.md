@@ -36,6 +36,11 @@ docs/                Cahier des charges, plan, questions ouvertes
 - Reproduis les écrans **au pixel près** : mêmes hauteurs (boutons 32/40/44 px), rayons (8/10/12/16/999 px), police Inter 400/500, interlignes, ombres.
 - Les textes de l'interface sont **en français**, à reprendre mot pour mot.
 
+## Langue
+
+- Ce que GitHub affiche sur la page du dépôt s'écrit **en anglais** : titres de commit et de pull request, noms de branches, fichiers à la racine, workflows (`.github/workflows/`).
+- Les commentaires du code et les docs internes (`docs/`) restent en français ; les textes de l'interface suivent `docs/TRADUCTION.md`.
+
 ## Règles de travail
 
 - Commence par `packages/ui` (composants de base fidèles aux maquettes) avant les écrans.

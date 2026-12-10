@@ -1,13 +1,13 @@
-# Mise en ligne de la landing page (web/landing) sur GitHub Pages, à chaque modification
-# fusionnée sur main, ou à la demande (Actions › Landing page › Run workflow).
-# Adresse : https://https-sargo-app.github.io/sargo-clip/
+# Deploys the landing page (web/landing) to GitHub Pages on every change merged into main,
+# or on demand (Actions › Landing page › Run workflow).
+# Address: https://https-sargo-app.github.io/sargo-clip/
 #
-# À faire une fois : Settings › Pages › Build and deployment › Source : « GitHub Actions ».
+# One-time setup: Settings › Pages › Build and deployment › Source: "GitHub Actions".
 #
-# Variables du dépôt (Settings › Secrets and variables › Actions › Variables), facultatives :
-#   LEAD_ENDPOINT         adresse qui reçoit le formulaire (question n° 6) ; vide : rien n'est envoyé
-#   LANDING_PAGES_LEGALES 1 pour publier les mentions légales et la politique de confidentialité,
-#                         une fois leurs textes complétés (question n° 7). Par défaut : 0.
+# Repository variables (Settings › Secrets and variables › Actions › Variables), optional:
+#   LEAD_ENDPOINT         address that receives the form (open question 6); empty: nothing is sent
+#   LANDING_PAGES_LEGALES 1 to publish the legal notice and the privacy policy once their
+#                         texts are complete (open question 7). Default: 0.
 name: Landing page
 
 on:
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   build:
-    name: Construire
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Construire la landing
+      - name: Build the landing page
         env:
           VITE_LEAD_ENDPOINT: ${{ vars.LEAD_ENDPOINT }}
           VITE_PAGES_LEGALES: ${{ vars.LANDING_PAGES_LEGALES || '0' }}
@@ -49,7 +49,7 @@ jobs:
           path: web/landing/dist
 
   deploy:
-    name: Mettre en ligne
+    name: Deploy
     needs: build
     runs-on: ubuntu-latest
     environment:

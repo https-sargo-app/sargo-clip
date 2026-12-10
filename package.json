@@ -1,5 +1,7 @@
 {
   "name": "sargo-clip",
+  "description": "Desktop video recorder (Windows, macOS, Linux), open source and 100 % local, by Sargo Digital",
+  "homepage": "https://https-sargo-app.github.io/sargo-clip/en/",
   "private": true,
   "packageManager": "pnpm@10.28.0",
   "engines": {

@@ -19,11 +19,11 @@ jobs:
       - run: pnpm check
       - run: pnpm --filter @sargo/landing build
       - run: pnpm exec playwright install --with-deps chromium
-      # Electron télécharge son binaire au premier lancement : le faire avant les tests, sinon
-      # deux tests lancés en parallèle se heurtent au fichier en cours d'écriture (ETXTBSY).
-      - name: Télécharger Electron
+      # Electron downloads its binary on first launch: do it before the tests, otherwise two
+      # tests started in parallel collide on the file while it is being written (ETXTBSY).
+      - name: Download Electron
         run: pnpm --filter @sargo/desktop exec node -e "require('electron')"
-      # Gestionnaire de fenêtres léger : sans lui, X11 ne liste aucune fenêtre à enregistrer
-      # (mode Fenêtre de la barre de lancement).
+      # Lightweight window manager: without it, X11 lists no window to record
+      # (Window mode of the launcher bar).
       - run: sudo apt-get install -y --no-install-recommends openbox
       - run: xvfb-run -a sh -c 'openbox >/dev/null 2>&1 & sleep 1; pnpm e2e'

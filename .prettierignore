@@ -1,3 +1,4 @@
+# Paths Prettier leaves untouched: reference mockups, docs, generated files and build output.
 design/
 docs/
 pnpm-lock.yaml

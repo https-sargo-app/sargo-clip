@@ -1,6 +1,6 @@
 import type { ElectronApplication } from '@playwright/test'
 
-/** État des fenêtres vu par le processus principal (sans passer par Playwright). */
+/** Window state as seen by the main process (without going through Playwright). */
 export function windowDiagnostics(app: ElectronApplication) {
   return app.evaluate(async ({ BrowserWindow }) =>
     Promise.all(
@@ -12,7 +12,7 @@ export function windowDiagnostics(app: ElectronApplication) {
         html: await Promise.race([
           w.webContents.executeJavaScript(
             'document.readyState + " | " + document.body.innerHTML.length + " | " + document.body.innerText.slice(0, 60)' +
-              // Messages d'erreur en entier (ex. sortie de ffmpeg), coupés sinon à 60 caractères.
+              // Full error messages (e.g. ffmpeg output), otherwise cut at 60 characters.
               ' + [...document.querySelectorAll("[role=alert]")].map((e) => " | alerte : " + e.innerText).join("")',
           ),
           new Promise((r) => setTimeout(() => r('délai dépassé'), 3000)),

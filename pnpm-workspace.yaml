@@ -7,7 +7,7 @@ onlyBuiltDependencies:
   - ffmpeg-static
   - esbuild
 
-# Une seule version des types Node : sinon Vitest est installé en double
-# et les assertions de @testing-library/jest-dom ne sont plus typées.
+# A single version of the Node types: otherwise Vitest is installed twice
+# and the @testing-library/jest-dom assertions lose their types.
 overrides:
   '@types/node': ^22.19.0

@@ -1,5 +1,5 @@
 {
-  "$description": "Valeurs présentes dans les maquettes mais absentes de design/tokens.json. À reporter dans design/tokens.json par Sargo Digital, puis supprimer d'ici.",
+  "$description": "Values present in the mockups but missing from design/tokens.json. To be moved into design/tokens.json by Sargo Digital, then removed from here.",
   "color": {
     "sidebar-border": "#EDEDED",
     "thumb": "#F2F2F2",
